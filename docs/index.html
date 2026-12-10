@@ -393,6 +393,12 @@
     .validados-lista { display: flex; flex-direction: column; gap: 1rem; margin-top: 0.75rem; }
     .recolhido > summary { cursor: pointer; font-size: var(--fs-13); font-weight: 600; color: var(--caneta); }
     .recolhido > summary small { font-weight: 400; color: var(--grafite); }
+    .conferidas-lista { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.3rem; font-size: var(--fs-13); }
+    .conferidas-lista li { display: grid; grid-template-columns: 3.2rem 1fr; gap: 0.6rem; align-items: baseline; }
+    .conferidas-lista .regra-id { color: var(--grafite); }
+    .conf-status { font-weight: 600; font-size: var(--fs-12); }
+    .conf-status.ok { color: var(--aprovado); }
+    .conf-status.erro { color: var(--carimbo); }
     .base-legal { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: var(--fs-13); }
     .base-legal li + li { margin-top: 0.3rem; }
     .base-legal small { color: var(--grafite); }
@@ -3672,9 +3678,10 @@
       if (docType === 'nfe' && !isPureErrorPayload && window.FiscalCore) {
         const model = fiscalModel || (FiscalCore.isFocusNfe(jsonObj) ? FiscalCore.modelFromFocus(jsonObj) : null);
         if (model) {
-          const achados = FiscalCore.audit(model);
+          const { achados, conferidas } = FiscalCore.auditDetalhado(model);
           auditoria = {
             achados,
+            conferidas,
             origem: model.origem,
             itens: model.itens.length,
             cStat: model.cStat || null,
@@ -3902,6 +3909,18 @@
           </details>`
         : '';
 
+      const conferidas = (result.auditoria && result.auditoria.conferidas) || [];
+      const confErros = conferidas.filter((c) => c.status === 'erro').length;
+      const conferidasHtml = conferidas.length
+        ? `<details class="recolhido conferidas" data-rules-checked="${conferidas.length}">
+            <summary>Regras oficiais conferidas: ${conferidas.length} <small>(${confErros === 0 ? 'nenhuma com erro' : confErros === 1 ? '1 com erro' : `${confErros} com erro`})</small></summary>
+            <ul class="conferidas-lista">${conferidas.map((c) => `
+              <li><span class="conf-status ${c.status}">${c.status === 'ok' ? 'OK' : 'Erro'}</span>
+                <span>${escapeHtml(c.titulo)} <span class="regra-id">(rejeição ${escapeHtml(c.codigo)}, regra ${escapeHtml(c.regra)})</span></span></li>`).join('')}
+            </ul>
+          </details>`
+        : '';
+
       wrapper.innerHTML = `
         <div class="laudo-topo">
           <div class="laudo-cabecalho">
@@ -3918,6 +3937,7 @@
         ${congratsHtml}
         ${groupsHtml}
         ${validHtml}
+        ${conferidasHtml}
         ${result.ignoredFieldsNote ? `<p class="laudo-nota">${escapeHtml(result.ignoredFieldsNote)}</p>` : ''}
       `;
 

@@ -269,6 +269,9 @@
         indTot: txt(prod, 'indTot'),
         temICMS: !!icmsWrap,
         temISSQN: !!child(imp, 'ISSQN'),
+        temDI: children(prod, 'DI').length > 0,
+        temIPI: !!child(imp, 'IPI'),
+        temII: !!ii,
         icms: icmsG ? {
           grupo: icmsG.name,
           cst: txt(icmsG, 'CST') || txt(icmsG, 'CSOSN'),
@@ -329,6 +332,11 @@
         natOp: txt(ide, 'natOp')
       },
       modFrete: txt(transp, 'modFrete'),
+      refs: {
+        total: children(ide, 'NFref').length,
+        refNFe: children(ide, 'NFref').map((r) => txt(r, 'refNFe')).filter(Boolean),
+        refECF: children(ide, 'NFref').some((r) => !!child(r, 'refECF'))
+      },
       emit: {
         cnpj: txt(emit, 'CNPJ'),
         cpf: txt(emit, 'CPF'),
@@ -570,6 +578,9 @@
     return out;
   }
 
+  // União das listas de CFOP aceitas na NFC-e nas versões vigentes da regra I08-150.
+  const NFCE_CFOPS = new Set(['5101', '5102', '5103', '5104', '5115', '5401', '5403', '5405', '5653', '5656', '5667', '5910', '5933', '5949', '5002']);
+
   function checkOperacao(m) {
     const out = [];
     const { tpNF, idDest, indFinal, indPres } = m.ide;
@@ -606,6 +617,18 @@
       if ('37'.includes(ini)) {
         const ncm = onlyDigits(it.ncm);
         if (ncm.length !== 8 && ncm !== '00') add(`524-${it.n}`, { ...regra('524', 'I08-100'), mensagem: `Item ${it.n}: CFOP de exterior exige NCM completo (8 posições); informado "${it.ncm || 'vazio'}".`, como_corrigir: 'Informe o NCM completo do produto (Tabela 2).' });
+      }
+      if (mod === '65' && !NFCE_CFOPS.has(c)) add(`725-${c}`, { ...regra('725', 'I08-150'), mensagem: `NFC-e com CFOP ${c}: a NFC-e só aceita CFOPs de venda a consumidor (${[...NFCE_CFOPS].join(', ')}).`, como_corrigir: 'Para essa operação emita NF-e (modelo 55).' });
+      if (idDest === '2' && d.idEstrangeiro && c !== '6667') add(`771`, { ...regra('771', 'I08-94'), mensagem: 'Operação interestadual (idDest=2) com destinatário estrangeiro (idEstrangeiro).', como_corrigir: 'Destinatário estrangeiro é operação com exterior (idDest=3, UF EX). Exceção: CFOP 6667.' });
+      if (m.origem === 'xml' && mod === '55' && ini === '3') {
+        if (!['3201', '3202', '3503', '3553'].includes(c) && !it.temDI) add(`525-${it.n}`, { ...regra('525', 'I08-110'), mensagem: `Item ${it.n}: CFOP de importação ${c} sem a Declaração de Importação (grupo DI).`, como_corrigir: 'Informe a DI/DUIMP do item (Documento de importação).', tela: 'documentoimportacao' });
+        if (!['3201', '3202', '3211', '3503', '3553'].includes(c) && !it.temIPI) add(`597-${it.n}`, { ...regra('597', 'I08-120'), mensagem: `Item ${it.n}: CFOP de importação ${c} sem o grupo de IPI.`, como_corrigir: 'Informe o IPI do item (mesmo que com CST de não tributado).' });
+        if (!['3201', '3202', '3211', '3503', '3553', '3949'].includes(c) && !it.temII) add(`599-${it.n}`, { ...regra('599', 'I08-130'), mensagem: `Item ${it.n}: CFOP de importação ${c} sem o grupo do Imposto de Importação (II).`, como_corrigir: 'Informe o grupo II do item (base, despesas aduaneiras, valor do II e IOF).' });
+      }
+      if (m.origem === 'xml' && mod === '55' && m.refs) {
+        if (['5929', '6929'].includes(c) && !m.refs.total) add('701-cupom', { ...regra('701', 'I08-184'), mensagem: `CFOP ${c} (lançamento relativo a cupom fiscal) sem documento fiscal referenciado.`, como_corrigir: 'Referencie a NFC-e/cupom que originou a operação (grupo NFref).' });
+        if (['5929', '6929'].includes(c) && m.refs.refECF) add('953', { ...regra('953', 'I08-186'), mensagem: `CFOP ${c} com ECF referenciado: a referência a ECF não é mais aceita.`, como_corrigir: 'Referencie a NFC-e (refNFe) em vez do cupom de ECF.' });
+        if (['3503', '7501'].includes(c) && !m.refs.total) add('701-export', { ...regra('701', 'I08-190'), mensagem: `CFOP ${c} (exportação indireta) sem nota fiscal referenciada.`, como_corrigir: 'Referencie a nota de remessa com fim específico de exportação (grupo NFref).' });
       }
       if (m.origem === 'xml' && mod === '55') {
         const servico = ['1933', '2933', '5933', '6933'].includes(c);
@@ -743,6 +766,72 @@
     return [...checkCadastro(model), ...checkOperacao(model), ...checkCalculo(model)];
   }
 
+  // Regras oficiais que o núcleo sabe conferir, com a condição em que se aplicam.
+  const cfops = (m) => m.itens.map((it) => onlyDigits(it.cfop)).filter((c) => c.length === 4);
+  const anyCfop = (m, re) => cfops(m).some((c) => re.test(c));
+  const isXml55 = (m) => m.origem === 'xml' && (m.ide.mod || '55') === '55';
+  const tot = (k) => (m) => !!m.total && has(m.total[k]);
+  const RULES = [
+    ['207', 'C02-10', 'CNPJ do emitente: dígito verificador', (m) => !!m.emit.cnpj],
+    ['209', 'C17-20', 'IE do emitente válida para a UF', (m) => !!m.emit.ie && validIe(m.emit.ie, m.emit.uf) !== null],
+    ['208', 'E02-10', 'CNPJ do destinatário: dígito verificador', (m) => !!(m.dest && m.dest.cnpj)],
+    ['237', 'E03-10', 'CPF do destinatário: dígito verificador', (m) => !!(m.dest && m.dest.cpf)],
+    ['220', 'E02-20', 'Destinatário diferente do emitente', (m) => !!(m.dest && m.dest.cnpj && m.emit.cnpj)],
+    ['210', 'E17-50', 'IE do destinatário válida para a UF', (m) => !!(m.dest && m.dest.ie && m.dest.indIEDest === '1' && validIe(m.dest.ie, m.dest.uf) !== null)],
+    ['236', 'P12-10', 'Chave de acesso: dígito verificador', (m) => !!m.chave],
+    ['502', 'A03-10', 'Chave de acesso coerente com os dados da nota', (m) => !!m.chave],
+    ['696', 'E16a-40', 'Não contribuinte só em operação com consumidor final', (m) => !!(m.dest && m.dest.indIEDest && m.ide.tpNF && m.ide.idDest && m.ide.indFinal)],
+    ['773', 'E12-40', 'Operação interna com UF do destinatário igual à do emitente', (m) => !!(m.ide.idDest && m.ide.indFinal && m.emit.uf && m.dest && m.dest.uf)],
+    ['521', 'I08-70', 'Operação interna com contribuinte de outra UF', (m) => !!(m.ide.idDest && m.emit.uf && m.dest && m.dest.uf && m.dest.indIEDest)],
+    ['518', 'I08-10', 'CFOP de entrada em nota de saída', (m) => !!m.ide.tpNF && cfops(m).length > 0],
+    ['519', 'I08-20', 'CFOP de saída em nota de entrada', (m) => !!m.ide.tpNF && cfops(m).length > 0],
+    ['731', 'I08-30', 'CFOP de exterior × tipo de operação', (m) => !!m.ide.idDest && cfops(m).length > 0],
+    ['732', 'I08-40', 'CFOP interestadual × tipo de operação', (m) => !!m.ide.idDest && cfops(m).length > 0],
+    ['733', 'I08-50', 'CFOP interno × tipo de operação', (m) => !!m.ide.idDest && cfops(m).length > 0],
+    ['520', 'I08-60', 'CFOP de exterior com UF do destinatário EX', (m) => anyCfop(m, /^[37]/) && !!(m.dest && m.dest.uf)],
+    ['523', 'I08-90', 'CFOP interestadual com UFs diferentes', (m) => anyCfop(m, /^[26]/) && !!(m.emit.uf && m.dest && m.dest.uf)],
+    ['524', 'I08-100', 'CFOP de exterior com NCM completo', (m) => anyCfop(m, /^[37]/)],
+    ['725', 'I08-150', 'CFOP aceito na NFC-e', (m) => m.ide.mod === '65' && cfops(m).length > 0],
+    ['771', 'I08-94', 'Estrangeiro só em operação com exterior', (m) => m.ide.idDest === '2' && !!(m.dest && m.dest.idEstrangeiro)],
+    ['374', 'I08-160', 'CFOP de serviço × grupo ISSQN', (m) => isXml55(m) && cfops(m).length > 0],
+    ['525', 'I08-110', 'Importação com Declaração de Importação', (m) => isXml55(m) && anyCfop(m, /^3/)],
+    ['597', 'I08-120', 'Importação com grupo de IPI', (m) => isXml55(m) && anyCfop(m, /^3/)],
+    ['599', 'I08-130', 'Importação com grupo de II', (m) => isXml55(m) && anyCfop(m, /^3/)],
+    ['701', 'I08-184', 'Lançamento de cupom com documento referenciado', (m) => isXml55(m) && anyCfop(m, /^[56]929$/)],
+    ['953', 'I08-186', 'Lançamento de cupom sem ECF referenciado', (m) => isXml55(m) && anyCfop(m, /^[56]929$/)],
+    ['701', 'I08-190', 'Exportação indireta com nota referenciada', (m) => isXml55(m) && anyCfop(m, /^(3503|7501)$/)],
+    ['629', 'I11-10', 'Valor do item = quantidade × valor unitário', (m) => m.ide.finNFe === '1' && m.itens.some((it) => has(it.qCom) && has(it.vUnCom) && has(it.vProd))],
+    ['564', 'W07-10', 'Total dos produtos = soma dos itens', tot('vProd')],
+    ['531', 'W03-10', 'Total da base do ICMS = soma dos itens', tot('vBC')],
+    ['532', 'W04-10', 'Total do ICMS = soma dos itens', tot('vICMS')],
+    ['533', 'W05-10', 'Total da base da ST = soma dos itens', tot('vBCST')],
+    ['534', 'W06-10', 'Total do ICMS-ST = soma dos itens', tot('vST')],
+    ['535', 'W08-10', 'Total do frete = soma dos itens', tot('vFrete')],
+    ['536', 'W09-10', 'Total do seguro = soma dos itens', tot('vSeg')],
+    ['537', 'W10-10', 'Total do desconto = soma dos itens', tot('vDesc')],
+    ['538', 'W12-10', 'Total do IPI = soma dos itens', tot('vIPI')],
+    ['601', 'W11-10', 'Total do II = soma dos itens', tot('vII')],
+    ['602', 'W13-10', 'Total do PIS = soma dos itens', tot('vPIS')],
+    ['603', 'W14-10', 'Total da COFINS = soma dos itens', tot('vCOFINS')],
+    ['610', 'W16-10', 'Valor total da nota pela fórmula oficial', (m) => tot('vNF')(m) && tot('vProd')(m)]
+  ];
+
+  /**
+   * Achados e a lista das regras oficiais conferidas (aplicáveis a esta nota),
+   * cada uma com status "ok" ou "erro".
+   */
+  function auditDetalhado(model) {
+    const achados = audit(model);
+    if (!model) return { achados, conferidas: [] };
+    const comErro = new Set(achados.filter((f) => f.regra).map((f) => f.regra));
+    const conferidas = RULES
+      .filter(([, , , aplica]) => { try { return aplica(model); } catch (_) { return false; } })
+      .map(([codigo, id, titulo]) => ({ codigo, regra: id, titulo, status: comErro.has(id) ? 'erro' : 'ok' }));
+    // 374 tem duas regras (I08-160 e I08-170): mostra como erro se qualquer uma falhou
+    conferidas.forEach((c) => { if (c.regra === 'I08-160' && comErro.has('I08-170')) c.status = 'erro'; });
+    return { achados, conferidas };
+  }
+
   function isFocusNfe(o) {
     return !!(o && typeof o === 'object' && (Array.isArray(o.items) || Array.isArray(o.itens)) &&
       (o.natureza_operacao !== undefined || o.cnpj_emitente !== undefined || o.tipo_documento !== undefined || o.local_destino !== undefined));
@@ -752,6 +841,6 @@
     TOL, num, round2, brl,
     validCpf, validCnpj, validChave, chaveDv, parseChave, validIe, UF_CODES,
     parseXml, looksLikeNFeXml, modelFromXml, modelFromFocus, modelToFocus, isFocusNfe,
-    checkCadastro, checkOperacao, checkCalculo, audit
+    checkCadastro, checkOperacao, checkCalculo, audit, auditDetalhado, RULES
   };
 });

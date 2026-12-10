@@ -135,3 +135,27 @@ test('JSON Focus: mesmo resultado que o XML', () => {
   assert.ok(codes.includes('629'));
   assert.ok(codes.includes('564'));
 });
+
+test('NFC-e: CFOP fora da lista (725) e regras conferidas', () => {
+  const xml = xmlNota({ ide: { mod: '65', indFinal: '1' }, itens: [{ cfop: '5405', qCom: '1', vUnCom: '10', vProd: '10.00', cst: '60' }, { cfop: '5949', qCom: '1', vUnCom: '10', vProd: '10.00', cst: '40' }, { cfop: '5152', qCom: '1', vUnCom: '10', vProd: '10.00', cst: '40' }], total: { vProd: '30.00', vNF: '30.00' } });
+  const { achados, conferidas } = F.auditDetalhado(F.modelFromXml(xml));
+  assert.deepEqual(achados.map((f) => f.codigo), ['725']);
+  const r725 = conferidas.find((c) => c.regra === 'I08-150');
+  assert.equal(r725.status, 'erro');
+  assert.equal(conferidas.find((c) => c.regra === 'W16-10').status, 'ok');
+  assert.ok(!conferidas.some((c) => c.regra === 'I08-110'));
+});
+
+test('Importação: DI, IPI e II obrigatórios; exceções respeitadas', () => {
+  const imp = xmlNota({ ide: { tpNF: '0', idDest: '3' }, dest: { uf: 'EX' }, itens: [{ cfop: '3102', qCom: '1', vUnCom: '10', vProd: '10.00', cst: '00' }, { cfop: '3949', qCom: '1', vUnCom: '10', vProd: '10.00', cst: '40' }], total: {} });
+  const codes = F.audit(F.modelFromXml(imp)).map((f) => `${f.codigo}:${f.item || ''}`);
+  ['525:1', '597:1', '599:1', '525:2', '597:2'].forEach((c) => assert.ok(codes.includes(c), `${c} em ${codes}`));
+  assert.ok(!codes.includes('599:2'), 'CFOP 3949 é exceção da regra do II');
+});
+
+test('Lançamento de cupom (5929) exige documento referenciado', () => {
+  const xml = xmlNota({ itens: [{ cfop: '5929', qCom: '1', vUnCom: '10', vProd: '10.00', cst: '40' }], total: {} });
+  assert.ok(F.audit(F.modelFromXml(xml)).some((f) => f.regra === 'I08-184'));
+  const comRef = xml.replace('<natOp>', '<NFref><refNFe>35261211222333000181650010000000011000000019</refNFe></NFref><natOp>');
+  assert.ok(!F.audit(F.modelFromXml(comRef)).some((f) => f.regra === 'I08-184'));
+});
