@@ -14,6 +14,7 @@
     }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="fiscal-core.js"></script>
   <script>
     // Backend de produção (Supabase). A anon key é pública por design: o
     // acesso aos dados é controlado por RLS e pelas checagens da api-v1.
@@ -596,7 +597,7 @@
         <button type="button" role="tab" id="modeTabPerguntar" data-mode="perguntar" aria-selected="false" aria-controls="composerDropCard" class="modo-btn">Perguntar às normas</button>
       </div>
       <div id="composerDropCard" class="compositor" role="tabpanel" aria-labelledby="modeTabValidar">
-        <input id="jsonFileInput" type="file" accept=".json,application/json,text/json" class="hidden" />
+        <input id="jsonFileInput" type="file" accept=".json,.xml,application/json,text/json,application/xml,text/xml" class="hidden" />
         <div id="dropOverlayBadge" class="aviso-soltar hidden">Solte o arquivo .json para validar</div>
         <div id="attachedFilePill" class="anexo hidden">
           <span id="attachedFileName">arquivo.json</span>
@@ -613,6 +614,7 @@
             <span>Testar com</span>
             <button type="button" data-sample="nfse_ok" class="sample-btn">NFS-e Nacional</button>
             <button type="button" data-sample="nfe_uf_warn" class="sample-btn">NF-e</button>
+            <button type="button" data-sample="nfe_xml_calc" class="sample-btn">XML com erro de cálculo</button>
             <button type="button" data-sample="cteos_warn" class="sample-btn">CT-e Aéreo</button>
           </div>
           <div class="exemplos hidden" data-for-mode="perguntar">
@@ -3086,7 +3088,7 @@
       return 'nfe';
     }
 
-    function validateDocument(jsonObj) {
+    function validateDocument(jsonObj, fiscalModel = null) {
       const flat = flattenPayload(jsonObj);
       const docType = detectDocumentType(jsonObj, flat);
 
@@ -3257,7 +3259,7 @@
             addFinding('cliente', 'ausente', 'Insc. Estadual / RG', 'Obrigatório informar a Inscrição Estadual quando o destinatário é Contribuinte ICMS (1).');
           }
           if (indIeDest === '9' && ieDestVal && ieDestVal.toUpperCase() !== 'ISENTO') {
-            addFinding('cliente', 'alerta', 'Contribuinte ICMS', 'Destinatário marcado como Não Contribuinte (9) com Inscrição Estadual preenchida (risco de Rejeição 725).');
+            addFinding('cliente', 'alerta', 'Contribuinte ICMS', 'Destinatário marcado como Não Contribuinte (9) com Inscrição Estadual preenchida (confira o cadastro do cliente).');
           }
         }
 
@@ -3327,11 +3329,7 @@
               addFinding('tabela2', 'ausente', 'CFOP', 'O código CFOP do item deve conter exatamente 4 dígitos numéricos.');
             } else {
               addFinding('tabela2', 'valido', 'CFOP', 'CFOP do item em conformidade (4 dígitos).');
-              if (localDest === '1' && !['1', '5'].includes(cfopStr[0])) {
-                addFinding('tabela2', 'alerta', 'CFOP', 'Operação interna (1) exige CFOP iniciado com 1 (entrada) ou 5 (saída).');
-              } else if (localDest === '2' && !['2', '6'].includes(cfopStr[0])) {
-                addFinding('tabela2', 'alerta', 'CFOP', 'Operação interestadual (2) exige CFOP iniciado com 2 (entrada) ou 6 (saída).');
-              }
+              // CFOP × tipo de operação: conferido pelo núcleo fiscal (rejeições 518 a 523, 731 a 733).
             }
 
             const ncmStr = digitsOnly(item.codigo_ncm || item.ncm);
@@ -3669,6 +3667,35 @@
         groups.clear();
       }
 
+      // Núcleo fiscal: dígitos verificadores, CFOP × operação e auditoria de cálculo.
+      let auditoria = null;
+      if (docType === 'nfe' && !isPureErrorPayload && window.FiscalCore) {
+        const model = fiscalModel || (FiscalCore.isFocusNfe(jsonObj) ? FiscalCore.modelFromFocus(jsonObj) : null);
+        if (model) {
+          const achados = FiscalCore.audit(model);
+          auditoria = {
+            achados,
+            origem: model.origem,
+            itens: model.itens.length,
+            cStat: model.cStat || null,
+            xMotivo: model.xMotivo || null,
+            chave: model.chave || null
+          };
+          achados.forEach((f) => addFinding(
+            f.tela,
+            f.severidade === 'corrigir' ? 'ausente' : 'alerta',
+            f.item && !/^CFOP/.test(f.campo) ? `${f.campo} · item ${f.item}` : f.campo,
+            f.mensagem,
+            f.fonte,
+            f.como_corrigir
+          ));
+          if (!achados.length) {
+            addFinding('nfe', 'valido', 'Cálculo e cadastro',
+              `Conferidos CNPJ/CPF, IE, CFOP × tipo de operação e ${model.itens.length} item(ns): impostos e totais batem.`);
+          }
+        }
+      }
+
       jsonErrorEntries.forEach((errEntry) => {
         addFinding(
           errEntry.screenKey,
@@ -3701,7 +3728,9 @@
         docType,
         docTitle: isPureErrorPayload
           ? 'Retorno de erro da SEFAZ'
-          : (docTitles[docType] || 'Validação Fiscal Focus NFe v2'),
+          : fiscalModel && fiscalModel.origem === 'xml'
+            ? `${fiscalModel.ide.mod === '65' ? 'NFC-e' : 'NF-e'} 4.0 (XML${fiscalModel.ide.nNF ? ` nº ${fiscalModel.ide.nNF}` : ''})`
+            : (docTitles[docType] || 'Validação Fiscal Focus NFe v2'),
         groups: groupedList,
         counts: {
           ausente: totalAusente,
@@ -3711,6 +3740,7 @@
         isPerfect: totalAusente === 0 && totalAlerta === 0 && totalValido > 0,
         ignoredFieldsNote,
         isPureErrorPayload,
+        auditoria,
         errorSnippets: jsonErrorEntries.map((e) => e.snippet).filter(Boolean)
       };
     }
@@ -3759,14 +3789,19 @@
       revealInFeed(wrapper);
     }
 
-    function appendSyntaxErrorBubble() {
+    function appendSyntaxErrorBubble(detail) {
       activateConversationLayout();
       const wrapper = document.createElement('div');
       wrapper.className = 'aviso-erro entra';
       wrapper.setAttribute('role', 'alert');
-      wrapper.innerHTML = `
+      wrapper.innerHTML = detail
+        ? `
+        <h3>Não deu para ler o XML</h3>
+        <p>${escapeHtml(detail)}. Cole o XML inteiro da nota (nfeProc ou NFe), do jeito que saiu do emissor.</p>
+      `
+        : `
         <h3>Não deu para ler o conteúdo colado</h3>
-        <p>Confira se o JSON está completo (chaves, aspas e vírgulas) ou cole só o texto da rejeição, por exemplo "Rejeição 1037: Alíquota da CBS inválida".</p>
+        <p>Confira se o JSON ou o XML está completo, ou cole só o texto da rejeição, por exemplo "Rejeição 1037: Alíquota da CBS inválida".</p>
       `;
       conversationFeed.appendChild(wrapper);
       revealInFeed(wrapper);
@@ -3892,6 +3927,16 @@
     function tryParseLooseOrStrictJson(rawText) {
       const trimmed = String(rawText || '').trim();
       if (!trimmed) return { ok: false, data: null };
+
+      // 0. XML da NF-e/NFC-e (nfeProc, NFe ou infNFe)
+      if (window.FiscalCore && FiscalCore.looksLikeNFeXml(trimmed)) {
+        try {
+          const model = FiscalCore.modelFromXml(trimmed);
+          return { ok: true, data: FiscalCore.modelToFocus(model), model, mode: 'xml' };
+        } catch (err) {
+          return { ok: false, data: null, mode: 'xml-invalid', error: err.message };
+        }
+      }
 
       // 1. Tentativa direta de JSON válido
       try {
@@ -4528,9 +4573,9 @@
         consumidor_final: 0,
         presenca_comprador: 1,
         cnpj_emitente: '12345678000195',
-        inscricao_estadual_emitente: '9012345678',
+        inscricao_estadual_emitente: '9012345663',
         uf_emitente: 'PR',
-        cnpj_destinatario: '98765432000110',
+        cnpj_destinatario: '98765432000198',
         nome_destinatario: 'AEROTAXI PARANA LTDA',
         logradouro_destinatario: 'AV DAS TORRES',
         numero_destinatario: '1500',
@@ -4538,7 +4583,7 @@
         municipio_destinatario: 'CURITIBA',
         uf_destinatario: 'PR',
         indicador_inscricao_estadual_destinatario: 1,
-        inscricao_estadual_destinatario: '9087654321',
+        inscricao_estadual_destinatario: '9087654351',
         valor_total: 12800.0,
         items: [
           {
@@ -4548,6 +4593,7 @@
           }
         ]
       },
+      nfe_xml_calc: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<nfeProc xmlns=\"http://www.portalfiscal.inf.br/nfe\" versao=\"4.00\">\n <NFe>\n  <infNFe Id=\"NFe35261211222333000181550010000045211000452103\" versao=\"4.00\">\n   <ide><cUF>35<\/cUF><cNF>00045210<\/cNF><natOp>VENDA DE MERCADORIA<\/natOp><mod>55<\/mod><serie>1<\/serie><nNF>4521<\/nNF><tpNF>1<\/tpNF><idDest>2<\/idDest><tpEmis>1<\/tpEmis><cDV>3<\/cDV><finNFe>1<\/finNFe><indFinal>0<\/indFinal><indPres>1<\/indPres><\/ide>\n   <emit><CNPJ>11222333000181<\/CNPJ><xNome>EMITENTE EXEMPLO LTDA<\/xNome><enderEmit><UF>SP<\/UF><\/enderEmit><IE>110042490114<\/IE><CRT>3<\/CRT><\/emit>\n   <dest><CNPJ>11444777000161<\/CNPJ><xNome>CLIENTE EXEMPLO LTDA<\/xNome><enderDest><xLgr>RUA DO PORTO<\/xLgr><nro>100<\/nro><xBairro>CENTRO<\/xBairro><cMun>3304557<\/cMun><xMun>RIO DE JANEIRO<\/xMun><UF>RJ<\/UF><CEP>20010000<\/CEP><\/enderDest><indIEDest>1<\/indIEDest><IE>12345678<\/IE><\/dest>\n   <det nItem=\"1\"><prod><CFOP>6102<\/CFOP><NCM>84713012<\/NCM><qCom>10.0000<\/qCom><vUnCom>45.9000<\/vUnCom><vProd>459.00<\/vProd><indTot>1<\/indTot><\/prod>\n    <imposto><ICMS><ICMS00><orig>0<\/orig><CST>00<\/CST><modBC>3<\/modBC><vBC>459.00<\/vBC><pICMS>12.00<\/pICMS><vICMS>55.08<\/vICMS><\/ICMS00><\/ICMS><\/imposto><\/det>\n   <det nItem=\"2\"><prod><CFOP>6102<\/CFOP><NCM>84716052<\/NCM><qCom>3.0000<\/qCom><vUnCom>120.0000<\/vUnCom><vProd>350.00<\/vProd><indTot>1<\/indTot><\/prod>\n    <imposto><ICMS><ICMS00><orig>0<\/orig><CST>00<\/CST><modBC>3<\/modBC><vBC>350.00<\/vBC><pICMS>12.00<\/pICMS><vICMS>42.00<\/vICMS><\/ICMS00><\/ICMS><\/imposto><\/det>\n   <total><ICMSTot><vBC>809.00<\/vBC><vICMS>97.08<\/vICMS><vBCST>0.00<\/vBCST><vST>0.00<\/vST><vProd>809.00<\/vProd><vFrete>0.00<\/vFrete><vSeg>0.00<\/vSeg><vDesc>0.00<\/vDesc><vII>0.00<\/vII><vIPI>0.00<\/vIPI><vPIS>0.00<\/vPIS><vCOFINS>0.00<\/vCOFINS><vOutro>0.00<\/vOutro><vNF>829.00<\/vNF><\/ICMSTot><\/total>\n   <transp><modFrete>9<\/modFrete><\/transp>\n  <\/infNFe>\n <\/NFe>\n<\/nfeProc>",
       cteos_warn: {
         cfop: '6352',
         natureza_operacao: 'PRESTACAO DE SERVICO DE TRANSPORTE AEREO',
@@ -4588,7 +4634,7 @@
         const key = btn.getAttribute('data-sample');
         const sample = SAMPLE_PAYLOADS[key];
         if (!sample) return;
-        jsonPayloadInput.value = JSON.stringify(sample, null, 2);
+        jsonPayloadInput.value = typeof sample === 'string' ? sample : JSON.stringify(sample, null, 2);
         jsonPayloadInput.style.height = 'auto';
         jsonPayloadInput.style.height = `${Math.min(jsonPayloadInput.scrollHeight, 240)}px`;
         clearInputBtn.classList.remove('hidden');
@@ -4608,9 +4654,8 @@
     function loadJsonFileIntoComposer(file) {
       if (!file) return;
       const isJson =
-        file.name.toLowerCase().endsWith('.json') ||
-        file.type === 'application/json' ||
-        file.type === 'text/json';
+        /\.(json|xml)$/i.test(file.name) ||
+        /^(application|text)\/(json|xml)$/.test(file.type);
 
       if (!isJson) {
         appendSyntaxErrorBubble();
@@ -5582,10 +5627,10 @@
     function runValidation(rawText, { save = true } = {}) {
       const parsedResult = tryParseLooseOrStrictJson(rawText);
       if (!parsedResult.ok || !parsedResult.data) {
-        appendSyntaxErrorBubble();
+        appendSyntaxErrorBubble(parsedResult.error);
         return;
       }
-      const result = validateDocument(parsedResult.data);
+      const result = validateDocument(parsedResult.data, parsedResult.model);
       appendUserSubmissionBubble(result.docTitle, rawText, parsedResult.mode);
 
       const isErrorText = parsedResult.mode === 'error-text';

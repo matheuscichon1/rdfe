@@ -1,0 +1,757 @@
+/*
+ * Núcleo fiscal do CAVOK Validador.
+ *
+ * Funções puras, sem dependência do navegador, usadas pela página (window.FiscalCore)
+ * e pelos testes em Node (module.exports):
+ *   - leitura do XML da NF-e/NFC-e (nfeProc, NFe ou infNFe) para um modelo comum;
+ *   - conversão do JSON Focus NFe v2 para o mesmo modelo;
+ *   - dígitos verificadores: CPF, CNPJ (numérico e alfanumérico), chave de acesso e
+ *     Inscrição Estadual das UFs cujo algoritmo foi conferido com exemplos oficiais;
+ *   - coerência do CFOP e dos indicadores da operação (regras I08, E12, E16a do MOC);
+ *   - auditoria de cálculo por item e dos totais (regras I11 e W do MOC).
+ *
+ * Cada achado cita a rejeição e a regra de validação oficiais quando existe uma.
+ * Quando a conferência é só aritmética (não há rejeição na SEFAZ), o achado sai como
+ * "conferir" e diz isso.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.FiscalCore = api;
+})(typeof window !== 'undefined' ? window : globalThis, function () {
+  'use strict';
+
+  const TOL = 0.01;
+
+  // ---------------------------------------------------------------------------
+  // Números e textos
+  // ---------------------------------------------------------------------------
+  function num(v) {
+    if (v === undefined || v === null || v === '') return undefined;
+    if (typeof v === 'number') return Number.isFinite(v) ? v : undefined;
+    let s = String(v).trim();
+    if (!s) return undefined;
+    // "1.234,56" (pt-BR) -> 1234.56 ; "1234.56" fica como está
+    if (/,\d{1,10}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+    const n = Number(s);
+    return Number.isFinite(n) ? n : undefined;
+  }
+  const has = (v) => v !== undefined && v !== null && !(typeof v === 'number' && Number.isNaN(v));
+  const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+  const differs = (a, b, tol = TOL) => Math.abs(round2(a) - round2(b)) > tol + 1e-9;
+  const str = (v) => (v === undefined || v === null ? '' : String(v).trim());
+  const onlyDigits = (v) => str(v).replace(/\D/g, '');
+  const alnum = (v) => str(v).toUpperCase().replace(/[^0-9A-Z]/g, '');
+  function brl(n) {
+    if (!has(n)) return '—';
+    return round2(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Dígitos verificadores
+  // ---------------------------------------------------------------------------
+  // Valor de cada caractere no CNPJ alfanumérico (IN RFB 2.229/2024): código ASCII − 48.
+  const charVal = (c) => c.charCodeAt(0) - 48;
+
+  function mod11Dv(chars, maxWeight) {
+    let sum = 0;
+    let w = 2;
+    for (let i = chars.length - 1; i >= 0; i -= 1) {
+      sum += charVal(chars[i]) * w;
+      w = w === maxWeight ? 2 : w + 1;
+    }
+    const r = sum % 11;
+    return r < 2 ? 0 : 11 - r;
+  }
+
+  function validCpf(v) {
+    const d = onlyDigits(v);
+    if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+    const calc = (len) => {
+      let s = 0;
+      for (let i = 0; i < len; i += 1) s += Number(d[i]) * (len + 1 - i);
+      const r = (s * 10) % 11;
+      return r === 10 ? 0 : r;
+    };
+    return calc(9) === Number(d[9]) && calc(10) === Number(d[10]);
+  }
+
+  function validCnpj(v) {
+    const c = alnum(v);
+    if (!/^[0-9A-Z]{12}\d{2}$/.test(c)) return false;
+    if (/^0{14}$/.test(c) || /^(\d)\1{13}$/.test(c)) return false;
+    const dv1 = mod11Dv(c.slice(0, 12), 9);
+    const dv2 = mod11Dv(c.slice(0, 12) + dv1, 9);
+    return c.slice(12) === `${dv1}${dv2}`;
+  }
+
+  // Chave de acesso: 44 posições, DV em módulo 11 (pesos 2 a 9). A partir do CNPJ
+  // alfanumérico as posições 7 a 20 podem ter letras; o cálculo usa o mesmo valor
+  // ASCII − 48 do CNPJ.
+  function parseChave(v) {
+    const c = alnum(v);
+    if (c.length !== 44) return null;
+    return {
+      chave: c,
+      cUF: c.slice(0, 2),
+      aamm: c.slice(2, 6),
+      doc: c.slice(6, 20),
+      mod: c.slice(20, 22),
+      serie: c.slice(22, 25),
+      nNF: c.slice(25, 34),
+      tpEmis: c.slice(34, 35),
+      cNF: c.slice(35, 43),
+      cDV: c.slice(43)
+    };
+  }
+  function chaveDv(first43) {
+    return mod11Dv(alnum(first43), 9);
+  }
+  function validChave(v) {
+    const p = parseChave(v);
+    if (!p || !/^\d{6}[0-9A-Z]{14}\d{24}$/.test(p.chave)) return false;
+    return chaveDv(p.chave.slice(0, 43)) === Number(p.cDV);
+  }
+
+  const UF_CODES = {
+    RO: '11', AC: '12', AM: '13', RR: '14', PA: '15', AP: '16', TO: '17', MA: '21', PI: '22',
+    CE: '23', RN: '24', PB: '25', PE: '26', AL: '27', SE: '28', BA: '29', MG: '31', ES: '32',
+    RJ: '33', SP: '35', PR: '41', SC: '42', RS: '43', MS: '50', MT: '51', GO: '52', DF: '53'
+  };
+  const UF_BY_CODE = Object.fromEntries(Object.entries(UF_CODES).map(([uf, c]) => [c, uf]));
+
+  // Inscrição Estadual. Só as UFs cujo algoritmo está conferido com o exemplo
+  // oficial publicado pelo SINTEGRA (ver testes); nas demais o resultado é null
+  // ("não verificado"), para não acusar erro que a SEFAZ não acusaria.
+  const ieDigits = (d, weights) => weights.reduce((s, w, i) => s + Number(d[i]) * w, 0);
+  const dv11 = (sum) => { const r = sum % 11; return r < 2 ? 0 : 11 - r; };
+  const IE_RULES = {
+    SP(d) {
+      if (d.length !== 12) return false;
+      const d9 = (ieDigits(d, [1, 3, 4, 5, 6, 7, 8, 10]) % 11) % 10;
+      const d12 = (ieDigits(d, [3, 2, 10, 9, 8, 7, 6, 5, 4, 3, 2]) % 11) % 10;
+      return d9 === Number(d[8]) && d12 === Number(d[11]);
+    },
+    PR(d) {
+      if (d.length !== 10) return false;
+      const a = dv11(ieDigits(d, [3, 2, 7, 6, 5, 4, 3, 2]));
+      const b = dv11(ieDigits(d, [4, 3, 2, 7, 6, 5, 4, 3, 2]));
+      return a === Number(d[8]) && b === Number(d[9]);
+    },
+    SC(d) {
+      if (d.length !== 9) return false;
+      return dv11(ieDigits(d, [9, 8, 7, 6, 5, 4, 3, 2])) === Number(d[8]);
+    },
+    RS(d) {
+      if (d.length !== 10) return false;
+      let dv = 11 - (ieDigits(d, [2, 9, 8, 7, 6, 5, 4, 3, 2]) % 11);
+      if (dv >= 10) dv = 0;
+      return dv === Number(d[9]);
+    },
+    MG(d) {
+      if (d.length !== 13) return false;
+      const base = `${d.slice(0, 3)}0${d.slice(3, 11)}`;
+      let s = 0;
+      for (let i = 0; i < 12; i += 1) {
+        const p = Number(base[i]) * (i % 2 === 0 ? 1 : 2);
+        s += Math.floor(p / 10) + (p % 10);
+      }
+      const dv1 = (10 - (s % 10)) % 10;
+      const dv2 = dv11(ieDigits(d.slice(0, 11) + dv1, [3, 2, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2]));
+      return dv1 === Number(d[11]) && dv2 === Number(d[12]);
+    }
+  };
+  /** true = válida, false = inválida, null = UF sem algoritmo conferido aqui. */
+  function validIe(ie, uf) {
+    const raw = str(ie).toUpperCase();
+    if (!raw || raw === 'ISENTO') return true;
+    const rule = IE_RULES[str(uf).toUpperCase()];
+    if (!rule) return null;
+    if (/^P/.test(raw)) return null; // produtor rural de SP: outro formato
+    return rule(onlyDigits(raw));
+  }
+
+  // ---------------------------------------------------------------------------
+  // XML: leitor mínimo, suficiente para o layout da NF-e (sem DTD, sem namespaces úteis)
+  // ---------------------------------------------------------------------------
+  const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+  const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => {
+    if (e[0] === '#') {
+      const code = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return Number.isFinite(code) ? String.fromCodePoint(code) : m;
+    }
+    return ENT[e.toLowerCase()] ?? m;
+  });
+
+  function parseXml(text) {
+    const src = String(text || '');
+    const rootNode = { name: '#root', attrs: {}, children: [], text: '' };
+    const stack = [rootNode];
+    const re = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>|<!DOCTYPE[^>]*>|<\/\s*([\w:.-]+)\s*>|<\s*([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)/g;
+    let m;
+    while ((m = re.exec(src))) {
+      const top = stack[stack.length - 1];
+      if (m[1] !== undefined) top.text += m[1];
+      else if (m[2]) {
+        const name = m[2].replace(/^.*:/, '');
+        if (stack.length > 1 && top.name === name) stack.pop();
+        else throw new Error(`XML malformado: </${m[2]}> fora de ordem`);
+      } else if (m[3]) {
+        const node = { name: m[3].replace(/^.*:/, ''), attrs: {}, children: [], text: '' };
+        for (const a of (m[4] || '').matchAll(/([\w:.-]+)\s*=\s*("([^"]*)"|'([^']*)')/g)) {
+          node.attrs[a[1].replace(/^.*:/, '')] = decode(a[3] ?? a[4] ?? '');
+        }
+        top.children.push(node);
+        if (!m[5]) stack.push(node);
+      } else if (m[6] !== undefined) {
+        top.text += decode(m[6]);
+      }
+    }
+    if (stack.length !== 1) throw new Error(`XML malformado: <${stack[stack.length - 1].name}> sem fechamento`);
+    return rootNode;
+  }
+  const child = (n, name) => (n ? n.children.find((c) => c.name === name) : undefined);
+  const children = (n, name) => (n ? n.children.filter((c) => c.name === name) : []);
+  function find(n, name) {
+    if (!n) return undefined;
+    for (const c of n.children) {
+      if (c.name === name) return c;
+      const r = find(c, name);
+      if (r) return r;
+    }
+    return undefined;
+  }
+  const txt = (n, name) => { const c = child(n, name); return c ? c.text.trim() : undefined; };
+  // Primeiro filho cujo nome começa com o prefixo (ex.: ICMS00, ICMSSN102, PISAliq)
+  const childByPrefix = (n, prefix) => (n ? n.children.find((c) => c.name.startsWith(prefix)) : undefined);
+
+  function looksLikeNFeXml(text) {
+    const t = String(text || '').trim();
+    return t.startsWith('<') && /<\s*(?:\w+:)?(?:nfeProc|NFe|infNFe)\b/.test(t);
+  }
+
+  function modelFromXml(text) {
+    const doc = parseXml(text);
+    const inf = find(doc, 'infNFe');
+    if (!inf) throw new Error('XML sem o grupo infNFe: não é uma NF-e/NFC-e.');
+    const ide = child(inf, 'ide');
+    const emit = child(inf, 'emit');
+    const dest = child(inf, 'dest');
+    const tot = find(child(inf, 'total'), 'ICMSTot');
+    const transp = child(inf, 'transp');
+    const prot = find(doc, 'infProt');
+    const enderEmit = child(emit, 'enderEmit');
+    const enderDest = child(dest, 'enderDest');
+
+    const itens = children(inf, 'det').map((det, i) => {
+      const prod = child(det, 'prod');
+      const imp = child(det, 'imposto');
+      const icmsWrap = child(imp, 'ICMS');
+      const icmsG = icmsWrap && icmsWrap.children[0];
+      const ipiTrib = child(child(imp, 'IPI'), 'IPITrib');
+      const pisG = childByPrefix(child(imp, 'PIS'), 'PIS');
+      const cofG = childByPrefix(child(imp, 'COFINS'), 'COFINS');
+      const ii = child(imp, 'II');
+      const ibscbs = child(imp, 'IBSCBS');
+      const gIbs = find(ibscbs, 'gIBSCBS');
+      return {
+        n: Number(det.attrs.nItem) || i + 1,
+        cfop: txt(prod, 'CFOP'),
+        ncm: txt(prod, 'NCM'),
+        cest: txt(prod, 'CEST'),
+        qCom: num(txt(prod, 'qCom')),
+        vUnCom: num(txt(prod, 'vUnCom')),
+        vProd: num(txt(prod, 'vProd')),
+        vDesc: num(txt(prod, 'vDesc')),
+        vFrete: num(txt(prod, 'vFrete')),
+        vSeg: num(txt(prod, 'vSeg')),
+        vOutro: num(txt(prod, 'vOutro')),
+        indTot: txt(prod, 'indTot'),
+        temICMS: !!icmsWrap,
+        temISSQN: !!child(imp, 'ISSQN'),
+        icms: icmsG ? {
+          grupo: icmsG.name,
+          cst: txt(icmsG, 'CST') || txt(icmsG, 'CSOSN'),
+          vBC: num(txt(icmsG, 'vBC')),
+          pICMS: num(txt(icmsG, 'pICMS')),
+          vICMS: num(txt(icmsG, 'vICMS')),
+          pRedBC: num(txt(icmsG, 'pRedBC')),
+          vBCST: num(txt(icmsG, 'vBCST')),
+          pICMSST: num(txt(icmsG, 'pICMSST')),
+          vICMSST: num(txt(icmsG, 'vICMSST')),
+          pMVAST: num(txt(icmsG, 'pMVAST')),
+          pRedBCST: num(txt(icmsG, 'pRedBCST')),
+          vICMSDeson: num(txt(icmsG, 'vICMSDeson')),
+          vFCPST: num(txt(icmsG, 'vFCPST'))
+        } : undefined,
+        ipi: ipiTrib ? { cst: txt(ipiTrib, 'CST'), vBC: num(txt(ipiTrib, 'vBC')), aliq: num(txt(ipiTrib, 'pIPI')), valor: num(txt(ipiTrib, 'vIPI')) } : undefined,
+        pis: pisG ? { cst: txt(pisG, 'CST'), vBC: num(txt(pisG, 'vBC')), aliq: num(txt(pisG, 'pPIS')), valor: num(txt(pisG, 'vPIS')) } : undefined,
+        cofins: cofG ? { cst: txt(cofG, 'CST'), vBC: num(txt(cofG, 'vBC')), aliq: num(txt(cofG, 'pCOFINS')), valor: num(txt(cofG, 'vCOFINS')) } : undefined,
+        vII: ii ? num(txt(ii, 'vII')) : undefined,
+        ibscbs: ibscbs ? {
+          cst: txt(ibscbs, 'CST'),
+          cClassTrib: txt(ibscbs, 'cClassTrib'),
+          vBC: num(txt(gIbs, 'vBC')),
+          pCBS: num(txt(find(gIbs, 'gCBS'), 'pCBS')),
+          vCBS: num(txt(find(gIbs, 'gCBS'), 'vCBS')),
+          pIBSUF: num(txt(find(gIbs, 'gIBSUF'), 'pIBSUF')),
+          vIBSUF: num(txt(find(gIbs, 'gIBSUF'), 'vIBSUF')),
+          pIBSMun: num(txt(find(gIbs, 'gIBSMun'), 'pIBSMun')),
+          vIBSMun: num(txt(find(gIbs, 'gIBSMun'), 'vIBSMun'))
+        } : undefined
+      };
+    });
+
+    const T = (k) => num(txt(tot, k));
+    const idAttr = str(inf.attrs.Id).replace(/^NFe/i, '');
+    return {
+      origem: 'xml',
+      chave: idAttr || undefined,
+      chaveProtocolo: txt(prot, 'chNFe'),
+      cStat: txt(prot, 'cStat'),
+      xMotivo: txt(prot, 'xMotivo'),
+      nProt: txt(prot, 'nProt'),
+      dhRecbto: txt(prot, 'dhRecbto'),
+      ide: {
+        cUF: txt(ide, 'cUF'),
+        mod: txt(ide, 'mod'),
+        serie: txt(ide, 'serie'),
+        nNF: txt(ide, 'nNF'),
+        dhEmi: txt(ide, 'dhEmi'),
+        tpNF: txt(ide, 'tpNF'),
+        idDest: txt(ide, 'idDest'),
+        finNFe: txt(ide, 'finNFe'),
+        indFinal: txt(ide, 'indFinal'),
+        indPres: txt(ide, 'indPres'),
+        tpEmis: txt(ide, 'tpEmis'),
+        cNF: txt(ide, 'cNF'),
+        cDV: txt(ide, 'cDV'),
+        natOp: txt(ide, 'natOp')
+      },
+      modFrete: txt(transp, 'modFrete'),
+      emit: {
+        cnpj: txt(emit, 'CNPJ'),
+        cpf: txt(emit, 'CPF'),
+        ie: txt(emit, 'IE'),
+        crt: txt(emit, 'CRT'),
+        uf: txt(enderEmit, 'UF'),
+        nome: txt(emit, 'xNome')
+      },
+      dest: dest ? {
+        cnpj: txt(dest, 'CNPJ'),
+        cpf: txt(dest, 'CPF'),
+        idEstrangeiro: txt(dest, 'idEstrangeiro'),
+        ie: txt(dest, 'IE'),
+        indIEDest: txt(dest, 'indIEDest'),
+        uf: txt(enderDest, 'UF'),
+        nome: txt(dest, 'xNome'),
+        logradouro: txt(enderDest, 'xLgr'),
+        numero: txt(enderDest, 'nro'),
+        bairro: txt(enderDest, 'xBairro'),
+        municipio: txt(enderDest, 'xMun'),
+        codigoMunicipio: txt(enderDest, 'cMun'),
+        cep: txt(enderDest, 'CEP'),
+        email: txt(dest, 'email')
+      } : undefined,
+      itens,
+      total: tot ? {
+        vBC: T('vBC'), vICMS: T('vICMS'), vICMSDeson: T('vICMSDeson'), vFCPST: T('vFCPST'),
+        vBCST: T('vBCST'), vST: T('vST'), vProd: T('vProd'), vFrete: T('vFrete'), vSeg: T('vSeg'),
+        vDesc: T('vDesc'), vII: T('vII'), vIPI: T('vIPI'), vIPIDevol: T('vIPIDevol'), vPIS: T('vPIS'),
+        vCOFINS: T('vCOFINS'), vOutro: T('vOutro'), vNF: T('vNF')
+      } : undefined
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // JSON Focus NFe v2 -> modelo comum
+  // ---------------------------------------------------------------------------
+  function modelFromFocus(o) {
+    const g = (...keys) => { for (const k of keys) if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; return undefined; };
+    const items = Array.isArray(o.items) ? o.items : Array.isArray(o.itens) ? o.itens : [];
+    const itens = items.map((it, i) => {
+      const f = (...keys) => { for (const k of keys) if (it[k] !== undefined && it[k] !== null && it[k] !== '') return it[k]; return undefined; };
+      const cst = str(f('icms_situacao_tributaria', 'cst', 'csosn'));
+      return {
+        n: Number(f('numero_item')) || i + 1,
+        cfop: str(f('cfop')) || undefined,
+        ncm: str(f('codigo_ncm', 'ncm')) || undefined,
+        cest: str(f('cest')) || undefined,
+        qCom: num(f('quantidade_comercial', 'quantidade')),
+        vUnCom: num(f('valor_unitario_comercial', 'valor_unitario')),
+        vProd: num(f('valor_bruto')),
+        vDesc: num(f('valor_desconto')),
+        vFrete: num(f('valor_frete')),
+        vSeg: num(f('valor_seguro')),
+        vOutro: num(f('valor_outras_despesas')),
+        indTot: str(f('inclui_no_total')) || undefined,
+        temICMS: !!cst,
+        temISSQN: has(f('issqn_aliquota', 'issqn_valor', 'issqn_base_calculo')),
+        icms: cst ? {
+          cst,
+          vBC: num(f('icms_base_calculo')),
+          pICMS: num(f('icms_aliquota')),
+          vICMS: num(f('icms_valor')),
+          pRedBC: num(f('icms_reducao_base_calculo')),
+          vBCST: num(f('icms_base_calculo_st')),
+          pICMSST: num(f('icms_aliquota_st')),
+          vICMSST: num(f('icms_valor_st')),
+          pMVAST: num(f('icms_margem_valor_adicionado_st')),
+          pRedBCST: num(f('icms_reducao_base_calculo_st')),
+          vICMSDeson: num(f('icms_valor_desonerado')),
+          vFCPST: num(f('fcp_valor_st'))
+        } : undefined,
+        ipi: has(f('ipi_situacao_tributaria', 'ipi_valor')) ? { cst: str(f('ipi_situacao_tributaria')), vBC: num(f('ipi_base_calculo')), aliq: num(f('ipi_aliquota')), valor: num(f('ipi_valor')) } : undefined,
+        pis: has(f('pis_situacao_tributaria', 'pis_valor')) ? { cst: str(f('pis_situacao_tributaria')), vBC: num(f('pis_base_calculo')), aliq: num(f('pis_aliquota_porcentual')), valor: num(f('pis_valor')) } : undefined,
+        cofins: has(f('cofins_situacao_tributaria', 'cofins_valor')) ? { cst: str(f('cofins_situacao_tributaria')), vBC: num(f('cofins_base_calculo')), aliq: num(f('cofins_aliquota_porcentual')), valor: num(f('cofins_valor')) } : undefined,
+        vII: num(f('ii_valor'))
+      };
+    });
+    const dest = o.destinatario && typeof o.destinatario === 'object' ? o.destinatario : o;
+    const d = (...keys) => { for (const k of keys) if (dest[k] !== undefined && dest[k] !== null && dest[k] !== '') return dest[k]; return undefined; };
+    const T = (k) => num(g(k));
+    const totalKeys = ['valor_produtos', 'valor_total', 'icms_base_calculo', 'icms_valor_total', 'icms_base_calculo_st', 'icms_valor_total_st', 'valor_ipi', 'valor_pis', 'valor_cofins', 'valor_frete', 'valor_seguro', 'valor_desconto', 'valor_outras_despesas'];
+    return {
+      origem: 'json',
+      chave: str(g('chave_nfe', 'chave')) || undefined,
+      ide: {
+        mod: str(g('modelo')) || '55',
+        tpNF: str(g('tipo_documento')) || undefined,
+        idDest: str(g('local_destino')) || undefined,
+        finNFe: str(g('finalidade_emissao')) || undefined,
+        indFinal: str(g('consumidor_final')) || undefined,
+        indPres: str(g('presenca_comprador')) || undefined,
+        natOp: str(g('natureza_operacao')) || undefined
+      },
+      modFrete: str(g('modalidade_frete')) || undefined,
+      emit: {
+        cnpj: str(g('cnpj_emitente')) || undefined,
+        cpf: str(g('cpf_emitente')) || undefined,
+        ie: str(g('inscricao_estadual_emitente')) || undefined,
+        uf: str(g('uf_emitente')).toUpperCase() || undefined
+      },
+      dest: {
+        cnpj: str(d('cnpj_destinatario')) || undefined,
+        cpf: str(d('cpf_destinatario')) || undefined,
+        idEstrangeiro: str(d('id_estrangeiro_destinatario')) || undefined,
+        ie: str(d('inscricao_estadual_destinatario')) || undefined,
+        indIEDest: str(d('indicador_inscricao_estadual_destinatario')) || undefined,
+        uf: str(d('uf_destinatario')).toUpperCase() || undefined
+      },
+      itens,
+      total: totalKeys.some((k) => has(num(g(k)))) ? {
+        vProd: T('valor_produtos'), vNF: T('valor_total'), vBC: T('icms_base_calculo'),
+        vICMS: T('icms_valor_total'), vBCST: T('icms_base_calculo_st'), vST: T('icms_valor_total_st'),
+        vIPI: T('valor_ipi'), vPIS: T('valor_pis'), vCOFINS: T('valor_cofins'), vFrete: T('valor_frete'),
+        vSeg: T('valor_seguro'), vDesc: T('valor_desconto'), vOutro: T('valor_outras_despesas'),
+        vICMSDeson: T('icms_valor_total_desonerado'), vII: T('valor_total_ii')
+      } : undefined
+    };
+  }
+
+  /**
+   * Converte o modelo (vindo do XML) no formato Focus NFe v2, para que as
+   * validações de preenchimento já existentes na página também rodem sobre o XML.
+   */
+  function modelToFocus(m) {
+    const o = {
+      natureza_operacao: m.ide.natOp,
+      tipo_documento: m.ide.tpNF,
+      local_destino: m.ide.idDest,
+      finalidade_emissao: m.ide.finNFe,
+      consumidor_final: m.ide.indFinal,
+      presenca_comprador: m.ide.indPres,
+      modalidade_frete: m.modFrete,
+      cnpj_emitente: m.emit.cnpj,
+      cpf_emitente: m.emit.cpf,
+      inscricao_estadual_emitente: m.emit.ie,
+      uf_emitente: m.emit.uf,
+      nome_emitente: m.emit.nome
+    };
+    if (m.dest) {
+      Object.assign(o, {
+        cnpj_destinatario: m.dest.cnpj,
+        cpf_destinatario: m.dest.cpf,
+        id_estrangeiro_destinatario: m.dest.idEstrangeiro,
+        nome_destinatario: m.dest.nome,
+        inscricao_estadual_destinatario: m.dest.ie,
+        indicador_inscricao_estadual_destinatario: m.dest.indIEDest,
+        uf_destinatario: m.dest.uf,
+        logradouro_destinatario: m.dest.logradouro,
+        numero_destinatario: m.dest.numero,
+        bairro_destinatario: m.dest.bairro,
+        municipio_destinatario: m.dest.municipio,
+        codigo_municipio_destinatario: m.dest.codigoMunicipio,
+        cep_destinatario: m.dest.cep,
+        email_destinatario: m.dest.email
+      });
+    }
+    o.items = m.itens.map((it) => ({
+      numero_item: it.n,
+      cfop: it.cfop,
+      codigo_ncm: it.ncm,
+      cest: it.cest,
+      quantidade_comercial: it.qCom,
+      valor_unitario_comercial: it.vUnCom,
+      valor_bruto: it.vProd,
+      icms_situacao_tributaria: it.icms && it.icms.cst
+    }));
+    if (m.total) o.valor_total = m.total.vNF;
+    Object.keys(o).forEach((k) => o[k] === undefined && delete o[k]);
+    return o;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Regras
+  // ---------------------------------------------------------------------------
+  function finding(f) {
+    return {
+      severidade: 'corrigir',
+      tela: 'nfe',
+      ...f
+    };
+  }
+  const regra = (codigo, id) => ({ codigo, regra: id, fonte: `Rejeição ${codigo} · regra ${id} (MOC / NT vigente)` });
+
+  function checkCadastro(m) {
+    const out = [];
+    const emitDoc = m.emit.cnpj || m.emit.cpf;
+    if (m.emit.cnpj && !validCnpj(m.emit.cnpj)) {
+      out.push(finding({ ...regra('207', 'C02-10'), tela: 'sede', campo: 'CNPJ do emitente', mensagem: `O CNPJ ${m.emit.cnpj} tem dígito verificador inválido.`, como_corrigir: 'Corrija o CNPJ no cadastro da Sede (os dois últimos dígitos não conferem).' }));
+    }
+    if (m.emit.ie) {
+      const ok = validIe(m.emit.ie, m.emit.uf);
+      if (ok === false) {
+        out.push(finding({ ...regra('209', 'C17-20'), tela: 'sede', campo: 'IE do emitente', mensagem: `A Inscrição Estadual ${m.emit.ie} não é válida para ${m.emit.uf} (tamanho ou dígito verificador).`, como_corrigir: `Confira a IE da Sede no cadastro do SINTEGRA/SEFAZ-${m.emit.uf}.` }));
+      }
+    }
+    const d = m.dest;
+    if (d) {
+      if (d.cnpj && !validCnpj(d.cnpj)) {
+        out.push(finding({ ...regra('208', 'E02-10'), tela: 'cliente', campo: 'CNPJ do destinatário', mensagem: `O CNPJ ${d.cnpj} tem dígito verificador inválido.`, como_corrigir: 'Corrija o CNPJ no cadastro do cliente.' }));
+      }
+      if (d.cpf && !validCpf(d.cpf)) {
+        out.push(finding({ codigo: '237', regra: 'E03-10', fonte: 'Rejeição 237 · CPF do destinatário inválido (MOC)', tela: 'cliente', campo: 'CPF do destinatário', mensagem: `O CPF ${d.cpf} tem dígito verificador inválido.`, como_corrigir: 'Corrija o CPF no cadastro do cliente.' }));
+      }
+      if (d.cnpj && m.emit.cnpj && alnum(d.cnpj) === alnum(m.emit.cnpj)) {
+        out.push(finding({ ...regra('220', 'E02-20'), tela: 'cliente', campo: 'CNPJ do destinatário', mensagem: 'O destinatário tem o mesmo CNPJ do emitente.', como_corrigir: 'Transferências são entre estabelecimentos diferentes (CNPJ com filial diferente). Confira o cliente escolhido.' }));
+      }
+      if (d.ie && d.indIEDest === '1') {
+        const ok = validIe(d.ie, d.uf);
+        if (ok === false) {
+          out.push(finding({ ...regra('210', 'E17-50'), tela: 'cliente', campo: 'IE do destinatário', mensagem: `A Inscrição Estadual ${d.ie} não é válida para ${d.uf} (tamanho ou dígito verificador).`, como_corrigir: `Confira a IE do cliente no SINTEGRA/SEFAZ-${d.uf}.` }));
+        }
+      }
+    }
+    // Chave de acesso
+    if (m.chave) {
+      const p = parseChave(m.chave);
+      if (!p) {
+        out.push(finding({ campo: 'Chave de acesso', mensagem: `A chave de acesso tem ${alnum(m.chave).length} posições; o padrão são 44.`, fonte: 'MOC, leiaute da chave de acesso' }));
+      } else {
+        if (!validChave(p.chave)) {
+          out.push(finding({ codigo: '236', regra: 'P12-10', fonte: 'Rejeição 236 · dígito verificador da chave inválido (MOC)', campo: 'Chave de acesso', mensagem: `O dígito verificador da chave é ${p.cDV}, mas o cálculo dá ${chaveDv(p.chave.slice(0, 43))}.`, como_corrigir: 'A chave é gerada pelo emissor: reemita a nota para recalcular a chave.' }));
+        }
+        const coerencia = [];
+        if (m.ide.mod && p.mod !== m.ide.mod) coerencia.push(`modelo ${p.mod} na chave × ${m.ide.mod} no ide`);
+        if (m.ide.cUF && p.cUF !== m.ide.cUF) coerencia.push(`cUF ${p.cUF} na chave × ${m.ide.cUF} no ide`);
+        if (m.ide.nNF && Number(p.nNF) !== Number(m.ide.nNF)) coerencia.push(`número ${Number(p.nNF)} na chave × ${m.ide.nNF} no ide`);
+        if (m.ide.serie && Number(p.serie) !== Number(m.ide.serie)) coerencia.push(`série ${Number(p.serie)} na chave × ${m.ide.serie} no ide`);
+        if (emitDoc && alnum(emitDoc).padStart(14, '0') !== p.doc) coerencia.push('CNPJ/CPF da chave diferente do emitente');
+        if (m.emit.uf && UF_CODES[m.emit.uf] && p.cUF !== UF_CODES[m.emit.uf]) coerencia.push(`cUF ${p.cUF} (${UF_BY_CODE[p.cUF] || '?'}) diferente da UF do emitente (${m.emit.uf})`);
+        if (coerencia.length) {
+          out.push(finding({ codigo: '502', regra: 'A03-10', fonte: 'Rejeição 502 · chave de acesso difere da concatenação dos campos (MOC)', campo: 'Chave de acesso', mensagem: `A chave não bate com os dados da nota: ${coerencia.join('; ')}.`, como_corrigir: 'Reemita a nota: a chave é montada a partir de UF, data, CNPJ, modelo, série e número.' }));
+        }
+      }
+    }
+    if (m.chaveProtocolo && m.chave && alnum(m.chaveProtocolo) !== alnum(m.chave)) {
+      out.push(finding({ severidade: 'conferir', campo: 'Protocolo', mensagem: 'A chave do protocolo de autorização é diferente da chave da nota.', fonte: 'Conferência do XML (nfeProc)' }));
+    }
+    return out;
+  }
+
+  function checkOperacao(m) {
+    const out = [];
+    const { tpNF, idDest, indFinal, indPres } = m.ide;
+    const mod = m.ide.mod || '55';
+    const d = m.dest || {};
+    const ufE = str(m.emit.uf).toUpperCase();
+    const ufD = str(d.uf).toUpperCase();
+    const emitDoc = alnum(m.emit.cnpj || m.emit.cpf);
+    const destDoc = alnum(d.cnpj || d.cpf);
+
+    if (d.indIEDest === '9' && tpNF === '1' && idDest && idDest !== '3' && indFinal && indFinal !== '1') {
+      out.push(finding({ ...regra('696', 'E16a-40'), tela: 'nfe', campo: 'Consumidor final', mensagem: 'Destinatário não contribuinte (indIEDest=9) em saída que não está marcada como operação com consumidor final.', como_corrigir: 'Marque "Consumidor final" (indFinal=1) ou corrija o indicador de IE do cliente.' }));
+    }
+    if (mod === '55' && idDest === '1' && indFinal === '0' && ufE && ufD && ufD !== 'EX' && ufE !== ufD) {
+      out.push(finding({ ...regra('773', tpNF === '0' ? 'E12-60' : 'E12-40'), campo: 'Tipo de operação', mensagem: `Operação marcada como interna (idDest=1), sem consumidor final, mas a UF do destinatário (${ufD}) é diferente da UF do emitente (${ufE}).`, como_corrigir: 'Use operação interestadual (idDest=2) e CFOP 6xxx/2xxx, ou confira a UF do cliente. Exceção: UFCons igual à UF do emitente.' }));
+    }
+    if (mod === '55' && idDest === '1' && d.indIEDest === '1' && ufE && ufD && ufD !== 'EX' && ufE !== ufD && !(indPres === '1' && m.modFrete === '9')) {
+      out.push(finding({ ...regra('521', 'I08-70'), campo: 'Tipo de operação', mensagem: `Operação interna com destinatário contribuinte de outra UF (${ufE} → ${ufD}).`, como_corrigir: 'Para cliente contribuinte de outra UF use operação interestadual (idDest=2) com CFOP 6xxx. Exceções: UFCons igual à UF do emitente, ou venda presencial sem frete.' }));
+    }
+
+    const vistos = new Set();
+    m.itens.forEach((it) => {
+      const c = onlyDigits(it.cfop);
+      if (c.length !== 4) return;
+      const ini = c[0];
+      const add = (key, f) => { if (vistos.has(key)) return; vistos.add(key); out.push(finding({ tela: 'tabela2', campo: `CFOP ${c}`, item: it.n, ...f })); };
+      if (tpNF === '1' && '123'.includes(ini)) add(`518-${c}`, { ...regra('518', 'I08-10'), mensagem: `CFOP de entrada (${c}) em nota de saída (tpNF=1).`, como_corrigir: 'Use o CFOP de saída equivalente (5xxx, 6xxx ou 7xxx) ou emita como nota de entrada.' });
+      if (tpNF === '0' && '567'.includes(ini)) add(`519-${c}`, { ...regra('519', 'I08-20'), mensagem: `CFOP de saída (${c}) em nota de entrada (tpNF=0).`, como_corrigir: 'Use o CFOP de entrada equivalente (1xxx, 2xxx ou 3xxx) ou emita como nota de saída.' });
+      if ('37'.includes(ini) && idDest && idDest !== '3') add(`731-${c}`, { ...regra('731', 'I08-30'), mensagem: `CFOP de operação com o exterior (${c}) e operação não marcada como exterior (idDest=${idDest}).`, como_corrigir: 'Marque a operação como "com exterior" (idDest=3) ou use CFOP interno/interestadual.' });
+      if ('26'.includes(ini) && idDest && idDest !== '2') add(`732-${c}`, { ...regra('732', 'I08-40'), mensagem: `CFOP interestadual (${c}) e operação marcada como ${idDest === '1' ? 'interna' : 'exterior'} (idDest=${idDest}).`, como_corrigir: 'Ajuste o tipo de operação para interestadual (idDest=2) ou use o CFOP interno equivalente (5xxx/1xxx).' });
+      if ('15'.includes(ini) && idDest && idDest !== '1') add(`733-${c}`, { ...regra('733', 'I08-50'), mensagem: `CFOP de operação interna (${c}) e operação marcada como ${idDest === '2' ? 'interestadual' : 'exterior'} (idDest=${idDest}).`, como_corrigir: 'Ajuste o tipo de operação para interna (idDest=1) ou use o CFOP interestadual equivalente (6xxx/2xxx).' });
+      if ('37'.includes(ini) && ufD && ufD !== 'EX') add(`520-${c}`, { ...regra('520', 'I08-60'), mensagem: `CFOP de operação com o exterior (${c}) e UF do destinatário ${ufD} (o esperado é EX).`, como_corrigir: 'No cadastro do cliente estrangeiro a UF deve ser EX.' });
+      if ('26'.includes(ini) && ufE && ufD && ufE === ufD && emitDoc && destDoc && emitDoc !== destDoc) add(`523-${c}`, { ...regra('523', 'I08-90'), mensagem: `CFOP interestadual (${c}) com emitente e destinatário na mesma UF (${ufE}).`, como_corrigir: 'Use o CFOP interno equivalente (5xxx/1xxx). Exceção: UFCons informada com UF diferente da do emitente.' });
+      if ('37'.includes(ini)) {
+        const ncm = onlyDigits(it.ncm);
+        if (ncm.length !== 8 && ncm !== '00') add(`524-${it.n}`, { ...regra('524', 'I08-100'), mensagem: `Item ${it.n}: CFOP de exterior exige NCM completo (8 posições); informado "${it.ncm || 'vazio'}".`, como_corrigir: 'Informe o NCM completo do produto (Tabela 2).' });
+      }
+      if (m.origem === 'xml' && mod === '55') {
+        const servico = ['1933', '2933', '5933', '6933'].includes(c);
+        if (servico && !it.temISSQN) add(`374a-${it.n}`, { ...regra('374', 'I08-160'), mensagem: `Item ${it.n}: CFOP ${c} (serviço) sem o grupo de ISSQN.`, como_corrigir: 'Na nota conjugada, informe o grupo ISSQN no item de serviço.' });
+        if (!servico && it.temISSQN) add(`374b-${it.n}`, { ...regra('374', 'I08-170'), mensagem: `Item ${it.n}: grupo de ISSQN informado com CFOP ${c}, que não é de serviço.`, como_corrigir: 'Itens com ISSQN usam CFOP 5933/6933 (ou 1933/2933 na entrada).' });
+      }
+    });
+    return out;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Auditoria de cálculo
+  // ---------------------------------------------------------------------------
+  function gross(it) {
+    return (it.vProd || 0) + (it.vFrete || 0) + (it.vSeg || 0) + (it.vOutro || 0) - (it.vDesc || 0);
+  }
+  const pct = (base, aliq) => round2(base * aliq / 100);
+
+  function checkCalculo(m) {
+    const out = [];
+    const audit = (f) => out.push(finding({ tela: 'nfe', ...f }));
+    const finNFe = m.ide.finNFe;
+
+    m.itens.forEach((it) => {
+      const n = it.n;
+      if (finNFe === '1' && has(it.qCom) && has(it.vUnCom) && has(it.vProd)) {
+        const esperado = round2(it.qCom * it.vUnCom);
+        if (differs(esperado, it.vProd)) {
+          audit({ ...regra('629', 'I11-10'), item: n, campo: 'Valor do produto', mensagem: `Item ${n}: valor do produto ${brl(it.vProd)}, mas quantidade × valor unitário = ${brl(esperado)}.`, esperado, informado: it.vProd, como_corrigir: 'Recalcule o valor do item (quantidade comercial × valor unitário comercial). A SEFAZ tolera R$ 0,01 de diferença.' });
+        }
+      }
+      const ic = it.icms;
+      if (ic) {
+        const cst = str(ic.cst);
+        const tributado = ['00', '10', '20', '70', '90'].includes(cst);
+        if (tributado && has(ic.vBC) && has(ic.pICMS) && has(ic.vICMS)) {
+          const esperado = pct(ic.vBC, ic.pICMS);
+          if (differs(esperado, ic.vICMS)) {
+            audit({ severidade: 'conferir', item: n, campo: 'ICMS do item', fonte: 'Auditoria de cálculo (LC 87/1996, art. 13)', mensagem: `Item ${n}: ICMS de ${brl(ic.vICMS)}, mas base ${brl(ic.vBC)} × ${ic.pICMS}% = ${brl(esperado)}.`, esperado, informado: ic.vICMS, como_corrigir: 'Confira a alíquota e a base do item na parametrização (Tabela 2).' });
+          }
+        }
+        if (['00', '10', '20', '70'].includes(cst) && has(ic.vBC) && has(it.vProd)) {
+          const red = ['20', '70'].includes(cst) && has(ic.pRedBC) ? ic.pRedBC : 0;
+          const semIpi = round2(gross(it) * (1 - red / 100));
+          const comIpi = round2((gross(it) + ((it.ipi && it.ipi.valor) || 0)) * (1 - red / 100));
+          if (differs(semIpi, ic.vBC) && differs(comIpi, ic.vBC)) {
+            const explic = red ? ` com redução de ${red}%` : '';
+            audit({ severidade: 'conferir', item: n, campo: 'Base do ICMS', fonte: 'Auditoria de cálculo (LC 87/1996, art. 13)', mensagem: `Item ${n}: base do ICMS ${brl(ic.vBC)}, mas produto + frete + seguro + outras − desconto${explic} = ${brl(semIpi)}${(it.ipi && it.ipi.valor) ? ` (${brl(comIpi)} com IPI)` : ''}.`, esperado: semIpi, informado: ic.vBC, como_corrigir: 'Confira se frete, seguro, outras despesas e desconto do item entraram na base, e o percentual de redução.' });
+          }
+        }
+        if (['10', '30', '70'].includes(cst) && has(ic.vBCST) && has(ic.pICMSST) && has(ic.vICMSST)) {
+          if (has(ic.pMVAST) && has(it.vProd)) {
+            const fator = (1 + ic.pMVAST / 100) * (1 - (ic.pRedBCST || 0) / 100);
+            const a = round2(gross(it) * fator);
+            const b = round2((gross(it) + ((it.ipi && it.ipi.valor) || 0)) * fator);
+            if (differs(a, ic.vBCST, 0.02) && differs(b, ic.vBCST, 0.02)) {
+              audit({ severidade: 'conferir', item: n, campo: 'Base do ICMS-ST', fonte: 'Auditoria de cálculo (LC 87/1996, art. 8º)', mensagem: `Item ${n}: base da ST ${brl(ic.vBCST)}, mas (valor da operação + IPI) × (1 + MVA ${ic.pMVAST}%) = ${brl(b)}.`, esperado: b, informado: ic.vBCST, como_corrigir: 'Confira a MVA (ou MVA ajustada, em operação interestadual) e se o IPI e o frete entraram na base da ST.' });
+            }
+          }
+          const proprio = cst === '30' ? 0 : (ic.vICMS || 0);
+          const esperado = round2(pct(ic.vBCST, ic.pICMSST) - proprio);
+          if (differs(esperado, ic.vICMSST)) {
+            audit({ severidade: 'conferir', item: n, campo: 'ICMS-ST do item', fonte: 'Auditoria de cálculo (LC 87/1996, art. 8º)', mensagem: `Item ${n}: ICMS-ST de ${brl(ic.vICMSST)}, mas base ST ${brl(ic.vBCST)} × ${ic.pICMSST}% − ICMS próprio ${brl(proprio)} = ${brl(esperado)}.`, esperado, informado: ic.vICMSST, como_corrigir: 'O ICMS-ST é o imposto sobre a base da ST menos o ICMS próprio da operação.' });
+          }
+        }
+      }
+      [['ipi', 'IPI', 'Decreto 7.212/2010 (RIPI)'], ['pis', 'PIS', 'Lei 10.637/2002'], ['cofins', 'COFINS', 'Lei 10.833/2003']].forEach(([k, nome, base]) => {
+        const t = it[k];
+        if (t && has(t.vBC) && has(t.aliq) && has(t.valor)) {
+          const esperado = pct(t.vBC, t.aliq);
+          if (differs(esperado, t.valor)) {
+            audit({ severidade: 'conferir', item: n, campo: `${nome} do item`, fonte: `Auditoria de cálculo (${base})`, mensagem: `Item ${n}: ${nome} de ${brl(t.valor)}, mas base ${brl(t.vBC)} × ${t.aliq}% = ${brl(esperado)}.`, esperado, informado: t.valor, como_corrigir: `Confira a alíquota e a base do ${nome} na parametrização do produto.` });
+          }
+        }
+      });
+      const ib = it.ibscbs;
+      if (ib && has(ib.vBC)) {
+        [['pCBS', 'vCBS', 'CBS'], ['pIBSUF', 'vIBSUF', 'IBS estadual'], ['pIBSMun', 'vIBSMun', 'IBS municipal']].forEach(([p, v, nome]) => {
+          if (has(ib[p]) && has(ib[v])) {
+            const esperado = pct(ib.vBC, ib[p]);
+            if (differs(esperado, ib[v])) {
+              audit({ severidade: 'conferir', item: n, campo: `${nome} do item`, fonte: 'Auditoria de cálculo (LC 214/2025)', mensagem: `Item ${n}: ${nome} de ${brl(ib[v])}, mas base ${brl(ib.vBC)} × ${ib[p]}% = ${brl(esperado)}.`, esperado, informado: ib[v], como_corrigir: 'Confira a alíquota do IBS/CBS e a classificação tributária (cClassTrib) do item.' });
+            }
+          }
+        });
+      }
+    });
+
+    // Totais
+    const t = m.total;
+    if (!t || !m.itens.length) return out;
+    const itensTot = m.itens.filter((it) => it.indTot !== '0');
+    const itensIcms = m.itens.filter((it) => it.temICMS !== false && !it.temISSQN);
+    const soma = (list, get) => {
+      let any = false;
+      const s = list.reduce((acc, it) => { const v = get(it); if (has(v)) { any = true; return acc + v; } return acc; }, 0);
+      return any ? round2(s) : undefined;
+    };
+    const totais = [
+      ['vProd', '564', 'W07-10', 'Total dos produtos', soma(itensTot, (it) => it.vProd)],
+      ['vBC', '531', 'W03-10', 'Total da base do ICMS', soma(m.itens, (it) => it.icms && it.icms.vBC)],
+      ['vICMS', '532', 'W04-10', 'Total do ICMS', soma(m.itens, (it) => it.icms && it.icms.vICMS)],
+      ['vBCST', '533', 'W05-10', 'Total da base do ICMS-ST', soma(m.itens, (it) => it.icms && it.icms.vBCST)],
+      ['vST', '534', 'W06-10', 'Total do ICMS-ST', soma(m.itens, (it) => it.icms && it.icms.vICMSST)],
+      ['vFrete', '535', 'W08-10', 'Total do frete', soma(m.itens, (it) => it.vFrete)],
+      ['vSeg', '536', 'W09-10', 'Total do seguro', soma(m.itens, (it) => it.vSeg)],
+      ['vDesc', '537', 'W10-10', 'Total do desconto', soma(m.itens, (it) => it.vDesc)],
+      ['vIPI', '538', 'W12-10', 'Total do IPI', soma(m.itens, (it) => it.ipi && it.ipi.valor)],
+      ['vII', '601', 'W11-10', 'Total do II', soma(m.itens, (it) => it.vII)],
+      ['vPIS', '602', 'W13-10', 'Total do PIS', soma(itensIcms, (it) => it.pis && it.pis.valor)],
+      ['vCOFINS', '603', 'W14-10', 'Total da COFINS', soma(itensIcms, (it) => it.cofins && it.cofins.valor)]
+    ];
+    totais.forEach(([k, cod, id, nome, esperado]) => {
+      const informado = t[k];
+      if (!has(informado)) return;
+      const calc = has(esperado) ? esperado : 0;
+      if (!has(esperado) && informado === 0) return;
+      if (differs(calc, informado)) {
+        audit({ ...regra(cod, id), campo: nome, mensagem: `${nome} da nota: ${brl(informado)}; a soma dos itens dá ${brl(calc)}.`, esperado: calc, informado, como_corrigir: 'Os totais da nota são a soma dos itens: recalcule os totais (ou deixe o emissor calcular).' });
+      }
+    });
+    if (has(t.vNF) && has(t.vProd)) {
+      const z = (v) => (has(v) ? v : 0);
+      const esperado = round2(z(t.vProd) - z(t.vDesc) - z(t.vICMSDeson) + z(t.vST) + z(t.vFCPST) + z(t.vFrete) + z(t.vSeg) + z(t.vOutro) + z(t.vII) + z(t.vIPI) + z(t.vIPIDevol));
+      if (differs(esperado, t.vNF)) {
+        audit({ ...regra('610', 'W16-10'), campo: 'Valor total da nota', mensagem: `Valor total ${brl(t.vNF)}; pela fórmula oficial (produtos − desconto − ICMS desonerado + ST + FCP-ST + frete + seguro + outras + II + IPI + IPI devolvido) o total é ${brl(esperado)}.`, esperado, informado: t.vNF, como_corrigir: 'Confira desconto, frete, seguro, outras despesas e impostos somados ao total. A fórmula também soma serviços (nota conjugada) e PIS/COFINS-ST quando indicados.' });
+      }
+    }
+    return out;
+  }
+
+  /** Executa todas as conferências sobre o modelo e devolve a lista de achados. */
+  function audit(model) {
+    if (!model) return [];
+    return [...checkCadastro(model), ...checkOperacao(model), ...checkCalculo(model)];
+  }
+
+  function isFocusNfe(o) {
+    return !!(o && typeof o === 'object' && (Array.isArray(o.items) || Array.isArray(o.itens)) &&
+      (o.natureza_operacao !== undefined || o.cnpj_emitente !== undefined || o.tipo_documento !== undefined || o.local_destino !== undefined));
+  }
+
+  return {
+    TOL, num, round2, brl,
+    validCpf, validCnpj, validChave, chaveDv, parseChave, validIe, UF_CODES,
+    parseXml, looksLikeNFeXml, modelFromXml, modelFromFocus, modelToFocus, isFocusNfe,
+    checkCadastro, checkOperacao, checkCalculo, audit
+  };
+});
