@@ -19,6 +19,12 @@ import {
   normalizeUf,
   quoteFilterValue,
 } from '../_shared/postgrest_filter.ts';
+import {
+  coverageLevel,
+  extractRejectionCodes,
+  filterRelevantPassages,
+  PassageRow,
+} from '../_shared/ask.ts';
 
 const DOC_TYPES = new Set(['nfe', 'nfce', 'cte', 'cteos', 'bpe', 'gtve', 'mdfe', 'nfse']);
 
@@ -60,6 +66,68 @@ async function getAuthContext(req: Request, supabaseUrl: string, anonKey: string
     .maybeSingle();
 
   return { user, role: roleRow?.role || 'leitor', userClient };
+}
+
+/**
+ * Regras oficiais (NT vigente) de um código de rejeição, uma entrada por regra
+ * (a mesma regra vem repetida para nfe/nfce). Usa adminClient, então reaplica
+ * o filtro de LGPD da RLS para quem não é revisor.
+ */
+async function lookupRejectionRules(
+  adminClient: SupabaseClient,
+  codigo: string,
+  docType: string,
+  isReviewer: boolean,
+): Promise<{ regras: any[]; error: string | null }> {
+  let query = adminClient
+    .from('rejection_code_catalog')
+    .select(
+      'id, codigo_rejeicao, doc_type, mensagem_oficial, regra_validacao, modelos, aplicacao, descricao_regra, explicacao, created_at, ' +
+        'source:legal_sources(id, titulo, codigo_documento, versao_documento, data_publicacao, arquivo_original_url, pii_review_status)',
+    )
+    .eq('codigo_rejeicao', codigo)
+    .eq('vigente', true)
+    .order('created_at', { ascending: false })
+    .limit(50);
+  if (docType) query = query.eq('doc_type', docType);
+
+  const { data, error } = await query;
+  if (error) return { regras: [], error: error.message };
+
+  // Uma entrada por regra (a mesma regra vem repetida para nfe/nfce).
+  const seen = new Set<string>();
+  const regras = [];
+  for (const row of (data || []) as any[]) {
+    const src = row.source || null;
+    if (src && !isReviewer && !['clean', 'anonymized'].includes(src.pii_review_status)) continue;
+    const key = `${src?.id || ''}|${row.regra_validacao || ''}|${row.descricao_regra || row.mensagem_oficial}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    regras.push({
+      codigo_rejeicao: row.codigo_rejeicao,
+      mensagem_oficial: row.mensagem_oficial,
+      regra_validacao: row.regra_validacao,
+      modelos: row.modelos,
+      aplicacao: row.aplicacao,
+      descricao_regra: row.descricao_regra || row.explicacao || null,
+      doc_types: (data as any[])
+        .filter((r) => r.codigo_rejeicao === row.codigo_rejeicao && (r.source?.id || '') === (src?.id || '') &&
+          (r.regra_validacao || '') === (row.regra_validacao || '') &&
+          (r.descricao_regra || r.mensagem_oficial) === (row.descricao_regra || row.mensagem_oficial))
+        .map((r) => r.doc_type),
+      fonte: src
+        ? {
+            id: src.id,
+            titulo: src.titulo,
+            codigo_documento: src.codigo_documento,
+            versao_documento: src.versao_documento,
+            data_publicacao: src.data_publicacao,
+            arquivo: src.arquivo_original_url ? `/v1/sources/${src.id}/file` : null,
+          }
+        : null,
+    });
+  }
+  return { regras, error: null };
 }
 
 Deno.serve(async (req) => {
@@ -644,55 +712,72 @@ Deno.serve(async (req) => {
       const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
       const isReviewer = !!user && ['revisor', 'admin'].includes(role);
 
-      let query = adminClient
-        .from('rejection_code_catalog')
-        .select(
-          'id, codigo_rejeicao, doc_type, mensagem_oficial, regra_validacao, modelos, aplicacao, descricao_regra, explicacao, created_at, ' +
-            'source:legal_sources(id, titulo, codigo_documento, versao_documento, data_publicacao, arquivo_original_url, pii_review_status)',
-        )
-        .eq('codigo_rejeicao', codigo)
-        .eq('vigente', true)
-        .order('created_at', { ascending: false })
-        .limit(50);
-      if (docType) query = query.eq('doc_type', docType);
-
-      const { data, error } = await query;
-      if (error) return jsonResponse({ error: error.message }, 500);
-
-      // Uma entrada por regra (a mesma regra vem repetida para nfe/nfce).
-      const seen = new Set<string>();
-      const regras = [];
-      for (const row of (data || []) as any[]) {
-        const src = row.source || null;
-        if (src && !isReviewer && !['clean', 'anonymized'].includes(src.pii_review_status)) continue;
-        const key = `${src?.id || ''}|${row.regra_validacao || ''}|${row.descricao_regra || row.mensagem_oficial}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        regras.push({
-          codigo_rejeicao: row.codigo_rejeicao,
-          mensagem_oficial: row.mensagem_oficial,
-          regra_validacao: row.regra_validacao,
-          modelos: row.modelos,
-          aplicacao: row.aplicacao,
-          descricao_regra: row.descricao_regra || row.explicacao || null,
-          doc_types: (data as any[])
-            .filter((r) => r.codigo_rejeicao === row.codigo_rejeicao && (r.source?.id || '') === (src?.id || '') &&
-              (r.regra_validacao || '') === (row.regra_validacao || '') &&
-              (r.descricao_regra || r.mensagem_oficial) === (row.descricao_regra || row.mensagem_oficial))
-            .map((r) => r.doc_type),
-          fonte: src
-            ? {
-                id: src.id,
-                titulo: src.titulo,
-                codigo_documento: src.codigo_documento,
-                versao_documento: src.versao_documento,
-                data_publicacao: src.data_publicacao,
-                arquivo: src.arquivo_original_url ? `/v1/sources/${src.id}/file` : null,
-              }
-            : null,
-        });
-      }
+      const { regras, error } = await lookupRejectionRules(adminClient, codigo, docType, isReviewer);
+      if (error) return jsonResponse({ error }, 500);
       return jsonResponse({ codigo_rejeicao: codigo, regras });
+    }
+
+    // 5e. POST /v1/ask — modo "Perguntar": responde com o que a base diz,
+    // sem gerar texto. Junta (a) as regras oficiais dos códigos de rejeição
+    // citados e (b) os trechos das NTs/normas que mais casam com a pergunta,
+    // com fonte e página. Público, como /v1/validate; revisor também vê
+    // fontes ainda em revisão de PII.
+    if (req.method === 'POST' && path === '/v1/ask') {
+      const body = await readJsonObject(req);
+      if (!body) return jsonResponse({ error: 'Envie um JSON com o campo "pergunta".' }, 400);
+      const pergunta = typeof body.pergunta === 'string' ? body.pergunta.trim() : '';
+      if (pergunta.length < 2) return jsonResponse({ error: 'Escreva a pergunta (pelo menos 2 caracteres).' }, 400);
+      if (pergunta.length > 2000) return jsonResponse({ error: 'Pergunta longa demais (máximo de 2.000 caracteres).' }, 400);
+      const docType = typeof body.doc_type === 'string' ? body.doc_type.toLowerCase().trim() : '';
+      if (docType && !DOC_TYPES.has(docType)) {
+        return jsonResponse({ error: `doc_type inválido (use: ${[...DOC_TYPES].join(', ')}).` }, 400);
+      }
+      const limite = Math.min(10, Math.max(1, Number(body.limite) || 6));
+
+      const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
+      const isReviewer = !!user && ['revisor', 'admin'].includes(role);
+
+      const codigos = [];
+      for (const codigo of extractRejectionCodes(pergunta)) {
+        const { regras, error } = await lookupRejectionRules(adminClient, codigo, docType, isReviewer);
+        if (error) return jsonResponse({ error }, 500);
+        codigos.push({ codigo, regras: regras.slice(0, 4) });
+      }
+
+      const { data: rows, error: searchError } = await adminClient.rpc('search_passages', {
+        p_q: pergunta,
+        p_doc_type: docType || null,
+        p_include_pending: isReviewer,
+        p_limit: 20,
+      });
+      if (searchError) return jsonResponse({ error: searchError.message }, 500);
+
+      const trechos = filterRelevantPassages((rows || []) as PassageRow[], limite, codigos.map((c) => c.codigo)).map((r) => ({
+        source_id: r.source_id,
+        pagina: r.pagina,
+        trecho: r.trecho,
+        texto: r.texto,
+        termos_encontrados: r.termos_encontrados,
+        termos_total: r.termos_total,
+        fonte: {
+          id: r.source_id,
+          titulo: r.titulo,
+          codigo_documento: r.codigo_documento,
+          versao_documento: r.versao_documento,
+          tipo_fonte: r.tipo_fonte,
+          doc_types: r.doc_types || [],
+          data_publicacao: r.data_publicacao,
+          arquivo: r.tem_arquivo ? `/v1/sources/${r.source_id}/file` : null,
+        },
+      }));
+
+      return jsonResponse({
+        pergunta,
+        doc_type: docType || null,
+        codigos,
+        trechos,
+        cobertura: coverageLevel(codigos.filter((c) => c.regras.length > 0).length, trechos.length),
+      });
     }
 
     // 6. POST /v1/rules/ingest (manual ingestion -> legal_source + pending_review rules)
