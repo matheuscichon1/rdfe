@@ -1,0 +1,320 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import {
+  classifyNormativeMetadata,
+  computeConfidenceScore,
+  detectRevocationLanguage,
+  extractNormativeRules,
+} from '../_shared/normative_parser.ts';
+import {
+  computeLayoutFingerprint,
+  extractTextFromHtml,
+  extractTextFromPdfBuffer,
+  sha256Hex,
+} from '../_shared/pdf_extractor.ts';
+import { dispatchReviewerNotification } from '../_shared/notifications.ts';
+
+const MAX_CONSECUTIVE_FAILURES = 5;
+const DOMAIN_COOLDOWN_MS = 3000;
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+Deno.serve(async (req) => {
+  if (req.method !== 'POST' && req.method !== 'GET') {
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+      status: 405,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
+  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  const supabase = createClient(supabaseUrl, serviceRoleKey);
+
+  const { data: targets, error: targetsErr } = await supabase
+    .from('scrape_targets')
+    .select('*')
+    .eq('ativo', true)
+    .order('ultima_execucao', { ascending: true, nullsFirst: true });
+
+  if (targetsErr) {
+    return new Response(JSON.stringify({ error: targetsErr.message }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  const lastDomainHit = new Map<string, number>();
+  const summary = {
+    processed: 0,
+    created: 0,
+    unchanged: 0,
+    layout_changed: 0,
+    failed: 0,
+    dead_lettered: 0,
+  };
+
+  for (const target of targets || []) {
+    summary.processed += 1;
+    const startedAt = new Date().toISOString();
+    const attemptNumber = (target.consecutive_failures || 0) + 1;
+
+    try {
+      const hostname = new URL(target.url).hostname;
+      const prevHit = lastDomainHit.get(hostname) || 0;
+      const elapsed = Date.now() - prevHit;
+      if (elapsed < DOMAIN_COOLDOWN_MS) {
+        await sleep(DOMAIN_COOLDOWN_MS - elapsed);
+      }
+      lastDomainHit.set(hostname, Date.now());
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 25000);
+      const resp = await fetch(target.url, {
+        signal: controller.signal,
+        headers: { 'User-Agent': 'CAVOK-Fiscal-Scraper/1.0 (+https://cavok.app)' },
+      });
+      clearTimeout(timeoutId);
+
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
+      }
+
+      const contentType = (resp.headers.get('content-type') || '').toLowerCase();
+      const rawBytes = new Uint8Array(await resp.arrayBuffer());
+      const isPdf =
+        contentType.includes('application/pdf') ||
+        target.url.toLowerCase().endsWith('.pdf');
+
+      let extractedText = '';
+      let isNativeText = true;
+      let newFingerprint: string | null = null;
+
+      if (isPdf) {
+        const pdfRes = await extractTextFromPdfBuffer(rawBytes);
+        extractedText = pdfRes.text;
+        isNativeText = pdfRes.isNativeText;
+      } else {
+        const html = new TextDecoder().decode(rawBytes);
+        newFingerprint = await computeLayoutFingerprint(html);
+        extractedText = extractTextFromHtml(html);
+
+        if (
+          target.layout_fingerprint &&
+          target.layout_fingerprint !== newFingerprint
+        ) {
+          summary.layout_changed += 1;
+          await dispatchReviewerNotification(supabase, 'layout_changed', {
+            target_id: target.id,
+            url: target.url,
+            old_fingerprint: target.layout_fingerprint,
+            new_fingerprint: newFingerprint,
+          });
+        }
+      }
+
+      if (!extractedText || extractedText.length < 20) {
+        throw new Error('Extracted text is empty or too short');
+      }
+
+      const textoHash = await sha256Hex(extractedText);
+
+      // Check latest version for this URL
+      const { data: latestSource } = await supabase
+        .from('legal_sources')
+        .select('id, texto_hash, vigente')
+        .eq('url', target.url)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (latestSource && latestSource.texto_hash === textoHash) {
+        summary.unchanged += 1;
+        await supabase
+          .from('scrape_targets')
+          .update({
+            ultima_execucao: new Date().toISOString(),
+            ultimo_status: 'unchanged',
+            consecutive_failures: 0,
+            layout_fingerprint: newFingerprint ?? target.layout_fingerprint,
+          })
+          .eq('id', target.id);
+
+        await supabase.from('scrape_logs').insert({
+          target_id: target.id,
+          source_id: latestSource.id,
+          status: 'unchanged',
+          extracted_chars: extractedText.length,
+          started_at: startedAt,
+          finished_at: new Date().toISOString(),
+          tentativa_numero: attemptNumber,
+        });
+        continue;
+      }
+
+      // Upload original file to Supabase Storage
+      const ext = isPdf ? 'pdf' : 'html';
+      const storagePath = `${target.uf || 'BR'}/${Date.now()}_${textoHash.slice(0, 12)}.${ext}`;
+      await supabase.storage
+        .from('legal-sources')
+        .upload(storagePath, rawBytes, {
+          contentType: isPdf ? 'application/pdf' : 'text/html',
+          upsert: false,
+        });
+      const { data: pubUrl } = supabase.storage
+        .from('legal-sources')
+        .getPublicUrl(storagePath);
+
+      const meta = classifyNormativeMetadata(
+        target.fonte_tipo,
+        extractedText,
+        target.esfera,
+        target.fonte_tipo,
+      );
+      const confidence = computeConfidenceScore({
+        isNativeText,
+        text: extractedText,
+        url: target.url,
+      });
+
+      // Insert new append-only legal_source
+      const { data: newSource, error: insertSourceErr } = await supabase
+        .from('legal_sources')
+        .insert({
+          url: target.url,
+          tipo_fonte: meta.fonteTipo,
+          esfera: meta.esfera,
+          uf: target.uf || meta.uf || null,
+          titulo: `${meta.fonteTipo} ${target.uf || 'BR'} (${new Date().toISOString().slice(0, 10)})`,
+          orgao_emissor: target.uf ? `SEFAZ-${target.uf}` : 'CONFAZ/RFB',
+          texto_extraido: extractedText,
+          texto_hash: textoHash,
+          data_coletada: new Date().toISOString(),
+          coletado_por: 'scraper',
+          arquivo_original_url: pubUrl?.publicUrl || null,
+          status_validacao: 'nao_revisado',
+          vigente: true,
+          versao_anterior_id: latestSource?.id || null,
+        })
+        .select('id')
+        .single();
+
+      if (insertSourceErr || !newSource) {
+        throw new Error(insertSourceErr?.message || 'Failed to insert legal_source');
+      }
+
+      // If previous version existed and hash changed, mark linked rules for review & notify
+      if (latestSource) {
+        await supabase
+          .from('normative_rules')
+          .update({ precisa_revisao: true })
+          .eq('source_id', latestSource.id);
+
+        const revocation = detectRevocationLanguage(extractedText);
+        if (revocation.revokes) {
+          await supabase
+            .from('legal_sources')
+            .update({
+              vigente: false,
+              status_validacao: 'obsoleto',
+              revogado_por_source_id: newSource.id,
+            })
+            .eq('id', latestSource.id);
+        }
+
+        await dispatchReviewerNotification(supabase, 'source_hash_changed', {
+          target_id: target.id,
+          url: target.url,
+          old_source_id: latestSource.id,
+          new_source_id: newSource.id,
+          revoked_previous: revocation.revokes,
+        });
+      }
+
+      // Generate derived normative_rules with status = pending_review
+      const derivedRules = extractNormativeRules({
+        sourceId: newSource.id,
+        title: `${meta.fonteTipo} ${target.uf || 'BR'}`,
+        rawText: extractedText,
+        confidenceScore: confidence,
+        forcedEsfera: meta.esfera,
+        forcedFonteTipo: meta.fonteTipo,
+      });
+
+      if (derivedRules.length > 0) {
+        await supabase.from('normative_rules').insert(derivedRules);
+      }
+
+      summary.created += 1;
+      await supabase
+        .from('scrape_targets')
+        .update({
+          ultima_execucao: new Date().toISOString(),
+          ultimo_status: 'success',
+          consecutive_failures: 0,
+          layout_fingerprint: newFingerprint ?? target.layout_fingerprint,
+        })
+        .eq('id', target.id);
+
+      await supabase.from('scrape_logs').insert({
+        target_id: target.id,
+        source_id: newSource.id,
+        status: 'success',
+        extracted_chars: extractedText.length,
+        started_at: startedAt,
+        finished_at: new Date().toISOString(),
+        tentativa_numero: attemptNumber,
+      });
+    } catch (err) {
+      summary.failed += 1;
+      const errMsg = err instanceof Error ? err.message : String(err);
+      const nextFailures = (target.consecutive_failures || 0) + 1;
+      const shouldDeadLetter = nextFailures >= MAX_CONSECUTIVE_FAILURES;
+
+      await supabase
+        .from('scrape_targets')
+        .update({
+          ultima_execucao: new Date().toISOString(),
+          ultimo_status: shouldDeadLetter ? 'dead_lettered' : 'error',
+          consecutive_failures: nextFailures,
+          ativo: !shouldDeadLetter,
+        })
+        .eq('id', target.id);
+
+      if (shouldDeadLetter) {
+        summary.dead_lettered += 1;
+        await supabase.from('scrape_dead_letter').upsert(
+          {
+            target_id: target.id,
+            url: target.url,
+            reason: errMsg.slice(0, 120),
+            last_error: errMsg,
+            failure_count: nextFailures,
+            resolved: false,
+          },
+          { onConflict: 'target_id' },
+        );
+        await dispatchReviewerNotification(supabase, 'dead_letter', {
+          target_id: target.id,
+          url: target.url,
+          failure_count: nextFailures,
+          last_error: errMsg,
+        });
+      }
+
+      await supabase.from('scrape_logs').insert({
+        target_id: target.id,
+        status: shouldDeadLetter ? 'dead_lettered' : 'error',
+        extracted_chars: 0,
+        started_at: startedAt,
+        finished_at: new Date().toISOString(),
+        error_message: errMsg,
+        tentativa_numero: attemptNumber,
+      });
+    }
+  }
+
+  return new Response(JSON.stringify({ ok: true, summary }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' },
+  });
+});

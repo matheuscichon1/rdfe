@@ -1327,7 +1327,36 @@
     let ntMocCatalog = [];
     let workerLogs = [];
 
-    function loadCatalogFromStorage() {
+    const API_V1_BASE = window.CAVOK_API_V1_BASE || '/functions/v1/api-v1/v1';
+
+    async function fetchRulesFromApi(params = {}) {
+      const qs = new URLSearchParams({ page: '1', limit: '50', ...params });
+      const resp = await fetch(`${API_V1_BASE}/rules?${qs.toString()}`);
+      if (!resp.ok) throw new Error(`API /v1/rules HTTP ${resp.status}`);
+      return await resp.json();
+    }
+
+    async function fetchScrapeStatusFromApi() {
+      try {
+        const resp = await fetch(`${API_V1_BASE}/scrape/status`);
+        if (!resp.ok) return null;
+        return await resp.json();
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function loadCatalogFromStorage() {
+      try {
+        const apiRes = await fetchRulesFromApi();
+        if (apiRes && Array.isArray(apiRes.data) && apiRes.data.length > 0) {
+          ntMocCatalog = apiRes.data;
+          try { localStorage.setItem(STORAGE_KEY_RULES, JSON.stringify(ntMocCatalog)); } catch (_) {}
+          return;
+        }
+      } catch (_) {
+        // Fallback to read-only localStorage cache when offline
+      }
       try {
         const savedRules = localStorage.getItem(STORAGE_KEY_RULES);
         if (savedRules) {
@@ -1348,6 +1377,7 @@
     }
 
     function saveCatalogToStorage() {
+      // Cache-only write; authoritative persistence is handled by /v1/rules/ingest
       try {
         localStorage.setItem(STORAGE_KEY_RULES, JSON.stringify(ntMocCatalog));
         localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(workerLogs.slice(0, 120)));
