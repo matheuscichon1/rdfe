@@ -2,6 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { parseFocusMarkdown } from './markdown-parser.ts';
 import { extractTextFromHtml, sha256Hex } from '../_shared/pdf_extractor.ts';
 import { dispatchReviewerNotification } from '../_shared/notifications.ts';
+import { rejectUnlessServiceRole } from '../_shared/internal_auth.ts';
 
 interface FocusDocTarget {
   doc_type: string;
@@ -47,11 +48,11 @@ const FOCUS_DOC_TARGETS: FocusDocTarget[] = [
   },
 ];
 
-Deno.serve(async () => {
-  const supabase = createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-  );
+Deno.serve(async (req) => {
+  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  const denied = rejectUnlessServiceRole(req, serviceRoleKey);
+  if (denied) return denied;
+  const supabase = createClient(Deno.env.get('SUPABASE_URL')!, serviceRoleKey);
 
   const summary = { synced: 0, updated_sources: 0, proposed_mappings: 0, errors: 0 };
 

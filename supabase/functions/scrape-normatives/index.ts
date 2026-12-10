@@ -13,6 +13,7 @@ import {
   sha256Hex,
 } from '../_shared/pdf_extractor.ts';
 import { dispatchReviewerNotification } from '../_shared/notifications.ts';
+import { rejectUnlessServiceRole } from '../_shared/internal_auth.ts';
 
 const MAX_CONSECUTIVE_FAILURES = 5;
 const DOMAIN_COOLDOWN_MS = 3000;
@@ -29,6 +30,8 @@ Deno.serve(async (req) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  const denied = rejectUnlessServiceRole(req, serviceRoleKey);
+  if (denied) return denied;
   const supabase = createClient(supabaseUrl, serviceRoleKey);
 
   const { data: targets, error: targetsErr } = await supabase
