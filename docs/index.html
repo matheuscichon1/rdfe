@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CAVOK · Validador Fiscal Inteligente</title>
+  <meta name="description" content="Cole a rejeição da SEFAZ ou o JSON da nota e veja onde corrigir no CAVOK e qual regra oficial se aplica." />
+  <meta name="theme-color" content="#F3F5F2" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
     if (window.pdfjsLib) {
@@ -11,7 +13,6 @@
         'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
   </script>
-  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     // Backend de produção (Supabase). A anon key é pública por design: o
@@ -23,310 +24,571 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
   <style>
+    /* ==========================================================================
+       Tokens. Vocabulário do papel fiscal: folha, tinta, caneta azul, carimbo.
+       ========================================================================== */
+    :root {
+      --papel: #F3F5F2;
+      --folha: #FFFFFF;
+      --tinta: #1C2733;
+      --grafite: #5E6B67;
+      --linha: #CDD4CF;
+      --linha-suave: #E3E8E4;
+      --caneta: #2742A6;
+      --caneta-escura: #1D3384;
+      --caneta-clara: #E9EDF8;
+      --carimbo: #B8322A;
+      --carimbo-clara: #FBEDEB;
+      --aprovado: #1E7448;
+      --aprovado-clara: #E8F3EC;
+      --atencao: #9A6212;
+      --atencao-clara: #FBF3E4;
+
+      --fs-12: 0.75rem;
+      --fs-13: 0.8125rem;
+      --fs-15: 0.9375rem;
+      --fs-19: 1.1875rem;
+      --fs-24: 1.5rem;
+      --fs-32: 2rem;
+      --fs-44: 2.75rem;
+
+      --r-campo: 4px;
+      --r-folha: 6px;
+      --largura: 54rem;
+      --foco: 0 0 0 3px rgba(39, 66, 166, 0.28);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #FFFFFF;
-      color: #0F172A;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--papel);
+      color: var(--tinta);
+      font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: var(--fs-15);
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
     }
-    textarea::-webkit-scrollbar,
-    div::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    ::selection { background: var(--caneta); color: #fff; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.55; }
+    a { color: var(--caneta); }
+    p { margin: 0; }
+    h1, h2, h3 { margin: 0; font-weight: 700; line-height: 1.2; }
+    :focus-visible { outline: none; box-shadow: var(--foco); }
+    svg { flex-shrink: 0; }
+
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
     }
-    textarea::-webkit-scrollbar-thumb,
-    div::-webkit-scrollbar-thumb {
-      background-color: #CBD5E1;
-      border-radius: 9999px;
+    .condensado { font-stretch: 62%; font-variation-settings: 'wdth' 62; }
+
+    /* ---------- Botões ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      min-height: 2.25rem; padding: 0.4rem 0.9rem;
+      border: 1px solid var(--linha); border-radius: var(--r-campo);
+      background: var(--folha); color: var(--tinta);
+      font-size: var(--fs-13); font-weight: 600; line-height: 1.2; white-space: nowrap;
+      text-decoration: none; transition: background-color .15s, border-color .15s, color .15s;
     }
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    .btn:hover:not(:disabled) { border-color: var(--grafite); }
+    .btn-primario { background: var(--caneta); border-color: var(--caneta); color: #fff; }
+    .btn-primario:hover:not(:disabled) { background: var(--caneta-escura); border-color: var(--caneta-escura); }
+    .btn-aprovar { background: var(--aprovado); border-color: var(--aprovado); color: #fff; }
+    .btn-rejeitar { color: var(--carimbo); border-color: #E5B5B0; }
+    .btn-rejeitar:hover:not(:disabled) { border-color: var(--carimbo); background: var(--carimbo-clara); }
+    .btn-pequeno { min-height: 1.875rem; padding: 0.25rem 0.65rem; font-size: var(--fs-12); }
+    .btn-icone {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 2.25rem; height: 2.25rem; border: 0; border-radius: var(--r-campo);
+      background: transparent; color: var(--grafite);
     }
-    .animate-fade-up {
-      animation: fadeSlideUp 0.25s ease-out forwards;
+    .btn-icone:hover { background: var(--linha-suave); color: var(--tinta); }
+    .btn-icone svg { width: 1.1rem; height: 1.1rem; }
+    .link {
+      border: 0; background: none; padding: 0; color: var(--caneta);
+      font-size: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
     }
-    .drop-active {
-      border-color: #0F172A !important;
-      background-color: #F1F5F9 !important;
-      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.12) !important;
+
+    /* ---------- Campos de formulário ---------- */
+    .entrada, .seletor, .area {
+      width: 100%; padding: 0.55rem 0.7rem;
+      border: 1px solid var(--linha); border-radius: var(--r-campo);
+      background: var(--folha); font-size: var(--fs-13);
     }
+    .entrada::placeholder, .area::placeholder { color: #8A948F; }
+    .entrada:focus, .seletor:focus, .area:focus { border-color: var(--caneta); box-shadow: var(--foco); outline: none; }
+    .area { resize: vertical; line-height: 1.5; }
+
+    /* "Campo" de formulário fiscal: rótulo pequeno no canto, valor abaixo. */
+    .campo { position: relative; padding: 0.45rem 0.75rem 0.55rem; border: 1px solid var(--linha); background: var(--folha); }
+    .campo-rotulo { display: block; font-size: var(--fs-12); color: var(--grafite); line-height: 1.3; }
+    .campo-valor { display: block; font-weight: 600; }
+
+    /* ---------- Barra superior ---------- */
+    .topo {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.85rem clamp(1rem, 3vw, 2rem);
+      border-bottom: 1px solid var(--linha); background: var(--papel);
+    }
+    .marca { display: flex; align-items: baseline; gap: 0.6rem; min-width: 0; }
+    .marca-nome { font-size: var(--fs-19); font-weight: 800; letter-spacing: 0.02em; font-stretch: 62%; font-variation-settings: 'wdth' 62; }
+    .marca-produto { font-size: var(--fs-13); color: var(--grafite); white-space: nowrap; }
+    .topo-acoes { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+    .usuario { font-size: var(--fs-12); color: var(--grafite); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 18rem; }
+
+    .base-status {
+      display: inline-flex; align-items: center; gap: 0.5rem; min-width: 0; max-width: 26rem;
+      min-height: 2.25rem; padding: 0.35rem 0.75rem;
+      border: 1px solid var(--linha); border-radius: var(--r-campo); background: var(--folha);
+      font-size: var(--fs-13); font-weight: 500; text-align: left;
+    }
+    .base-status:hover { border-color: var(--grafite); }
+    .base-status span#scraperPillText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sinal { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--aprovado); flex-shrink: 0; }
+    .sinal-sincronizando { background: var(--atencao); }
+    .sinal-offline { background: var(--carimbo); }
+
+    /* ---------- Área principal ---------- */
+    .principal {
+      flex: 1; width: 100%; max-width: var(--largura); margin: 0 auto;
+      padding: clamp(1.5rem, 6vh, 4.5rem) clamp(1rem, 3vw, 1.5rem) 2rem;
+      display: flex; flex-direction: column; gap: 1.75rem;
+    }
+    .abertura { max-width: 40rem; }
+    .abertura h1 {
+      font-size: clamp(2rem, 6vw, var(--fs-44)); font-weight: 800; line-height: 1.02;
+      font-stretch: 62%; font-variation-settings: 'wdth' 62; letter-spacing: -0.005em;
+    }
+    .abertura p { margin-top: 0.75rem; font-size: var(--fs-15); color: var(--grafite); max-width: 36rem; }
+    body.com-resultados .abertura { display: none; }
+
+    .historico { display: flex; flex-direction: column; gap: 2rem; }
+
+    /* ---------- Compositor ---------- */
+    .compositor {
+      border: 1px solid var(--linha); border-radius: var(--r-folha); background: var(--folha);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .compositor:focus-within { border-color: var(--caneta); box-shadow: var(--foco); }
+    .compositor.drop-active { border-color: var(--caneta); border-style: dashed; background: var(--caneta-clara); }
+    .compositor-rotulo { display: block; padding: 0.6rem 0.9rem 0; font-size: var(--fs-12); color: var(--grafite); }
+    .compositor textarea {
+      display: block; width: 100%; min-height: 6.5rem; max-height: 18rem;
+      padding: 0.35rem 0.9rem 0.75rem; border: 0; background: transparent; resize: none;
+      font-size: var(--fs-15); line-height: 1.55; outline: none;
+    }
+    .compositor textarea::placeholder { color: #8A948F; }
+    .compositor textarea:focus-visible { box-shadow: none; }
+    .consulta q { color: var(--tinta); font-weight: 600; quotes: '“' '”'; }
+    .compositor-rodape {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+      padding: 0.5rem 0.5rem 0.5rem 0.9rem; border-top: 1px solid var(--linha-suave);
+    }
+    .exemplos { display: flex; align-items: center; gap: 0.25rem 0.75rem; flex-wrap: wrap; font-size: var(--fs-12); color: var(--grafite); }
+    .exemplos .sample-btn { border: 0; background: none; padding: 0.2rem 0; color: var(--caneta); font-weight: 600; font-size: var(--fs-12); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(39, 66, 166, 0.35); }
+    .exemplos .sample-btn:hover { text-decoration-color: var(--caneta); }
+    .compositor-acoes { display: flex; align-items: center; gap: 0.25rem; margin-left: auto; }
+    .aviso-soltar {
+      margin: 0.6rem 0.9rem 0; padding: 0.45rem 0.7rem; border-radius: var(--r-campo);
+      background: var(--caneta); color: #fff; font-size: var(--fs-13); pointer-events: none;
+    }
+    .anexo {
+      display: inline-flex; align-items: center; gap: 0.35rem; margin: 0.6rem 0.9rem 0;
+      padding: 0.2rem 0.3rem 0.2rem 0.55rem; border: 1px solid var(--linha); border-radius: var(--r-campo);
+      font-size: var(--fs-12); font-weight: 600;
+    }
+    .anexo button { border: 0; background: none; color: var(--grafite); padding: 0 0.25rem; font-size: 1rem; line-height: 1; }
+    .dica-teclado { font-size: var(--fs-12); color: var(--grafite); margin-top: 0.5rem; }
+    body.com-resultados .dica-teclado { display: none; }
+
+    /* ---------- Histórico: consulta enviada ---------- */
+    .consulta { display: flex; align-items: center; gap: 0.6rem; font-size: var(--fs-13); color: var(--grafite); }
+    .consulta::after { content: ''; flex: 1; height: 1px; background: var(--linha); }
+    .consulta strong { color: var(--tinta); font-weight: 600; }
+
+    /* ---------- Laudo (resultado da validação) ---------- */
+    .laudo { display: flex; flex-direction: column; gap: 1rem; }
+    .laudo-topo { display: flex; align-items: center; gap: 1.25rem; }
+    .laudo-cabecalho { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 2.4fr) repeat(3, minmax(0, 1fr)); border-radius: var(--r-folha); }
+    .laudo-cabecalho .campo + .campo { border-left: 0; }
+    .laudo-cabecalho .campo:first-child { border-radius: var(--r-folha) 0 0 var(--r-folha); }
+    .laudo-cabecalho .campo:last-child { border-radius: 0 var(--r-folha) var(--r-folha) 0; }
+    .laudo-cabecalho .campo-valor { font-size: var(--fs-15); }
+    .contagem .campo-valor { font-size: var(--fs-32); font-weight: 800; line-height: 1; font-stretch: 62%; font-variation-settings: 'wdth' 62; margin-top: 0.15rem; }
+    .contagem-pendencias .campo-valor { color: var(--carimbo); }
+    .contagem-alertas .campo-valor { color: var(--atencao); }
+    .contagem-validados .campo-valor { color: var(--aprovado); }
+    .contagem.zero .campo-valor { color: #A3ABA7; }
+
+    /* O carimbo: o único elemento expressivo da página. */
+    .carimbo-area { flex-shrink: 0; display: flex; justify-content: center; min-width: 8.5rem; }
+    .carimbo-area:empty { display: none; }
+    .carimbo {
+      --cor: var(--carimbo);
+      display: inline-flex; flex-direction: column; align-items: center;
+      padding: 0.3rem 0.9rem 0.35rem; color: var(--cor);
+      border: 3px solid var(--cor); border-radius: 3px;
+      box-shadow: inset 0 0 0 2px var(--folha), inset 0 0 0 3.5px var(--cor);
+      background: var(--folha); transform: rotate(-3deg);
+      font-stretch: 62%; font-variation-settings: 'wdth' 62; text-transform: uppercase; line-height: 1;
+      mix-blend-mode: multiply; animation: carimbar .42s cubic-bezier(.2, .9, .3, 1.25) both .12s;
+    }
+    .carimbo-linha { font-size: var(--fs-13); font-weight: 700; letter-spacing: 0.12em; }
+    .carimbo-codigo { font-size: var(--fs-44); font-weight: 800; letter-spacing: 0.02em; }
+    .carimbo-unico { font-size: var(--fs-24); font-weight: 800; letter-spacing: 0.06em; padding: 0.15rem 0; }
+    .carimbo-ok { --cor: var(--aprovado); }
+    .carimbo-pendente { --cor: var(--atencao); }
+    @keyframes carimbar {
+      0% { opacity: 0; transform: rotate(-9deg) scale(1.6); }
+      70% { opacity: 1; transform: rotate(-2deg) scale(0.96); }
+      100% { opacity: 1; transform: rotate(-3deg) scale(1); }
+    }
+
+    .parabens { padding: 0.9rem 1rem; border: 1px solid #B9D8C5; border-radius: var(--r-folha); background: var(--aprovado-clara); }
+    .parabens h3 { font-size: var(--fs-15); color: var(--aprovado); }
+    .parabens p { font-size: var(--fs-13); margin-top: 0.2rem; }
+
+    /* Uma tela do CAVOK onde corrigir. */
+    .local { border: 1px solid var(--linha); border-radius: var(--r-folha); background: var(--folha); }
+    .local-topo {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap;
+      padding: 0.7rem 1rem; border-bottom: 1px solid var(--linha-suave);
+    }
+    .local-caminho { font-size: var(--fs-15); font-weight: 700; }
+    .local-modulo { display: block; font-size: var(--fs-12); font-weight: 400; color: var(--grafite); }
+    .local-rota { font-size: var(--fs-12); color: var(--grafite); }
+    .local-rota b { color: var(--tinta); font-weight: 600; }
+    .achado { display: grid; grid-template-columns: 0.25rem 1fr; gap: 0 0.85rem; padding: 0.85rem 1rem; }
+    .achado + .achado { border-top: 1px solid var(--linha-suave); }
+    .achado-marca { border-radius: 2px; background: var(--aprovado); }
+    .achado-ausente .achado-marca { background: var(--carimbo); }
+    .achado-alerta .achado-marca { background: var(--atencao); }
+    .achado-titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; flex-wrap: wrap; }
+    .achado-campo { font-size: var(--fs-15); font-weight: 700; }
+    .situacao { font-size: var(--fs-12); font-weight: 700; color: var(--aprovado); white-space: nowrap; }
+    .achado-ausente .situacao { color: var(--carimbo); }
+    .achado-alerta .situacao { color: var(--atencao); }
+    .achado-texto { margin-top: 0.25rem; font-size: var(--fs-13); color: #3E4B47; max-width: 68ch; }
+    .achado-origem { margin-top: 0.4rem; font-size: var(--fs-12); color: var(--grafite); }
+    .sugestao {
+      margin-top: 0.6rem; padding: 0.55rem 0.75rem; max-width: 68ch;
+      border-left: 3px solid var(--caneta); background: var(--caneta-clara);
+      font-size: var(--fs-13);
+    }
+    .sugestao b { color: var(--caneta-escura); }
+    .laudo-nota { font-size: var(--fs-12); color: var(--grafite); }
+
+    /* Regra oficial da Nota Técnica. */
+    .regra-oficial { border: 1px solid var(--linha); border-radius: var(--r-folha); background: var(--folha); }
+    .regra-oficial-topo { padding: 0.75rem 1rem; border-bottom: 1px solid var(--linha-suave); }
+    .regra-oficial-topo h3 { font-size: var(--fs-15); }
+    .regra-oficial-topo p { font-size: var(--fs-12); color: var(--grafite); margin-top: 0.1rem; }
+    .regra { padding: 0.9rem 1rem 1rem; }
+    .regra + .regra { border-top: 1px solid var(--linha-suave); }
+    /* Campos colados como num formulário: bordas sobrepostas, inclusive quando quebram linha. */
+    .regra-campos { display: flex; flex-wrap: wrap; padding: 0 1px 1px 0; }
+    .regra-campos .campo { min-width: 7.5rem; margin: 0 -1px -1px 0; }
+    .regra-mensagem { margin-top: 0.75rem; font-size: var(--fs-19); font-weight: 700; line-height: 1.3; max-width: 60ch; }
+    .regra-descricao { margin-top: 0.4rem; font-size: var(--fs-13); color: #3E4B47; max-width: 72ch; white-space: pre-line; }
+    .regra-fonte { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; flex-wrap: wrap; margin-top: 0.85rem; font-size: var(--fs-12); color: var(--grafite); }
+    .regra-fonte b { color: var(--tinta); }
+
+    .aviso-erro { padding: 0.85rem 1rem; border: 1px solid #E5B5B0; border-radius: var(--r-folha); background: var(--carimbo-clara); font-size: var(--fs-13); }
+    .aviso-erro h3 { font-size: var(--fs-15); color: var(--carimbo); margin-bottom: 0.2rem; }
+
+    .entra { animation: entra .2s ease-out both; }
+    @keyframes entra { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ---------- Gaveta da base normativa ---------- */
+    .veu { position: fixed; inset: 0; z-index: 40; background: rgba(28, 39, 51, 0.32); }
+    .gaveta {
+      position: fixed; top: 0; right: 0; z-index: 50; height: 100%; width: min(42rem, 100%);
+      display: flex; flex-direction: column; background: var(--papel); border-left: 1px solid var(--linha);
+      box-shadow: -18px 0 40px rgba(28, 39, 51, 0.16);
+      transform: translateX(100%); visibility: hidden;
+      transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .28s;
+    }
+    .gaveta.is-open { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+    .gaveta-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.25rem 0.9rem; background: var(--folha); border-bottom: 1px solid var(--linha); }
+    .gaveta-topo h2 { font-size: var(--fs-24); font-weight: 800; font-stretch: 62%; font-variation-settings: 'wdth' 62; }
+    .gaveta-topo p { font-size: var(--fs-13); color: var(--grafite); margin-top: 0.2rem; max-width: 30rem; }
+    .gaveta-topo-acoes { display: flex; align-items: center; gap: 0.25rem; }
+    .progresso { padding: 0.6rem 1.25rem; background: var(--atencao-clara); border-bottom: 1px solid #EBD6AE; font-size: var(--fs-12); color: var(--atencao); }
+    .progresso-linha { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.35rem; font-weight: 600; }
+    .progresso-trilho { height: 4px; border-radius: 2px; background: #EBD6AE; overflow: hidden; }
+    .progresso-trilho div { height: 100%; background: var(--atencao); transition: width .15s; }
+
+    .abas { display: flex; gap: 0.25rem; padding: 0 1.25rem; background: var(--folha); border-bottom: 1px solid var(--linha); overflow-x: auto; }
+    .drawer-tab-btn {
+      position: relative; padding: 0.7rem 0.6rem; border: 0; background: none; white-space: nowrap;
+      font-size: var(--fs-13); font-weight: 500; color: var(--grafite);
+    }
+    .drawer-tab-btn:hover { color: var(--tinta); }
+    .drawer-tab-btn[aria-selected="true"] { color: var(--tinta); font-weight: 700; }
+    .drawer-tab-btn[aria-selected="true"]::after { content: ''; position: absolute; left: 0.6rem; right: 0.6rem; bottom: -1px; height: 3px; background: var(--caneta); border-radius: 2px 2px 0 0; }
+    .contador { color: var(--grafite); font-weight: 500; }
+
+    .gaveta-corpo { flex: 1; overflow-y: auto; padding: 1.1rem 1.25rem 2rem; }
+    .painel { display: flex; flex-direction: column; gap: 0.85rem; }
+    .painel-intro { font-size: var(--fs-13); color: var(--grafite); max-width: 60ch; }
+    .filtro { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .filtro-nome { font-size: var(--fs-12); color: var(--grafite); min-width: 3.25rem; }
+    .segmentos { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--linha); border-radius: var(--r-campo); background: var(--folha); overflow: hidden; }
+    .segmentos button { border: 0; border-right: 1px solid var(--linha-suave); background: none; padding: 0.35rem 0.65rem; font-size: var(--fs-12); font-weight: 500; color: var(--grafite); }
+    .segmentos button:last-child { border-right: 0; }
+    .segmentos button:hover { color: var(--tinta); background: var(--papel); }
+    .segmentos button[aria-pressed="true"] { background: var(--tinta); color: #fff; font-weight: 600; }
+    .linha-busca { display: grid; grid-template-columns: minmax(9rem, 13rem) 1fr; gap: 0.5rem; }
+    .lista { display: flex; flex-direction: column; gap: 0.6rem; }
+    .secao-lista { font-size: var(--fs-13); font-weight: 700; margin-top: 0.4rem; }
+    .secao-lista-revisao { color: var(--atencao); }
+    .vazio { padding: 1.25rem; border: 1px dashed var(--linha); border-radius: var(--r-folha); font-size: var(--fs-13); color: var(--grafite); background: var(--folha); }
+
+    .verbete { padding: 0.8rem 0.9rem; border: 1px solid var(--linha); border-radius: var(--r-folha); background: var(--folha); }
+    .verbete-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem 1rem; flex-wrap: wrap; }
+    .etiquetas { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .etiqueta { display: inline-block; padding: 0.05rem 0.4rem; border: 1px solid var(--linha); border-radius: 3px; background: var(--folha); font-size: var(--fs-12); font-weight: 600; color: var(--tinta); }
+    .etiqueta-nacional { background: var(--papel); }
+    .etiqueta-estadual { border-color: #B9C6EA; background: var(--caneta-clara); color: var(--caneta-escura); }
+    .etiqueta-municipal { border-color: #D6C2E6; background: #F4EEF9; color: #5B3A7A; }
+    .etiqueta-codigo { border-color: #E3CFA6; background: var(--atencao-clara); color: #7A4C0C; }
+    .etiqueta-revisao { border-color: #E3CFA6; background: var(--atencao-clara); color: #7A4C0C; }
+    .verbete-rota { font-size: var(--fs-12); color: var(--grafite); }
+    .verbete-fonte { margin-top: 0.5rem; font-size: var(--fs-12); color: var(--grafite); }
+    .verbete-campo { margin-top: 0.15rem; font-size: var(--fs-13); font-weight: 700; }
+    .verbete-texto { margin-top: 0.2rem; font-size: var(--fs-13); color: #3E4B47; }
+    .verbete .sugestao { font-size: var(--fs-12); }
+    .verbete-revisao { border-color: #E3CFA6; border-left: 3px solid var(--atencao); }
+    .verbete-acoes { display: flex; gap: 0.4rem; }
+    .verbete-citacao { margin: 0.5rem 0 0; padding-left: 0.6rem; border-left: 2px solid #E3CFA6; font-size: var(--fs-12); color: var(--grafite); font-style: italic; }
+
+    .nt-item { cursor: pointer; transition: border-color .15s; }
+    .nt-item:hover { border-color: var(--grafite); }
+    .nt-titulo { font-size: var(--fs-15); font-weight: 700; }
+    .nt-descricao:first-child { margin-top: 0; }
+    .nt-meta { display: flex; flex-wrap: wrap; gap: 0.15rem 0.9rem; margin-top: 0.15rem; font-size: var(--fs-12); color: var(--grafite); }
+    .nt-meta b { color: var(--tinta); font-weight: 600; }
+    .nt-descricao { margin-top: 0.35rem; font-size: var(--fs-12); color: #3E4B47; max-width: 70ch; }
+    .nt-item .etiquetas { margin-top: 0.45rem; }
+
+    .ingestao-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .pdf-import { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; padding: 0.75rem 0.9rem; border: 1px dashed var(--linha); border-radius: var(--r-folha); background: var(--folha); }
+    .pdf-import strong { display: block; font-size: var(--fs-13); }
+    .pdf-import span { font-size: var(--fs-12); color: var(--grafite); }
+    .acoes-linha { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+    .feedback { font-size: var(--fs-13); font-weight: 600; color: var(--grafite); }
+    .feedback.is-ok { color: var(--aprovado); }
+    .feedback.is-erro { color: var(--carimbo); }
+
+    .registro { padding: 0.45rem 0.65rem; border: 1px solid var(--linha-suave); border-radius: var(--r-campo); background: var(--folha); font-size: var(--fs-12); color: #3E4B47; }
+
+    /* ---------- Modais ---------- */
+    .modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(28, 39, 51, 0.42); }
+    .modal-folha { width: 100%; max-width: 24rem; padding: 1.25rem; border: 1px solid var(--linha); border-radius: var(--r-folha); background: var(--folha); box-shadow: 0 24px 60px rgba(28, 39, 51, 0.25); display: flex; flex-direction: column; gap: 0.75rem; }
+    .modal-topo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .modal-topo h2 { font-size: var(--fs-19); }
+    .modal-texto { font-size: var(--fs-13); color: var(--grafite); }
+    .modal-rodape { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .modal-pdf { z-index: 70; padding: clamp(0.5rem, 3vw, 1.5rem); }
+    .pdf-folha { width: 100%; max-width: 68rem; height: 100%; display: flex; flex-direction: column; border-radius: var(--r-folha); overflow: hidden; background: var(--folha); box-shadow: 0 24px 60px rgba(28, 39, 51, 0.3); }
+    .pdf-topo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--linha); }
+    .pdf-topo h2 { font-size: var(--fs-15); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pdf-topo p { font-size: var(--fs-12); color: var(--grafite); }
+    .pdf-topo > div:first-child { min-width: 0; }
+    .pdf-topo-acoes { display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0; }
+    .pdf-status { padding: 1rem; font-size: var(--fs-13); color: var(--grafite); }
+    .pdf-frame { flex: 1; width: 100%; border: 0; background: var(--papel); }
+
+    /* ---------- Responsivo e preferências ---------- */
+    @media (max-width: 720px) {
+      .topo { flex-wrap: wrap; gap: 0.6rem; }
+      .topo-acoes { width: 100%; }
+      .base-status { flex: 1; max-width: none; }
+      .usuario { display: none; }
+      .laudo-topo { flex-direction: column; align-items: stretch; gap: 0.75rem; }
+      .laudo-cabecalho { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .laudo-cabecalho .campo:first-child { grid-column: 1 / -1; border-radius: var(--r-folha) var(--r-folha) 0 0; }
+      .laudo-cabecalho .campo:nth-child(2) { border-left: 1px solid var(--linha); border-top: 0; border-radius: 0 0 0 var(--r-folha); }
+      .laudo-cabecalho .campo:nth-child(n+3) { border-top: 0; }
+      .carimbo-area { justify-content: flex-start; padding-left: 0.5rem; }
+      .linha-busca, .ingestao-grade { grid-template-columns: 1fr; }
+      .gaveta-topo { flex-wrap: wrap; }
+    }
+    @media (hover: none) { .dica-teclado { display: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: var(--linha); border-radius: 4px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between bg-white text-slate-900 selection:bg-slate-900 selection:text-white">
+<body>
 
-  <!-- Topo discreto: Pílula de status do raspador em segundo plano -->
-  <header class="relative w-full pt-4 px-4 flex justify-center z-20">
-    <div class="absolute right-4 top-4 flex items-center gap-2 text-xs">
-      <span id="authUserLabel" class="hidden sm:inline text-slate-500"></span>
-      <button
-        id="authBtn"
-        type="button"
-        class="px-3 py-1.5 rounded-full font-medium bg-[#F8FAFC] hover:bg-slate-100 text-slate-700 border border-[#E2E8F0] transition-colors cursor-pointer"
-      >Entrar</button>
+  <header class="topo">
+    <div class="marca">
+      <span class="marca-nome">CAVOK</span>
+      <span class="marca-produto">Validador fiscal</span>
     </div>
-    <button
-      id="openScraperBtn"
-      type="button"
-      title="Abrir painel do raspador legislativo, RICMS (27 UFs), NTs e MOCs"
-      class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#F8FAFC] hover:bg-slate-100 text-slate-600 border border-[#E2E8F0] transition-all cursor-pointer shadow-2xs"
-    >
-      <span class="relative flex h-2 w-2">
-        <span id="scraperPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-        <span id="scraperDot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-      </span>
-      <span id="scraperPillText">Conectando à base normativa...</span>
-      <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-      </svg>
-    </button>
+    <div class="topo-acoes">
+      <button id="openScraperBtn" type="button" class="base-status" aria-controls="scraperDrawer" title="Abrir a base normativa: regras, Notas Técnicas e legislação">
+        <span id="scraperDot" class="sinal" aria-hidden="true"></span>
+        <span id="scraperPing" class="hidden"></span>
+        <span id="scraperPillText">Conectando à base normativa…</span>
+      </button>
+      <span id="authUserLabel" class="usuario hidden"></span>
+      <button id="authBtn" type="button" class="btn">Entrar</button>
+    </div>
   </header>
 
-  <!-- Área Central Minimalista (Inicialmente vazia, exibindo apenas a barra de entrada) -->
-  <main id="mainContainer" class="flex-1 w-full max-w-3xl mx-auto px-4 flex flex-col justify-center items-center transition-all duration-300">
-    <!-- Histórico de validações (aparece somente após o primeiro envio) -->
-    <div id="conversationFeed" class="hidden w-full flex-1 overflow-y-auto py-6 space-y-6"></div>
+  <main id="mainContainer" class="principal">
+    <section class="abertura" aria-labelledby="tituloAbertura">
+      <h1 id="tituloAbertura">Qual foi a resposta da SEFAZ?</h1>
+      <p>Cole a rejeição ou o JSON da nota. Mostramos onde corrigir no CAVOK e a regra oficial que se aplica.</p>
+    </section>
 
-    <!-- Container da Barra Estilo IA -->
-    <div id="composerWrapper" class="w-full transition-all duration-300 my-auto">
-      <div id="composerDropCard" class="relative w-full bg-[#F8FAFC] border border-[#E2E8F0] focus-within:border-slate-400 focus-within:bg-white focus-within:shadow-md rounded-3xl p-3 sm:p-4 transition-all shadow-xs">
+    <div id="conversationFeed" class="historico hidden" aria-live="polite"></div>
+
+    <div id="composerWrapper">
+      <div id="composerDropCard" class="compositor">
         <input id="jsonFileInput" type="file" accept=".json,application/json,text/json" class="hidden" />
-        <div id="dropOverlayBadge" class="hidden pointer-events-none mb-2 px-3 py-1.5 rounded-2xl bg-slate-900 text-white text-xs font-medium flex items-center justify-between gap-2">
-          <span class="flex items-center gap-2">
-            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-            </svg>
-            <span>Solte o arquivo <strong>.json</strong> aqui para carregar e validar</span>
-          </span>
-          <span class="text-[11px] text-slate-300">JSON</span>
-        </div>
-        <div id="attachedFilePill" class="hidden mb-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200/70 text-slate-700 text-[11px] font-medium">
-          <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
+        <div id="dropOverlayBadge" class="aviso-soltar hidden">Solte o arquivo .json para validar</div>
+        <div id="attachedFilePill" class="anexo hidden">
           <span id="attachedFileName">arquivo.json</span>
-          <button id="removeAttachedFileBtn" type="button" title="Remover arquivo" class="ml-0.5 text-slate-500 hover:text-slate-900 cursor-pointer">×</button>
+          <button id="removeAttachedFileBtn" type="button" aria-label="Remover arquivo">×</button>
         </div>
-        <label for="jsonPayloadInput" class="sr-only">Cole ou arraste aqui o JSON fiscal para validação Focus NFe e mapeamento CAVOK</label>
+        <label for="jsonPayloadInput" class="compositor-rotulo">Retorno da SEFAZ ou JSON do documento</label>
         <textarea
           id="jsonPayloadInput"
           rows="3"
-          placeholder="Cole ou arraste o JSON do documento fiscal ou o JSON de erro/rejeição (NF-e, NFS-e, NFS-e Nacional, CT-e OS, CT-e Aéreo ou MDF-e)..."
-          class="w-full bg-transparent text-sm text-slate-900 placeholder-slate-400 resize-none focus:outline-none leading-relaxed max-h-60"
+          placeholder="Ex.: Rejeição 1037: Alíquota da CBS inválida — ou o JSON da NF-e, NFC-e, NFS-e, CT-e ou MDF-e"
         ></textarea>
-
-
-
-        <div class="mt-2 pt-2 border-t border-[#E2E8F0]/70 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 overflow-x-auto py-0.5">
-            <button
-              type="button"
-              data-sample="nfse_ok"
-              class="sample-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition-colors cursor-pointer"
-            >
-              Exemplo NFS-e Nacional
-            </button>
-            <button
-              type="button"
-              data-sample="nfe_uf_warn"
-              class="sample-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition-colors cursor-pointer"
-            >
-              Exemplo NF-e
-            </button>
-            <button
-              type="button"
-              data-sample="cteos_warn"
-              class="sample-btn shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-500 hover:text-slate-800 hover:bg-slate-200/60 transition-colors cursor-pointer"
-            >
-              Exemplo CT-e Aéreo
-            </button>
+        <div class="compositor-rodape">
+          <div class="exemplos">
+            <span>Testar com</span>
+            <button type="button" data-sample="nfse_ok" class="sample-btn">NFS-e Nacional</button>
+            <button type="button" data-sample="nfe_uf_warn" class="sample-btn">NF-e</button>
+            <button type="button" data-sample="cteos_warn" class="sample-btn">CT-e Aéreo</button>
           </div>
-
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button
-              id="attachJsonBtn"
-              type="button"
-              title="Selecionar arquivo JSON"
-              class="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-              </svg>
+          <div class="compositor-acoes">
+            <button id="attachJsonBtn" type="button" class="btn-icone" title="Abrir arquivo JSON" aria-label="Abrir arquivo JSON">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>
             </button>
-            <button
-              id="clearInputBtn"
-              type="button"
-              title="Limpar campo"
-              class="hidden p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+            <button id="clearInputBtn" type="button" class="btn-icone hidden" title="Limpar" aria-label="Limpar">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
-            <button
-              id="validateBtn"
-              type="button"
-              title="Validar documento fiscal"
-              class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white transition-all cursor-pointer shadow-xs"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-            </button>
+            <button id="validateBtn" type="button" class="btn btn-primario">Validar</button>
           </div>
         </div>
       </div>
+      <p class="dica-teclado">Enter valida. Shift + Enter quebra a linha. Também dá para arrastar um arquivo .json para o campo.</p>
     </div>
   </main>
 
-  <!-- Gaveta Lateral: Base de Regras Aprendidas (27 UFs, Nacional, Municipal, NTs e MOCs) -->
-  <div id="scraperBackdrop" class="fixed inset-0 bg-slate-900/25 backdrop-blur-[1px] z-40 hidden transition-opacity"></div>
-  <aside
-    id="scraperDrawer"
-    aria-hidden="true"
-    class="fixed top-0 right-0 h-full w-full max-w-2xl bg-white border-l border-[#E2E8F0] shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col"
-  >
-    <!-- Cabeçalho da Gaveta -->
-    <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between gap-3">
+  <!-- Base normativa (gaveta lateral) -->
+  <div id="scraperBackdrop" class="veu hidden"></div>
+  <aside id="scraperDrawer" class="gaveta" aria-hidden="true" aria-labelledby="tituloGaveta">
+    <div class="gaveta-topo">
       <div>
-        <h2 class="text-sm font-semibold text-slate-900">Base Normativa</h2>
-        <p class="text-xs text-slate-500 mt-0.5">Varredura contínua nas 27 UFs (RICMS/DOEs), DOU, DOMs, todas as Notas Técnicas SEFAZ (NF-e/NFC-e/CT-e/MDF-e/RTC) e MOCs</p>
+        <h2 id="tituloGaveta">Base normativa</h2>
+        <p>As regras usadas na validação: Notas Técnicas nacionais, RICMS das 27 UFs, diários oficiais e MOCs.</p>
       </div>
-      <div class="flex items-center gap-2">
-        <button
-          id="forceScrapeBtn"
-          type="button"
-          class="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer"
-        >
-          Varrer agora
-        </button>
-        <button
-          id="closeScraperBtn"
-          type="button"
-          aria-label="Fechar painel"
-          class="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+      <div class="gaveta-topo-acoes">
+        <button id="forceScrapeBtn" type="button" class="btn btn-pequeno">Varrer agora</button>
+        <button id="closeScraperBtn" type="button" class="btn-icone" aria-label="Fechar a base normativa">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
       </div>
     </div>
 
-    <!-- Barra de Progresso do Worker -->
-    <div id="scrapeProgressBox" class="hidden px-5 py-2.5 bg-amber-50/70 border-b border-amber-200/70 space-y-1.5">
-      <div class="flex items-center justify-between text-[11px] font-medium text-amber-900">
-        <span id="scrapeProgressLabel">Sincronizando fontes normativas...</span>
+    <div id="scrapeProgressBox" class="progresso hidden">
+      <div class="progresso-linha">
+        <span id="scrapeProgressLabel">Sincronizando fontes normativas…</span>
         <span id="scrapeProgressCount">0/0</span>
       </div>
-      <div class="w-full h-1.5 bg-amber-200/70 rounded-full overflow-hidden">
-        <div id="scrapeProgressBar" class="h-full bg-amber-500 rounded-full transition-all duration-150" style="width: 0%"></div>
-      </div>
+      <div class="progresso-trilho"><div id="scrapeProgressBar" style="width: 0%"></div></div>
     </div>
 
-    <!-- Abas do Painel -->
-    <div class="px-5 pt-3 border-b border-[#E2E8F0] flex items-center gap-4">
-      <button type="button" data-tab="rules" class="drawer-tab-btn pb-2.5 text-xs font-semibold text-slate-900 border-b-2 border-slate-900 cursor-pointer">
-        Regras (<span id="rulesCountBadge">0</span>)
-      </button>
-      <button type="button" data-tab="nts" class="drawer-tab-btn pb-2.5 text-xs font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent cursor-pointer">
-        Notas Técnicas (<span id="ntCountBadge">0</span>)
-      </button>
-      <button type="button" data-tab="ingest" class="drawer-tab-btn pb-2.5 text-xs font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent cursor-pointer">
-        Ensinar Nova Norma / RICMS
-      </button>
-      <button type="button" data-tab="logs" class="drawer-tab-btn pb-2.5 text-xs font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent cursor-pointer">
-        Logs
-      </button>
+    <div class="abas" role="tablist" aria-label="Seções da base normativa">
+      <button type="button" role="tab" data-tab="rules" aria-selected="true" class="drawer-tab-btn">Regras <span class="contador" id="rulesCountBadge">0</span></button>
+      <button type="button" role="tab" data-tab="nts" aria-selected="false" class="drawer-tab-btn">Notas Técnicas <span class="contador" id="ntCountBadge">0</span></button>
+      <button type="button" role="tab" data-tab="ingest" aria-selected="false" class="drawer-tab-btn">Ensinar norma</button>
+      <button type="button" role="tab" data-tab="logs" aria-selected="false" class="drawer-tab-btn">Atividade</button>
     </div>
 
-    <!-- Conteúdo das Abas -->
-    <div class="flex-1 overflow-y-auto p-5">
-      <!-- ABA 1: Regras & Sugestões -->
-      <div id="tabPanelRules" class="space-y-3">
-        <!-- Filtros por Esfera -->
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-medium text-slate-400 mr-1">Esfera:</span>
-          <button type="button" data-esfera="Todas" class="esfera-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900 text-white cursor-pointer">Todas</button>
-          <button type="button" data-esfera="Nacional" class="esfera-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F8FAFC] text-slate-600 border border-[#E2E8F0] hover:bg-slate-100 cursor-pointer">Nacional</button>
-          <button type="button" data-esfera="Estadual" class="esfera-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F8FAFC] text-slate-600 border border-[#E2E8F0] hover:bg-slate-100 cursor-pointer">Estadual (27 UFs)</button>
-          <button type="button" data-esfera="Municipal" class="esfera-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F8FAFC] text-slate-600 border border-[#E2E8F0] hover:bg-slate-100 cursor-pointer">Municipal</button>
+    <div class="gaveta-corpo">
+      <div id="tabPanelRules" class="painel" role="tabpanel">
+        <div class="filtro">
+          <span class="filtro-nome">Esfera</span>
+          <div class="segmentos">
+            <button type="button" data-esfera="Todas" aria-pressed="true" class="esfera-filter-btn">Todas</button>
+            <button type="button" data-esfera="Nacional" aria-pressed="false" class="esfera-filter-btn">Nacional</button>
+            <button type="button" data-esfera="Estadual" aria-pressed="false" class="esfera-filter-btn">Estadual</button>
+            <button type="button" data-esfera="Municipal" aria-pressed="false" class="esfera-filter-btn">Municipal</button>
+          </div>
         </div>
-
-        <!-- Filtros por Tipo de Fonte -->
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-medium text-slate-400 mr-1">Fonte:</span>
-          <button type="button" data-fonte-tipo="Todas" class="fonte-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-white cursor-pointer">Todas</button>
-          <button type="button" data-fonte-tipo="Diários Oficiais" class="fonte-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F8FAFC] text-slate-600 border border-[#E2E8F0] hover:bg-slate-100 cursor-pointer">Diários Oficiais</button>
-          <button type="button" data-fonte-tipo="RICMS" class="fonte-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F8FAFC] text-slate-600 border border-[#E2E8F0] hover:bg-slate-100 cursor-pointer">RICMS</button>
-          <button type="button" data-fonte-tipo="Legislações" class="fonte-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F8FAFC] text-slate-600 border border-[#E2E8F0] hover:bg-slate-100 cursor-pointer">Legislações</button>
-          <button type="button" data-fonte-tipo="Benefícios NCM/ICMS" class="fonte-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F8FAFC] text-slate-600 border border-[#E2E8F0] hover:bg-slate-100 cursor-pointer">Benefícios NCM/ICMS</button>
-          <button type="button" data-fonte-tipo="Notas Técnicas" class="fonte-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F8FAFC] text-slate-600 border border-[#E2E8F0] hover:bg-slate-100 cursor-pointer">Notas Técnicas</button>
-          <button type="button" data-fonte-tipo="MOCs" class="fonte-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F8FAFC] text-slate-600 border border-[#E2E8F0] hover:bg-slate-100 cursor-pointer">MOCs</button>
+        <div class="filtro">
+          <span class="filtro-nome">Fonte</span>
+          <div class="segmentos">
+            <button type="button" data-fonte-tipo="Todas" aria-pressed="true" class="fonte-filter-btn">Todas</button>
+            <button type="button" data-fonte-tipo="Notas Técnicas" aria-pressed="false" class="fonte-filter-btn">Notas Técnicas</button>
+            <button type="button" data-fonte-tipo="RICMS" aria-pressed="false" class="fonte-filter-btn">RICMS</button>
+            <button type="button" data-fonte-tipo="Diários Oficiais" aria-pressed="false" class="fonte-filter-btn">Diários oficiais</button>
+            <button type="button" data-fonte-tipo="Legislações" aria-pressed="false" class="fonte-filter-btn">Legislação</button>
+            <button type="button" data-fonte-tipo="Benefícios NCM/ICMS" aria-pressed="false" class="fonte-filter-btn">Benefícios</button>
+            <button type="button" data-fonte-tipo="MOCs" aria-pressed="false" class="fonte-filter-btn">MOCs</button>
+          </div>
         </div>
-
-        <!-- Filtro por UF e Busca Textual -->
-        <div class="flex flex-col sm:flex-row gap-2">
-          <select
-            id="ufFilterSelect"
-            aria-label="Filtrar por Unidade Federativa"
-            class="sm:w-44 px-3 py-2 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-slate-800 focus:outline-none focus:border-slate-400"
-          >
-            <option value="Todas">Todas as UFs (27)</option>
-            <option value="AC">AC · Acre</option>
-            <option value="AL">AL · Alagoas</option>
-            <option value="AP">AP · Amapá</option>
-            <option value="AM">AM · Amazonas</option>
-            <option value="BA">BA · Bahia</option>
-            <option value="CE">CE · Ceará</option>
-            <option value="DF">DF · Distrito Federal</option>
-            <option value="ES">ES · Espírito Santo</option>
-            <option value="GO">GO · Goiás</option>
-            <option value="MA">MA · Maranhão</option>
-            <option value="MT">MT · Mato Grosso</option>
-            <option value="MS">MS · Mato Grosso do Sul</option>
-            <option value="MG">MG · Minas Gerais</option>
-            <option value="PA">PA · Pará</option>
-            <option value="PB">PB · Paraíba</option>
-            <option value="PR">PR · Paraná</option>
-            <option value="PE">PE · Pernambuco</option>
-            <option value="PI">PI · Piauí</option>
-            <option value="RJ">RJ · Rio de Janeiro</option>
-            <option value="RN">RN · Rio Grande do Norte</option>
-            <option value="RS">RS · Rio Grande do Sul</option>
-            <option value="RO">RO · Rondônia</option>
-            <option value="RR">RR · Roraima</option>
-            <option value="SC">SC · Santa Catarina</option>
-            <option value="SP">SP · São Paulo</option>
-            <option value="SE">SE · Sergipe</option>
-            <option value="TO">TO · Tocantins</option>
+        <div class="linha-busca">
+          <select id="ufFilterSelect" class="seletor" aria-label="Filtrar por UF">
+            <option value="Todas">Todas as UFs</option>
+            <option value="AC">AC (Acre)</option>
+            <option value="AL">AL (Alagoas)</option>
+            <option value="AP">AP (Amapá)</option>
+            <option value="AM">AM (Amazonas)</option>
+            <option value="BA">BA (Bahia)</option>
+            <option value="CE">CE (Ceará)</option>
+            <option value="DF">DF (Distrito Federal)</option>
+            <option value="ES">ES (Espírito Santo)</option>
+            <option value="GO">GO (Goiás)</option>
+            <option value="MA">MA (Maranhão)</option>
+            <option value="MT">MT (Mato Grosso)</option>
+            <option value="MS">MS (Mato Grosso do Sul)</option>
+            <option value="MG">MG (Minas Gerais)</option>
+            <option value="PA">PA (Pará)</option>
+            <option value="PB">PB (Paraíba)</option>
+            <option value="PR">PR (Paraná)</option>
+            <option value="PE">PE (Pernambuco)</option>
+            <option value="PI">PI (Piauí)</option>
+            <option value="RJ">RJ (Rio de Janeiro)</option>
+            <option value="RN">RN (Rio Grande do Norte)</option>
+            <option value="RS">RS (Rio Grande do Sul)</option>
+            <option value="RO">RO (Rondônia)</option>
+            <option value="RR">RR (Roraima)</option>
+            <option value="SC">SC (Santa Catarina)</option>
+            <option value="SP">SP (São Paulo)</option>
+            <option value="SE">SE (Sergipe)</option>
+            <option value="TO">TO (Tocantins)</option>
           </select>
-          <input
-            id="rulesFilterInput"
-            type="text"
-            placeholder="Filtrar por UF, RICMS, DOE, DOM, LC 214/2025, sugestão ou campo CAVOK..."
-            class="flex-1 px-3 py-2 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400"
-          />
+          <input id="rulesFilterInput" type="search" class="entrada" placeholder="Buscar por campo, código de rejeição, norma ou tela do CAVOK" aria-label="Buscar regras" />
         </div>
-
-        <div id="indexedRulesList" class="space-y-2.5"></div>
+        <div id="indexedRulesList" class="lista"></div>
       </div>
 
-      <!-- ABA: Notas Técnicas (PDFs oficiais guardados no banco) -->
-      <div id="tabPanelNts" class="hidden space-y-3">
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Notas Técnicas vigentes dos portais nacionais (NF-e/NFC-e, CT-e/CT-e OS/BP-e e MDF-e), sincronizadas automaticamente. Clique numa NT para abrir o PDF oficial guardado na base.
-        </p>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <select id="ntDocTypeSelect" aria-label="Filtrar por documento" class="sm:w-40 px-3 py-2 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-slate-800 focus:outline-none focus:border-slate-400">
+      <div id="tabPanelNts" class="painel hidden" role="tabpanel">
+        <p class="painel-intro">Notas Técnicas vigentes dos portais nacionais da NF-e/NFC-e, do CT-e/CT-e OS/BP-e e do MDF-e, atualizadas toda semana. Clique numa nota para abrir o PDF oficial.</p>
+        <div class="linha-busca">
+          <select id="ntDocTypeSelect" class="seletor" aria-label="Filtrar por documento">
             <option value="">Todos os documentos</option>
             <option value="nfe">NF-e</option>
             <option value="nfce">NFC-e</option>
@@ -335,115 +597,93 @@
             <option value="bpe">BP-e</option>
             <option value="mdfe">MDF-e</option>
           </select>
-          <input id="ntSearchInput" type="search" placeholder="Buscar por número (ex.: 2025.002), título ou assunto..." class="flex-1 px-3 py-2 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400" />
+          <input id="ntSearchInput" type="search" class="entrada" placeholder="Número (ex.: 2025.002), título ou assunto" aria-label="Buscar Notas Técnicas" />
         </div>
-        <div id="ntListStatus" class="text-[11px] text-slate-400"></div>
-        <div id="ntList" class="space-y-2"></div>
-        <button id="ntLoadMoreBtn" type="button" class="hidden w-full px-3 py-2 rounded-xl text-xs font-medium bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700 hover:bg-slate-100 cursor-pointer">Carregar mais</button>
+        <div id="ntListStatus" class="painel-intro" aria-live="polite"></div>
+        <div id="ntList" class="lista"></div>
+        <button id="ntLoadMoreBtn" type="button" class="btn hidden">Carregar mais notas</button>
       </div>
 
-      <!-- ABA 2: Ingestão Manual -->
-      <div id="tabPanelIngest" class="hidden space-y-3">
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Cole abaixo trechos de Diários Oficiais (DOU, DOE, DOM), artigos do RICMS de qualquer UF, Notas Técnicas ou MOCs. O servidor extrai as regras, guarda a fonte original (append-only) e as coloca na fila de revisão: só entram na validação depois de aprovadas por um revisor.
-        </p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <select id="ingestEsferaSelect" class="px-3 py-2 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-slate-800 focus:outline-none">
-            <option value="Auto">Esfera: Detectar automaticamente</option>
-            <option value="Nacional">Esfera: Nacional</option>
-            <option value="Estadual">Esfera: Estadual</option>
-            <option value="Municipal">Esfera: Municipal</option>
+      <div id="tabPanelIngest" class="painel hidden" role="tabpanel">
+        <p class="painel-intro">Cole um trecho de diário oficial, RICMS, Nota Técnica ou MOC. O servidor guarda a fonte original, extrai as regras e as coloca na fila de revisão. Elas só entram na validação depois de aprovadas por um revisor.</p>
+        <div class="ingestao-grade">
+          <select id="ingestEsferaSelect" class="seletor" aria-label="Esfera">
+            <option value="Auto">Esfera: detectar</option>
+            <option value="Nacional">Esfera: nacional</option>
+            <option value="Estadual">Esfera: estadual</option>
+            <option value="Municipal">Esfera: municipal</option>
           </select>
-          <select id="ingestFonteSelect" class="px-3 py-2 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-slate-800 focus:outline-none">
-            <option value="Auto">Fonte: Detectar automaticamente</option>
-            <option value="Diários Oficiais">Fonte: Diários Oficiais</option>
+          <select id="ingestFonteSelect" class="seletor" aria-label="Tipo de fonte">
+            <option value="Auto">Fonte: detectar</option>
+            <option value="Diários Oficiais">Fonte: diário oficial</option>
             <option value="RICMS">Fonte: RICMS</option>
-            <option value="Legislações">Fonte: Legislações</option>
-            <option value="Benefícios NCM/ICMS">Fonte: Benefícios NCM/ICMS</option>
-            <option value="Notas Técnicas">Fonte: Notas Técnicas</option>
-            <option value="MOCs">Fonte: MOCs</option>
+            <option value="Legislações">Fonte: legislação</option>
+            <option value="Benefícios NCM/ICMS">Fonte: benefícios NCM/ICMS</option>
+            <option value="Notas Técnicas">Fonte: Nota Técnica</option>
+            <option value="MOCs">Fonte: MOC</option>
           </select>
         </div>
-        <input
-          id="ingestTitleInput"
-          type="text"
-          placeholder="Título da norma (ex.: RICMS-PR Art. 25, DOE-SP Portaria SRE, NT 2026.008)"
-          class="w-full px-3 py-2 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400"
-        />
-        <div class="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div class="space-y-0.5">
-            <div class="text-[11px] font-semibold text-slate-800">Importar PDF de Nota Técnica da SEFAZ</div>
-            <div id="ntPdfFileStatus" class="text-[11px] text-slate-500">Selecione ou arraste um arquivo .pdf baixado do portal SEFAZ para extrair o texto e aprender as regras.</div>
+        <input id="ingestTitleInput" type="text" class="entrada" placeholder="Título da norma (ex.: RICMS-PR art. 25, NT 2026.008)" aria-label="Título da norma" />
+        <div class="pdf-import">
+          <div>
+            <strong>Importar PDF</strong>
+            <span id="ntPdfFileStatus">Escolha um .pdf para extrair o texto aqui embaixo.</span>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <input id="ntPdfFileInput" type="file" accept=".pdf,application/pdf" class="hidden" />
-            <button
-              id="selectNtPdfBtn"
-              type="button"
-              class="px-3 py-1.5 rounded-lg text-[11px] font-medium bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition-colors cursor-pointer"
-            >
-              Selecionar PDF
-            </button>
-          </div>
+          <input id="ntPdfFileInput" type="file" accept=".pdf,application/pdf" class="hidden" />
+          <button id="selectNtPdfBtn" type="button" class="btn btn-pequeno">Escolher PDF</button>
         </div>
-        <textarea
-          id="ingestTextInput"
-          rows="7"
-          placeholder="Cole o texto normativo ou descrição de rejeição/exigência fiscal (ou carregue um PDF de Nota Técnica da SEFAZ acima)..."
-          class="w-full p-3 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400"
-        ></textarea>
-        <div class="flex items-center justify-between gap-2">
-          <span id="ingestFeedback" class="text-xs font-medium text-emerald-700"></span>
-          <button
-            id="runIngestBtn"
-            type="button"
-            class="px-4 py-2 rounded-full text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer"
-          >
-            Processar e Aprender Regra
-          </button>
+        <textarea id="ingestTextInput" rows="8" class="area" placeholder="Texto da norma ou da exigência fiscal" aria-label="Texto da norma"></textarea>
+        <div class="acoes-linha">
+          <span id="ingestFeedback" class="feedback" aria-live="polite"></span>
+          <button id="runIngestBtn" type="button" class="btn btn-primario">Enviar para revisão</button>
         </div>
       </div>
 
-      <!-- ABA 3: Logs do Worker -->
-      <div id="tabPanelLogs" class="hidden space-y-2">
-        <div id="workerLogsList" class="space-y-1.5 font-mono text-[11px] text-slate-600"></div>
+      <div id="tabPanelLogs" class="painel hidden" role="tabpanel">
+        <div id="workerLogsList" class="lista"></div>
       </div>
     </div>
   </aside>
 
-  <!-- Login (revisor/admin) -->
-  <div id="authModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/30 backdrop-blur-[1px] px-4">
-    <form id="authForm" class="w-full max-w-sm bg-white rounded-2xl border border-[#E2E8F0] shadow-2xl p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 id="authTitle" class="text-sm font-semibold text-slate-900">Entrar</h2>
-        <button id="authCloseBtn" type="button" aria-label="Fechar" class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">&times;</button>
+  <!-- Entrar (revisor/admin) -->
+  <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <form id="authForm" class="modal-folha">
+      <div class="modal-topo">
+        <h2 id="authTitle">Entrar</h2>
+        <button id="authCloseBtn" type="button" class="btn-icone" aria-label="Fechar">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
       </div>
-      <p class="text-xs text-slate-500">A validação é livre. Login é necessário para ensinar normas, revisar regras e disparar a varredura (perfis revisor/admin).</p>
-      <input id="authEmail" type="email" required autocomplete="email" placeholder="E-mail" class="w-full px-3 py-2 text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl focus:outline-none" />
-      <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Senha" class="w-full px-3 py-2 text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl focus:outline-none" />
-      <div id="authFeedback" class="text-xs text-rose-700 min-h-[1rem]"></div>
-      <div class="flex items-center justify-between gap-2">
-        <button id="authToggleModeBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800 underline cursor-pointer">Criar conta</button>
-        <button id="authSubmitBtn" type="submit" class="px-4 py-2 rounded-full text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Entrar</button>
+      <p class="modal-texto">A validação é livre. A conta serve para ensinar normas, revisar regras e disparar a varredura.</p>
+      <label class="sr-only" for="authEmail">E-mail</label>
+      <input id="authEmail" type="email" required autocomplete="email" placeholder="E-mail" class="entrada" />
+      <label class="sr-only" for="authPassword">Senha</label>
+      <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Senha" class="entrada" />
+      <div id="authFeedback" class="feedback" aria-live="polite"></div>
+      <div class="modal-rodape">
+        <button id="authToggleModeBtn" type="button" class="link">Criar conta</button>
+        <button id="authSubmitBtn" type="submit" class="btn btn-primario">Entrar</button>
       </div>
     </form>
   </div>
 
-  <!-- Visualizador de PDF das Notas Técnicas -->
-  <div id="ntPdfModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/40 backdrop-blur-[1px] p-2 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="ntPdfTitle">
-    <div class="w-full max-w-5xl h-full bg-white rounded-2xl border border-[#E2E8F0] shadow-2xl flex flex-col overflow-hidden">
-      <div class="px-4 py-3 border-b border-[#E2E8F0] flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <h2 id="ntPdfTitle" class="text-sm font-semibold text-slate-900 truncate">Nota Técnica</h2>
-          <p id="ntPdfSubtitle" class="text-[11px] text-slate-500 truncate"></p>
+  <!-- PDF das Notas Técnicas -->
+  <div id="ntPdfModal" class="modal modal-pdf hidden" role="dialog" aria-modal="true" aria-labelledby="ntPdfTitle">
+    <div class="pdf-folha">
+      <div class="pdf-topo">
+        <div>
+          <h2 id="ntPdfTitle">Nota Técnica</h2>
+          <p id="ntPdfSubtitle"></p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <a id="ntPdfOpenTab" href="#" target="_blank" rel="noopener" class="hidden px-3 py-1.5 rounded-full text-xs font-medium bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700 hover:bg-slate-100">Abrir em nova aba</a>
-          <button id="ntPdfCloseBtn" type="button" aria-label="Fechar" class="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">&times;</button>
+        <div class="pdf-topo-acoes">
+          <a id="ntPdfOpenTab" href="#" target="_blank" rel="noopener" class="btn btn-pequeno hidden">Abrir em nova aba</a>
+          <button id="ntPdfCloseBtn" type="button" class="btn-icone" aria-label="Fechar o PDF">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
         </div>
       </div>
-      <div id="ntPdfStatus" class="px-4 py-2 text-xs text-slate-500"></div>
-      <iframe id="ntPdfFrame" title="PDF da Nota Técnica" class="flex-1 w-full border-0 hidden"></iframe>
+      <div id="ntPdfStatus" class="pdf-status"></div>
+      <iframe id="ntPdfFrame" title="PDF da Nota Técnica" class="pdf-frame hidden"></iframe>
     </div>
   </div>
 
@@ -569,19 +809,15 @@
     }
 
     function getEsferaBadgeStyle(esfera) {
-      if (esfera === 'Estadual') return 'bg-sky-50 text-sky-800 border-sky-200';
-      if (esfera === 'Municipal') return 'bg-violet-50 text-violet-800 border-violet-200';
-      return 'bg-slate-100 text-slate-800 border-slate-200';
+      if (esfera === 'Estadual') return 'etiqueta-estadual';
+      if (esfera === 'Municipal') return 'etiqueta-municipal';
+      return 'etiqueta-nacional';
     }
 
+    const STATUS_LABELS = { ausente: 'Corrigir', alerta: 'Conferir', valido: 'Validado' };
+
     function getStatusBadgeHtml(status) {
-      if (status === 'ausente') {
-        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">Obrigatório / Divergente</span>';
-      }
-      if (status === 'alerta') {
-        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Atenção Normativa</span>';
-      }
-      return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Validado</span>';
+      return `<span class="situacao">${STATUS_LABELS[status] || STATUS_LABELS.valido}</span>`;
     }
 
     /**
@@ -1551,7 +1787,7 @@
       const label = document.getElementById('authUserLabel');
       if (authState.session) {
         if (label) {
-          label.textContent = `${authState.email} · ${authState.role}`;
+          label.textContent = `${authState.email} (${authState.role})`;
           label.classList.remove('hidden');
         }
         if (btn) btn.textContent = 'Sair';
@@ -2655,12 +2891,12 @@
       const docType = detectDocumentType(jsonObj, flat);
 
       const docTitles = {
-        nfe: 'NF-e 4.0 · Validação Focus NFe v2',
-        nfsenacional: 'NFS-e Nacional (DPS) · Validação Focus NFe v2',
-        nfse: 'NFS-e Municipal · Validação Focus NFe v2',
-        cteos: 'CT-e / CT-e OS 3.0 · Validação Focus NFe v2',
-        cteaero: 'CT-e Aéreo 3.0 · Validação Focus NFe v2',
-        mdfe: 'MDF-e · Validação Focus NFe v2'
+        nfe: 'NF-e 4.0 (Focus NFe v2)',
+        nfsenacional: 'NFS-e Nacional, DPS (Focus NFe v2)',
+        nfse: 'NFS-e municipal (Focus NFe v2)',
+        cteos: 'CT-e e CT-e OS 3.0 (Focus NFe v2)',
+        cteaero: 'CT-e Aéreo 3.0 (Focus NFe v2)',
+        mdfe: 'MDF-e (Focus NFe v2)'
       };
 
       const contextUfs = [
@@ -3264,7 +3500,7 @@
       return {
         docType,
         docTitle: isPureErrorPayload
-          ? 'Diagnóstico de Erro JSON · Focus NFe & Mapeamento CAVOK'
+          ? 'Retorno de erro da SEFAZ'
           : (docTitles[docType] || 'Validação Fiscal Focus NFe v2'),
         groups: groupedList,
         counts: {
@@ -3291,142 +3527,142 @@
 
     function activateConversationLayout() {
       if (conversationFeed.classList.contains('hidden')) {
-        mainContainer.classList.remove('justify-center');
-        mainContainer.classList.add('justify-between', 'pb-4');
-        composerWrapper.classList.remove('my-auto');
-        composerWrapper.classList.add('pt-2');
+        document.body.classList.add('com-resultados');
         conversationFeed.classList.remove('hidden');
       }
     }
 
-    function appendUserSubmissionBubble(docTitle) {
+    function revealInFeed(el) {
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+    }
+
+    function appendUserSubmissionBubble(docTitle, rawText = '', mode = '') {
       activateConversationLayout();
       const wrapper = document.createElement('div');
-      wrapper.className = 'w-full flex justify-end animate-fade-up';
-      wrapper.innerHTML = `
-        <div class="max-w-md px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-medium shadow-xs flex items-center gap-2">
-          <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-          <span>Documento enviado para análise (${escapeHtml(docTitle)})</span>
-        </div>
-      `;
+      wrapper.className = 'consulta';
+      const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const trecho = String(rawText || '').replace(/\s+/g, ' ').trim();
+      const oQue = mode === 'error-text' && trecho
+        ? `<q>${escapeHtml(trecho.length > 90 ? `${trecho.slice(0, 90)}…` : trecho)}</q>`
+        : `<strong>${escapeHtml(docTitle)}</strong>`;
+      wrapper.innerHTML = `<span>Consulta das ${escapeHtml(hora)}: ${oQue}</span>`;
       conversationFeed.appendChild(wrapper);
-      conversationFeed.scrollTop = conversationFeed.scrollHeight;
+      revealInFeed(wrapper);
     }
 
     function appendSyntaxErrorBubble() {
       activateConversationLayout();
       const wrapper = document.createElement('div');
-      wrapper.className = 'w-full animate-fade-up';
+      wrapper.className = 'aviso-erro entra';
+      wrapper.setAttribute('role', 'alert');
       wrapper.innerHTML = `
-        <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 text-xs text-rose-900 space-y-1">
-          <div class="font-semibold text-rose-950">Não foi possível interpretar a estrutura JSON</div>
-          <p class="text-rose-800 leading-relaxed">
-            Verifique se o conteúdo colado possui chaves, aspas e vírgulas válidas antes de iniciar a validação Focus NFe v2. Por segurança, nenhum dado bruto foi exibido.
-          </p>
-        </div>
+        <h3>Não deu para ler o conteúdo colado</h3>
+        <p>Confira se o JSON está completo (chaves, aspas e vírgulas) ou cole só o texto da rejeição, por exemplo "Rejeição 1037: Alíquota da CBS inválida".</p>
       `;
       conversationFeed.appendChild(wrapper);
-      conversationFeed.scrollTop = conversationFeed.scrollHeight;
+      revealInFeed(wrapper);
     }
 
-    function appendValidationResultBubble(result) {
+    function stampHtml(result, rawText) {
+      const codes = typeof extractRejectionCodes === 'function' ? extractRejectionCodes(rawText) : [];
+      if (codes.length > 0) {
+        return `<div class="carimbo" role="img" aria-label="Rejeição ${escapeHtml(codes.join(', '))}">
+            <span class="carimbo-linha">Rejeição</span>
+            <span class="carimbo-codigo">${escapeHtml(codes.join(' · '))}</span>
+          </div>`;
+      }
+      if (result.isPerfect) {
+        return '<div class="carimbo carimbo-ok"><span class="carimbo-unico">Em conformidade</span></div>';
+      }
+      if (result.counts.ausente > 0) {
+        return '<div class="carimbo"><span class="carimbo-unico">Com pendências</span></div>';
+      }
+      if (result.counts.alerta > 0) {
+        return '<div class="carimbo carimbo-pendente"><span class="carimbo-unico">Conferir</span></div>';
+      }
+      return '';
+    }
+
+    function countFieldHtml(label, value, kind) {
+      return `<div class="campo contagem contagem-${kind}${value === 0 ? ' zero' : ''}">
+          <span class="campo-rotulo">${label}</span>
+          <span class="campo-valor">${value}</span>
+        </div>`;
+    }
+
+    function appendValidationResultBubble(result, rawText = '') {
       activateConversationLayout();
-      const wrapper = document.createElement('div');
-      wrapper.className = 'w-full space-y-4 animate-fade-up';
+      const wrapper = document.createElement('article');
+      wrapper.className = 'laudo entra';
+      wrapper.setAttribute('aria-label', `Resultado: ${result.docTitle}`);
 
       const congratsHtml = result.isPerfect
-        ? `
-          <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex items-start gap-3.5 shadow-2xs">
-            <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
-            </div>
-            <div class="space-y-1">
-              <h3 class="text-sm font-semibold text-emerald-950">Parabéns! Documento fiscal em total conformidade</h3>
-              <p class="text-xs text-emerald-800 leading-relaxed">
-                Nenhum erro estrutural, pendência de obrigatoriedade ou divergência normativa foi encontrada nas regras da Focus NFe v2 e na base estadual/municipal sincronizada.
-              </p>
-            </div>
-          </div>
-        `
+        ? `<div class="parabens">
+            <h3>Documento em conformidade</h3>
+            <p>Nenhuma pendência de obrigatoriedade ou divergência normativa nas regras da Focus NFe v2 e na base estadual e municipal.</p>
+          </div>`
         : '';
 
-      const cardsHtml = result.groups
+      const groupsHtml = result.groups
         .map((group) => {
           const rowsHtml = group.items
             .map((item) => {
-              const normativeTagHtml = item.normativeOrigin
-                ? `<div class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200/80">
-                    <span>Fonte aprendida: ${escapeHtml(item.normativeOrigin)}</span>
-                  </div>`
+              const origemHtml = item.normativeOrigin
+                ? `<p class="achado-origem">Fonte: ${escapeHtml(item.normativeOrigin)}</p>`
                 : '';
-
-              const correctionBoxHtml = item.correctionSuggestion
-                ? `<div class="mt-2 p-2.5 rounded-xl bg-emerald-50/75 border border-emerald-200/80 text-xs text-emerald-950 leading-relaxed flex items-start gap-2">
-                    <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
-                    </svg>
-                    <div>
-                      <span class="font-semibold text-emerald-900">Sugestão de correção:</span>
-                      <span>${escapeHtml(item.correctionSuggestion)}</span>
-                    </div>
-                  </div>`
+              const sugestaoHtml = item.correctionSuggestion
+                ? `<p class="sugestao"><b>Como corrigir:</b> ${escapeHtml(item.correctionSuggestion)}</p>`
                 : '';
-
               return `
-                <div class="py-3 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 border-b border-[#E2E8F0]/60 last:border-b-0">
-                  <div class="space-y-0.5 pr-2 flex-1">
-                    <div class="text-[13.5px] font-medium text-[#0F172A]">${escapeHtml(item.fieldLabel)}</div>
-                    <p class="text-xs text-slate-500 leading-relaxed">${escapeHtml(item.guidance)}</p>
-                    ${normativeTagHtml}
-                    ${correctionBoxHtml}
+                <div class="achado achado-${escapeHtml(item.status)}">
+                  <span class="achado-marca" aria-hidden="true"></span>
+                  <div>
+                    <div class="achado-titulo">
+                      <span class="achado-campo">${escapeHtml(item.fieldLabel)}</span>
+                      ${getStatusBadgeHtml(item.status)}
+                    </div>
+                    <p class="achado-texto">${escapeHtml(item.guidance)}</p>
+                    ${origemHtml}
+                    ${sugestaoHtml}
                   </div>
-                  <div class="shrink-0 pt-0.5">
-                    ${getStatusBadgeHtml(item.status)}
-                  </div>
-                </div>
-              `;
+                </div>`;
             })
             .join('');
 
           return `
-            <section class="p-4 sm:p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
-              <div class="pb-2.5 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${escapeHtml(group.modulo)}</div>
-                  <div class="text-xs font-semibold text-slate-900 mt-0.5">${escapeHtml(group.menu)}</div>
+            <section class="local">
+              <div class="local-topo">
+                <div class="local-caminho">
+                  <span class="local-modulo">Onde corrigir no CAVOK</span>
+                  ${escapeHtml(group.menu)}
                 </div>
-                <span class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white text-slate-600 border border-[#E2E8F0]">
-                  Rota: ${escapeHtml(group.rota)}
-                </span>
+                <span class="local-rota">Rota <b>${escapeHtml(group.rota)}</b></span>
               </div>
-              <div>${rowsHtml}</div>
-            </section>
-          `;
+              ${rowsHtml}
+            </section>`;
         })
         .join('');
 
       wrapper.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-          <span class="text-xs font-semibold text-slate-800">${escapeHtml(result.docTitle)}</span>
-          <div class="flex items-center gap-2 text-[11px] font-medium">
-            <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">${result.counts.ausente} pendência(s)</span>
-            <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">${result.counts.alerta} alerta(s)</span>
-            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${result.counts.valido} validado(s)</span>
+        <div class="laudo-topo">
+          <div class="laudo-cabecalho">
+            <div class="campo">
+              <span class="campo-rotulo">Documento analisado</span>
+              <span class="campo-valor">${escapeHtml(result.docTitle)}</span>
+            </div>
+            ${countFieldHtml('Pendências', result.counts.ausente, 'pendencias')}
+            ${countFieldHtml('Alertas', result.counts.alerta, 'alertas')}
+            ${countFieldHtml('Validados', result.counts.valido, 'validados')}
           </div>
+          <div class="carimbo-area">${stampHtml(result, rawText)}</div>
         </div>
         ${congratsHtml}
-        <div class="space-y-3">${cardsHtml}</div>
-        <div class="px-1 text-[11px] text-slate-400">
-          ${escapeHtml(result.ignoredFieldsNote)}
-        </div>
+        ${groupsHtml}
+        ${result.ignoredFieldsNote ? `<p class="laudo-nota">${escapeHtml(result.ignoredFieldsNote)}</p>` : ''}
       `;
 
       conversationFeed.appendChild(wrapper);
-      conversationFeed.scrollTop = conversationFeed.scrollHeight;
     }
 
     function tryParseLooseOrStrictJson(rawText) {
@@ -3494,8 +3730,8 @@
       }
 
       const result = validateDocument(parsedResult.data);
-      appendUserSubmissionBubble(result.docTitle);
-      appendValidationResultBubble(result);
+      appendUserSubmissionBubble(result.docTitle, rawText, parsedResult.mode);
+      appendValidationResultBubble(result, rawText);
       appendOfficialNtRulesBubble(rawText, result.docType);
 
       jsonPayloadInput.value = '';
@@ -3529,21 +3765,21 @@
     function setScraperVisualState(mode) {
       const pillText = document.getElementById('scraperPillText');
       const scraperDot = document.getElementById('scraperDot');
-      const scraperPing = document.getElementById('scraperPing');
-
+      const pill = document.getElementById('openScraperBtn');
+      let text;
+      let dot = 'sinal';
       if (mode === 'syncing') {
-        if (pillText) pillText.textContent = 'Raspando 27 UFs, RICMS & NTs...';
-        if (scraperDot) scraperDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-amber-500';
-        if (scraperPing) scraperPing.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75';
+        text = 'Varrendo as fontes normativas…';
+        dot = 'sinal sinal-sincronizando';
       } else if (mode === 'offline') {
-        if (pillText) pillText.textContent = `Base normativa offline · usando ${ntMocCatalog.length} regras em cache`;
-        if (scraperDot) scraperDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-rose-500';
-        if (scraperPing) scraperPing.className = 'hidden';
+        text = `Base normativa offline: ${ntMocCatalog.length} regras em cache`;
+        dot = 'sinal sinal-offline';
       } else {
-        if (pillText) pillText.textContent = mode && mode.text ? mode.text : `Base normativa · ${ntMocCatalog.length} regras`;
-        if (scraperDot) scraperDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-500';
-        if (scraperPing) scraperPing.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
+        text = mode && mode.text ? mode.text : `Base normativa: ${ntMocCatalog.length} regras`;
       }
+      if (pillText) pillText.textContent = text;
+      if (scraperDot) scraperDot.className = dot;
+      if (pill) pill.title = (mode && mode.detail) || text;
     }
 
     async function refreshScraperStatusPill() {
@@ -3552,14 +3788,16 @@
         return;
       }
       const st = await fetchScrapeStatusFromApi();
-      const parts = [`Base normativa · ${approvedApiRulesCount} regra(s) aprovada(s) + ${SEED_NT_MOC_RULES.length} padrão`];
+      const total = approvedApiRulesCount + SEED_NT_MOC_RULES.length;
+      let text = `Base normativa: ${total} regras`;
+      if (isReviewer() && pendingReviewRules.length > 0) text += `, ${pendingReviewRules.length} para revisar`;
+      const detail = [`${approvedApiRulesCount} regra(s) aprovada(s) e ${SEED_NT_MOC_RULES.length} padrão.`];
       if (st) {
-        if (st.status === 'running') parts.push('varredura em andamento');
-        else if (st.last_run) parts.push(`última varredura ${formatTimeBr(st.last_run)}`);
-        parts.push(`${st.active_targets || 0} fonte(s) monitorada(s)`);
+        if (st.status === 'running') detail.push('Varredura em andamento.');
+        else if (st.last_run) detail.push(`Última varredura às ${formatTimeBr(st.last_run)}.`);
+        detail.push(`${st.active_targets || 0} fonte(s) monitorada(s).`);
       }
-      if (isReviewer() && pendingReviewRules.length > 0) parts.push(`${pendingReviewRules.length} para revisar`);
-      setScraperVisualState({ text: parts.join(' · ') });
+      setScraperVisualState({ text, detail: detail.join(' ') });
     }
 
     function updateScrapeProgress(current, total, label) {
@@ -3584,16 +3822,25 @@
 
     function openScraperDrawer() {
       scraperBackdrop.classList.remove('hidden');
-      scraperDrawer.classList.remove('translate-x-full');
+      scraperDrawer.classList.add('is-open');
       scraperDrawer.setAttribute('aria-hidden', 'false');
       renderScraperModalContent();
+      closeScraperBtn.focus();
     }
 
     function closeScraperDrawer() {
-      scraperDrawer.classList.add('translate-x-full');
+      scraperDrawer.classList.remove('is-open');
       scraperDrawer.setAttribute('aria-hidden', 'true');
       scraperBackdrop.classList.add('hidden');
+      openScraperBtn.focus();
     }
+
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Escape' || !scraperDrawer.classList.contains('is-open')) return;
+      const pdfOpen = !document.getElementById('ntPdfModal').classList.contains('hidden');
+      const authOpen = !document.getElementById('authModal').classList.contains('hidden');
+      if (!pdfOpen && !authOpen) closeScraperDrawer();
+    });
 
     function renderScraperModalContent() {
       const countBadge = document.getElementById('rulesCountBadge');
@@ -3625,69 +3872,61 @@
             ? filtered
                 .map((r) => {
                   const scr = CAVOK_SCREENS[r.screenKey] || CAVOK_SCREENS.nfe;
-                  const ufBadgeHtml = r.uf
-                    ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-100 text-sky-900 border border-sky-200">${escapeHtml(r.uf)}</span>`
-                    : '';
                   const suggestionHtml = r.correctionSuggestion
-                    ? `<div class="mt-1.5 p-2.5 rounded-lg bg-emerald-50/70 border border-emerald-200/80 text-[11.5px] text-emerald-950 leading-relaxed">
-                        <span class="font-semibold">Sugestão de correção aprendida:</span> ${escapeHtml(r.correctionSuggestion)}
-                      </div>`
+                    ? `<p class="sugestao"><b>Como corrigir:</b> ${escapeHtml(r.correctionSuggestion)}</p>`
                     : '';
                   return `
-                    <div class="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
-                      <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                          <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getEsferaBadgeStyle(r.esfera)}">${escapeHtml(r.esfera || 'Nacional')}</span>
-                          ${ufBadgeHtml}
-                          <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-white text-slate-700 border border-[#E2E8F0]">${escapeHtml(r.fonteTipo || 'Norma')}</span>
-                          <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200/80">${escapeHtml(r.codigoRejeicao)}</span>
+                    <article class="verbete">
+                      <div class="verbete-topo">
+                        <div class="etiquetas">
+                          <span class="etiqueta ${getEsferaBadgeStyle(r.esfera)}">${escapeHtml(r.esfera || 'Nacional')}</span>
+                          ${r.uf ? `<span class="etiqueta etiqueta-estadual">${escapeHtml(r.uf)}</span>` : ''}
+                          <span class="etiqueta">${escapeHtml(r.fonteTipo || 'Norma')}</span>
+                          ${r.codigoRejeicao ? `<span class="etiqueta etiqueta-codigo">${escapeHtml(r.codigoRejeicao)}</span>` : ''}
                         </div>
-                        <span class="text-[11px] font-medium text-slate-500">${escapeHtml(scr.rota)}</span>
+                        <span class="verbete-rota">${escapeHtml(scr.menu)}</span>
                       </div>
-                      <div class="space-y-0.5">
-                        <div class="text-[11px] font-medium text-slate-500">${escapeHtml(r.fonte)}</div>
-                        <div class="text-[11px] text-slate-400">${escapeHtml(scr.menu)}</div>
-                        <div class="text-xs font-semibold text-slate-900">Campo CAVOK: ${escapeHtml(r.fieldLabel)}</div>
-                        <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(r.ruleDesc)}</p>
-                        ${suggestionHtml}
-                      </div>
-                    </div>
+                      <p class="verbete-fonte">${escapeHtml(r.fonte)}</p>
+                      <h3 class="verbete-campo">Campo no CAVOK: ${escapeHtml(r.fieldLabel)}</h3>
+                      <p class="verbete-texto">${escapeHtml(r.ruleDesc)}</p>
+                      ${suggestionHtml}
+                    </article>
                   `;
                 })
                 .join('')
-            : '<div class="p-6 text-center text-xs text-slate-400 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">Nenhuma regra localizada para os filtros selecionados.</div>';
+            : '<div class="vazio">Nenhuma regra com esses filtros. Limpe a busca ou escolha outra esfera.</div>';
       }
 
       if (rulesListEl && isReviewer() && pendingReviewRules.length > 0) {
         const queueHtml = pendingReviewRules
           .map((r) => {
-            const conf = r.confidenceScore != null ? `${Math.round(r.confidenceScore * 100)}%` : '—';
-            const reason = r.status === 'approved' ? 'Fonte alterada · revalidar' : 'Pendente de revisão';
+            const conf = r.confidenceScore != null ? `${Math.round(r.confidenceScore * 100)}%` : 'sem nota';
+            const reason = r.status === 'approved' ? 'Fonte alterada, revalidar' : 'Aguardando revisão';
             return `
-              <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-200">${escapeHtml(reason)}</span>
-                    <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-white text-slate-700 border border-[#E2E8F0]">${escapeHtml(r.fonteTipo || 'Norma')}</span>
-                    ${r.uf ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-100 text-sky-900 border border-sky-200">${escapeHtml(r.uf)}</span>` : ''}
-                    <span class="text-[11px] text-slate-500">confiança ${conf}</span>
+              <article class="verbete verbete-revisao">
+                <div class="verbete-topo">
+                  <div class="etiquetas">
+                    <span class="etiqueta etiqueta-revisao">${escapeHtml(reason)}</span>
+                    <span class="etiqueta">${escapeHtml(r.fonteTipo || 'Norma')}</span>
+                    ${r.uf ? `<span class="etiqueta etiqueta-estadual">${escapeHtml(r.uf)}</span>` : ''}
+                    ${r.codigoRejeicao ? `<span class="etiqueta etiqueta-codigo">${escapeHtml(r.codigoRejeicao)}</span>` : ''}
                   </div>
-                  <div class="flex items-center gap-1.5">
-                    <button type="button" data-review-action="approve" data-rule-id="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Aprovar</button>
-                    <button type="button" data-review-action="reject" data-rule-id="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer">Rejeitar</button>
+                  <div class="verbete-acoes">
+                    <button type="button" data-review-action="approve" data-rule-id="${escapeHtml(r.id)}" class="btn btn-pequeno btn-aprovar">Aprovar</button>
+                    <button type="button" data-review-action="reject" data-rule-id="${escapeHtml(r.id)}" class="btn btn-pequeno btn-rejeitar">Rejeitar</button>
                   </div>
                 </div>
-                <div class="text-[11px] font-medium text-slate-500">${escapeHtml(r.fonte)}</div>
-                <div class="text-xs font-semibold text-slate-900">Campo CAVOK: ${escapeHtml(r.fieldLabel)} · ${escapeHtml(r.codigoRejeicao || '')}</div>
-                <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(r.ruleDesc)}</p>
-                ${r.trechoCitado ? `<blockquote class="text-[11.5px] text-slate-600 border-l-2 border-amber-300 pl-2 italic">${escapeHtml(r.trechoCitado.slice(0, 400))}</blockquote>` : ''}
-              </div>`;
+                <p class="verbete-fonte">${escapeHtml(r.fonte)}, confiança da extração ${conf}</p>
+                <h3 class="verbete-campo">Campo no CAVOK: ${escapeHtml(r.fieldLabel)}</h3>
+                <p class="verbete-texto">${escapeHtml(r.ruleDesc)}</p>
+                ${r.trechoCitado ? `<blockquote class="verbete-citacao">${escapeHtml(r.trechoCitado.slice(0, 400))}</blockquote>` : ''}
+              </article>`;
           })
           .join('');
         rulesListEl.innerHTML =
-          `<div class="text-[11px] font-semibold text-amber-900 uppercase tracking-wide">Fila de revisão (${pendingReviewRules.length})</div>` +
+          `<h3 class="secao-lista secao-lista-revisao">Fila de revisão (${pendingReviewRules.length})</h3>` +
           queueHtml +
-          `<div class="pt-2 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Regras em uso na validação</div>` +
+          '<h3 class="secao-lista">Regras em uso na validação</h3>' +
           rulesListEl.innerHTML;
       }
 
@@ -3697,9 +3936,9 @@
           workerLogs.length > 0
             ? workerLogs
                 .slice(0, 60)
-                .map((log) => `<div class="p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">${escapeHtml(log)}</div>`)
+                .map((log) => `<div class="registro">${escapeHtml(log)}</div>`)
                 .join('')
-            : '<div class="p-4 text-center text-xs text-slate-400">Nenhuma atividade registrada neste navegador ainda.</div>';
+            : '<div class="vazio">Nada por aqui ainda. Ingestões, revisões e varreduras feitas neste navegador aparecem nesta lista.</div>';
       }
     }
 
@@ -3724,16 +3963,17 @@
 
     function docTypeChips(types) {
       return (types || []).map((t) =>
-        `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-white text-slate-600 border border-[#E2E8F0]">${escapeHtml(DOC_TYPE_LABELS[t] || t)}</span>`
-      ).join(' ');
+        `<span class="etiqueta">${escapeHtml(DOC_TYPE_LABELS[t] || t)}</span>`
+      ).join('');
     }
 
-    function pdfButtonHtml(sourceId, title, label = 'Ver PDF') {
+    function pdfButtonHtml(sourceId, title, label = 'Abrir PDF') {
       if (!sourceId) return '';
-      return `<button type="button" data-open-source-pdf="${escapeHtml(sourceId)}" data-pdf-title="${escapeHtml(title || '')}"
-        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
-        ${escapeHtml(label)}</button>`;
+      return `<button type="button" data-open-source-pdf="${escapeHtml(sourceId)}" data-pdf-title="${escapeHtml(title || '')}" class="btn btn-pequeno">${escapeHtml(label)}</button>`;
+    }
+
+    function ntCodeLabel(codigo, versao) {
+      return [codigo, versao ? `v${versao}` : ''].filter(Boolean).join(' ');
     }
 
     function renderNtList() {
@@ -3742,31 +3982,31 @@
       const more = document.getElementById('ntLoadMoreBtn');
       document.getElementById('ntCountBadge').textContent = String(ntState.total || 0);
       status.textContent = ntState.loading
-        ? 'Carregando Notas Técnicas...'
+        ? 'Carregando Notas Técnicas…'
         : (ntState.total ? `${ntState.items.length} de ${ntState.total} Nota(s) Técnica(s) vigente(s)` : '');
       if (!ntState.loading && ntState.loadedOnce && ntState.items.length === 0) {
-        list.innerHTML = `<div class="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-slate-500">Nenhuma Nota Técnica encontrada${apiOnline ? '' : ' (servidor indisponível)'}.</div>`;
+        list.innerHTML = apiOnline
+          ? '<div class="vazio">Nenhuma Nota Técnica com esse filtro. Tente só o número, por exemplo 2025.002.</div>'
+          : '<div class="vazio">O servidor da base normativa não respondeu. Tente de novo em alguns minutos.</div>';
       } else {
         list.innerHTML = ntState.items.map((nt) => {
-          const meta = [
-            nt.codigo_documento,
-            nt.versao_documento ? `v${nt.versao_documento}` : '',
-            nt.data_publicacao ? `publicada em ${formatDateBr(nt.data_publicacao)}` : '',
-            formatBytes(nt.arquivo_bytes),
-          ].filter(Boolean).join(' · ');
+          const code = ntCodeLabel(nt.codigo_documento, nt.versao_documento);
+          const heading = code ? `${nt.titulo.match(/\b(BP-e|CT-e OS|CT-e|MDF-e|NFC-e|GTV-e)\b/) ? `${nt.titulo.match(/\b(BP-e|CT-e OS|CT-e|MDF-e|NFC-e|GTV-e)\b/)[1]} ` : ''}${code}` : nt.titulo;
           return `
-            <div class="nt-item p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-slate-300 transition-colors ${nt.arquivo ? 'cursor-pointer' : ''}"
-              ${nt.arquivo ? `data-open-source-pdf="${escapeHtml(nt.id)}" data-pdf-title="${escapeHtml(nt.titulo)}"` : ''}>
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0 space-y-1">
-                  <div class="text-xs font-semibold text-slate-900">${escapeHtml(nt.titulo)}</div>
-                  <div class="text-[11px] text-slate-500">${escapeHtml(meta)}</div>
-                  ${nt.descricao ? `<p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(nt.descricao.slice(0, 280))}</p>` : ''}
-                  <div class="flex flex-wrap gap-1">${docTypeChips(nt.doc_types)}</div>
+            <article class="verbete nt-item" ${nt.arquivo ? `data-open-source-pdf="${escapeHtml(nt.id)}" data-pdf-title="${escapeHtml(nt.titulo)}" tabindex="0" role="button" aria-label="Abrir PDF: ${escapeHtml(nt.titulo)}"` : ''}>
+              <div class="verbete-topo">
+                <div>
+                  <h3 class="nt-titulo">${escapeHtml(heading)}</h3>
+                  <p class="nt-meta">
+                    ${nt.data_publicacao ? `<span>Publicada em ${escapeHtml(formatDateBr(nt.data_publicacao))}</span>` : ''}
+                    ${nt.arquivo_bytes ? `<span>PDF de ${escapeHtml(formatBytes(nt.arquivo_bytes))}</span>` : ''}
+                  </p>
                 </div>
-                <div class="shrink-0">${nt.arquivo ? pdfButtonHtml(nt.id, nt.titulo, 'Abrir PDF') : ''}</div>
+                ${nt.arquivo ? pdfButtonHtml(nt.id, nt.titulo) : ''}
               </div>
-            </div>`;
+              ${nt.descricao ? `<p class="nt-descricao">${escapeHtml(nt.descricao.slice(0, 280))}</p>` : ''}
+              <div class="etiquetas">${docTypeChips(nt.doc_types)}</div>
+            </article>`;
         }).join('');
       }
       more.classList.toggle('hidden', ntState.loading || ntState.items.length >= ntState.total);
@@ -3855,6 +4095,12 @@
       ev.stopPropagation();
       openSourcePdf(el.getAttribute('data-open-source-pdf'), el.getAttribute('data-pdf-title'));
     });
+    document.addEventListener('keydown', (ev) => {
+      if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('.nt-item[data-open-source-pdf]')) {
+        ev.preventDefault();
+        openSourcePdf(ev.target.getAttribute('data-open-source-pdf'), ev.target.getAttribute('data-pdf-title'));
+      }
+    });
     document.getElementById('ntPdfCloseBtn').addEventListener('click', closeNtPdfModal);
     ntPdfModal.addEventListener('click', (ev) => { if (ev.target === ntPdfModal) closeNtPdfModal(); });
     document.addEventListener('keydown', (ev) => {
@@ -3912,37 +4158,37 @@
       }
       if (blocks.length === 0) return;
 
-      const wrapper = document.createElement('div');
-      wrapper.className = 'w-full animate-fade-up';
+      const wrapper = document.createElement('section');
+      wrapper.className = 'regra-oficial entra';
       wrapper.setAttribute('data-official-nt-rules', blocks.map((b) => b.code).join(','));
       wrapper.innerHTML = blocks.map((b) => `
-        <section class="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-xs font-semibold text-slate-900">Regra oficial da Nota Técnica · Rejeição ${escapeHtml(b.code)}</div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Fonte: NT vigente</span>
-          </div>
-          ${b.regras.map((r) => {
-            const fonte = r.fonte || {};
-            const fonteLabel = [fonte.codigo_documento || fonte.titulo, fonte.versao_documento ? `v${fonte.versao_documento}` : ''].filter(Boolean).join(' ');
-            return `
-              <div class="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
-                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  ${r.regra_validacao ? `<span class="px-1.5 py-0.5 rounded-md font-semibold bg-slate-900 text-white">${escapeHtml(r.regra_validacao)}</span>` : ''}
-                  ${r.aplicacao ? `<span class="text-slate-500">${escapeHtml(r.aplicacao)}</span>` : ''}
-                  ${r.modelos ? `<span class="text-slate-500">· modelo ${escapeHtml(r.modelos)}</span>` : ''}
-                  ${docTypeChips(r.doc_types)}
-                </div>
-                <div class="text-[13px] font-medium text-slate-900">${escapeHtml(r.mensagem_oficial)}</div>
-                ${r.descricao_regra ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(r.descricao_regra.slice(0, 1200))}${r.descricao_regra.length > 1200 ? '…' : ''}</p>` : ''}
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span class="text-[11px] text-slate-500">${escapeHtml(fonteLabel)}${fonte.data_publicacao ? ` · publicada em ${escapeHtml(formatDateBr(fonte.data_publicacao))}` : ''}</span>
-                  ${fonte.arquivo ? pdfButtonHtml(fonte.id, fonte.titulo, 'Ver PDF da NT') : ''}
-                </div>
-              </div>`;
-          }).join('')}
-        </section>`).join('');
+        <div class="regra-oficial-topo">
+          <h3>Regra oficial da rejeição ${escapeHtml(b.code)}</h3>
+          <p>Texto da Nota Técnica vigente, como publicado no portal nacional.</p>
+        </div>
+        ${b.regras.map((r) => {
+          const fonte = r.fonte || {};
+          const fonteLabel = ntCodeLabel(fonte.codigo_documento || fonte.titulo, fonte.versao_documento);
+          const campos = [
+            r.regra_validacao ? ['Regra', r.regra_validacao] : null,
+            r.aplicacao ? ['Aplicação', r.aplicacao] : null,
+            r.modelos ? ['Modelo', r.modelos] : null,
+            (r.doc_types || []).length ? ['Documentos', r.doc_types.map((t) => DOC_TYPE_LABELS[t] || t).join(', ')] : null,
+          ].filter(Boolean);
+          return `
+            <div class="regra">
+              ${campos.length ? `<div class="regra-campos">${campos.map(([k, v]) => `
+                <div class="campo"><span class="campo-rotulo">${escapeHtml(k)}</span><span class="campo-valor">${escapeHtml(v)}</span></div>`).join('')}
+              </div>` : ''}
+              <p class="regra-mensagem">${escapeHtml(r.mensagem_oficial)}</p>
+              ${r.descricao_regra ? `<p class="regra-descricao">${escapeHtml(r.descricao_regra.slice(0, 1200))}${r.descricao_regra.length > 1200 ? '…' : ''}</p>` : ''}
+              <div class="regra-fonte">
+                <span>Fonte: <b>${escapeHtml(fonteLabel)}</b>${fonte.data_publicacao ? `, publicada em ${escapeHtml(formatDateBr(fonte.data_publicacao))}` : ''}</span>
+                ${fonte.arquivo ? pdfButtonHtml(fonte.id, fonte.titulo, 'Abrir PDF da NT') : ''}
+              </div>
+            </div>`;
+        }).join('')}`).join('');
       conversationFeed.appendChild(wrapper);
-      conversationFeed.scrollTop = conversationFeed.scrollHeight;
     }
 
     // Eventos da gaveta e abas
@@ -3957,9 +4203,7 @@
 
         document.querySelectorAll('.drawer-tab-btn').forEach((b) => {
           const isSelected = b.getAttribute('data-tab') === tab;
-          b.className = isSelected
-            ? 'drawer-tab-btn pb-2.5 text-xs font-semibold text-slate-900 border-b-2 border-slate-900 cursor-pointer'
-            : 'drawer-tab-btn pb-2.5 text-xs font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent cursor-pointer';
+          b.setAttribute('aria-selected', isSelected ? 'true' : 'false');
         });
 
         document.getElementById('tabPanelRules').classList.toggle('hidden', tab !== 'rules');
@@ -3975,9 +4219,7 @@
         uiState.filterEsfera = btn.getAttribute('data-esfera') || 'Todas';
         document.querySelectorAll('.esfera-filter-btn').forEach((b) => {
           const active = b.getAttribute('data-esfera') === uiState.filterEsfera;
-          b.className = active
-            ? 'esfera-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900 text-white cursor-pointer'
-            : 'esfera-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F8FAFC] text-slate-600 border border-[#E2E8F0] hover:bg-slate-100 cursor-pointer';
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
         renderScraperModalContent();
       });
@@ -3988,9 +4230,7 @@
         uiState.filterFonteTipo = btn.getAttribute('data-fonte-tipo') || 'Todas';
         document.querySelectorAll('.fonte-filter-btn').forEach((b) => {
           const active = b.getAttribute('data-fonte-tipo') === uiState.filterFonteTipo;
-          b.className = active
-            ? 'fonte-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-800 text-white cursor-pointer'
-            : 'fonte-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F8FAFC] text-slate-600 border border-[#E2E8F0] hover:bg-slate-100 cursor-pointer';
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
         renderScraperModalContent();
       });
@@ -4038,7 +4278,7 @@
         const setFeedback = (msg, ok = true) => {
           if (!feedbackEl) return;
           feedbackEl.textContent = msg;
-          feedbackEl.className = `text-xs font-medium ${ok ? 'text-emerald-700' : 'text-rose-700'}`;
+          feedbackEl.className = `feedback ${ok ? 'is-ok' : 'is-erro'}`;
         };
         const title = document.getElementById('ingestTitleInput').value.trim();
         const text = document.getElementById('ingestTextInput').value.trim();
@@ -4476,7 +4716,7 @@
       }
       setAuthMode('signin');
       const fb = document.getElementById('authFeedback');
-      fb.className = 'text-xs text-slate-600 min-h-[1rem]';
+      fb.className = 'feedback';
       fb.textContent = message || '';
       authModal.classList.remove('hidden');
       authModal.classList.add('flex');
@@ -4507,7 +4747,7 @@
       const fb = document.getElementById('authFeedback');
       const submitBtn = document.getElementById('authSubmitBtn');
       submitBtn.disabled = true;
-      fb.className = 'text-xs text-slate-600 min-h-[1rem]';
+      fb.className = 'feedback';
       fb.textContent = authMode === 'signin' ? 'Entrando...' : 'Criando conta...';
       try {
         if (authMode === 'signin') {
@@ -4522,14 +4762,14 @@
             options: { emailRedirectTo: window.location.origin + window.location.pathname },
           });
           if (error) throw error;
-          fb.className = 'text-xs text-emerald-700 min-h-[1rem]';
+          fb.className = 'feedback is-ok';
           fb.textContent = data.session
             ? 'Conta criada. Peça a um admin para liberar o perfil revisor.'
             : 'Conta criada. Confirme pelo link enviado ao seu e-mail e depois entre.';
           if (data.session) { closeAuthModal(); authForm.reset(); }
         }
       } catch (err) {
-        fb.className = 'text-xs text-rose-700 min-h-[1rem]';
+        fb.className = 'feedback is-erro';
         fb.textContent = err && err.message === 'Invalid login credentials'
           ? 'E-mail ou senha inválidos (ou e-mail ainda não confirmado).'
           : (err && err.message) || 'Erro ao autenticar.';
