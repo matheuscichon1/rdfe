@@ -2240,23 +2240,50 @@
       ].join(' | ');
 
       const normText = normalizeForMatch(combinedText);
+      // Palavras que aparecem em quase toda mensagem/regra de rejeição: não
+      // distinguem uma regra da outra e, somadas, geravam falsos positivos.
+      const GENERIC_TOKENS = new Set([
+        'para', 'com', 'sem', 'por', 'que', 'dos', 'das', 'em', 'na', 'no', 'de', 'do', 'da', 'ou', 'e', 'o', 'a', 'os', 'as', 'ao', 'aos',
+        'rejeicao', 'rejeitada', 'rejeitado', 'rej', 'invalida', 'invalido', 'invalidas', 'invalidos', 'informada', 'informado',
+        'erro', 'campo', 'nao', 'deve', 'ser', 'esta', 'sefaz', 'nota', 'fiscal', 'documento', 'valor', 'codigo', 'cstat',
+        'xmotivo', 'motivo', 'mensagem', 'obrigatorio', 'obrigatoria', 'preenchimento', 'existe', 'difere', 'divergente'
+      ]);
       const tokens = Array.from(
-        new Set(
-          normText
-            .split(/\s+/)
-            .filter((t) => t.length >= 2 && !['para', 'com', 'sem', 'por', 'que', 'dos', 'das', 'em', 'na', 'no', 'de', 'do', 'da', 'ou', 'e', 'o', 'a', 'os', 'as', 'ao', 'aos'].includes(t))
-        )
+        new Set(normText.split(/\s+/).filter((t) => t.length >= 2 && !GENERIC_TOKENS.has(t)))
       );
 
-      const matchedCodes = Array.from(
-        new Set(
-          Array.from(combinedText.matchAll(/\b([Ee]\d{3,5}|\d{3,4})\b/g)).map((mm) => mm[1].toLowerCase())
-        )
-      );
+      // Códigos de rejeição: número após "Rejeição", "Rej.", "cStat" ou
+      // "Código"; também códigos alfanuméricos de regra (ex.: E123).
+      const rejectionCodeSet = new Set();
+      for (const mm of combinedText.matchAll(/(?:rejei[cç][aã]o|rej\.?|cstat|c[oó]digo(?:\s+de\s+rejei[cç][aã]o)?)\s*[:#n.º°-]*\s*(\d{3,4})\b/gi)) {
+        rejectionCodeSet.add(mm[1]);
+      }
+      for (const mm of combinedText.matchAll(/\b([Ee]\d{3,5})\b/g)) rejectionCodeSet.add(mm[1].toLowerCase());
+      // Sem rótulo, um número de 3-4 dígitos isolado na mensagem bruta ainda
+      // conta como possível código (ex.: "1037 - Alíquota..."), mas nunca os
+      // que vierem rotulados como CFOP/NCM/CEST.
+      for (const mm of String(rawErrorText || '').matchAll(/(?<!(?:cfop|ncm|cest)\s*[:=]?\s*)\b(\d{3,4})\b/gi)) {
+        rejectionCodeSet.add(mm[1]);
+      }
+      const matchedCodes = Array.from(rejectionCodeSet);
 
       const detectedUfs = extractReferencedUfsFromErrorText(combinedText, flat);
-      const ncmMatches = Array.from(new Set(Array.from(combinedText.matchAll(/\b(\d{8})\b/g)).map((mm) => mm[1])));
-      const cfopMatches = Array.from(new Set(Array.from(combinedText.matchAll(/\b([123567]\d{3})\b/g)).map((mm) => mm[1])));
+      // CFOP/NCM só quando rotulados no texto ou vindos de campos próprios do
+      // JSON; um código de rejeição como 1037 casava com o padrão de CFOP.
+      const labeledValues = (labelRe, valueRe) => {
+        const out = new Set();
+        for (const mm of combinedText.matchAll(new RegExp(`(?:${labelRe})[a-z_]*\\s*[:=]?\\s*(${valueRe})\\b`, 'gi'))) out.add(mm[1]);
+        Object.keys(flat || {}).forEach((k) => {
+          if (new RegExp(labelRe, 'i').test(k)) {
+            const v = String(flat[k] ?? '').replace(/\D/g, '');
+            if (new RegExp(`^${valueRe}$`).test(v)) out.add(v);
+          }
+        });
+        return Array.from(out);
+      };
+      const cfopMatches = labeledValues('cfop', '[1235-7]\\d{3}');
+      const ncmMatches = labeledValues('ncm', '\\d{8}');
+      const isWholeWordIn = (haystackNorm, word) => (' ' + haystackNorm + ' ').includes(' ' + word + ' ');
 
       const activeRulesPool = (Array.isArray(ntMocCatalog) && ntMocCatalog.length > 0)
         ? ntMocCatalog
@@ -2270,23 +2297,28 @@
           `${rule.id || ''} ${rule.esfera || ''} ${rule.uf || ''} ${rule.fonteTipo || ''} ${rule.fonte || ''} ${rule.documento || ''} ${rule.codigoRejeicao || ''} ${rule.fieldLabel || ''} ${rule.ruleDesc || ''} ${rule.correctionSuggestion || ''}`
         );
 
+        let strongSignals = 0;
         matchedCodes.forEach((code) => {
-          if (ruleCodeLower.includes(code) || ruleBlobNorm.includes(code)) {
+          if (isWholeWordIn(normalizeForMatch(ruleCodeLower), code) || isWholeWordIn(ruleBlobNorm, code)) {
             score += 60;
+            strongSignals += 1;
             reasons.push(`código ${code.toUpperCase()}`);
           }
         });
 
         if (rule.uf && detectedUfs.includes(rule.uf.toUpperCase())) {
           score += 45;
+          strongSignals += 1;
           reasons.push(`UF ${rule.uf.toUpperCase()}`);
         }
 
-        tokens.forEach((tok) => {
-          if (tok.length >= 3 && ruleBlobNorm.includes(tok)) {
-            score += 8;
-          }
-        });
+        const matchedTokens = tokens.filter((tok) => tok.length >= 3 && isWholeWordIn(ruleBlobNorm, tok));
+        score += matchedTokens.length * 8;
+        if (matchedTokens.length >= 2) strongSignals += 1;
+        // Desempate: o termo aparece na descrição/sugestão da própria regra
+        // (não só no título da NT de onde ela veio).
+        const descNorm = normalizeForMatch(`${rule.fieldLabel || ''} ${rule.ruleDesc || ''} ${rule.correctionSuggestion || ''}`);
+        score += matchedTokens.filter((tok) => isWholeWordIn(descNorm, tok)).length * 4;
 
         if (ncmMatches.length > 0 && /ncm|cest|reducao|beneficio|cst|conv|880|300|310|840|852|901/i.test(ruleBlobNorm)) {
           score += 18;
@@ -2298,7 +2330,7 @@
           reasons.push(`CFOP ${cfopMatches.join(', ')}`);
         }
 
-        const matchedKeywords = tokens.filter((tok) => tok.length >= 4 && ruleBlobNorm.includes(tok)).slice(0, 4);
+        const matchedKeywords = matchedTokens.filter((tok) => tok.length >= 3).slice(0, 4);
         if (matchedKeywords.length > 0) {
           reasons.push(`termos: ${matchedKeywords.join(', ')}`);
         }
@@ -2306,19 +2338,40 @@
         return {
           rule,
           score,
+          strongSignals,
+          matchedTokenCount: matchedTokens.length,
+          matchedTokens,
           reasons: Array.from(new Set(reasons))
         };
       });
 
+      // Só vira diagnóstico uma regra com sinal forte (código, UF ou 2+
+      // termos específicos em comum). Um único termo (ex.: "CBS") só a torna
+      // "relacionada": aparece como pista, nunca como causa apontada.
       const topMatchedRules = scoredRules
-        .filter((entry) => entry.score >= 16)
+        .filter((entry) => entry.strongSignals > 0 && entry.score >= 16)
         .sort((a, b) => b.score - a.score)
         .slice(0, 4);
+      // Relacionadas = regras que compartilham o termo mais específico do erro
+      // (o que aparece em menos regras do catálogo, ex.: "cbs" e não "aliquota").
+      let relatedRules = [];
+      if (topMatchedRules.length === 0) {
+        const candidates = scoredRules.filter((entry) => entry.matchedTokenCount >= 1);
+        const df = new Map();
+        candidates.forEach((entry) => entry.matchedTokens.forEach((t) => df.set(t, (df.get(t) || 0) + 1)));
+        const rarest = Array.from(df.entries()).sort((a, b) => a[1] - b[1])[0];
+        if (rarest && rarest[1] <= 8) {
+          relatedRules = candidates
+            .filter((entry) => entry.matchedTokens.includes(rarest[0]))
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 3);
+        }
+      }
 
       const matchedUfs = ALL_BRAZIL_UFS.filter((ufRow) => {
         if (detectedUfs.includes(ufRow.uf)) return true;
         const ufNorm = normalizeForMatch(`${ufRow.uf} ${ufRow.nome} ${ufRow.ricms} ${ufRow.diario} ${ufRow.fieldLabel} ${ufRow.ruleDesc}`);
-        return matchedCodes.some((c) => normalizeForMatch(ufRow.codigoRejeicao).includes(c));
+        return matchedCodes.some((c) => isWholeWordIn(normalizeForMatch(ufRow.codigoRejeicao), c));
       }).slice(0, 3);
 
       const matchedKnownErrors = matchedCodes
@@ -2371,6 +2424,18 @@
             matchedKnownErrors
               .map((k) => `${k.code.toUpperCase()} → ${k.info.title}`)
               .join(' | ')
+        );
+      }
+
+      if (sheetSummaryParts.length === 0 && relatedRules.length > 0) {
+        const codesLabel = matchedCodes.length > 0 ? ` para a rejeição ${matchedCodes.map((c) => c.toUpperCase()).join('/')}` : '';
+        sheetSummaryParts.push(
+          `Nenhuma regra da base normativa cobre este erro${codesLabel} de forma específica. ` +
+            'Regras relacionadas pelo assunto (confirme antes de aplicar): ' +
+            relatedRules
+              .map((m) => `${m.rule.fonte} [${m.rule.codigoRejeicao}] → campo "${m.rule.fieldLabel}" (${(CAVOK_SCREENS[m.rule.screenKey] || CAVOK_SCREENS.nfe).rota}; ${m.reasons.join(', ')})`)
+              .join(' | ') +
+            '. Para a ferramenta aprender esta rejeição, um revisor pode cadastrar o trecho da NT em "Ensinar Nova Norma".'
         );
       }
 
