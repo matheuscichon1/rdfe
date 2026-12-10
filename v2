@@ -1346,11 +1346,37 @@
       }
     }
 
+    // The API/database use snake_case column names (field_label, doc_type,
+    // screen_key, codigo_rejeicao, correction_suggestion, fonte_tipo, rule_desc),
+    // while the rest of this app (SEED_NT_MOC_RULES, mergeSyncedRules,
+    // lookupLearnedKnowledge, etc.) works with camelCase properties. Map API
+    // rows into the same shape as the seed entries before using them, otherwise
+    // every lookup against API-sourced rows reads `undefined` (e.g.
+    // `existing.fieldLabel.toLowerCase()` throwing a TypeError).
+    function mapApiRuleToCatalogEntry(row) {
+      return {
+        id: row.id,
+        esfera: row.esfera,
+        uf: row.uf,
+        fonteTipo: row.fonte_tipo,
+        fonte: row.fonte,
+        documento: row.documento,
+        codigoRejeicao: row.codigo_rejeicao,
+        docType: row.doc_type,
+        screenKey: row.screen_key,
+        fieldLabel: row.field_label,
+        ruleDesc: row.rule_desc,
+        correctionSuggestion: row.correction_suggestion,
+        sourceUrl: row.legal_sources?.url || row.legal_sources?.arquivo_original_url || null,
+        confidenceScore: row.confidence_score != null ? Number(row.confidence_score) : null,
+      };
+    }
+
     async function loadCatalogFromStorage() {
       try {
         const apiRes = await fetchRulesFromApi();
         if (apiRes && Array.isArray(apiRes.data) && apiRes.data.length > 0) {
-          ntMocCatalog = apiRes.data;
+          ntMocCatalog = apiRes.data.map(mapApiRuleToCatalogEntry);
           try { localStorage.setItem(STORAGE_KEY_RULES, JSON.stringify(ntMocCatalog)); } catch (_) {}
           return;
         }
@@ -3192,18 +3218,6 @@
       const looksLikeErrorOrFiscalText =
         /(?:^|\s)([Ee]\d{3,5}|\d{3,4})(?:\s|:|-|$)/.test(trimmed) ||
         /(rejei[çc][ãa]o|erro|cstat|xmotivo|motivo|cest|cbenef|benef[ií]cio|ncm|cfop|iss|issqn|nbs|dps|ct-?e|cte|mdf-?e|mdfe|nf-?e|nfs-?e|suframa|aeroporto|ricms|doe|sefaz|difal|fcp|reduc[ãa]o|al[ií]quota|cst|csosn)/i.test(trimmed);
-
-      if (looksLikeErrorOrFiscalText) {
-        return {
-          ok: true,
-          data: {
-            erro: trimmed,
-            mensagem: trimmed
-          },
-          mode: 'error-text'
-        };
-      })/.test(trimmed) ||
-        /(rejei[çc][ãa]o|erro|cstat|xmotivo|motivo|cest|cbenef|ncm|cfop|iss|dps|cte|mdfe|nf-?e|nfs-?e|suframa|aeroporto)/i.test(trimmed);
 
       if (looksLikeErrorOrFiscalText) {
         return {

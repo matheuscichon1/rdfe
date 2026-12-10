@@ -55,8 +55,16 @@ Deno.serve(async (req) => {
   const adminClient = createClient(supabaseUrl, serviceKey);
 
   const url = new URL(req.url);
-  // Normalize path so it works both as /api-v1/v1/... and /v1/...
-  const rawPath = url.pathname.replace(/^\/api-v1/, '');
+  // Normalize path so it works regardless of how far upstream the function is mounted.
+  // Supabase Edge Functions receive the full path including the function-serving
+  // prefix, e.g. "/functions/v1/api-v1/v1/rules" in production, but may also be
+  // invoked locally/behind a rewrite as "/api-v1/v1/rules" or just "/v1/rules".
+  // Strip everything up to and including the last "/api-v1" segment, then make
+  // sure what's left starts with "/v1".
+  const apiV1Index = url.pathname.lastIndexOf('/api-v1');
+  const rawPath = apiV1Index >= 0
+    ? url.pathname.slice(apiV1Index + '/api-v1'.length)
+    : url.pathname;
   const path = rawPath.startsWith('/v1') ? rawPath : `/v1${rawPath}`;
 
   try {
@@ -71,18 +79,24 @@ Deno.serve(async (req) => {
         return jsonResponse({ error: 'Parâmetro "campo" é obrigatório.' }, 400);
       }
 
+      // This route is public and uses adminClient (service role, bypasses
+      // RLS), so the LGPD gating that legal_sources_public_read enforces at
+      // the DB level (pii_review_status IN ('clean','anonymized')) must be
+      // re-applied here explicitly, or a not-yet-reviewed source's data would
+      // leak through this join regardless of the RLS policy.
       let query = adminClient
         .from('normative_rules')
         .select(`
           id, field_label, correction_suggestion, trecho_citado, confidence_score,
           fonte, doc_type, uf, vigente, updated_at,
           legal_sources!inner (
-            id, url, arquivo_original_url, data_publicacao, data_coletada, vigente, titulo
+            id, url, arquivo_original_url, data_publicacao, data_coletada, vigente, titulo, pii_review_status
           )
         `)
         .eq('status', 'approved')
         .eq('vigente', true)
         .eq('doc_type', docType)
+        .in('legal_sources.pii_review_status', ['clean', 'anonymized'])
         .ilike('field_label', `%${campo.trim()}%`)
         .order('confidence_score', { ascending: false })
         .limit(1);
@@ -157,15 +171,27 @@ Deno.serve(async (req) => {
             ? 'diferimento_parcial'
             : 'simples';
 
-          const valorEsperado = calculateExpectedTax({
-            valorOperacao,
-            aliquota: Number(tp.aliquota_interna || 0),
-            aliquotaFcp: Number(tp.aliquota_fcp || 0),
-            reducaoBc: Number(tp.reducao_bc || 0),
-            tipoFormula,
-            mva: Number(tp.mva || 0),
-            percentualDiferimento: Number(tp.percentual_diferimento || 0),
-          });
+          let valorEsperado: number;
+          try {
+            valorEsperado = calculateExpectedTax({
+              valorOperacao,
+              aliquota: Number(tp.aliquota_interna || 0),
+              aliquotaFcp: Number(tp.aliquota_fcp || 0),
+              reducaoBc: Number(tp.reducao_bc || 0),
+              tipoFormula,
+              mva: Number(tp.mva || 0),
+              percentualDiferimento: Number(tp.percentual_diferimento || 0),
+            });
+          } catch (calcErr) {
+            // A malformed tax_parameters row (e.g. a typo'd percentage) should
+            // surface as a clear, actionable error rather than a 500 or a
+            // nonsensical negative "valor esperado" diagnosis.
+            return jsonResponse({
+              error: `Parâmetro fiscal cadastrado para ${tributo} em ${dataEmissao} está fora da faixa válida: ${
+                calcErr instanceof Error ? calcErr.message : String(calcErr)
+              }`,
+            }, 422);
+          }
 
           const diverge = Math.abs(valorEsperado - impostoInformado) > 0.01;
           responseBody.validacao_numerica = {
@@ -191,6 +217,11 @@ Deno.serve(async (req) => {
 
     // 1b. POST /v1/validate — SEFAZ raw error dilution + Focus payload inspection
     if (req.method === 'POST' && path === '/v1/validate') {
+      // Auth is optional here (attendants may call it unauthenticated), but when
+      // a user is present we record it as the owner of the resulting
+      // validation_feedback row so /v1/validate/:id/client-summary can later
+      // verify ownership instead of being open to anyone with the id.
+      const { user: validateUser } = await getAuthContext(req, supabaseUrl, anonKey);
       const body = await req.json();
       const erroSefaz = String(body.erro_sefaz || '');
       const payload = body.payload || {};
@@ -234,25 +265,39 @@ Deno.serve(async (req) => {
       const fieldPath = primary?.focus_field_path || 'items[0].cfop';
       const valorAtual = getPayloadValueByPath(payload, fieldPath) ?? null;
 
-      // Translate via tax_concept_glossary
+      // Translate via tax_concept_glossary. Only add the xml-tag clause when we
+      // actually have a tag to match — an empty string would still only match
+      // rows with an empty sinonimo_xml_tag, but omitting it entirely is clearer
+      // and avoids depending on that column ever allowing empty values.
+      const xmlTagEquivalente = primary?.xml_tag_equivalente || null;
+      const glossaryOrFilter = xmlTagEquivalente
+        ? `sinonimo_focus_field.eq.${fieldPath},sinonimo_xml_tag.eq.${xmlTagEquivalente}`
+        : `sinonimo_focus_field.eq.${fieldPath}`;
       const { data: glossaryMatch } = await adminClient
         .from('tax_concept_glossary')
         .select('conceito_canonico, sinonimo_cavok, sinonimo_focus_field, sinonimo_xml_tag')
         .eq('doc_type', docType)
         .eq('status', 'approved')
-        .or(`sinonimo_focus_field.eq.${fieldPath},sinonimo_xml_tag.eq.${primary?.xml_tag_equivalente || ''}`)
+        .or(glossaryOrFilter)
         .limit(1)
         .maybeSingle();
 
-      const { data: linkedRule } = await adminClient
-        .from('normative_rules')
-        .select('id, fonte, trecho_citado, confidence_score, legal_sources(url, arquivo_original_url, data_publicacao, data_coletada, vigente)')
-        .eq('status', 'approved')
-        .eq('vigente', true)
-        .eq('doc_type', docType)
-        .ilike('codigo_rejeicao', `%${codigo || ''}%`)
-        .limit(1)
-        .maybeSingle();
+      // Only look up a linked rule when we actually extracted a rejection code.
+      // Without this guard, an empty/`null` codigo turns the ilike pattern into
+      // '%%', which matches every row and would attach an arbitrary, unrelated
+      // legal basis whenever the parser fails to recognize the SEFAZ error.
+      const { data: linkedRule } = codigo
+        ? await adminClient
+            .from('normative_rules')
+            .select('id, fonte, trecho_citado, confidence_score, legal_sources!inner(url, arquivo_original_url, data_publicacao, data_coletada, vigente, pii_review_status)')
+            .eq('status', 'approved')
+            .eq('vigente', true)
+            .eq('doc_type', docType)
+            .in('legal_sources.pii_review_status', ['clean', 'anonymized'])
+            .ilike('codigo_rejeicao', `%${codigo}%`)
+            .limit(1)
+            .maybeSingle()
+        : { data: null };
 
       // Record coverage gap when falling back to generic (no rule and no mapping)
       if (!primary && !linkedRule) {
@@ -301,6 +346,7 @@ Deno.serve(async (req) => {
           rule_id: linkedRule?.id || null,
           rejection_catalog_id: catalogEntry?.id || null,
           documentation_source_id: primary?.documentation_source_id || null,
+          created_by: validateUser?.id || null,
         })
         .select('id')
         .single();
@@ -355,8 +401,15 @@ Deno.serve(async (req) => {
       if (uf && uf !== 'Todas') query = query.eq('uf', uf.toUpperCase());
       if (fonteTipo && fonteTipo !== 'Todos') query = query.eq('fonte_tipo', fonteTipo);
       if (q) {
+        // PostgREST's .or() parses its argument as a comma-separated list of
+        // "column.op.value" clauses, and wraps each value in parentheses when
+        // it contains special characters. A user-supplied value containing
+        // ',', '(', ')' or '%' could otherwise break out of the intended
+        // ilike clause and inject extra filter conditions. Escape the value
+        // for safe embedding in a PostgREST filter string.
+        const escapedQ = q.replace(/[,()%]/g, (c) => `\\${c}`);
         query = query.or(
-          `field_label.ilike.%${q}%,fonte.ilike.%${q}%,rule_desc.ilike.%${q}%,codigo_rejeicao.ilike.%${q}%`,
+          `field_label.ilike.%${escapedQ}%,fonte.ilike.%${escapedQ}%,rule_desc.ilike.%${escapedQ}%,codigo_rejeicao.ilike.%${escapedQ}%`,
         );
       }
 
@@ -369,6 +422,26 @@ Deno.serve(async (req) => {
     const historyMatch = path.match(/^\/v1\/rules\/([0-9a-fA-F-]+)\/history$/);
     if (req.method === 'GET' && historyMatch) {
       const ruleId = historyMatch[1];
+
+      // Mirrors the intent of the rule_versions_read RLS policy: the public can
+      // only see version history for rules that are approved and in force;
+      // everything else (pending_review/rejected, including the diff/review
+      // trail) is restricted to revisor/admin. This route uses adminClient
+      // (service role, bypasses RLS), so the check must be done here explicitly.
+      const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
+      const isReviewer = !!user && ['revisor', 'admin'].includes(role);
+
+      if (!isReviewer) {
+        const { data: rule } = await adminClient
+          .from('normative_rules')
+          .select('id, status, vigente')
+          .eq('id', ruleId)
+          .maybeSingle();
+        if (!rule || rule.status !== 'approved' || !rule.vigente) {
+          return jsonResponse({ error: 'Acesso restrito a revisor ou admin.' }, 403);
+        }
+      }
+
       const { data, error } = await adminClient
         .from('rule_versions')
         .select('*')
@@ -383,12 +456,22 @@ Deno.serve(async (req) => {
       const q = (url.searchParams.get('q') || '').trim();
       if (!q) return jsonResponse({ error: 'Parâmetro "q" é obrigatório.' }, 400);
 
-      const { data, error } = await adminClient
+      // Public route using adminClient (service role, bypasses RLS): must
+      // replicate legal_sources_public_read's PII gating in code for
+      // non-reviewers, or unreviewed sources with incidental PII would leak.
+      const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
+      const isReviewer = !!user && ['revisor', 'admin'].includes(role);
+
+      let searchQuery = adminClient
         .from('legal_sources')
         .select('id, url, tipo_fonte, esfera, uf, titulo, data_publicacao, data_coletada, vigente, status_validacao, arquivo_original_url')
         .textSearch('texto_tsv', q, { config: 'portuguese', type: 'websearch' })
         .limit(25);
+      if (!isReviewer) {
+        searchQuery = searchQuery.in('pii_review_status', ['clean', 'anonymized']);
+      }
 
+      const { data, error } = await searchQuery;
       if (error) return jsonResponse({ error: error.message }, 500);
       return jsonResponse({ query: q, results: data || [] });
     }
@@ -397,13 +480,59 @@ Deno.serve(async (req) => {
     const sourceMatch = path.match(/^\/v1\/sources\/([0-9a-fA-F-]+)$/);
     if (req.method === 'GET' && sourceMatch) {
       const sourceId = sourceMatch[1];
+
+      // Same PII gating as above — this route also uses adminClient.
+      const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
+      const isReviewer = !!user && ['revisor', 'admin'].includes(role);
+
       const { data, error } = await adminClient
         .from('legal_sources')
         .select('*')
         .eq('id', sourceId)
         .single();
       if (error) return jsonResponse({ error: error.message }, 404);
+      if (!isReviewer && !['clean', 'anonymized'].includes(data.pii_review_status)) {
+        return jsonResponse({ error: 'Fonte ainda em revisão de PII.' }, 403);
+      }
       return jsonResponse(data);
+    }
+
+    // 5b. GET /v1/sources/:id/file — signed URL to the original PDF/HTML.
+    // The 'legal-sources' storage bucket's read policy is now restricted to
+    // revisor/admin (migration 007), since storage.objects has no column to
+    // gate per-object on pii_review_status the way the table-level RLS does.
+    // Public access to the original file is served here instead, after the
+    // same PII-review check used for the source record itself.
+    const sourceFileMatch = path.match(/^\/v1\/sources\/([0-9a-fA-F-]+)\/file$/);
+    if (req.method === 'GET' && sourceFileMatch) {
+      const sourceId = sourceFileMatch[1];
+      const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
+      const isReviewer = !!user && ['revisor', 'admin'].includes(role);
+
+      const { data: source, error: srcError } = await adminClient
+        .from('legal_sources')
+        .select('arquivo_original_url, pii_review_status')
+        .eq('id', sourceId)
+        .single();
+      if (srcError || !source) return jsonResponse({ error: 'Fonte não encontrada.' }, 404);
+      if (!isReviewer && !['clean', 'anonymized'].includes(source.pii_review_status)) {
+        return jsonResponse({ error: 'Fonte ainda em revisão de PII.' }, 403);
+      }
+      if (!source.arquivo_original_url) {
+        return jsonResponse({ error: 'Esta fonte não possui arquivo original armazenado.' }, 404);
+      }
+
+      const storagePath = source.arquivo_original_url.split('/legal-sources/')[1];
+      if (!storagePath) {
+        return jsonResponse({ error: 'Caminho de armazenamento inválido.' }, 500);
+      }
+      const { data: signed, error: signError } = await adminClient.storage
+        .from('legal-sources')
+        .createSignedUrl(storagePath, 300);
+      if (signError || !signed) {
+        return jsonResponse({ error: signError?.message || 'Erro ao gerar URL assinada.' }, 500);
+      }
+      return jsonResponse({ url: signed.signedUrl, expires_in_seconds: 300 });
     }
 
     // 6. POST /v1/rules/ingest (manual ingestion -> legal_source + pending_review rules)
@@ -505,8 +634,11 @@ Deno.serve(async (req) => {
     // 8. POST /v1/scrape/run (protected by auth)
     if (req.method === 'POST' && path === '/v1/scrape/run') {
       const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
-      if (!user || !['revisor', 'admin'].includes(role)) {
-        return jsonResponse({ error: 'Autenticação necessária (revisor/admin).' }, 401);
+      if (!user) {
+        return jsonResponse({ error: 'Autenticação necessária.' }, 401);
+      }
+      if (!['revisor', 'admin'].includes(role)) {
+        return jsonResponse({ error: 'Acesso restrito a revisor ou admin.' }, 403);
       }
       const resp = await fetch(`${supabaseUrl}/functions/v1/scrape-normatives`, {
         method: 'POST',
@@ -599,12 +731,27 @@ Deno.serve(async (req) => {
     const summaryMatch = path.match(/^\/v1\/validate\/([0-9a-fA-F-]+)\/client-summary$/);
     if (req.method === 'POST' && summaryMatch) {
       const feedbackId = summaryMatch[1];
+
+      // Mirrors validation_feedback_read RLS: readable by revisor/admin, or by
+      // the user who created it. This route uses adminClient (service role),
+      // so the check must be done here explicitly — otherwise anyone who
+      // learns/guesses a validation_id can read another client's diagnosis.
+      const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
+      if (!user) {
+        return jsonResponse({ error: 'Autenticação necessária.' }, 401);
+      }
+
       const { data: fb, error } = await adminClient
         .from('validation_feedback')
         .select('*')
         .eq('id', feedbackId)
         .single();
       if (error || !fb) return jsonResponse({ error: 'Diagnóstico não encontrado.' }, 404);
+
+      const isReviewer = ['revisor', 'admin'].includes(role);
+      if (!isReviewer && (!fb.created_by || fb.created_by !== user.id)) {
+        return jsonResponse({ error: 'Acesso restrito ao autor do diagnóstico ou a revisor/admin.' }, 403);
+      }
 
       const resumoCliente =
         `Identificamos que o documento (${fb.doc_type.toUpperCase()}) foi rejeitado${fb.codigo_rejeicao ? ` pelo código ${fb.codigo_rejeicao}` : ''}. ` +

@@ -120,5 +120,42 @@ Deno.test('regressão: regex de regras não deve capturar números soltos de des
   const result = parseFocusMarkdown(fixtureComRuido);
   const campo = result.find((f) => f.focus_field_path === 'valor_total');
   assertExists(campo);
-  assertEquals(campo!.regras_relacionadas.includes('100'), true);
+  // "100" appears only in the free-text "O que é" column, never in "Regras" —
+  // it must NOT leak into regras_relacionadas.
+  assertEquals(campo!.regras_relacionadas.includes('100'), false);
+  assertEquals(campo!.regras_relacionadas, []);
+});
+
+Deno.test('regressão: bloco de referência de campo não deve capturar números de especificação de tipo (ex: "Decimal[13.2]")', () => {
+  const fixtureBlocoComEspecificacaoDeTipo = `
+# valor_total_carga
+
+Decimal[13.2]Tag XML vCarga
+
+obrigatório
+
+Valor total da carga / mercadorias transportadas
+`;
+  const result = parseFocusMarkdown(fixtureBlocoComEspecificacaoDeTipo);
+  const campo = result.find((f) => f.focus_field_path === 'valor_total_carga');
+  assertExists(campo);
+  // "13" and "2" come from the "Decimal[13.2]" type annotation, not from a
+  // rejection/rule code reference — must not leak into regras_relacionadas.
+  assertEquals(campo!.regras_relacionadas, []);
+});
+
+Deno.test('bloco de referência de campo captura código de rejeição quando introduzido por palavra-chave', () => {
+  const fixtureComRejeicao = `
+# cfop
+
+Tag XML CFOP
+
+obrigatório
+
+Este campo está relacionado à Rejeição 204: CFOP inválido para a operação.
+`;
+  const result = parseFocusMarkdown(fixtureComRejeicao);
+  const campo = result.find((f) => f.focus_field_path === 'cfop');
+  assertExists(campo);
+  assertEquals(campo!.regras_relacionadas.includes('204'), true);
 });

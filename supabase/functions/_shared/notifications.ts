@@ -21,7 +21,22 @@ export async function dispatchReviewerNotification(
     .single();
 
   const webhookUrl = Deno.env.get('REVIEWER_WEBHOOK_URL');
-  if (!webhookUrl) return;
+  if (!webhookUrl) {
+    // Without this, a missing REVIEWER_WEBHOOK_URL leaves every event stuck
+    // as delivered=false with no error_message forever, making it look like
+    // delivery is failing/retrying rather than simply not configured —
+    // record the reason so it's auditable.
+    if (eventRow?.id) {
+      await supabase
+        .from('notification_events')
+        .update({
+          delivered: false,
+          error_message: 'REVIEWER_WEBHOOK_URL não configurado; notificação não enviada.',
+        })
+        .eq('id', eventRow.id);
+    }
+    return;
+  }
 
   try {
     const resp = await fetch(webhookUrl, {

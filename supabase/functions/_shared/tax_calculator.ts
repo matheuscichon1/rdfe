@@ -17,17 +17,51 @@ export interface TaxCalculationInput {
   percentualDiferimento?: number;
 }
 
+/**
+ * Validates that a percentage-like tax parameter is within a sane [0, 100]
+ * range. Without this, a cadastro error (e.g. a reviewer typing 150 instead
+ * of 15 for reducao_bc) silently produces a negative base and a negative
+ * "valor esperado" that gets compared against a positive informed value —
+ * always flagging a divergence with a nonsensical diagnosis message, with no
+ * indication that the stored parameter itself is the problem.
+ */
+function assertPercentualValido(valor: number, nome: string): void {
+  if (!Number.isFinite(valor) || valor < 0 || valor > 100) {
+    throw new Error(
+      `Parâmetro fiscal inválido: "${nome}" deve estar entre 0 e 100 (recebido: ${valor}).`,
+    );
+  }
+}
+
 export function calculateExpectedTax(input: TaxCalculationInput): number {
   const fcp = input.aliquotaFcp || 0;
   const reducao = input.reducaoBc || 0;
+  const mva = input.mva || 0;
+  const percentualDiferimento = input.percentualDiferimento || 0;
+
+  assertPercentualValido(input.aliquota, 'aliquota');
+  assertPercentualValido(fcp, 'aliquota_fcp');
+  assertPercentualValido(reducao, 'reducao_bc');
+  if (mva < 0) throw new Error(`Parâmetro fiscal inválido: "mva" não pode ser negativo (recebido: ${mva}).`);
+  assertPercentualValido(percentualDiferimento, 'percentual_diferimento');
+
   const baseReduzida = input.valorOperacao * (1 - reducao / 100);
   const aliqTotal = input.aliquota + fcp;
+  // aliqTotal can validly exceed 100 (e.g. alíquota 20% + FCP 2% + outras
+  // somas), but a "por dentro" grossing-up with aliqTotal >= 100 has no
+  // finite solution (denominator <= 0); guard against that case explicitly
+  // instead of silently falling back to the non-grossed-up base.
+  if (input.tipoFormula === 'por_dentro' && aliqTotal >= 100) {
+    throw new Error(
+      `Cálculo "por dentro" inválido: soma de alíquota + FCP (${aliqTotal}%) deve ser menor que 100%.`,
+    );
+  }
 
   let result = 0;
   switch (input.tipoFormula) {
     case 'por_dentro': {
       const denom = 1 - aliqTotal / 100;
-      const basePorDentro = denom > 0 ? baseReduzida / denom : baseReduzida;
+      const basePorDentro = baseReduzida / denom;
       result = basePorDentro * (aliqTotal / 100);
       break;
     }

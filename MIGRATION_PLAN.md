@@ -6,7 +6,7 @@ Este documento descreve como migrar o catálogo atualmente salvo no `localStorag
 No console do navegador onde o CAVOK `v2` está em uso:
 
 ```js
-const raw = localStorage.getItem('cavok_nt_moc_rules_v1') || '[]';
+const raw = localStorage.getItem('cavok_normative_catalog_v5') || '[]';
 const blob = new Blob([raw], { type: 'application/json' });
 const a = document.createElement('a');
 a.href = URL.createObjectURL(blob);

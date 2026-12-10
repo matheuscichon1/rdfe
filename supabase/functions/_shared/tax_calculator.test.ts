@@ -28,6 +28,59 @@ Deno.test('calculateExpectedTax computes substituicao_tributaria', () => {
   assertEquals(val, 132);
 });
 
+Deno.test('calculateExpectedTax computes por_dentro grossing-up', () => {
+  // Base 1000 (sem redução). Aliq 18% + FCP 2% = 20%.
+  // Base "por dentro" = 1000 / (1 - 0.20) = 1250. Imposto = 1250 * 0.20 = 250
+  const val = calculateExpectedTax({
+    valorOperacao: 1000,
+    aliquota: 18,
+    aliquotaFcp: 2,
+    tipoFormula: 'por_dentro',
+  });
+  assertEquals(val, 250);
+});
+
+Deno.test('calculateExpectedTax computes diferimento_parcial', () => {
+  // Base 1000, aliq 18%, imposto bruto 180, diferimento de 30% -> 180 * 0.70 = 126
+  const val = calculateExpectedTax({
+    valorOperacao: 1000,
+    aliquota: 18,
+    percentualDiferimento: 30,
+    tipoFormula: 'diferimento_parcial',
+  });
+  assertEquals(val, 126);
+});
+
+Deno.test('calculateExpectedTax rejects an out-of-range percentage parameter (regression: cadastro de 150% ao invés de 15%)', () => {
+  let threw = false;
+  try {
+    calculateExpectedTax({
+      valorOperacao: 1000,
+      aliquota: 18,
+      reducaoBc: 150, // reviewer typo: should have been 15
+      tipoFormula: 'simples',
+    });
+  } catch (_) {
+    threw = true;
+  }
+  assertEquals(threw, true);
+});
+
+Deno.test('calculateExpectedTax rejects por_dentro when aliquota + FCP >= 100% (no finite grossing-up solution)', () => {
+  let threw = false;
+  try {
+    calculateExpectedTax({
+      valorOperacao: 1000,
+      aliquota: 90,
+      aliquotaFcp: 15,
+      tipoFormula: 'por_dentro',
+    });
+  } catch (_) {
+    threw = true;
+  }
+  assertEquals(threw, true);
+});
+
 Deno.test('extractTaxTablesFromText extracts NCM + aliquota as pending_review', () => {
   const rows = extractTaxTablesFromText({
     sourceId: '00000000-0000-0000-0000-000000000001',

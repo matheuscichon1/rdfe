@@ -57,7 +57,10 @@ function parseGfmTables(markdown: string): ParsedFieldEntry[] {
           xml_tag_equivalente: xmlTag,
           descricao: descricao.trim(),
           obrigatorio: /obrigat[óo]rio/i.test(ocorrencia),
-          regras_relacionadas: extractRuleCodes(regrasRaw),
+          // regrasRaw is already scoped to the dedicated "Regras" column, so a
+          // bare 3-4 digit value there is meaningful on its own (no need for
+          // surrounding keywords, unlike free-text extraction below).
+          regras_relacionadas: extractRuleCodesFromCodeColumn(regrasRaw),
           mapping_confidence: xmlTag ? 0.85 : 0.65,
         });
       }
@@ -102,7 +105,11 @@ function parseFieldReferenceBlocks(markdown: string): ParsedFieldEntry[] {
       xml_tag_equivalente: xmlTag,
       descricao: (descLine || '').trim(),
       obrigatorio,
-      regras_relacionadas: extractRuleCodes(block),
+      // The whole block is free-running prose (heading, type spec, description),
+      // so a bare 3-4 digit number here is ambiguous with quantities, type
+      // specs (e.g. "Decimal[13.2]"), years, etc. — require an explicit
+      // keyword nearby (see extractRuleCodesFromFreeText).
+      regras_relacionadas: extractRuleCodesFromFreeText(block),
       mapping_confidence: xmlTag ? 0.92 : 0.55,
     });
   }
@@ -119,9 +126,29 @@ function extractXmlTagFromText(text: string): string | null {
   return match ? match[1] : null;
 }
 
-function extractRuleCodes(text: string): string[] {
-  const matches = text.match(/\b\d{2,4}(_[A-Z0-9-]+)?\b/g);
+// Rejection/rule codes in this codebase are 3-4 digit SEFAZ codes (see
+// sefaz_dilution.ts's `\d{3,4}` pattern), optionally suffixed with a
+// descriptive tag (e.g. "204_CFOP_INVALIDO").
+function extractRuleCodesFromCodeColumn(text: string): string[] {
+  const matches = text.match(/\b\d{3,4}(_[A-Z0-9-]+)?\b/g);
   return matches ? [...new Set(matches)] : [];
+}
+
+// For free-running prose (entire field-reference blocks: heading, type spec,
+// description), a bare 3-4 digit number is ambiguous with quantities, type
+// specs (e.g. "Decimal[13.2]"), years, postal codes, etc. Only accept a bare
+// number when it's clearly introduced as a code/rejection reference, or when
+// it has the compound "<code>_<TAG>" shape that isn't used for anything else.
+function extractRuleCodesFromFreeText(text: string): string[] {
+  const codes = new Set<string>();
+  const compoundRe = /\b\d{3,4}_[A-Z0-9-]+\b/g;
+  let m: RegExpExecArray | null;
+  while ((m = compoundRe.exec(text))) codes.add(m[0]);
+
+  const keywordRe = /(?:rejei[çc][ãa]o|c[óo]digo|cstat|erro)\s*[:\-]?\s*(\d{3,4})\b/gi;
+  while ((m = keywordRe.exec(text))) codes.add(m[1]);
+
+  return [...codes];
 }
 
 function dedupeEntries(entries: ParsedFieldEntry[]): ParsedFieldEntry[] {

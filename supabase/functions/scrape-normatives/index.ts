@@ -113,7 +113,11 @@ Deno.serve(async (req) => {
         }
       }
 
-      if (!extractedText || extractedText.length < 20) {
+      // Matches pdf_extractor.ts's own >= 40 chars threshold for isNativeText.
+      // With the previous "< 20" here, text between 20-39 chars (already
+      // flagged isNativeText:false, i.e. "basically empty") would still pass
+      // through and get parsed into near-empty, low-quality normative rules.
+      if (!extractedText || extractedText.length < 40) {
         throw new Error('Extracted text is empty or too short');
       }
 
