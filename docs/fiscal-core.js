@@ -273,6 +273,10 @@
         temDI: children(prod, 'DI').length > 0,
         temIPI: !!child(imp, 'IPI'),
         temII: !!ii,
+        veiculoFatDireto: txt(find(prod, 'veicProd'), 'tpOp') === '2',
+        temDPI: !!find(prod, 'nDPI'),
+        vPISST: num(txt(child(imp, 'PISST'), 'vPIS')),
+        vCOFINSST: num(txt(child(imp, 'COFINSST'), 'vCOFINS')),
         icms: icmsG ? {
           grupo: icmsG.name,
           cst: txt(icmsG, 'CST') || txt(icmsG, 'CSOSN'),
@@ -372,7 +376,8 @@
         vBC: T('vBC'), vICMS: T('vICMS'), vICMSDeson: T('vICMSDeson'), vFCPST: T('vFCPST'),
         vBCST: T('vBCST'), vST: T('vST'), vProd: T('vProd'), vFrete: T('vFrete'), vSeg: T('vSeg'),
         vDesc: T('vDesc'), vII: T('vII'), vIPI: T('vIPI'), vIPIDevol: T('vIPIDevol'), vPIS: T('vPIS'),
-        vCOFINS: T('vCOFINS'), vOutro: T('vOutro'), vNF: T('vNF')
+        vCOFINS: T('vCOFINS'), vOutro: T('vOutro'), vNF: T('vNF'), vICMSMonoReten: T('vICMSMonoReten'),
+        vServ: num(txt(find(child(inf, 'total'), 'ISSQNtot'), 'vServ'))
       } : undefined
     };
   }
@@ -676,7 +681,10 @@
             audit({ severidade: 'conferir', item: n, campo: 'ICMS do item', fonte: 'Auditoria de cálculo (LC 87/1996, art. 13)', mensagem: `Item ${n}: ICMS de ${brl(ic.vICMS)}, mas base ${brl(ic.vBC)} × ${ic.pICMS}% = ${brl(esperado)}.`, esperado, informado: ic.vICMS, como_corrigir: 'Confira a alíquota e a base do item na parametrização (Tabela 2).' });
           }
         }
-        if (['00', '10', '20', '70'].includes(cst) && has(ic.vBC) && has(it.vProd)) {
+        // Na importação a base inclui II, IPI, PIS/COFINS, despesas aduaneiras e o
+        // próprio ICMS: não dá para conferir só com os valores do item.
+        const importacao = it.temDI || /^3/.test(onlyDigits(it.cfop));
+        if (!importacao && ['00', '10', '20', '70'].includes(cst) && has(ic.vBC) && has(it.vProd)) {
           const red = ['20', '70'].includes(cst) && has(ic.pRedBC) ? ic.pRedBC : 0;
           const semIpi = round2(gross(it) * (1 - red / 100));
           const comIpi = round2((gross(it) + ((it.ipi && it.ipi.valor) || 0)) * (1 - red / 100));
@@ -757,11 +765,32 @@
         audit({ ...regra(cod, id), campo: nome, mensagem: `${nome} da nota: ${brl(informado)}; a soma dos itens dá ${brl(calc)}.`, esperado: calc, informado, como_corrigir: 'Os totais da nota são a soma dos itens: recalcule os totais (ou deixe o emissor calcular).' });
       }
     });
-    if (has(t.vNF) && has(t.vProd)) {
+    // W16-10 não se aplica à importação (exceção 2).
+    const importacao = m.itens.some((it) => it.temDI || /^3/.test(onlyDigits(it.cfop)));
+    if (!importacao && has(t.vNF) && has(t.vProd)) {
       const z = (v) => (has(v) ? v : 0);
-      const esperado = round2(z(t.vProd) - z(t.vDesc) - z(t.vICMSDeson) + z(t.vST) + z(t.vFCPST) + z(t.vFrete) + z(t.vSeg) + z(t.vOutro) + z(t.vII) + z(t.vIPI) + z(t.vIPIDevol));
-      if (differs(esperado, t.vNF)) {
-        audit({ ...regra('610', 'W16-10'), campo: 'Valor total da nota', mensagem: `Valor total ${brl(t.vNF)}; pela fórmula oficial (produtos − desconto − ICMS desonerado + ST + FCP-ST + frete + seguro + outras + II + IPI + IPI devolvido) o total é ${brl(esperado)}.`, esperado, informado: t.vNF, como_corrigir: 'Confira desconto, frete, seguro, outras despesas e impostos somados ao total. A fórmula também soma serviços (nota conjugada) e PIS/COFINS-ST quando indicados.' });
+      const fixo = z(t.vProd) - z(t.vDesc) + z(t.vFCPST) + z(t.vICMSMonoReten) + z(t.vFrete) + z(t.vSeg) + z(t.vOutro) + z(t.vIPI) + z(t.vIPIDevol) + z(t.vServ);
+      const pisSt = soma(m.itens, (it) => it.vPISST);
+      const cofSt = soma(m.itens, (it) => it.vCOFINSST);
+      // Parcelas que a regra soma ou deixa de somar conforme o caso: desonerado
+      // (exceção 3: só sai do total com indDeduzDeson = 1), ST (exceção 1:
+      // faturamento direto de veículos), II (exceção 4: internação com nDPI) e
+      // PIS/COFINS-ST (só com indSomaPISST/indSomaCOFINSST = 1).
+      const opcionais = [
+        -z(t.vICMSDeson),
+        m.itens.some((it) => it.veiculoFatDireto) ? z(t.vST) : 0,
+        m.itens.some((it) => it.temDPI) ? z(t.vII) : 0,
+        z(pisSt),
+        z(cofSt)
+      ].filter((v) => v !== 0);
+      const sempre = fixo + (m.itens.some((it) => it.veiculoFatDireto) ? 0 : z(t.vST)) + (m.itens.some((it) => it.temDPI) ? 0 : z(t.vII));
+      const candidatos = [];
+      for (let mask = 0; mask < (1 << opcionais.length); mask += 1) {
+        candidatos.push(round2(opcionais.reduce((acc, v, i) => acc + ((mask >> i) & 1 ? v : 0), sempre)));
+      }
+      const esperado = round2(sempre + (t.vICMSDeson ? -t.vICMSDeson : 0));
+      if (candidatos.every((c) => differs(c, t.vNF))) {
+        audit({ ...regra('610', 'W16-10'), campo: 'Valor total da nota', mensagem: `Valor total ${brl(t.vNF)}; pela fórmula oficial (produtos − desconto − ICMS desonerado + ST + FCP-ST + ICMS monofásico retido + frete + seguro + outras + II + IPI + IPI devolvido + serviços) o total é ${brl(esperado)}.`, esperado, informado: t.vNF, como_corrigir: 'Confira desconto, frete, seguro, outras despesas e impostos somados ao total. PIS/COFINS-ST entram quando indSomaPISST/indSomaCOFINSST = 1; o ICMS desonerado só sai do total quando indDeduzDeson = 1.' });
       }
     }
     return out;
