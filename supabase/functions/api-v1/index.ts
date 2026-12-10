@@ -3,6 +3,11 @@ import {
   computeConfidenceScore,
   extractNormativeRules,
 } from '../_shared/normative_parser.ts';
+import {
+  calculateExpectedTax,
+  extractTaxTablesFromText,
+  FormulaTipo,
+} from '../_shared/tax_calculator.ts';
 import { sha256Hex } from '../_shared/pdf_extractor.ts';
 
 const corsHeaders = {
@@ -114,6 +119,67 @@ Deno.serve(async (req) => {
           .eq('rule_id', r.id)
           .order('version_number', { ascending: false });
         responseBody.historico = versions || [];
+      }
+
+      // Numeric validation when operation values are provided
+      const valorOperacao = Number(url.searchParams.get('valor_operacao') || 0);
+      const impostoInformadoRaw = url.searchParams.get('imposto_informado');
+      const dataEmissao = url.searchParams.get('data_emissao') || new Date().toISOString().slice(0, 10);
+      const ncm = (url.searchParams.get('ncm') || '').replace(/\./g, '');
+      const ufDestino = (url.searchParams.get('uf_destino') || uf || '').toUpperCase();
+      const tributo = (url.searchParams.get('tributo') || 'ICMS').toUpperCase();
+
+      if (valorOperacao > 0 && impostoInformadoRaw !== null) {
+        const impostoInformado = Number(impostoInformadoRaw);
+        let tpQuery = adminClient
+          .from('tax_parameters')
+          .select('*, legal_sources!inner(titulo, url, arquivo_original_url, vigente)')
+          .eq('status', 'approved')
+          .eq('tributo', tributo)
+          .lte('vigencia_inicio', dataEmissao)
+          .or(`vigencia_fim.is.null,vigencia_fim.gte.${dataEmissao}`)
+          .order('vigencia_inicio', { ascending: false })
+          .limit(1);
+
+        if (ufDestino) tpQuery = tpQuery.eq('uf', ufDestino);
+        if (ncm) tpQuery = tpQuery.eq('ncm', ncm);
+
+        const { data: taxParams } = await tpQuery;
+        if (taxParams && taxParams.length > 0) {
+          const tp = taxParams[0] as any;
+          const tipoFormula: FormulaTipo = tp.mva > 0
+            ? 'substituicao_tributaria'
+            : tp.percentual_diferimento > 0
+            ? 'diferimento_parcial'
+            : 'simples';
+
+          const valorEsperado = calculateExpectedTax({
+            valorOperacao,
+            aliquota: Number(tp.aliquota_interna || 0),
+            aliquotaFcp: Number(tp.aliquota_fcp || 0),
+            reducaoBc: Number(tp.reducao_bc || 0),
+            tipoFormula,
+            mva: Number(tp.mva || 0),
+            percentualDiferimento: Number(tp.percentual_diferimento || 0),
+          });
+
+          const diverge = Math.abs(valorEsperado - impostoInformado) > 0.01;
+          responseBody.validacao_numerica = {
+            divergencia: diverge,
+            valor_esperado: valorEsperado,
+            valor_informado: impostoInformado,
+            diagnostico: diverge
+              ? `Divergência de ${tributo}: esperado R$ ${valorEsperado.toFixed(2)} (alíquota ${tp.aliquota_interna}% + FCP ${tp.aliquota_fcp}%, redução BC ${tp.reducao_bc}%), informado R$ ${impostoInformado.toFixed(2)}.`
+              : `Cálculo de ${tributo} em conformidade com a norma vigente em ${dataEmissao}.`,
+            base_legal: {
+              fonte: tp.legal_sources?.titulo,
+              trecho_citado: tp.trecho_citado,
+              vigencia_inicio: tp.vigencia_inicio,
+              vigencia_fim: tp.vigencia_fim,
+              url_original: tp.legal_sources?.url,
+            },
+          };
+        }
       }
 
       return jsonResponse(responseBody);
@@ -247,7 +313,19 @@ Deno.serve(async (req) => {
         .select('id, status, field_label, confidence_score');
 
       if (ruleErr) return jsonResponse({ error: ruleErr.message }, 500);
-      return jsonResponse({ source_id: newSource.id, rules: insertedRules }, 201);
+
+      const taxParams = extractTaxTablesFromText({
+        sourceId: newSource.id,
+        text: texto_extraido,
+        esfera: esfera || 'Nacional',
+        uf: uf || null,
+      }).map((tp) => ({ ...tp, created_by: user.id }));
+
+      if (taxParams.length > 0) {
+        await adminClient.from('tax_parameters').insert(taxParams);
+      }
+
+      return jsonResponse({ source_id: newSource.id, rules: insertedRules, tax_parameters_count: taxParams.length }, 201);
     }
 
     // 7. POST /v1/rules/:id/approve | /reject

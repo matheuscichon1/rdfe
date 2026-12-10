@@ -5,6 +5,7 @@ import {
   detectRevocationLanguage,
   extractNormativeRules,
 } from '../_shared/normative_parser.ts';
+import { extractTaxTablesFromText } from '../_shared/tax_calculator.ts';
 import {
   computeLayoutFingerprint,
   extractTextFromHtml,
@@ -242,6 +243,16 @@ Deno.serve(async (req) => {
 
       if (derivedRules.length > 0) {
         await supabase.from('normative_rules').insert(derivedRules);
+      }
+
+      const extractedTaxParams = extractTaxTablesFromText({
+        sourceId: newSource.id,
+        text: extractedText,
+        esfera: meta.esfera,
+        uf: target.uf || meta.uf || null,
+      });
+      if (extractedTaxParams.length > 0) {
+        await supabase.from('tax_parameters').insert(extractedTaxParams);
       }
 
       summary.created += 1;
