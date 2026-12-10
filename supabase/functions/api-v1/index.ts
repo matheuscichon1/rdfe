@@ -13,6 +13,12 @@ import {
   getPayloadValueByPath,
 } from '../_shared/sefaz_dilution.ts';
 import { sha256Hex } from '../_shared/pdf_extractor.ts';
+import {
+  ilikeContains,
+  isIsoDate,
+  normalizeUf,
+  quoteFilterValue,
+} from '../_shared/postgrest_filter.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -25,6 +31,16 @@ function jsonResponse(body: unknown, status = 200): Response {
     status,
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
+}
+
+/** Parse a JSON object body; null when the body is missing or not a JSON object. */
+async function readJsonObject(req: Request): Promise<Record<string, any> | null> {
+  try {
+    const body = await req.json();
+    return body && typeof body === 'object' && !Array.isArray(body) ? body : null;
+  } catch {
+    return null;
+  }
 }
 
 async function getAuthContext(req: Request, supabaseUrl: string, anonKey: string) {
@@ -72,11 +88,15 @@ Deno.serve(async (req) => {
     if (req.method === 'GET' && path === '/v1/validate') {
       const campo = url.searchParams.get('campo') || '';
       const docType = url.searchParams.get('doc_type') || 'nfe';
-      const uf = url.searchParams.get('uf') || '';
+      const ufParam = url.searchParams.get('uf') || '';
+      const uf = normalizeUf(ufParam) || '';
       const historico = url.searchParams.get('historico') === 'true';
 
       if (!campo.trim()) {
         return jsonResponse({ error: 'Parâmetro "campo" é obrigatório.' }, 400);
+      }
+      if (ufParam && !uf) {
+        return jsonResponse({ error: 'Parâmetro "uf" deve ser a sigla de 2 letras.' }, 400);
       }
 
       // This route is public and uses adminClient (service role, bypasses
@@ -102,7 +122,7 @@ Deno.serve(async (req) => {
         .limit(1);
 
       if (uf) {
-        query = query.or(`uf.eq.${uf.toUpperCase()},uf.is.null`);
+        query = query.or(`uf.eq.${uf},uf.is.null`);
       }
 
       const { data: rules, error } = await query;
@@ -146,6 +166,9 @@ Deno.serve(async (req) => {
       const valorOperacao = Number(url.searchParams.get('valor_operacao') || 0);
       const impostoInformadoRaw = url.searchParams.get('imposto_informado');
       const dataEmissao = url.searchParams.get('data_emissao') || new Date().toISOString().slice(0, 10);
+      if (!isIsoDate(dataEmissao)) {
+        return jsonResponse({ error: 'Parâmetro "data_emissao" deve estar no formato AAAA-MM-DD.' }, 400);
+      }
       const ncm = (url.searchParams.get('ncm') || '').replace(/\./g, '');
       const ufDestino = (url.searchParams.get('uf_destino') || uf || '').toUpperCase();
       const tributo = (url.searchParams.get('tributo') || 'ICMS').toUpperCase();
@@ -225,12 +248,22 @@ Deno.serve(async (req) => {
       // validation_feedback row so /v1/validate/:id/client-summary can later
       // verify ownership instead of being open to anyone with the id.
       const { user: validateUser } = await getAuthContext(req, supabaseUrl, anonKey);
-      const body = await req.json();
+      const body = await readJsonObject(req);
+      if (!body) return jsonResponse({ error: 'Corpo da requisição deve ser um objeto JSON.' }, 400);
       const erroSefaz = String(body.erro_sefaz || '');
-      const payload = body.payload || {};
+      const payload = body.payload && typeof body.payload === 'object' ? body.payload : {};
+      if (!erroSefaz.trim() && Object.keys(payload).length === 0) {
+        return jsonResponse({ error: 'Informe "erro_sefaz" e/ou "payload".' }, 400);
+      }
       const docType = String(body.doc_type || 'nfe').toLowerCase();
       const dataEmissao = String(body.data_emissao || new Date().toISOString().slice(0, 10));
-      const uf = body.uf ? String(body.uf).toUpperCase() : null;
+      if (!isIsoDate(dataEmissao)) {
+        return jsonResponse({ error: 'Campo "data_emissao" deve estar no formato AAAA-MM-DD.' }, 400);
+      }
+      const uf = body.uf ? normalizeUf(body.uf) : null;
+      if (body.uf && !uf) {
+        return jsonResponse({ error: 'Campo "uf" deve ser a sigla de 2 letras.' }, 400);
+      }
       const supportCaseId = body.support_case_id ? String(body.support_case_id) : null;
 
       const extracted = extractSefazRejection(erroSefaz);
@@ -274,8 +307,8 @@ Deno.serve(async (req) => {
       // and avoids depending on that column ever allowing empty values.
       const xmlTagEquivalente = primary?.xml_tag_equivalente || null;
       const glossaryOrFilter = xmlTagEquivalente
-        ? `sinonimo_focus_field.eq.${fieldPath},sinonimo_xml_tag.eq.${xmlTagEquivalente}`
-        : `sinonimo_focus_field.eq.${fieldPath}`;
+        ? `sinonimo_focus_field.eq.${quoteFilterValue(fieldPath)},sinonimo_xml_tag.eq.${quoteFilterValue(xmlTagEquivalente)}`
+        : `sinonimo_focus_field.eq.${quoteFilterValue(fieldPath)}`;
       const { data: glossaryMatch } = await adminClient
         .from('tax_concept_glossary')
         .select('conceito_canonico, sinonimo_cavok, sinonimo_focus_field, sinonimo_xml_tag')
@@ -418,15 +451,11 @@ Deno.serve(async (req) => {
       if (uf && uf !== 'Todas') query = query.eq('uf', uf.toUpperCase());
       if (fonteTipo && fonteTipo !== 'Todos') query = query.eq('fonte_tipo', fonteTipo);
       if (q) {
-        // PostgREST's .or() parses its argument as a comma-separated list of
-        // "column.op.value" clauses, and wraps each value in parentheses when
-        // it contains special characters. A user-supplied value containing
-        // ',', '(', ')' or '%' could otherwise break out of the intended
-        // ilike clause and inject extra filter conditions. Escape the value
-        // for safe embedding in a PostgREST filter string.
-        const escapedQ = q.replace(/[,()%]/g, (c) => `\\${c}`);
+        // User input inside a PostgREST .or() string must be quoted, or ',',
+        // '(' and ')' are parsed as filter syntax (500 / extra OR clauses).
+        const pattern = ilikeContains(q);
         query = query.or(
-          `field_label.ilike.%${escapedQ}%,fonte.ilike.%${escapedQ}%,rule_desc.ilike.%${escapedQ}%,codigo_rejeicao.ilike.%${escapedQ}%`,
+          `field_label.ilike.${pattern},fonte.ilike.${pattern},rule_desc.ilike.${pattern},codigo_rejeicao.ilike.${pattern}`,
         );
       }
 
@@ -559,7 +588,8 @@ Deno.serve(async (req) => {
         return jsonResponse({ error: 'Acesso restrito a revisor ou admin.' }, 403);
       }
 
-      const body = await req.json();
+      const body = await readJsonObject(req);
+      if (!body) return jsonResponse({ error: 'Corpo da requisição deve ser um objeto JSON.' }, 400);
       const { titulo, url: sourceUrl, tipo_fonte, esfera, uf, texto_extraido } = body;
       if (!titulo || !texto_extraido) {
         return jsonResponse({ error: 'Campos "titulo" e "texto_extraido" são obrigatórios.' }, 400);

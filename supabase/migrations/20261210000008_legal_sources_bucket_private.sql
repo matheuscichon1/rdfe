@@ -1,0 +1,11 @@
+-- ============================================================================
+-- 008: make the 'legal-sources' storage bucket actually private.
+--
+-- Migration 007 restricted the storage.objects SELECT policy to revisor/admin
+-- and api-v1 serves cleared originals via GET /v1/sources/:id/file, both on
+-- the assumption that the bucket is private. But migration 001 created it
+-- with public = true and nothing flipped it: on a public bucket the
+-- /storage/v1/object/public/legal-sources/... URL serves files without any
+-- RLS check, so originals pending PII review stayed downloadable by anyone.
+-- ============================================================================
+UPDATE storage.buckets SET public = false WHERE id = 'legal-sources';
