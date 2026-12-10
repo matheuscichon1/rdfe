@@ -122,7 +122,10 @@ Deno.serve(async (req) => {
           fonte: r.fonte,
           trecho_citado: r.trecho_citado,
           url_original: src?.url || null,
-          arquivo_armazenado: src?.arquivo_original_url || null,
+          // The storage bucket is private now (see migration 007), so the raw
+          // arquivo_original_url is no longer directly fetchable. Point to the
+          // signed-URL route instead, which re-checks PII review status.
+          arquivo_armazenado: src?.arquivo_original_url && src?.id ? `/v1/sources/${src.id}/file` : null,
           data_publicacao: src?.data_publicacao || null,
           data_coletada: src?.data_coletada || null,
           confidence_score: Number(r.confidence_score),
@@ -289,7 +292,7 @@ Deno.serve(async (req) => {
       const { data: linkedRule } = codigo
         ? await adminClient
             .from('normative_rules')
-            .select('id, fonte, trecho_citado, confidence_score, legal_sources!inner(url, arquivo_original_url, data_publicacao, data_coletada, vigente, pii_review_status)')
+            .select('id, fonte, trecho_citado, confidence_score, legal_sources!inner(id, url, arquivo_original_url, data_publicacao, data_coletada, vigente, pii_review_status)')
             .eq('status', 'approved')
             .eq('vigente', true)
             .eq('doc_type', docType)
@@ -369,12 +372,26 @@ Deno.serve(async (req) => {
           onde_corrigir_cavok: primary?.onde_corrigir_cavok || null,
         },
         base_legal: linkedRule
-          ? {
-              fonte: linkedRule.fonte,
-              trecho_citado: linkedRule.trecho_citado,
-              confidence_score: Number(linkedRule.confidence_score),
-              ...(linkedRule as any).legal_sources,
-            }
+          ? (() => {
+              const linkedSrc = (linkedRule as any).legal_sources || {};
+              return {
+                fonte: linkedRule.fonte,
+                trecho_citado: linkedRule.trecho_citado,
+                confidence_score: Number(linkedRule.confidence_score),
+                // Pick fields explicitly instead of spreading legal_sources:
+                // spreading would leak the internal pii_review_status field
+                // and expose the now-dead direct storage URL (bucket is
+                // private — see migration 007). The original file, when
+                // present, is reachable only through the signed-URL route.
+                url: linkedSrc.url || null,
+                data_publicacao: linkedSrc.data_publicacao || null,
+                data_coletada: linkedSrc.data_coletada || null,
+                vigente: linkedSrc.vigente ?? null,
+                arquivo_armazenado: linkedSrc.arquivo_original_url && linkedSrc.id
+                  ? `/v1/sources/${linkedSrc.id}/file`
+                  : null,
+              };
+            })()
           : null,
       });
     }

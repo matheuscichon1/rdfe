@@ -122,7 +122,11 @@ export function extractTaxTablesFromText(params: {
     const lc116Match = line.match(/\b(\d{1,2}\.\d{2})\b/);
     const aliqMatch = line.match(/(?:al[íi]quota|icms|iss)\s*[:\-]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%/i);
     const fcpMatch = line.match(/fcp\s*[:\-]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%/i);
-    const redMatch = line.match(/redu[çc][ãa]o(?:\s*de\s*bc)?\s*[:\-]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%/i);
+    // "de" is optional: real texts use both "Redução de BC 10%" and the more
+    // common abbreviated "Redução BC 10%" — the latter wasn't matched before
+    // (missing "de"), so reducao_bc silently fell back to 0 instead of the
+    // actual percentage.
+    const redMatch = line.match(/redu[çc][ãa]o(?:\s*(?:de\s*)?bc)?\s*[:\-]?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%/i);
 
     if ((ncmMatch || lc116Match) && aliqMatch) {
       const ncm = ncmMatch ? ncmMatch[1].replace(/\./g, '') : null;
