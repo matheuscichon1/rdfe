@@ -34,6 +34,7 @@ import '../_shared/fiscal_core.js';
 import tabelaCClassTrib from '../_shared/cclasstrib.json' with { type: 'json' };
 import { montarCalendario } from '../_shared/vigencias.ts';
 import { diffRegras, escolherAnterior, type FonteNt, type RegraNt } from '../_shared/nt_diff.ts';
+import { BuscadorError, buscarNoBuscador } from '../_shared/buscador.ts';
 // deno-lint-ignore no-explicit-any
 const FiscalCore = (globalThis as any).FiscalCore;
 FiscalCore.setTabelaCClassTrib(tabelaCClassTrib);
@@ -936,21 +937,36 @@ Deno.serve(async (req) => {
       });
     }
 
-    // 5f. POST /v1/ask/web — complemento com busca na web (Claude). Exige
-    // login e tem cota diária por usuário e total, porque cada chamada gasta
-    // crédito da API. A base legal só sai quando as páginas citadas a trazem.
+    // 5f. POST /v1/ask/web — complemento com busca na web. Exige login.
+    // Dois motores:
+    //   * Claude com web search (ANTHROPIC_API_KEY): cota diária por usuário
+    //     e total, porque cada chamada gasta crédito da API.
+    //   * Buscador próprio (BUSCADOR_URL, pasta buscador/): sem IA, sem chave
+    //     e sem cota. Usado quando não há chave, ou com { "motor": "local" }.
+    // Nos dois, a base legal só sai quando as páginas consultadas a trazem.
     if (req.method === 'POST' && path === '/v1/ask/web') {
       const { user } = await getAuthContext(req, supabaseUrl, anonKey);
       if (!user) return jsonResponse({ error: 'Entre na sua conta para usar a busca na web.' }, 401);
-
-      const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
-      if (!apiKey) return jsonResponse({ error: 'A busca na web ainda não foi configurada no servidor.' }, 503);
 
       const body = await readJsonObject(req);
       if (!body) return jsonResponse({ error: 'Envie um JSON com o campo "pergunta".' }, 400);
       const pergunta = typeof body.pergunta === 'string' ? body.pergunta.trim() : '';
       if (pergunta.length < 2) return jsonResponse({ error: 'Escreva a pergunta (pelo menos 2 caracteres).' }, 400);
       if (pergunta.length > 2000) return jsonResponse({ error: 'Pergunta longa demais (máximo de 2.000 caracteres).' }, 400);
+
+      const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
+      const buscadorUrl = Deno.env.get('BUSCADOR_URL');
+      if (buscadorUrl && (!apiKey || body.motor === 'local')) {
+        try {
+          return jsonResponse({ pergunta, ...(await buscarNoBuscador(buscadorUrl, pergunta)) });
+        } catch (err) {
+          const status = err instanceof BuscadorError ? err.status : 502;
+          return jsonResponse({ error: err instanceof Error ? err.message : 'Falha no buscador.' }, status);
+        }
+      }
+      if (!apiKey) {
+        return jsonResponse({ error: 'A busca na web ainda não foi configurada no servidor (defina BUSCADOR_URL ou ANTHROPIC_API_KEY).' }, 503);
+      }
       const normas = Array.isArray(body.normas)
         ? body.normas.filter((n: unknown): n is string => typeof n === 'string').slice(0, 6).map((n: string) => n.slice(0, 200))
         : [];

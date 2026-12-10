@@ -3,9 +3,9 @@
 Todos os parâmetros têm um valor padrão aqui e podem ser trocados por variável
 de ambiente (prefixo BUSCADOR_), sem editar código. Exemplos:
 
-    BUSCADOR_SEEDS="https://www.python.org/,https://docs.python.org/3/"
+    BUSCADOR_SEEDS="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm"
     BUSCADOR_CONCURRENCY=16
-    BUSCADOR_ALLOWED_DOMAINS="python.org"
+    BUSCADOR_ALLOWED_DOMAINS="planalto.gov.br"
 """
 
 from __future__ import annotations
@@ -44,14 +44,24 @@ class Settings:
     # --- Escopo do rastreamento ----------------------------------------------
     # URLs iniciais. São enfileiradas na primeira execução (e sempre que você
     # rodar `python crawler.py --seed URL`).
+    # Padrão: fontes oficiais da legislação fiscal (o buscador alimenta a
+    # "Busca na web" do Validador Fiscal CAVOK). Troque à vontade.
     seeds: list[str] = field(default_factory=lambda: _env_list("SEEDS", [
-        "https://www.python.org/",
-        "https://docs.python.org/3/",
+        "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm",
+        "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
+        "https://www.confaz.fazenda.gov.br/legislacao",
+        "https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria",
+        "https://www.nfe.fazenda.gov.br/portal/principal.aspx",
+        "https://dfe-portal.svrs.rs.gov.br/Nfe",
     ]))
     # Se não estiver vazio, só segue links destes domínios (e subdomínios).
     # Vazio = segue para qualquer domínio (a web inteira, com cuidado).
     allowed_domains: list[str] = field(default_factory=lambda: _env_list("ALLOWED_DOMAINS", [
-        "python.org",
+        "planalto.gov.br",
+        "confaz.fazenda.gov.br",
+        "www.gov.br",
+        "nfe.fazenda.gov.br",
+        "dfe-portal.svrs.rs.gov.br",
     ]))
     # Profundidade máxima a partir de uma seed (seed = 0).
     max_depth: int = field(default_factory=lambda: _env_int("MAX_DEPTH", 3))

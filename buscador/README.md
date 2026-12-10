@@ -72,7 +72,7 @@ python crawler.py & uvicorn api:app --port 8000; kill %1
 Adicionar seeds e continuar de onde parou:
 
 ```bash
-python crawler.py --seed https://docs.python.org/3/ --seed https://peps.python.org/
+python crawler.py --seed https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm --seed https://portal.fazenda.sp.gov.br/
 ```
 
 Rodar só 50 páginas (bom para testar):
@@ -93,8 +93,8 @@ Os valores padrão estão em `config.py`. Qualquer um pode ser trocado por vari�
 
 | Variável | Padrão | O que faz |
 |---|---|---|
-| `BUSCADOR_SEEDS` | python.org, docs.python.org | URLs iniciais, separadas por vírgula |
-| `BUSCADOR_ALLOWED_DOMAINS` | `python.org` | só segue links destes domínios e subdomínios; vazio = qualquer domínio |
+| `BUSCADOR_SEEDS` | LC 87/1996 e LC 214/2025 (Planalto), legislação do CONFAZ, orientação tributária da Receita, Portal da NF-e, portal DF-e da SVRS | URLs iniciais, separadas por vírgula |
+| `BUSCADOR_ALLOWED_DOMAINS` | os domínios das seeds | só segue links destes domínios e subdomínios; vazio = qualquer domínio |
 | `BUSCADOR_EXCLUDE_PATTERNS` | busca interna, login, carrinho… | expressões regulares de URLs que nunca entram na fila |
 | `BUSCADOR_MAX_DEPTH` | `3` | profundidade máxima a partir de uma seed |
 | `BUSCADOR_CONCURRENCY` | `8` | requisições simultâneas (sempre em hosts diferentes) |
@@ -103,11 +103,21 @@ Os valores padrão estão em `config.py`. Qualquer um pode ser trocado por vari�
 | `BUSCADOR_USER_AGENT` | `BuscadorLocalBot/1.0 (+https://example.com/bot…)` | troque a URL pela sua página de contato |
 | `BUSCADOR_DB_PATH` | `data/buscador.db` | arquivo do banco |
 
-Exemplo, para indexar só a documentação do Python com 4 conexões:
+Exemplo, para indexar só as leis complementares do Planalto com 4 conexões:
 
 ```bash
-BUSCADOR_SEEDS=https://docs.python.org/3/ BUSCADOR_ALLOWED_DOMAINS=docs.python.org BUSCADOR_CONCURRENCY=4 python crawler.py
+BUSCADOR_SEEDS=https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm BUSCADOR_ALLOWED_DOMAINS=planalto.gov.br BUSCADOR_CONCURRENCY=4 python crawler.py
 ```
+
+## Ligar ao Validador Fiscal
+
+O botão "Buscar na web" do modo Perguntar do validador pode usar este buscador em vez da busca com IA. Não precisa de chave nem tem cota.
+
+1. Publique a API do buscador num endereço que a função `api-v1` do Supabase alcance (um servidor com HTTPS, por exemplo `https://buscador.suaempresa.com.br`). O endereço `127.0.0.1` da sua máquina não serve: a função roda nos servidores do Supabase.
+2. No Supabase, em Edge Functions, Secrets, crie `BUSCADOR_URL` com esse endereço.
+3. Sem `ANTHROPIC_API_KEY`, o "Buscar na web" passa a usar o buscador. Com as duas configuradas, a IA continua sendo o padrão, e a API aceita `{ "motor": "local" }` em `POST /v1/ask/web` para usar o buscador.
+
+A resposta traz os trechos das páginas, com link. A base legal lista só as normas (lei, LC, decreto, convênio, ajuste SINIEF, NT) que aparecem escritas nos próprios trechos.
 
 ## API
 

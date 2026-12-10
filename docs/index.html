@@ -498,6 +498,9 @@
     .segmentos button[aria-pressed="true"] { background: var(--tinta); color: #fff; font-weight: 600; }
     .linha-busca { display: grid; grid-template-columns: minmax(9rem, 13rem) 1fr; gap: 0.5rem; }
     .lista { display: flex; flex-direction: column; gap: 0.6rem; }
+    .web-trechos li { margin-bottom: 0.6rem; }
+    .web-trechos small { margin-left: 0.4rem; color: var(--grafite); }
+    .web-trechos p { margin: 0.2rem 0 0; color: var(--tinta); font-size: var(--fs-13); max-width: 70ch; }
     .solucoes { padding: 1rem; border-top: 1px dashed var(--linha); display: flex; flex-direction: column; gap: 0.6rem; font-size: var(--fs-13); }
     .solucoes h4 { margin: 0; font-size: var(--fs-13); }
     .solucoes-nota { margin: 0; color: var(--grafite); }
@@ -5430,7 +5433,29 @@
       }
     }
 
+    // Resposta do buscador próprio (sem IA): trechos das páginas, como vieram.
+    function buscadorAnswerHtml(web) {
+      const trechos = (web.trechos || []).map((t) => ({ ...t, href: safeUrl(t.url) })).filter((t) => t.href);
+      const legal = web.base_legal || [];
+      return `
+        <h4 class="bloco-titulo"><span>Na web</span>${certezaHtml('web')}</h4>
+        <p class="web-texto">${escapeHtml(web.texto)}</p>
+        ${trechos.length ? `<ol class="web-fontes web-trechos">${trechos.map((t) => `<li>
+          <a class="link" href="${escapeHtml(t.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.titulo || t.href)}</a>
+          <small>${escapeHtml(t.host)}</small>
+          ${t.trecho ? `<p>${escapeHtml(t.trecho)}</p>` : ''}</li>`).join('')}</ol>` : ''}
+        <p class="memoria-grupo">Base legal</p>
+        ${legal.length
+          ? `<ul class="base-legal" data-web-legal="${legal.length}">${legal.map((b) => {
+              const href = b.fonte_url && safeUrl(b.fonte_url);
+              return `<li><b>${escapeHtml(b.texto)}</b>${href ? ` <small>citada em <a class="link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(new URL(href).hostname)}</a></small>` : ''}</li>`;
+            }).join('')}</ul>`
+          : `<p class="web-aviso" data-web-legal="0">${trechos.length ? 'Os trechos encontrados não citam lei, decreto, convênio ou NT. Use como orientação, não como fundamento legal.' : 'Sem páginas, sem base legal.'}</p>`}
+        <p class="web-aviso">Trechos copiados das páginas que o buscador da CAVOK indexa, sem IA e sem revisão da equipe. A base legal lista só as normas que aparecem nos próprios trechos. Confira na norma antes de aplicar.</p>`;
+    }
+
     function webAnswerHtml(web) {
+      if (web.modelo === 'buscador-local') return buscadorAnswerHtml(web);
       const fontes = (web.fontes || []).map((f) => ({ ...f, href: safeUrl(f.url) })).filter((f) => f.href);
       const legal = web.base_legal || [];
       let legalHtml;
@@ -5478,7 +5503,7 @@
       const slot = card.querySelector('[data-web-slot]');
       if (!slot || slot.getAttribute('aria-busy') === 'true') return;
       slot.setAttribute('aria-busy', 'true');
-      slot.innerHTML = '<p class="aguardando">Buscando na web e conferindo as fontes… costuma levar de 20 a 60 segundos.</p>';
+      slot.innerHTML = '<p class="aguardando">Buscando na web e conferindo as fontes…</p>';
       const pergunta = card.__pergunta || '';
       try {
         const web = await apiFetch('/ask/web', {
