@@ -20,6 +20,8 @@ import {
   quoteFilterValue,
 } from '../_shared/postgrest_filter.ts';
 
+const DOC_TYPES = new Set(['nfe', 'nfce', 'cte', 'cteos', 'bpe', 'gtve', 'mdfe', 'nfse']);
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -579,6 +581,118 @@ Deno.serve(async (req) => {
         return jsonResponse({ error: signError?.message || 'Erro ao gerar URL assinada.' }, 500);
       }
       return jsonResponse({ url: signed.signedUrl, expires_in_seconds: 300 });
+    }
+
+    // 5c. GET /v1/notas-tecnicas?q=&doc_type=&vigente=&page=&limit=
+    // Catálogo de Notas Técnicas sincronizado dos portais oficiais
+    // (supabase/scripts/sync-notas-tecnicas.ts). O PDF abre por
+    // /v1/sources/:id/file (URL assinada, bucket privado).
+    if (req.method === 'GET' && path === '/v1/notas-tecnicas') {
+      const q = (url.searchParams.get('q') || '').trim();
+      const docType = (url.searchParams.get('doc_type') || '').toLowerCase();
+      const vigenteParam = url.searchParams.get('vigente') ?? 'true';
+      const page = Math.max(1, Number(url.searchParams.get('page') || 1) || 1);
+      const limit = Math.min(200, Math.max(1, Number(url.searchParams.get('limit') || 50) || 50));
+      if (docType && !DOC_TYPES.has(docType)) {
+        return jsonResponse({ error: `doc_type inválido (use: ${[...DOC_TYPES].join(', ')}).` }, 400);
+      }
+
+      // adminClient (service role): replica em código o filtro de PII da RLS.
+      const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
+      const isReviewer = !!user && ['revisor', 'admin'].includes(role);
+
+      let query = adminClient
+        .from('legal_sources')
+        .select(
+          'id, titulo, codigo_documento, versao_documento, data_publicacao, descricao, doc_types, orgao_emissor, url, vigente, arquivo_bytes, arquivo_original_url, data_coletada',
+          { count: 'exact' },
+        )
+        .eq('tipo_fonte', 'Notas Técnicas')
+        .order('data_publicacao', { ascending: false, nullsFirst: false })
+        .order('codigo_documento', { ascending: false })
+        .range((page - 1) * limit, page * limit - 1);
+      if (vigenteParam !== 'todas') query = query.eq('vigente', vigenteParam !== 'false');
+      if (docType) query = query.contains('doc_types', [docType]);
+      if (q) {
+        const pattern = ilikeContains(q);
+        query = query.or(`titulo.ilike.${pattern},codigo_documento.ilike.${pattern},descricao.ilike.${pattern}`);
+      }
+      if (!isReviewer) query = query.in('pii_review_status', ['clean', 'anonymized']);
+
+      const { data, count, error } = await query;
+      if (error) return jsonResponse({ error: error.message }, 500);
+      return jsonResponse({
+        data: (data || []).map(({ arquivo_original_url, ...nt }) => ({
+          ...nt,
+          arquivo: arquivo_original_url ? `/v1/sources/${nt.id}/file` : null,
+        })),
+        page,
+        limit,
+        total: count || 0,
+      });
+    }
+
+    // 5d. GET /v1/rejections/:codigo?doc_type= — regra oficial (NT) por cStat.
+    const rejectionMatch = path.match(/^\/v1\/rejections\/([^/]+)$/);
+    if (req.method === 'GET' && rejectionMatch) {
+      const codigo = decodeURIComponent(rejectionMatch[1]);
+      if (!/^\d{3,4}$/.test(codigo)) return jsonResponse({ error: 'Código de rejeição deve ter 3 ou 4 dígitos.' }, 400);
+      const docType = (url.searchParams.get('doc_type') || '').toLowerCase();
+      if (docType && !DOC_TYPES.has(docType)) {
+        return jsonResponse({ error: `doc_type inválido (use: ${[...DOC_TYPES].join(', ')}).` }, 400);
+      }
+      const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
+      const isReviewer = !!user && ['revisor', 'admin'].includes(role);
+
+      let query = adminClient
+        .from('rejection_code_catalog')
+        .select(
+          'id, codigo_rejeicao, doc_type, mensagem_oficial, regra_validacao, modelos, aplicacao, descricao_regra, explicacao, created_at, ' +
+            'source:legal_sources(id, titulo, codigo_documento, versao_documento, data_publicacao, arquivo_original_url, pii_review_status)',
+        )
+        .eq('codigo_rejeicao', codigo)
+        .eq('vigente', true)
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (docType) query = query.eq('doc_type', docType);
+
+      const { data, error } = await query;
+      if (error) return jsonResponse({ error: error.message }, 500);
+
+      // Uma entrada por regra (a mesma regra vem repetida para nfe/nfce).
+      const seen = new Set<string>();
+      const regras = [];
+      for (const row of (data || []) as any[]) {
+        const src = row.source || null;
+        if (src && !isReviewer && !['clean', 'anonymized'].includes(src.pii_review_status)) continue;
+        const key = `${src?.id || ''}|${row.regra_validacao || ''}|${row.descricao_regra || row.mensagem_oficial}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        regras.push({
+          codigo_rejeicao: row.codigo_rejeicao,
+          mensagem_oficial: row.mensagem_oficial,
+          regra_validacao: row.regra_validacao,
+          modelos: row.modelos,
+          aplicacao: row.aplicacao,
+          descricao_regra: row.descricao_regra || row.explicacao || null,
+          doc_types: (data as any[])
+            .filter((r) => r.codigo_rejeicao === row.codigo_rejeicao && (r.source?.id || '') === (src?.id || '') &&
+              (r.regra_validacao || '') === (row.regra_validacao || '') &&
+              (r.descricao_regra || r.mensagem_oficial) === (row.descricao_regra || row.mensagem_oficial))
+            .map((r) => r.doc_type),
+          fonte: src
+            ? {
+                id: src.id,
+                titulo: src.titulo,
+                codigo_documento: src.codigo_documento,
+                versao_documento: src.versao_documento,
+                data_publicacao: src.data_publicacao,
+                arquivo: src.arquivo_original_url ? `/v1/sources/${src.id}/file` : null,
+              }
+            : null,
+        });
+      }
+      return jsonResponse({ codigo_rejeicao: codigo, regras });
     }
 
     // 6. POST /v1/rules/ingest (manual ingestion -> legal_source + pending_review rules)

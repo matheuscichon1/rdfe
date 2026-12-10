@@ -38,6 +38,7 @@ Deno.serve(async (req) => {
     .from('scrape_targets')
     .select('*')
     .eq('ativo', true)
+    .eq('kind', 'page') // PDFs de NT ('nt_pdf') são do sync-notas-tecnicas (Node)
     .order('ultima_execucao', { ascending: true, nullsFirst: true });
 
   if (targetsErr) {

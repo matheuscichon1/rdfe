@@ -1,0 +1,40 @@
+name: Sincronizar Notas Técnicas
+
+on:
+  schedule:
+    - cron: '17 9 * * 1' # segundas, 06:17 (BRT)
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'Máximo de NTs novas nesta execução (vazio = todas)'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-notas-tecnicas
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: supabase/scripts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: supabase/scripts/package-lock.json
+      - run: npm ci
+      - name: Sincronizar
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/supabase/scripts/certs/le-root-yr-by-x1.pem
+          LIMIT: ${{ inputs.limit }}
+        run: node --experimental-strip-types sync-notas-tecnicas.ts ${LIMIT:+--limit "$LIMIT"}
