@@ -12,6 +12,15 @@
     }
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Backend de produção (Supabase). A anon key é pública por design: o
+    // acesso aos dados é controlado por RLS e pelas checagens da api-v1.
+    window.CAVOK_CONFIG = window.CAVOK_CONFIG || {
+      supabaseUrl: 'https://okgkebsridvnkyhewijk.supabase.co',
+      supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9rZ2tlYnNyaWR2bmt5aGV3aWprIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4OTU3NjYsImV4cCI6MjExMjQ3MTc2Nn0.BUNA7HtRWcWzcElj80htywSE4uYsjcZw-BGhin3OMx8'
+    };
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -55,7 +64,15 @@
 <body class="min-h-screen flex flex-col justify-between bg-white text-slate-900 selection:bg-slate-900 selection:text-white">
 
   <!-- Topo discreto: Pílula de status do raspador em segundo plano -->
-  <header class="w-full pt-4 px-4 flex justify-center z-20">
+  <header class="relative w-full pt-4 px-4 flex justify-center z-20">
+    <div class="absolute right-4 top-4 flex items-center gap-2 text-xs">
+      <span id="authUserLabel" class="hidden sm:inline text-slate-500"></span>
+      <button
+        id="authBtn"
+        type="button"
+        class="px-3 py-1.5 rounded-full font-medium bg-[#F8FAFC] hover:bg-slate-100 text-slate-700 border border-[#E2E8F0] transition-colors cursor-pointer"
+      >Entrar</button>
+    </div>
     <button
       id="openScraperBtn"
       type="button"
@@ -66,7 +83,7 @@
         <span id="scraperPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
         <span id="scraperDot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
       </span>
-      <span id="scraperPillText">Raspador 27 UFs, RICMS &amp; Todas as NTs SEFAZ ativo</span>
+      <span id="scraperPillText">Conectando à base normativa...</span>
       <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
       </svg>
@@ -303,7 +320,7 @@
       <!-- ABA 2: Ingestão Manual -->
       <div id="tabPanelIngest" class="hidden space-y-3">
         <p class="text-xs text-slate-600 leading-relaxed">
-          Cole abaixo trechos de Diários Oficiais (DOU, DOE, DOM), artigos do RICMS de qualquer UF, Notas Técnicas ou MOCs. O raspador extrairá as regras e gerará automaticamente sugestões de correção vinculadas às rotas do CAVOK.
+          Cole abaixo trechos de Diários Oficiais (DOU, DOE, DOM), artigos do RICMS de qualquer UF, Notas Técnicas ou MOCs. O servidor extrai as regras, guarda a fonte original (append-only) e as coloca na fila de revisão: só entram na validação depois de aprovadas por um revisor.
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <select id="ingestEsferaSelect" class="px-3 py-2 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-slate-800 focus:outline-none">
@@ -368,6 +385,24 @@
       </div>
     </div>
   </aside>
+
+  <!-- Login (revisor/admin) -->
+  <div id="authModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/30 backdrop-blur-[1px] px-4">
+    <form id="authForm" class="w-full max-w-sm bg-white rounded-2xl border border-[#E2E8F0] shadow-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 id="authTitle" class="text-sm font-semibold text-slate-900">Entrar</h2>
+        <button id="authCloseBtn" type="button" aria-label="Fechar" class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500">A validação é livre. Login é necessário para ensinar normas, revisar regras e disparar a varredura (perfis revisor/admin).</p>
+      <input id="authEmail" type="email" required autocomplete="email" placeholder="E-mail" class="w-full px-3 py-2 text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl focus:outline-none" />
+      <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Senha" class="w-full px-3 py-2 text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl focus:outline-none" />
+      <div id="authFeedback" class="text-xs text-rose-700 min-h-[1rem]"></div>
+      <div class="flex items-center justify-between gap-2">
+        <button id="authToggleModeBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800 underline cursor-pointer">Criar conta</button>
+        <button id="authSubmitBtn" type="submit" class="px-4 py-2 rounded-full text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Entrar</button>
+      </div>
+    </form>
+  </div>
 
   <script>
     /**
@@ -1327,20 +1362,62 @@
     let ntMocCatalog = [];
     let workerLogs = [];
 
-    const API_V1_BASE = window.CAVOK_API_V1_BASE || '/functions/v1/api-v1/v1';
+    const CAVOK_CFG = window.CAVOK_CONFIG || {};
+    const API_V1_BASE = window.CAVOK_API_V1_BASE ||
+      (CAVOK_CFG.supabaseUrl ? `${CAVOK_CFG.supabaseUrl}/functions/v1/api-v1/v1` : '/functions/v1/api-v1/v1');
+    const sbClient = (window.supabase && CAVOK_CFG.supabaseUrl && CAVOK_CFG.supabaseAnonKey)
+      ? window.supabase.createClient(CAVOK_CFG.supabaseUrl, CAVOK_CFG.supabaseAnonKey)
+      : null;
+
+    const authState = { session: null, email: null, role: 'leitor' };
+    let apiOnline = false;
+    let pendingReviewRules = [];
+    let approvedApiRulesCount = 0;
+
+    function isReviewer() {
+      return !!authState.session && ['revisor', 'admin'].includes(authState.role);
+    }
+
+    function pushLog(message) {
+      workerLogs.unshift(`[${formatTimeBr(new Date().toISOString())}] ${message}`);
+      saveCatalogToStorage();
+    }
+
+    async function apiFetch(path, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      if (CAVOK_CFG.supabaseAnonKey) headers.apikey = CAVOK_CFG.supabaseAnonKey;
+      const token = authState.session && authState.session.access_token;
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const resp = await fetch(`${API_V1_BASE}${path}`, { ...options, headers });
+      let body = null;
+      try { body = await resp.json(); } catch (_) {}
+      if (!resp.ok) {
+        const err = new Error((body && body.error) || `HTTP ${resp.status}`);
+        err.status = resp.status;
+        throw err;
+      }
+      return body;
+    }
 
     async function fetchRulesFromApi(params = {}) {
-      const qs = new URLSearchParams({ page: '1', limit: '50', ...params });
-      const resp = await fetch(`${API_V1_BASE}/rules?${qs.toString()}`);
-      if (!resp.ok) throw new Error(`API /v1/rules HTTP ${resp.status}`);
-      return await resp.json();
+      const qs = new URLSearchParams({ page: '1', limit: '100', ...params });
+      return await apiFetch(`/rules?${qs.toString()}`);
+    }
+
+    async function fetchAllRulesFromApi(maxPages = 20) {
+      const all = [];
+      for (let page = 1; page <= maxPages; page++) {
+        const res = await fetchRulesFromApi({ page: String(page) });
+        const rows = (res && Array.isArray(res.data)) ? res.data : [];
+        all.push(...rows);
+        if (rows.length === 0 || all.length >= (res.total || 0)) break;
+      }
+      return all;
     }
 
     async function fetchScrapeStatusFromApi() {
       try {
-        const resp = await fetch(`${API_V1_BASE}/scrape/status`);
-        if (!resp.ok) return null;
-        return await resp.json();
+        return await apiFetch('/scrape/status');
       } catch (_) {
         return null;
       }
@@ -1369,43 +1446,95 @@
         correctionSuggestion: row.correction_suggestion,
         sourceUrl: row.legal_sources?.url || row.legal_sources?.arquivo_original_url || null,
         confidenceScore: row.confidence_score != null ? Number(row.confidence_score) : null,
+        status: row.status,
+        precisaRevisao: !!row.precisa_revisao,
+        trechoCitado: row.trecho_citado || '',
+        fromApi: true,
       };
     }
 
+    // Catálogo usado na validação = regras aprovadas e vigentes do banco +
+    // regras-semente curadas deste arquivo. Regras pendentes nunca entram na
+    // validação; para revisor/admin elas aparecem na fila de revisão.
     async function loadCatalogFromStorage() {
       try {
-        const apiRes = await fetchRulesFromApi();
-        if (apiRes && Array.isArray(apiRes.data) && apiRes.data.length > 0) {
-          ntMocCatalog = apiRes.data.map(mapApiRuleToCatalogEntry);
-          try { localStorage.setItem(STORAGE_KEY_RULES, JSON.stringify(ntMocCatalog)); } catch (_) {}
-          return;
-        }
-      } catch (_) {
-        // Fallback to read-only localStorage cache when offline
-      }
-      try {
-        const savedRules = localStorage.getItem(STORAGE_KEY_RULES);
-        if (savedRules) {
-          const parsed = JSON.parse(savedRules);
-          ntMocCatalog = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...SEED_NT_MOC_RULES];
-        } else {
-          ntMocCatalog = [...SEED_NT_MOC_RULES];
-        }
-
         const savedLogs = localStorage.getItem(STORAGE_KEY_LOGS);
         if (savedLogs) {
           const parsedLogs = JSON.parse(savedLogs);
           if (Array.isArray(parsedLogs)) workerLogs = parsedLogs;
         }
+      } catch (_) {}
+
+      try {
+        const rows = await fetchAllRulesFromApi();
+        const mapped = rows.map(mapApiRuleToCatalogEntry);
+        const approved = mapped.filter((r) => r.status === 'approved');
+        pendingReviewRules = mapped.filter((r) => r.status === 'pending_review' || (r.status === 'approved' && r.precisaRevisao));
+        approvedApiRulesCount = approved.length;
+        ntMocCatalog = [...approved, ...SEED_NT_MOC_RULES];
+        apiOnline = true;
+        try { localStorage.setItem(STORAGE_KEY_RULES, JSON.stringify(approved)); } catch (_) {}
+        return;
+      } catch (_) {
+        apiOnline = false;
+      }
+      // Offline: última cópia das regras aprovadas + sementes.
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_RULES) || '[]');
+        const cached = Array.isArray(saved) ? saved.filter((r) => r && r.fromApi && r.status === 'approved') : [];
+        approvedApiRulesCount = cached.length;
+        ntMocCatalog = [...cached, ...SEED_NT_MOC_RULES];
       } catch (_) {
         ntMocCatalog = [...SEED_NT_MOC_RULES];
       }
+      pendingReviewRules = [];
+    }
+
+    async function refreshAuthRole() {
+      authState.role = 'leitor';
+      if (!sbClient || !authState.session) return;
+      try {
+        const { data } = await sbClient
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', authState.session.user.id)
+          .maybeSingle();
+        if (data && data.role) authState.role = data.role;
+      } catch (_) {}
+    }
+
+    function renderAuthUi() {
+      const btn = document.getElementById('authBtn');
+      const label = document.getElementById('authUserLabel');
+      if (authState.session) {
+        if (label) {
+          label.textContent = `${authState.email} · ${authState.role}`;
+          label.classList.remove('hidden');
+        }
+        if (btn) btn.textContent = 'Sair';
+      } else {
+        if (label) { label.textContent = ''; label.classList.add('hidden'); }
+        if (btn) btn.textContent = 'Entrar';
+      }
+    }
+
+    async function refreshEverything() {
+      await loadCatalogFromStorage();
+      await refreshScraperStatusPill();
+      renderScraperModalContent();
+    }
+
+    async function applySession(session) {
+      authState.session = session || null;
+      authState.email = session && session.user ? session.user.email : null;
+      await refreshAuthRole();
+      renderAuthUi();
+      await refreshEverything();
     }
 
     function saveCatalogToStorage() {
-      // Cache-only write; authoritative persistence is handled by /v1/rules/ingest
+      // Só o log local de atividade; regras vivem no banco (/v1/rules/ingest).
       try {
-        localStorage.setItem(STORAGE_KEY_RULES, JSON.stringify(ntMocCatalog));
         localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(workerLogs.slice(0, 120)));
       } catch (_) {}
     }
@@ -3287,11 +3416,31 @@
         if (pillText) pillText.textContent = 'Raspando 27 UFs, RICMS & NTs...';
         if (scraperDot) scraperDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-amber-500';
         if (scraperPing) scraperPing.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75';
+      } else if (mode === 'offline') {
+        if (pillText) pillText.textContent = `Base normativa offline · usando ${ntMocCatalog.length} regras em cache`;
+        if (scraperDot) scraperDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-rose-500';
+        if (scraperPing) scraperPing.className = 'hidden';
       } else {
-        if (pillText) pillText.textContent = `Raspador 27 UFs, RICMS & NT/MOC ativo · ${ntMocCatalog.length} regras`;
+        if (pillText) pillText.textContent = mode && mode.text ? mode.text : `Base normativa · ${ntMocCatalog.length} regras`;
         if (scraperDot) scraperDot.className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-500';
         if (scraperPing) scraperPing.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
       }
+    }
+
+    async function refreshScraperStatusPill() {
+      if (!apiOnline) {
+        setScraperVisualState('offline');
+        return;
+      }
+      const st = await fetchScrapeStatusFromApi();
+      const parts = [`Base normativa · ${approvedApiRulesCount} regra(s) aprovada(s) + ${SEED_NT_MOC_RULES.length} padrão`];
+      if (st) {
+        if (st.status === 'running') parts.push('varredura em andamento');
+        else if (st.last_run) parts.push(`última varredura ${formatTimeBr(st.last_run)}`);
+        parts.push(`${st.active_targets || 0} fonte(s) monitorada(s)`);
+      }
+      if (isReviewer() && pendingReviewRules.length > 0) parts.push(`${pendingReviewRules.length} para revisar`);
+      setScraperVisualState({ text: parts.join(' · ') });
     }
 
     function updateScrapeProgress(current, total, label) {
@@ -3390,6 +3539,39 @@
             : '<div class="p-6 text-center text-xs text-slate-400 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl">Nenhuma regra localizada para os filtros selecionados.</div>';
       }
 
+      if (rulesListEl && isReviewer() && pendingReviewRules.length > 0) {
+        const queueHtml = pendingReviewRules
+          .map((r) => {
+            const conf = r.confidenceScore != null ? `${Math.round(r.confidenceScore * 100)}%` : '—';
+            const reason = r.status === 'approved' ? 'Fonte alterada · revalidar' : 'Pendente de revisão';
+            return `
+              <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-200">${escapeHtml(reason)}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-white text-slate-700 border border-[#E2E8F0]">${escapeHtml(r.fonteTipo || 'Norma')}</span>
+                    ${r.uf ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-100 text-sky-900 border border-sky-200">${escapeHtml(r.uf)}</span>` : ''}
+                    <span class="text-[11px] text-slate-500">confiança ${conf}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-review-action="approve" data-rule-id="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Aprovar</button>
+                    <button type="button" data-review-action="reject" data-rule-id="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 cursor-pointer">Rejeitar</button>
+                  </div>
+                </div>
+                <div class="text-[11px] font-medium text-slate-500">${escapeHtml(r.fonte)}</div>
+                <div class="text-xs font-semibold text-slate-900">Campo CAVOK: ${escapeHtml(r.fieldLabel)} · ${escapeHtml(r.codigoRejeicao || '')}</div>
+                <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(r.ruleDesc)}</p>
+                ${r.trechoCitado ? `<blockquote class="text-[11.5px] text-slate-600 border-l-2 border-amber-300 pl-2 italic">${escapeHtml(r.trechoCitado.slice(0, 400))}</blockquote>` : ''}
+              </div>`;
+          })
+          .join('');
+        rulesListEl.innerHTML =
+          `<div class="text-[11px] font-semibold text-amber-900 uppercase tracking-wide">Fila de revisão (${pendingReviewRules.length})</div>` +
+          queueHtml +
+          `<div class="pt-2 text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Regras em uso na validação</div>` +
+          rulesListEl.innerHTML;
+      }
+
       const logsEl = document.getElementById('workerLogsList');
       if (logsEl) {
         logsEl.innerHTML =
@@ -3398,7 +3580,7 @@
                 .slice(0, 60)
                 .map((log) => `<div class="p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">${escapeHtml(log)}</div>`)
                 .join('')
-            : '<div class="p-4 text-center text-xs text-slate-400">Aguardando primeira execução do Worker em segundo plano...</div>';
+            : '<div class="p-4 text-center text-xs text-slate-400">Nenhuma atividade registrada neste navegador ainda.</div>';
       }
     }
 
@@ -3463,24 +3645,87 @@
     }
 
     if (forceScrapeBtn) {
-      forceScrapeBtn.addEventListener('click', () => {
-        if (scraperWorker) {
-          scraperWorker.postMessage({ type: 'RUN_SCRAPE', reason: 'manual' });
+      forceScrapeBtn.addEventListener('click', async () => {
+        if (!isReviewer()) {
+          openAuthModal('Entre como revisor/admin para disparar a varredura.');
+          return;
+        }
+        forceScrapeBtn.disabled = true;
+        setScraperVisualState('syncing');
+        updateScrapeProgress(0, 1, 'Varredura das fontes cadastradas em andamento no servidor...');
+        try {
+          const res = await apiFetch('/scrape/run', { method: 'POST', body: '{}' });
+          const summary = res && typeof res === 'object'
+            ? Object.entries(res).filter(([, v]) => typeof v !== 'object').map(([k, v]) => `${k}: ${v}`).join(', ')
+            : '';
+          pushLog(`Varredura concluída${summary ? ` → ${summary}` : ''}`);
+        } catch (err) {
+          pushLog(`Falha na varredura: ${err.message}`);
+        } finally {
+          forceScrapeBtn.disabled = false;
+          hideScrapeProgress();
+          await refreshEverything();
         }
       });
     }
 
     if (runIngestBtn) {
-      runIngestBtn.addEventListener('click', () => {
+      runIngestBtn.addEventListener('click', async () => {
+        const feedbackEl = document.getElementById('ingestFeedback');
+        const setFeedback = (msg, ok = true) => {
+          if (!feedbackEl) return;
+          feedbackEl.textContent = msg;
+          feedbackEl.className = `text-xs font-medium ${ok ? 'text-emerald-700' : 'text-rose-700'}`;
+        };
         const title = document.getElementById('ingestTitleInput').value.trim();
         const text = document.getElementById('ingestTextInput').value.trim();
         const esfera = document.getElementById('ingestEsferaSelect').value;
         const fonteTipo = document.getElementById('ingestFonteSelect').value;
-        if (!text) return;
-        if (scraperWorker) {
-          scraperWorker.postMessage({ type: 'INGEST_TEXT', title, text, esfera, fonteTipo });
+        if (!text) {
+          setFeedback('Cole o texto da norma ou carregue um PDF.', false);
+          return;
+        }
+        if (!isReviewer()) {
+          openAuthModal('Entre como revisor/admin para ensinar novas normas.');
+          return;
+        }
+        const payload = { titulo: title || 'Norma / Legislação Importada', texto_extraido: text };
+        if (esfera !== 'Auto') payload.esfera = esfera;
+        if (fonteTipo !== 'Auto') payload.tipo_fonte = fonteTipo;
+        runIngestBtn.disabled = true;
+        setFeedback('Enviando para a base normativa...');
+        try {
+          const res = await apiFetch('/rules/ingest', { method: 'POST', body: JSON.stringify(payload) });
+          const n = (res.rules || []).length;
+          pushLog(`Ingestão "${payload.titulo}" → ${n} regra(s) pendente(s) de revisão`);
           document.getElementById('ingestTitleInput').value = '';
           document.getElementById('ingestTextInput').value = '';
+          await refreshEverything();
+          setFeedback(`${n} regra(s) extraída(s) e enviada(s) para a fila de revisão (aba Regras).`);
+        } catch (err) {
+          setFeedback(`Falha ao ingerir: ${err.message}`, false);
+        } finally {
+          runIngestBtn.disabled = false;
+        }
+      });
+    }
+
+    // Aprovar / rejeitar regras da fila de revisão
+    const indexedRulesListEl = document.getElementById('indexedRulesList');
+    if (indexedRulesListEl) {
+      indexedRulesListEl.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-review-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-review-action');
+        const ruleId = btn.getAttribute('data-rule-id');
+        btn.disabled = true;
+        try {
+          await apiFetch(`/rules/${encodeURIComponent(ruleId)}/${action}`, { method: 'POST', body: '{}' });
+          pushLog(`Regra ${ruleId.slice(0, 8)} ${action === 'approve' ? 'aprovada' : 'rejeitada'}`);
+          await refreshEverything();
+        } catch (err) {
+          btn.disabled = false;
+          alert(`Não foi possível ${action === 'approve' ? 'aprovar' : 'rejeitar'}: ${err.message}`);
         }
       });
     }
@@ -3844,11 +4089,108 @@
       });
     }
 
+    /**
+     * ============================================================================
+     * LOGIN (Supabase Auth)
+     * ============================================================================
+     */
+    const authModal = document.getElementById('authModal');
+    const authForm = document.getElementById('authForm');
+    let authMode = 'signin';
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('authTitle').textContent = mode === 'signin' ? 'Entrar' : 'Criar conta';
+      document.getElementById('authSubmitBtn').textContent = mode === 'signin' ? 'Entrar' : 'Criar conta';
+      document.getElementById('authToggleModeBtn').textContent = mode === 'signin' ? 'Criar conta' : 'Já tenho conta';
+      document.getElementById('authPassword').autocomplete = mode === 'signin' ? 'current-password' : 'new-password';
+    }
+
+    function openAuthModal(message) {
+      if (!sbClient) {
+        alert('Login indisponível: não foi possível carregar o cliente do Supabase.');
+        return;
+      }
+      setAuthMode('signin');
+      const fb = document.getElementById('authFeedback');
+      fb.className = 'text-xs text-slate-600 min-h-[1rem]';
+      fb.textContent = message || '';
+      authModal.classList.remove('hidden');
+      authModal.classList.add('flex');
+      document.getElementById('authEmail').focus();
+    }
+
+    function closeAuthModal() {
+      authModal.classList.add('hidden');
+      authModal.classList.remove('flex');
+    }
+
+    document.getElementById('authBtn').addEventListener('click', async () => {
+      if (authState.session && sbClient) {
+        await sbClient.auth.signOut();
+        return;
+      }
+      openAuthModal();
+    });
+    document.getElementById('authCloseBtn').addEventListener('click', closeAuthModal);
+    authModal.addEventListener('click', (e) => { if (e.target === authModal) closeAuthModal(); });
+    document.getElementById('authToggleModeBtn').addEventListener('click', () =>
+      setAuthMode(authMode === 'signin' ? 'signup' : 'signin'));
+
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const fb = document.getElementById('authFeedback');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      submitBtn.disabled = true;
+      fb.className = 'text-xs text-slate-600 min-h-[1rem]';
+      fb.textContent = authMode === 'signin' ? 'Entrando...' : 'Criando conta...';
+      try {
+        if (authMode === 'signin') {
+          const { error } = await sbClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          closeAuthModal();
+          authForm.reset();
+        } else {
+          const { data, error } = await sbClient.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: window.location.origin + window.location.pathname },
+          });
+          if (error) throw error;
+          fb.className = 'text-xs text-emerald-700 min-h-[1rem]';
+          fb.textContent = data.session
+            ? 'Conta criada. Peça a um admin para liberar o perfil revisor.'
+            : 'Conta criada. Confirme pelo link enviado ao seu e-mail e depois entre.';
+          if (data.session) { closeAuthModal(); authForm.reset(); }
+        }
+      } catch (err) {
+        fb.className = 'text-xs text-rose-700 min-h-[1rem]';
+        fb.textContent = err && err.message === 'Invalid login credentials'
+          ? 'E-mail ou senha inválidos (ou e-mail ainda não confirmado).'
+          : (err && err.message) || 'Erro ao autenticar.';
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
     // Inicialização segura ao carregar a janela
-    window.addEventListener('load', () => {
-      loadCatalogFromStorage();
-      setScraperVisualState('active');
-      scraperWorker = createBackgroundScraperWorker();
+    window.addEventListener('load', async () => {
+      setScraperVisualState({ text: 'Conectando à base normativa...' });
+      if (sbClient) {
+        sbClient.auth.onAuthStateChange((event, session) => {
+          if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
+            setTimeout(() => applySession(session), 0);
+          } else if (event === 'TOKEN_REFRESHED') {
+            authState.session = session;
+          }
+        });
+        const { data } = await sbClient.auth.getSession();
+        await applySession(data.session);
+      } else {
+        await refreshEverything();
+      }
     });
   </script>
 </body>
