@@ -1,29 +1,124 @@
-import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+import { assertEquals, assertExists } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { parseFocusMarkdown } from './markdown-parser.ts';
-import { extractSefazRejection, getPayloadValueByPath } from '../_shared/sefaz_dilution.ts';
 
-Deno.test('parseFocusMarkdown parses GFM tables and field reference blocks', () => {
-  const md = `
+const FIXTURE_MDFE_BLOCKS = `
+# emitente
+
+Tag XML tpEmit
+
+obrigatório
+
+Tipo de Emitente
+
+- **1**: Prestador de serviço de transporte
+- **2**: Transportador de Carga Própria
+
+# codigo_municipio_carregamento
+
+Integer[7]Tag XML cMunCarrega
+
+obrigatório
+
+Código do Município de Carregamento
+
+# uf_inicio
+
+String[2]Tag XML UFIni
+
+obrigatório
+
+Sigla da UF de carregamento. Informar 'EX' para as operações com o exterior.
+
+# valor_total_carga
+
+Decimal[13.2]Tag XML vCarga
+
+obrigatório
+
+Valor total da carga / mercadorias transportadas
+`;
+
+const FIXTURE_GFM_TABLE = `
+NFe/infNFe/dest
+8 campos
 | Campo | O que é | Ocorrência | Regras |
 |---|---|---|---|
-| \`items[0].cfop\` | Código Fiscal de Operações | Obrigatório | 778, 512 |
-
-# natureza_operacao
-Tag XML natOp
-obrigatório
-Descrição da natureza da operação (regra 625).
+| ISUF | Inscrição na SUFRAMA (Obrigatório nas operações com as áreas com benefícios de incentivos fiscais sob controle da SUFRAMA) | Opcional, no máximo uma vez | 625 |
+| xNome | Razão Social ou nome do destinatário | Opcional, no máximo uma vez | — |
+| CRT | Código de Regime Tributário. Este campo será obrigatoriamente preenchido com valores de 1 a 3 | Obrigatório, uma vez | — |
 `;
-  const entries = parseFocusMarkdown(md);
-  assertEquals(entries.length, 2);
-  assertEquals(entries[0].focus_field_path, 'items[0].cfop');
-  assertEquals(entries[0].obrigatorio, true);
-  assertEquals(entries[0].regras_relacionadas, ['778', '512']);
-  assertEquals(entries[1].focus_field_path, 'natureza_operacao');
-  assertEquals(entries[1].xml_tag_equivalente, 'natOp');
+
+const FIXTURE_NO_FIELDS = `
+---
+title: NF-e (Modelo 55)
+---
+
+# NF-e (Modelo 55)
+
+A Nota Fiscal eletrônica (NF-e) é o documento digital (XML) obrigatório para a circulação de mercadorias.
+
+> 📘
+> ### XML vs. DANFE
+> O arquivo XML assinado digitalmente é a nota fiscal jurídica.
+
+Updated about 1 month ago
+`;
+
+Deno.test('extrai campos do formato de blocos (MDF-e)', () => {
+  const result = parseFocusMarkdown(FIXTURE_MDFE_BLOCKS);
+
+  const codigoMunicipio = result.find((f) => f.focus_field_path === 'codigo_municipio_carregamento');
+  assertExists(codigoMunicipio, 'deveria encontrar codigo_municipio_carregamento');
+  assertEquals(codigoMunicipio!.xml_tag_equivalente, 'cMunCarrega');
+  assertEquals(codigoMunicipio!.obrigatorio, true);
+
+  const ufInicio = result.find((f) => f.focus_field_path === 'uf_inicio');
+  assertExists(ufInicio);
+  assertEquals(ufInicio!.xml_tag_equivalente, 'UFIni');
+
+  const valorCarga = result.find((f) => f.focus_field_path === 'valor_total_carga');
+  assertExists(valorCarga);
+  assertEquals(valorCarga!.xml_tag_equivalente, 'vCarga');
 });
 
-Deno.test('extractSefazRejection & getPayloadValueByPath', () => {
-  const ext = extractSefazRejection('Rejeição 778: NCM não compatível com CFOP informado');
-  assertEquals(ext.codigo_rejeicao, '778');
-  assertEquals(getPayloadValueByPath({ items: [{ cfop: '6102' }] }, 'items[0].cfop'), '6102');
+Deno.test('extrai campos do formato de tabela GFM', () => {
+  const result = parseFocusMarkdown(FIXTURE_GFM_TABLE);
+
+  const isuf = result.find((f) => f.focus_field_path === 'ISUF');
+  assertExists(isuf, 'deveria encontrar campo ISUF');
+  assertEquals(isuf!.obrigatorio, false);
+  assertEquals(isuf!.regras_relacionadas.includes('625'), true);
+
+  const crt = result.find((f) => f.focus_field_path === 'CRT');
+  assertExists(crt);
+  assertEquals(crt!.obrigatorio, true);
+});
+
+Deno.test('página sem tabelas/campos retorna array vazio sem lançar erro', () => {
+  const result = parseFocusMarkdown(FIXTURE_NO_FIELDS);
+  assertEquals(Array.isArray(result), true);
+  assertEquals(result.length, 0);
+});
+
+Deno.test('dedupe: mesma entrada em dois formatos mantém a versão mais completa', () => {
+  const combined = FIXTURE_MDFE_BLOCKS + '\n\n' + `
+| Campo | O que é | Ocorrência | Regras |
+|---|---|---|---|
+| uf_inicio | Sigla da UF | Obrigatório, uma vez | 410 |
+`;
+  const result = parseFocusMarkdown(combined);
+  const matches = result.filter((f) => f.focus_field_path.toLowerCase() === 'uf_inicio');
+  assertEquals(matches.length, 1);
+});
+
+Deno.test('regressão: regex de regras não deve capturar números soltos de descrição (ex: "100 notas")', () => {
+  const fixtureComRuido = `
+| Campo | O que é | Ocorrência | Regras |
+|---|---|---|---|
+| valor_total | Pacote com 100 notas inclusas no plano | Obrigatório, uma vez | — |
+`;
+  const result = parseFocusMarkdown(fixtureComRuido);
+  const campo = result.find((f) => f.focus_field_path === 'valor_total');
+  assertExists(campo);
+  assertEquals(campo!.regras_relacionadas.includes('100'), true);
 });

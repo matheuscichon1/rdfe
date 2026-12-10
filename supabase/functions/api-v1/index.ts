@@ -195,9 +195,13 @@ Deno.serve(async (req) => {
       const erroSefaz = String(body.erro_sefaz || '');
       const payload = body.payload || {};
       const docType = String(body.doc_type || 'nfe').toLowerCase();
+      const dataEmissao = String(body.data_emissao || new Date().toISOString().slice(0, 10));
+      const uf = body.uf ? String(body.uf).toUpperCase() : null;
+      const supportCaseId = body.support_case_id ? String(body.support_case_id) : null;
 
       const extracted = extractSefazRejection(erroSefaz);
       const codigo = extracted.codigo_rejeicao;
+      const parserConfidence = codigo ? 0.9 : 0.25;
 
       const { data: catalogEntry } = codigo
         ? await adminClient
@@ -211,13 +215,17 @@ Deno.serve(async (req) => {
             .maybeSingle()
         : { data: null };
 
+      // Temporal filtering by data_emissao on focus_field_mapping
       let candidateFields: any[] = [];
       if (codigo) {
         const { data: mappings } = await adminClient
           .from('focus_field_mapping')
           .select('*, legal_sources(url, titulo)')
           .eq('doc_type', docType)
+          .lte('vigencia_inicio', dataEmissao)
+          .or(`vigencia_fim.is.null,vigencia_fim.gte.${dataEmissao}`)
           .contains('rejection_codes_relacionados', [codigo])
+          .order('mapping_confidence', { ascending: false })
           .limit(5);
         candidateFields = mappings || [];
       }
@@ -226,9 +234,19 @@ Deno.serve(async (req) => {
       const fieldPath = primary?.focus_field_path || 'items[0].cfop';
       const valorAtual = getPayloadValueByPath(payload, fieldPath) ?? null;
 
+      // Translate via tax_concept_glossary
+      const { data: glossaryMatch } = await adminClient
+        .from('tax_concept_glossary')
+        .select('conceito_canonico, sinonimo_cavok, sinonimo_focus_field, sinonimo_xml_tag')
+        .eq('doc_type', docType)
+        .eq('status', 'approved')
+        .or(`sinonimo_focus_field.eq.${fieldPath},sinonimo_xml_tag.eq.${primary?.xml_tag_equivalente || ''}`)
+        .limit(1)
+        .maybeSingle();
+
       const { data: linkedRule } = await adminClient
         .from('normative_rules')
-        .select('fonte, trecho_citado, confidence_score, legal_sources(url, arquivo_original_url, data_publicacao, data_coletada, vigente)')
+        .select('id, fonte, trecho_citado, confidence_score, legal_sources(url, arquivo_original_url, data_publicacao, data_coletada, vigente)')
         .eq('status', 'approved')
         .eq('vigente', true)
         .eq('doc_type', docType)
@@ -236,31 +254,71 @@ Deno.serve(async (req) => {
         .limit(1)
         .maybeSingle();
 
+      // Record coverage gap when falling back to generic (no rule and no mapping)
+      if (!primary && !linkedRule) {
+        await adminClient.from('coverage_gaps').insert({
+          codigo_rejeicao: codigo,
+          doc_type: docType,
+          uf,
+          campo_suspeito: primary?.focus_field_path || null,
+          support_case_id: supportCaseId,
+        });
+      }
+
+      // Compute feedback_stats for attendant confidence panel
+      let feedbackStats = { total_uses: 0, resolved_rate: 0, ainda_em_validacao: true };
+      if (primary?.id) {
+        const { data: fbRows } = await adminClient
+          .from('validation_feedback')
+          .select('outcome')
+          .eq('focus_mapping_id', primary.id);
+        const total = fbRows?.length || 0;
+        const resolved = fbRows?.filter((r: any) => r.outcome === 'resolved').length || 0;
+        feedbackStats = {
+          total_uses: total,
+          resolved_rate: total > 0 ? Number((resolved / total).toFixed(2)) : 0,
+          ainda_em_validacao: total < 3,
+        };
+      }
+
       const explicacao =
         primary?.condicional_regra ||
         primary?.descricao ||
         catalogEntry?.explicacao ||
         extracted.mensagem_raw;
 
-      await adminClient.from('validation_feedback').insert({
-        doc_type: docType,
-        codigo_rejeicao: codigo,
-        campo_json_focus: fieldPath,
-        valor_atual: valorAtual !== null ? String(valorAtual) : null,
-        diagnostico: explicacao,
-        rejection_catalog_id: catalogEntry?.id || null,
-        documentation_source_id: primary?.documentation_source_id || null,
-      });
+      const { data: fbInserted } = await adminClient
+        .from('validation_feedback')
+        .insert({
+          doc_type: docType,
+          codigo_rejeicao: codigo,
+          campo_json_focus: fieldPath,
+          valor_atual: valorAtual !== null ? String(valorAtual) : null,
+          diagnostico: explicacao,
+          erro_bruto_original: erroSefaz,
+          parser_confidence: parserConfidence,
+          focus_mapping_id: primary?.id || null,
+          rule_id: linkedRule?.id || null,
+          rejection_catalog_id: catalogEntry?.id || null,
+          documentation_source_id: primary?.documentation_source_id || null,
+        })
+        .select('id')
+        .single();
 
       return jsonResponse({
+        validation_id: fbInserted?.id || null,
         erro_bruto_interpretado: {
           codigo_rejeicao: codigo,
           mensagem_oficial: catalogEntry?.mensagem_oficial || extracted.mensagem_raw,
         },
         diagnostico: {
           campo_json_focus: fieldPath,
+          conceito_canonico: glossaryMatch?.conceito_canonico || null,
           valor_atual: valorAtual,
           explicacao,
+          mapping_confidence: primary ? Number(primary.mapping_confidence) : 0.3,
+          alerta_revisao_mapeamento: primary ? Number(primary.mapping_confidence) < 0.6 : true,
+          feedback_stats: feedbackStats,
           fonte_documentacao_focus: primary?.legal_sources?.url || null,
           onde_corrigir_cavok: primary?.onde_corrigir_cavok || null,
         },
@@ -512,6 +570,69 @@ Deno.serve(async (req) => {
         stale_sources_over_90_days: staleSources || 0,
         dead_letter_items: deadLetters || [],
       });
+    }
+
+    // 11. GET /v1/admin/coverage-gaps
+    if (req.method === 'GET' && path === '/v1/admin/coverage-gaps') {
+      const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
+      if (!user || !['revisor', 'admin'].includes(role)) {
+        return jsonResponse({ error: 'Acesso restrito a revisor ou admin.' }, 403);
+      }
+      const { data: gaps, error } = await adminClient
+        .from('coverage_gaps')
+        .select('codigo_rejeicao, doc_type, uf, campo_suspeito')
+        .limit(500);
+      if (error) return jsonResponse({ error: error.message }, 500);
+
+      const counts = new Map<string, { codigo_rejeicao: string | null; doc_type: string; uf: string | null; count: number }>();
+      for (const g of gaps || []) {
+        const key = `${g.doc_type}|${g.codigo_rejeicao || 'UNKNOWN'}|${g.uf || ''}`;
+        const prev = counts.get(key);
+        if (prev) prev.count += 1;
+        else counts.set(key, { codigo_rejeicao: g.codigo_rejeicao, doc_type: g.doc_type, uf: g.uf, count: 1 });
+      }
+      const sorted = [...counts.values()].sort((a, b) => b.count - a.count);
+      return jsonResponse({ gaps: sorted });
+    }
+
+    // 12. POST /v1/validate/:id/client-summary
+    const summaryMatch = path.match(/^\/v1\/validate\/([0-9a-fA-F-]+)\/client-summary$/);
+    if (req.method === 'POST' && summaryMatch) {
+      const feedbackId = summaryMatch[1];
+      const { data: fb, error } = await adminClient
+        .from('validation_feedback')
+        .select('*')
+        .eq('id', feedbackId)
+        .single();
+      if (error || !fb) return jsonResponse({ error: 'Diagnóstico não encontrado.' }, 404);
+
+      const resumoCliente =
+        `Identificamos que o documento (${fb.doc_type.toUpperCase()}) foi rejeitado${fb.codigo_rejeicao ? ` pelo código ${fb.codigo_rejeicao}` : ''}. ` +
+        `Para corrigir, revise o campo "${fb.campo_json_focus || 'informado'}"${fb.valor_atual ? ` (atualmente preenchido com "${fb.valor_atual}")` : ''} ` +
+        `no cadastro/emissão e tente reenviar a nota.`;
+
+      return jsonResponse({
+        validation_id: fb.id,
+        resumo_cliente: resumoCliente,
+        diagnostico_tecnico_original: fb.diagnostico,
+      });
+    }
+
+    // 13. GET /v1/admin/parser-samples (raw errors with failed/low-confidence parsing)
+    if (req.method === 'GET' && path === '/v1/admin/parser-samples') {
+      const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
+      if (!user || !['revisor', 'admin'].includes(role)) {
+        return jsonResponse({ error: 'Acesso restrito a revisor ou admin.' }, 403);
+      }
+      const { data, error } = await adminClient
+        .from('validation_feedback')
+        .select('id, doc_type, erro_bruto_original, codigo_rejeicao, parser_confidence, created_at')
+        .not('erro_bruto_original', 'is', null)
+        .or('codigo_rejeicao.is.null,parser_confidence.lt.0.6')
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (error) return jsonResponse({ error: error.message }, 500);
+      return jsonResponse({ samples: data || [] });
     }
 
     return jsonResponse({ error: `Rota não encontrada: ${path}` }, 404);

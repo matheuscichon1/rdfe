@@ -121,21 +121,48 @@ Deno.serve(async () => {
         }
 
         const parsedFields = parseFocusMarkdown(raw);
+        const today = new Date().toISOString().slice(0, 10);
+
         for (const f of parsedFields) {
-          await supabase.from('focus_field_mapping').upsert(
-            {
-              doc_type: target.doc_type,
-              focus_field_path: f.focus_field_path,
-              xml_tag_equivalente: f.xml_tag_equivalente,
-              descricao: f.descricao,
-              obrigatorio: f.obrigatorio,
-              rejection_codes_relacionados: f.regras_relacionadas,
-              documentation_source_id: newSource.id,
-              precisa_revisao: true,
-              status: 'pending_review',
-            },
-            { onConflict: 'doc_type,focus_field_path' },
-          );
+          const { data: activeRow } = await supabase
+            .from('focus_field_mapping')
+            .select('id, xml_tag_equivalente, descricao, obrigatorio')
+            .eq('doc_type', target.doc_type)
+            .eq('focus_field_path', f.focus_field_path)
+            .is('vigencia_fim', null)
+            .order('vigencia_inicio', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+          if (activeRow) {
+            const changed =
+              activeRow.xml_tag_equivalente !== f.xml_tag_equivalente ||
+              activeRow.descricao !== f.descricao ||
+              activeRow.obrigatorio !== f.obrigatorio;
+            if (!changed) continue;
+
+            // Close old version's vigencia_fim instead of overwriting
+            await supabase
+              .from('focus_field_mapping')
+              .update({ vigencia_fim: today })
+              .eq('id', activeRow.id);
+          }
+
+          await supabase.from('focus_field_mapping').insert({
+            doc_type: target.doc_type,
+            focus_field_path: f.focus_field_path,
+            xml_tag_equivalente: f.xml_tag_equivalente,
+            descricao: f.descricao,
+            obrigatorio: f.obrigatorio,
+            rejection_codes_relacionados: f.regras_relacionadas,
+            documentation_source_id: newSource.id,
+            mapping_confidence: f.mapping_confidence,
+            vigencia_inicio: today,
+            vigencia_fim: null,
+            versao_anterior_id: activeRow?.id || null,
+            precisa_revisao: true,
+            status: 'pending_review',
+          });
           summary.proposed_mappings += 1;
         }
 

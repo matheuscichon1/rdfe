@@ -12,6 +12,7 @@ export interface ParsedFieldEntry {
   descricao: string;
   obrigatorio: boolean;
   regras_relacionadas: string[];
+  mapping_confidence: number;
 }
 
 export function parseFocusMarkdown(markdown: string): ParsedFieldEntry[] {
@@ -50,12 +51,14 @@ function parseGfmTables(markdown: string): ParsedFieldEntry[] {
         const ocorrencia = colIndex.ocorrencia >= 0 ? (cols[colIndex.ocorrencia] || '') : '';
         const regrasRaw = colIndex.regras >= 0 ? (cols[colIndex.regras] || '') : '';
 
+        const xmlTag = extractXmlTagFromText(campoRaw + ' ' + descricao);
         results.push({
           focus_field_path: normalizeFieldPath(campoRaw),
-          xml_tag_equivalente: extractXmlTagFromText(campoRaw + ' ' + descricao),
+          xml_tag_equivalente: xmlTag,
           descricao: descricao.trim(),
           obrigatorio: /obrigat[óo]rio/i.test(ocorrencia),
           regras_relacionadas: extractRuleCodes(regrasRaw),
+          mapping_confidence: xmlTag ? 0.85 : 0.65,
         });
       }
       j++;
@@ -93,12 +96,14 @@ function parseFieldReferenceBlocks(markdown: string): ParsedFieldEntry[] {
       .slice(1)
       .find((l) => l.trim() && !/^Tag XML|^obrigat|^(String|Integer|Decimal|Coleção)/i.test(l.trim()));
 
+    const xmlTag = xmlTagMatch ? xmlTagMatch[1] : null;
     results.push({
       focus_field_path: fieldName,
-      xml_tag_equivalente: xmlTagMatch ? xmlTagMatch[1] : null,
+      xml_tag_equivalente: xmlTag,
       descricao: (descLine || '').trim(),
       obrigatorio,
       regras_relacionadas: extractRuleCodes(block),
+      mapping_confidence: xmlTag ? 0.92 : 0.55,
     });
   }
 
