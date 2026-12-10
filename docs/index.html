@@ -498,6 +498,34 @@
     .segmentos button[aria-pressed="true"] { background: var(--tinta); color: #fff; font-weight: 600; }
     .linha-busca { display: grid; grid-template-columns: minmax(9rem, 13rem) 1fr; gap: 0.5rem; }
     .lista { display: flex; flex-direction: column; gap: 0.6rem; }
+    .solucoes { padding: 1rem; border-top: 1px dashed var(--linha); display: flex; flex-direction: column; gap: 0.6rem; font-size: var(--fs-13); }
+    .solucoes h4 { margin: 0; font-size: var(--fs-13); }
+    .solucoes-nota { margin: 0; color: var(--grafite); }
+    .solucoes-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+    .solucoes-lista li { border-left: 3px solid var(--linha); padding: 0.15rem 0 0.15rem 0.7rem; }
+    .solucoes-lista li.confirmada { border-left-color: var(--aprovado); }
+    .solucoes-lista p { margin: 0; }
+    .solucao-meta { color: var(--grafite); font-size: var(--fs-12); margin-top: 0.2rem !important; }
+    .solucao-acoes, .feedback-diag { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.35rem; color: var(--grafite); font-size: var(--fs-12); }
+    .solucao-acoes button[aria-pressed="true"], .feedback-diag button[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+    .nova-solucao { display: flex; flex-direction: column; gap: 0.4rem; }
+    .nova-solucao label { display: flex; flex-direction: column; gap: 0.3rem; color: var(--grafite); font-size: var(--fs-12); }
+    .nova-solucao textarea { min-height: 4.5rem; resize: vertical; font: inherit; font-size: var(--fs-13); padding: 0.5rem 0.6rem; border: 1px solid var(--linha); border-radius: var(--r-campo); background: var(--folha); color: var(--tinta); }
+    .nova-solucao .acoes { display: flex; align-items: center; gap: 0.6rem; }
+    .nt-diff { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--linha-suave); font-size: var(--fs-13); cursor: auto; }
+    .nt-diff h4 { margin: 0.6rem 0 0.25rem; font-size: var(--fs-12); }
+    .nt-diff ul { margin: 0; padding-left: 1.1rem; }
+    .nt-diff li { margin: 0.2rem 0; }
+    .nt-diff del { color: var(--carimbo); }
+    .nt-diff ins { color: var(--aprovado); text-decoration: none; }
+    .nt-diff-acao { margin-top: 0.5rem; }
+    .painel-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0; }
+    .painel-numeros div { border: 1px solid var(--linha); border-radius: var(--r-campo); background: var(--folha); padding: 0.6rem 0.75rem; }
+    .painel-numeros dt { font-size: var(--fs-12); color: var(--grafite); }
+    .painel-numeros dd { margin: 0.15rem 0 0; font-size: var(--fs-24); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .painel-numeros { margin-bottom: 1.25rem; }
+    .painel-numeros dd small { display: block; margin-top: 0.15rem; font-size: var(--fs-12); font-weight: 400; line-height: 1.35; color: var(--grafite); }
+    .painel-tabela td:nth-child(2), .painel-tabela th:nth-child(2), .painel-tabela td:nth-child(4), .painel-tabela th:nth-child(4) { text-align: right; font-variant-numeric: tabular-nums; }
     .reforma-secao { display: flex; flex-direction: column; gap: 0.6rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--linha-suave); }
     .reforma-secao:last-child { border-bottom: 0; }
     .reforma-secao h3 { margin: 0; font-size: var(--fs-15); }
@@ -592,6 +620,7 @@
       .carimbo-area { justify-content: flex-start; padding-left: 0.5rem; }
       .linha-busca, .ingestao-grade, .linha-busca-3 { grid-template-columns: 1fr; }
       .sim-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .painel-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .gaveta-topo { flex-wrap: wrap; }
       .resposta-topo { flex-direction: column-reverse; }
       .trecho { grid-template-columns: 2.5rem 1fr; gap: 0 0.6rem; }
@@ -745,6 +774,7 @@
       <button type="button" role="tab" data-tab="reforma" aria-selected="false" class="drawer-tab-btn">Reforma tributária</button>
       <button type="button" role="tab" data-tab="ingest" aria-selected="false" class="drawer-tab-btn">Ensinar norma</button>
       <button type="button" role="tab" data-tab="logs" aria-selected="false" class="drawer-tab-btn">Atividade</button>
+      <button type="button" role="tab" data-tab="painel" aria-selected="false" class="drawer-tab-btn hidden" id="painelTabBtn">Painel</button>
     </div>
 
     <div class="gaveta-corpo">
@@ -915,6 +945,20 @@
           <span id="ingestFeedback" class="feedback" aria-live="polite"></span>
           <button id="runIngestBtn" type="button" class="btn btn-primario">Enviar para revisão</button>
         </div>
+      </div>
+
+      <div id="tabPanelPainel" class="painel hidden" role="tabpanel">
+        <p class="painel-intro">Como a equipe está usando o validador: o que mais aparece, o que a base ainda não cobre e quanto do diagnóstico resolve. Só revisores e admins veem.</p>
+        <div class="linha-busca">
+          <select id="painelDias" class="seletor" aria-label="Período">
+            <option value="7">Últimos 7 dias</option>
+            <option value="30" selected>Últimos 30 dias</option>
+            <option value="90">Últimos 90 dias</option>
+            <option value="365">Último ano</option>
+          </select>
+          <p id="painelStatus" class="painel-intro" aria-live="polite"></p>
+        </div>
+        <div id="painelConteudo"></div>
       </div>
 
       <div id="tabPanelLogs" class="painel hidden" role="tabpanel">
@@ -2069,7 +2113,9 @@
           label.classList.remove('hidden');
         }
         if (btn) btn.textContent = 'Sair';
+        document.getElementById('painelTabBtn').classList.toggle('hidden', !isReviewer());
       } else {
+        document.getElementById('painelTabBtn').classList.add('hidden');
         if (label) { label.textContent = ''; label.classList.add('hidden'); }
         if (btn) btn.textContent = 'Entrar';
       }
@@ -4423,6 +4469,8 @@
               </div>
               ${nt.descricao ? `<p class="nt-descricao">${escapeHtml(nt.descricao.slice(0, 280))}</p>` : ''}
               <div class="etiquetas">${docTypeChips(nt.doc_types)}</div>
+              <div class="nt-diff-acao"><button type="button" class="link" data-nt-diff="${escapeHtml(nt.id)}" aria-expanded="false">O que mudou desde a versão anterior</button></div>
+              <div class="nt-diff hidden" data-nt-diff-box="${escapeHtml(nt.id)}" aria-live="polite"></div>
             </article>`;
         }).join('');
       }
@@ -4509,6 +4557,7 @@
     }
 
     document.addEventListener('click', (ev) => {
+      if (ev.target.closest('.nt-diff, .nt-diff-acao')) return;
       const el = ev.target.closest('[data-open-source-pdf]');
       if (!el) return;
       ev.preventDefault();
@@ -4583,7 +4632,9 @@
         if (tab === 'nts' && !ntState.loadedOnce) loadNotasTecnicas(true);
         document.getElementById('tabPanelLogs').classList.toggle('hidden', tab !== 'logs');
         document.getElementById('tabPanelReforma').classList.toggle('hidden', tab !== 'reforma');
+        document.getElementById('tabPanelPainel').classList.toggle('hidden', tab !== 'painel');
         if (tab === 'reforma') abrirReforma();
+        if (tab === 'painel') carregarPainel();
       });
     });
 
@@ -5778,7 +5829,9 @@
       }
       card.innerHTML = diagnosisCardHtml(errorText, docTitle, cross, loc, res, false);
       card.setAttribute('aria-busy', 'false');
-      return { cross, res };
+      const codigo = extractRejectionCodes(errorText)[0];
+      if (codigo) anexarSolucoes(card, codigo, rejectionDocTypeFor(errorText, docType));
+      return { cross, res, card };
     }
 
     // Rota do CAVOK como link, quando o endereço do sistema está configurado.
@@ -5802,6 +5855,221 @@
       jsonPayloadInput.value = texto;
       handleValidationSubmit();
     }
+
+    // ---------- Soluções da equipe e "Isso resolveu?" ----------
+    // Tabelas solucoes e feedback_diagnostico (migration 013). Só com login.
+    async function anexarSolucoes(card, codigo, docType) {
+      let box = card.querySelector('[data-solucoes]');
+      if (!box) {
+        box = document.createElement('section');
+        box.className = 'solucoes';
+        box.setAttribute('aria-live', 'polite');
+        card.appendChild(box);
+      }
+      box.dataset.solucoes = codigo;
+      box.dataset.docType = docType || '';
+      if (!sbClient || !authState.session) {
+        box.innerHTML = `<p class="solucoes-nota">Entre para ver o que a equipe já fez para resolver a rejeição ${escapeHtml(codigo)} e dizer se o diagnóstico resolveu.</p>`;
+        return;
+      }
+      await renderSolucoes(box);
+    }
+
+    async function renderSolucoes(box) {
+      const codigo = box.dataset.solucoes;
+      const docType = box.dataset.docType || null;
+      const { data, error } = await sbClient.rpc('solucoes_para', { p_codigo: codigo, p_doc_type: docType });
+      if (error) {
+        box.innerHTML = `<p class="solucoes-nota">As soluções da equipe não carregaram: ${escapeHtml(error.message)}</p>`;
+        return;
+      }
+      const lista = data || [];
+      const votoDiag = box.dataset.votoDiag || '';
+      const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+      box.innerHTML = `
+        <h4>O que a equipe fez para resolver a rejeição ${escapeHtml(codigo)}</h4>
+        ${lista.length ? `<ul class="solucoes-lista">${lista.map((s) => `
+          <li data-solucao="${escapeHtml(s.id)}" class="${s.confirmacoes > s.negativas ? 'confirmada' : ''}">
+            <p>${escapeHtml(s.texto)}</p>
+            <p class="solucao-meta">${s.confirmacoes ? `Resolveu para ${plural(s.confirmacoes, 'analista', 'analistas')}` : 'Ninguém confirmou ainda'}${s.negativas ? `; não resolveu para ${s.negativas}` : ''}${s.minha ? '. Você registrou esta solução' : ''}.</p>
+            <div class="solucao-acoes"><span>Resolveu para você?</span>
+              <button type="button" class="btn btn-pequeno" data-voto-solucao="sim" aria-pressed="${s.meu_voto === true}">Resolveu</button>
+              <button type="button" class="btn btn-pequeno" data-voto-solucao="nao" aria-pressed="${s.meu_voto === false}">Não resolveu</button>
+            </div>
+          </li>`).join('')}</ul>` : '<p class="solucoes-nota">Ninguém registrou ainda como resolveu esta rejeição.</p>'}
+        <div class="feedback-diag"><span>Este diagnóstico resolveu?</span>
+          <button type="button" class="btn btn-pequeno" data-voto-diag="sim" aria-pressed="${votoDiag === 'sim'}">Sim</button>
+          <button type="button" class="btn btn-pequeno" data-voto-diag="nao" aria-pressed="${votoDiag === 'nao'}">Não</button>
+          <span data-feedback-status></span>
+        </div>
+        <form class="nova-solucao ${votoDiag === 'nao' ? '' : 'hidden'}" data-nova-solucao>
+          <label>Quando descobrir o que resolveu, registre aqui. Aparece para quem tiver a rejeição ${escapeHtml(codigo)} depois.
+            <textarea maxlength="2000" minlength="10" required placeholder="Ex.: o cadastro do produto estava com CST 200 e cClassTrib 000001. Troquei o cClassTrib para 200034 e a nota foi autorizada."></textarea>
+          </label>
+          <div class="acoes"><button type="submit" class="btn btn-primario btn-pequeno">Registrar solução</button><span data-nova-status class="solucoes-nota"></span></div>
+        </form>
+        ${votoDiag === 'nao' ? '' : '<button type="button" class="link" data-abrir-nova-solucao>Registrar o que resolveu</button>'}`;
+    }
+
+    async function registrarFeedback(box, resolveu, solucaoId = null) {
+      const card = box.closest('[data-answer]');
+      const { error } = await sbClient.rpc('registrar_feedback', {
+        p_codigo: box.dataset.solucoes,
+        p_doc_type: box.dataset.docType || '',
+        p_resolveu: resolveu,
+        p_consulta: (card && card.dataset.consultaId) || null,
+        p_solucao: solucaoId
+      });
+      return error;
+    }
+
+    conversationFeed.addEventListener('click', async (ev) => {
+      const box = ev.target.closest('[data-solucoes]');
+      if (!box) return;
+      const votoSol = ev.target.closest('[data-voto-solucao]');
+      const votoDiag = ev.target.closest('[data-voto-diag]');
+      if (votoSol) {
+        votoSol.disabled = true;
+        const err = await registrarFeedback(box, votoSol.dataset.votoSolucao === 'sim', votoSol.closest('[data-solucao]').dataset.solucao);
+        if (err) { votoSol.disabled = false; votoSol.closest('li').querySelector('.solucao-meta').textContent = `O voto não foi gravado: ${err.message}`; return; }
+        await renderSolucoes(box);
+      } else if (votoDiag) {
+        const sim = votoDiag.dataset.votoDiag === 'sim';
+        votoDiag.disabled = true;
+        const err = await registrarFeedback(box, sim);
+        if (err) { votoDiag.disabled = false; box.querySelector('[data-feedback-status]').textContent = `Não foi gravado: ${err.message}`; return; }
+        box.dataset.votoDiag = sim ? 'sim' : 'nao';
+        await renderSolucoes(box);
+        box.querySelector('[data-feedback-status]').textContent = sim ? 'Registrado. Obrigado.' : 'Registrado. Se descobrir o que resolveu, conte abaixo.';
+        if (!sim) box.querySelector('[data-nova-solucao] textarea').focus();
+      } else if (ev.target.closest('[data-abrir-nova-solucao]')) {
+        box.querySelector('[data-nova-solucao]').classList.remove('hidden');
+        ev.target.closest('[data-abrir-nova-solucao]').remove();
+        box.querySelector('[data-nova-solucao] textarea').focus();
+      }
+    });
+
+    conversationFeed.addEventListener('submit', async (ev) => {
+      const form = ev.target.closest('[data-nova-solucao]');
+      if (!form) return;
+      ev.preventDefault();
+      const box = form.closest('[data-solucoes]');
+      const texto = form.querySelector('textarea').value.trim();
+      const status = form.querySelector('[data-nova-status]');
+      if (texto.length < 10) { status.textContent = 'Descreva em pelo menos 10 caracteres o que foi feito.'; return; }
+      form.querySelector('button[type="submit"]').disabled = true;
+      const { error } = await sbClient.from('solucoes').insert({
+        codigo_rejeicao: box.dataset.solucoes,
+        doc_type: box.dataset.docType || null,
+        texto
+      });
+      if (error) {
+        form.querySelector('button[type="submit"]').disabled = false;
+        status.textContent = `A solução não foi registrada: ${error.message}`;
+        return;
+      }
+      await renderSolucoes(box);
+      const fb = box.querySelector('[data-feedback-status]');
+      if (fb) fb.textContent = 'Solução registrada.';
+    });
+
+    // ---------- O que mudou na NT (diff com a versão anterior) ----------
+    async function mostrarDiffNt(id, btn) {
+      const box = document.querySelector(`[data-nt-diff-box="${CSS.escape(id)}"]`);
+      if (!box) return;
+      const aberto = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!aberto));
+      box.classList.toggle('hidden', aberto);
+      if (aberto || box.dataset.carregado) return;
+      box.textContent = 'Comparando as regras de validação…';
+      try {
+        const d = await apiFetch(`/notas-tecnicas/${encodeURIComponent(id)}/diff`);
+        box.dataset.carregado = '1';
+        if (!d.anterior) {
+          box.innerHTML = '<p class="solucoes-nota">A base ainda não tem uma versão anterior desta NT para comparar. A comparação aparece quando uma nova versão for publicada e sincronizada.</p>';
+          return;
+        }
+        const nome = (r, docs) => [r.codigo_rejeicao && `Rejeição ${r.codigo_rejeicao}`, r.regra_validacao && `regra ${r.regra_validacao}`, docs.join(' e ')].filter(Boolean).join(', ');
+        const texto = (r) => r.descricao_regra || r.mensagem_oficial || '';
+        // NF-e e NFC-e repetem a mesma regra: junta numa linha só.
+        const juntar = (itens, pega = (x) => x) => {
+          const m = new Map();
+          for (const it of itens) {
+            const r = pega(it);
+            const k = [r.codigo_rejeicao, r.regra_validacao, texto(r), it.antes ? texto(it.antes) : ''].join('|');
+            if (!m.has(k)) m.set(k, { ...it, docs: [] });
+            const doc = DOC_TYPE_LABELS[r.doc_type] || r.doc_type;
+            if (!m.get(k).docs.includes(doc)) m.get(k).docs.push(doc);
+          }
+          return [...m.values()];
+        };
+        const MAX = 40;
+        const lista = (titulo, itens, fmt) => itens.length ? `<h4>${titulo} (${itens.length})</h4><ul>${itens.slice(0, MAX).map(fmt).join('')}</ul>${itens.length > MAX ? `<p class="solucoes-nota">E mais ${itens.length - MAX}.</p>` : ''}` : '';
+        const CAMPOS = { descricao_regra: 'descrição', mensagem_oficial: 'mensagem', aplicacao: 'aplicação' };
+        const novas = juntar(d.incluidas);
+        const alteradas = juntar(d.alteradas, (a) => a.depois);
+        const removidas = juntar(d.removidas);
+        const total = novas.length + removidas.length + alteradas.length;
+        box.innerHTML = `
+          <p>Comparado com a v${escapeHtml(d.anterior.versao_documento || '?')}${d.anterior.data_publicacao ? `, publicada em ${escapeHtml(formatDateBr(d.anterior.data_publicacao))}` : ''}: ${total ? `${total} ${total === 1 ? 'regra mudou' : 'regras mudaram'}, ${d.iguais} ${d.iguais === 1 ? 'ficou igual' : 'ficaram iguais'}.` : `nenhuma regra de validação mudou (${d.iguais} iguais).`}</p>
+          ${lista('Novas', novas, (r) => `<li><b>${escapeHtml(nome(r, r.docs))}</b>: ${escapeHtml(texto(r).slice(0, 240))}</li>`)}
+          ${lista('Alteradas', alteradas, (a) => `<li><b>${escapeHtml(nome(a.depois, a.docs))}</b> (${escapeHtml(a.campos.map((c) => CAMPOS[c] || c).join(', '))})<br><del>${escapeHtml(texto(a.antes).slice(0, 200))}</del><br><ins>${escapeHtml(texto(a.depois).slice(0, 200))}</ins></li>`)}
+          ${lista('Removidas', removidas, (r) => `<li><b>${escapeHtml(nome(r, r.docs))}</b>: ${escapeHtml(texto(r).slice(0, 240))}</li>`)}`;
+      } catch (err) {
+        box.textContent = `Não deu para comparar: ${err.message}`;
+      }
+    }
+    document.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('[data-nt-diff]');
+      if (btn) mostrarDiffNt(btn.dataset.ntDiff, btn);
+    });
+
+    // ---------- Painel gerencial (revisor/admin) ----------
+    const painelState = { seq: 0 };
+    async function carregarPainel() {
+      const seq = ++painelState.seq;
+      const status = document.getElementById('painelStatus');
+      const alvo = document.getElementById('painelConteudo');
+      if (!sbClient || !isReviewer()) {
+        status.textContent = 'Entre com uma conta de revisor ou admin para ver o painel.';
+        alvo.innerHTML = '';
+        return;
+      }
+      status.textContent = 'Carregando…';
+      const { data, error } = await sbClient.rpc('painel_gerencial', { p_dias: Number(document.getElementById('painelDias').value) });
+      if (seq !== painelState.seq) return;
+      if (error) {
+        status.textContent = `O painel não carregou: ${error.message}`;
+        alvo.innerHTML = '';
+        return;
+      }
+      status.textContent = '';
+      const p = data;
+      const fb = p.feedback || {};
+      const taxa = fb.total ? Math.round((100 * fb.resolveu) / fb.total) : null;
+      const mediana = fb.mediana_minutos == null ? null : Number(fb.mediana_minutos);
+      const tempo = mediana == null ? '–' : (mediana < 60 ? `${String(Math.round(mediana))} min` : `${String((mediana / 60).toFixed(1)).replace('.', ',')} h`);
+      const tabela = (linhas, vazio) => linhas.length ? `
+        <div class="lote-tabela-wrap"><table class="conferencia lote-tabela painel-tabela">
+          <thead><tr><th>Rejeição</th><th>Consultas</th><th>Regra na base</th><th>Soluções</th></tr></thead>
+          <tbody>${linhas.map((l) => `<tr data-painel-cod="${escapeHtml(l.cod)}"><td>${escapeHtml(l.cod)}</td><td>${l.consultas}</td><td>${l.tem_regra ? 'Sim' : '<b>Não</b>'}</td><td>${l.solucoes}</td></tr>`).join('')}</tbody>
+        </table></div>` : `<p class="solucoes-nota">${vazio}</p>`;
+      alvo.innerHTML = `
+        <dl class="painel-numeros">
+          <div><dt>Consultas</dt><dd>${p.consultas}<small>${p.validacoes} validações, ${p.perguntas} perguntas</small></dd></div>
+          <div><dt>Pessoas</dt><dd>${p.usuarios}</dd></div>
+          <div><dt>Diagnóstico resolveu</dt><dd>${taxa == null ? '–' : `${taxa}%`}<small>${fb.total ? `${fb.resolveu} de ${fb.total} respostas` : 'sem respostas ainda'}</small></dd></div>
+          <div><dt>Tempo até resolver</dt><dd>${tempo}<small>mediana, da consulta ao "resolveu"</small></dd></div>
+          <div><dt>Perguntas sem resposta na base</dt><dd>${p.perguntas_sem_base}</dd></div>
+          <div><dt>Soluções registradas</dt><dd>${p.solucoes.total}<small>${p.solucoes.novas} no período</small></dd></div>
+        </dl>
+        <section class="reforma-secao"><h3>Rejeições mais consultadas</h3>${tabela(p.top_rejeicoes, 'Nenhuma rejeição consultada no período.')}</section>
+        <section class="reforma-secao"><h3>Lacunas: rejeições sem regra na base</h3>
+          <p class="painel-intro">Códigos que a equipe consultou e a base não explica. Cadastre a NT correspondente em "Ensinar norma".</p>
+          ${tabela(p.lacunas, 'Nenhuma lacuna no período: todas as rejeições consultadas têm regra na base.')}</section>
+        <p class="laudo-nota">Período: últimos ${p.dias} dias. Os números vêm do histórico de quem usa o validador com login; consultas feitas sem login não entram.</p>`;
+    }
+    document.getElementById('painelDias').addEventListener('change', carregarPainel);
 
     // ---------- Reforma tributária: cClassTrib, simulador e calendário ----------
     const reformaState = { tabela: null, carregando: null, calSeq: 0, calLoaded: false };
@@ -6132,9 +6400,10 @@
               docTitle: result.docTitle,
               counts: errorText && (isErrorText || result.isPureErrorPayload) ? null : result.counts,
               codigos,
+              codigos_todos: extractRejectionCodes(errorText),
               mapeado: d ? Boolean(cavokLocationFromCross(d.cross)) : null
             }
-          });
+          }).then((id) => { if (id && d && d.card) d.card.dataset.consultaId = id; });
         });
       }
     }
@@ -6197,7 +6466,7 @@
         doc_type: entry.doc_type || null,
         resumo: entry.resumo || {}
       };
-      if (!row.entrada) return;
+      if (!row.entrada) return null;
       if (usingAccountHistory()) {
         const { data, error } = await sbClient
           .from('consultas')
@@ -6207,7 +6476,7 @@
         if (!error && data) {
           historyState.items.unshift(data);
           renderHistory();
-          return;
+          return data.id;
         }
       }
       const local = { ...row, id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, created_at: new Date().toISOString() };

@@ -33,6 +33,7 @@ import { askClaudeWithWeb, WebAnswerError } from '../_shared/web_client.ts';
 import '../_shared/fiscal_core.js';
 import tabelaCClassTrib from '../_shared/cclasstrib.json' with { type: 'json' };
 import { montarCalendario } from '../_shared/vigencias.ts';
+import { diffRegras, escolherAnterior, type FonteNt, type RegraNt } from '../_shared/nt_diff.ts';
 // deno-lint-ignore no-explicit-any
 const FiscalCore = (globalThis as any).FiscalCore;
 FiscalCore.setTabelaCClassTrib(tabelaCClassTrib);
@@ -763,6 +764,53 @@ Deno.serve(async (req) => {
         limit,
         total: count || 0,
       });
+    }
+
+    // 5c2. GET /v1/notas-tecnicas/:id/diff?doc_type= — o que mudou nas regras
+    // de validação desta NT em relação à versão anterior que está na base.
+    const diffMatch = path.match(/^\/v1\/notas-tecnicas\/([0-9a-f-]{36})\/diff$/);
+    if (req.method === 'GET' && diffMatch) {
+      const docType = (url.searchParams.get('doc_type') || '').toLowerCase();
+      if (docType && !DOC_TYPES.has(docType)) {
+        return jsonResponse({ error: `doc_type inválido (use: ${[...DOC_TYPES].join(', ')}).` }, 400);
+      }
+      const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
+      const isReviewer = !!user && ['revisor', 'admin'].includes(role);
+      const COLS = 'id, titulo, codigo_documento, versao_documento, doc_types, data_publicacao, vigente, pii_review_status';
+      const visivel = (f: { pii_review_status?: string }) => isReviewer || ['clean', 'anonymized'].includes(String(f.pii_review_status));
+
+      const { data: atual, error: e1 } = await adminClient
+        .from('legal_sources').select(COLS).eq('id', diffMatch[1]).eq('tipo_fonte', 'Notas Técnicas').maybeSingle();
+      if (e1) return jsonResponse({ error: e1.message }, 500);
+      if (!atual || !visivel(atual)) return jsonResponse({ error: 'Nota Técnica não encontrada.' }, 404);
+
+      const { data: cands, error: e2 } = await adminClient
+        .from('legal_sources').select(COLS).eq('tipo_fonte', 'Notas Técnicas').eq('codigo_documento', atual.codigo_documento);
+      if (e2) return jsonResponse({ error: e2.message }, 500);
+      const anterior = escolherAnterior(atual as FonteNt, ((cands || []).filter(visivel)) as FonteNt[]);
+      const resumo = (f: Record<string, unknown> | null) => f && {
+        id: f.id, titulo: f.titulo, codigo_documento: f.codigo_documento, versao_documento: f.versao_documento,
+        data_publicacao: f.data_publicacao, vigente: f.vigente,
+      };
+      if (!anterior) {
+        return jsonResponse({ atual: resumo(atual), anterior: null, incluidas: [], removidas: [], alteradas: [], iguais: 0 });
+      }
+
+      const regras = async (sourceId: string) => {
+        let q = adminClient.from('rejection_code_catalog')
+          .select('doc_type, codigo_rejeicao, regra_validacao, mensagem_oficial, descricao_regra, aplicacao')
+          .eq('source_id', sourceId).range(0, 4999);
+        if (docType) q = q.eq('doc_type', docType);
+        const { data, error } = await q;
+        if (error) throw new Error(error.message);
+        return (data || []) as RegraNt[];
+      };
+      try {
+        const [antes, depois] = await Promise.all([regras(anterior.id), regras(atual.id)]);
+        return jsonResponse({ atual: resumo(atual), anterior: resumo(anterior as unknown as Record<string, unknown>), ...diffRegras(antes, depois) });
+      } catch (err) {
+        return jsonResponse({ error: (err as Error).message }, 500);
+      }
     }
 
     // 5d. GET /v1/rejections/:codigo?doc_type= — regra oficial (NT) por cStat.
