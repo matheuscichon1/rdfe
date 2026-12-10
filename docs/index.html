@@ -14,11 +14,15 @@
     }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="fiscal-core.js"></script>
   <script>
     // Backend de produção (Supabase). A anon key é pública por design: o
     // acesso aos dados é controlado por RLS e pelas checagens da api-v1.
     window.CAVOK_CONFIG = window.CAVOK_CONFIG || {
       supabaseUrl: 'https://okgkebsridvnkyhewijk.supabase.co',
+      // Endereço do CAVOK (ex.: https://app.suaempresa.com.br). Com ele, a rota de
+      // cada pendência vira link para a tela certa. Vazio: a rota aparece como texto.
+      cavokBaseUrl: '',
       supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9rZ2tlYnNyaWR2bmt5aGV3aWprIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4OTU3NjYsImV4cCI6MjExMjQ3MTc2Nn0.BUNA7HtRWcWzcElj80htywSE4uYsjcZw-BGhin3OMx8'
     };
   </script>
@@ -392,6 +396,24 @@
     .validados-lista { display: flex; flex-direction: column; gap: 1rem; margin-top: 0.75rem; }
     .recolhido > summary { cursor: pointer; font-size: var(--fs-13); font-weight: 600; color: var(--caneta); }
     .recolhido > summary small { font-weight: 400; color: var(--grafite); }
+    .aviso-prazo { border: 1px solid var(--linha); border-left: 3px solid var(--atencao); background: var(--atencao-clara); padding: 0.75rem 1rem; font-size: var(--fs-13); }
+    .aviso-prazo h3 { margin: 0 0 0.35rem; font-size: var(--fs-15); }
+    .aviso-prazo p { margin: 0.2rem 0; }
+    .aviso-prazo .encerrado { color: var(--carimbo); font-weight: 600; }
+    .aviso-prazo .aberto { color: var(--aprovado); font-weight: 600; }
+    .lote-resumo { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: var(--fs-13); margin: 0; }
+    .lote-tabela-wrap { overflow-x: auto; }
+    .lote-tabela td:first-child { font-weight: 400; max-width: 16rem; overflow-wrap: anywhere; white-space: normal; }
+    .lote-tabela .st-ok { color: var(--aprovado); font-weight: 600; }
+    .lote-tabela .st-erro { color: var(--carimbo); font-weight: 600; }
+    .lote-tabela .st-alerta { color: var(--atencao); font-weight: 600; }
+    .lote-acoes { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .conferidas-lista { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.3rem; font-size: var(--fs-13); }
+    .conferidas-lista li { display: grid; grid-template-columns: 3.2rem 1fr; gap: 0.6rem; align-items: baseline; }
+    .conferidas-lista .regra-id { color: var(--grafite); }
+    .conf-status { font-weight: 600; font-size: var(--fs-12); }
+    .conf-status.ok { color: var(--aprovado); }
+    .conf-status.erro { color: var(--carimbo); }
     .base-legal { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: var(--fs-13); }
     .base-legal li + li { margin-top: 0.3rem; }
     .base-legal small { color: var(--grafite); }
@@ -476,6 +498,58 @@
     .segmentos button[aria-pressed="true"] { background: var(--tinta); color: #fff; font-weight: 600; }
     .linha-busca { display: grid; grid-template-columns: minmax(9rem, 13rem) 1fr; gap: 0.5rem; }
     .lista { display: flex; flex-direction: column; gap: 0.6rem; }
+    .web-trechos li { margin-bottom: 0.6rem; }
+    .web-trechos small { margin-left: 0.4rem; color: var(--grafite); }
+    .web-trechos p { margin: 0.2rem 0 0; color: var(--tinta); font-size: var(--fs-13); max-width: 70ch; }
+    .solucoes { padding: 1rem; border-top: 1px dashed var(--linha); display: flex; flex-direction: column; gap: 0.6rem; font-size: var(--fs-13); }
+    .solucoes h4 { margin: 0; font-size: var(--fs-13); }
+    .solucoes-nota { margin: 0; color: var(--grafite); }
+    .solucoes-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+    .solucoes-lista li { border-left: 3px solid var(--linha); padding: 0.15rem 0 0.15rem 0.7rem; }
+    .solucoes-lista li.confirmada { border-left-color: var(--aprovado); }
+    .solucoes-lista p { margin: 0; }
+    .solucao-meta { color: var(--grafite); font-size: var(--fs-12); margin-top: 0.2rem !important; }
+    .solucao-acoes, .feedback-diag { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.35rem; color: var(--grafite); font-size: var(--fs-12); }
+    .solucao-acoes button[aria-pressed="true"], .feedback-diag button[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+    .nova-solucao { display: flex; flex-direction: column; gap: 0.4rem; }
+    .nova-solucao label { display: flex; flex-direction: column; gap: 0.3rem; color: var(--grafite); font-size: var(--fs-12); }
+    .nova-solucao textarea { min-height: 4.5rem; resize: vertical; font: inherit; font-size: var(--fs-13); padding: 0.5rem 0.6rem; border: 1px solid var(--linha); border-radius: var(--r-campo); background: var(--folha); color: var(--tinta); }
+    .nova-solucao .acoes { display: flex; align-items: center; gap: 0.6rem; }
+    .nt-diff { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--linha-suave); font-size: var(--fs-13); cursor: auto; }
+    .nt-diff h4 { margin: 0.6rem 0 0.25rem; font-size: var(--fs-12); }
+    .nt-diff ul { margin: 0; padding-left: 1.1rem; }
+    .nt-diff li { margin: 0.2rem 0; }
+    .nt-diff del { color: var(--carimbo); }
+    .nt-diff ins { color: var(--aprovado); text-decoration: none; }
+    .nt-diff-acao { margin-top: 0.5rem; }
+    .painel-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0; }
+    .painel-numeros div { border: 1px solid var(--linha); border-radius: var(--r-campo); background: var(--folha); padding: 0.6rem 0.75rem; }
+    .painel-numeros dt { font-size: var(--fs-12); color: var(--grafite); }
+    .painel-numeros dd { margin: 0.15rem 0 0; font-size: var(--fs-24); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .painel-numeros { margin-bottom: 1.25rem; }
+    .painel-numeros dd small { display: block; margin-top: 0.15rem; font-size: var(--fs-12); font-weight: 400; line-height: 1.35; color: var(--grafite); }
+    .painel-tabela td:nth-child(2), .painel-tabela th:nth-child(2), .painel-tabela td:nth-child(4), .painel-tabela th:nth-child(4) { text-align: right; font-variant-numeric: tabular-nums; }
+    .reforma-secao { display: flex; flex-direction: column; gap: 0.6rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--linha-suave); }
+    .reforma-secao:last-child { border-bottom: 0; }
+    .reforma-secao h3 { margin: 0; font-size: var(--fs-15); }
+    .linha-busca-3 { grid-template-columns: minmax(8rem, 11rem) minmax(8rem, 11rem) 1fr; }
+    .cc-item { border: 1px solid var(--linha); border-radius: var(--r-campo); background: var(--folha); padding: 0.6rem 0.8rem; font-size: var(--fs-13); }
+    .cc-item header { display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; }
+    .cc-item .cc-codigo { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .cc-item .cc-cst { color: var(--grafite); }
+    .cc-item p { margin: 0.25rem 0 0; color: var(--grafite); }
+    .cc-item .cc-docs { color: var(--tinta); }
+    .sim-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 0.75rem; font-size: var(--fs-12); color: var(--grafite); }
+    .sim-grade label { display: flex; flex-direction: column; gap: 0.2rem; }
+    .sim-tabela td, .sim-tabela th { text-align: right; font-variant-numeric: tabular-nums; }
+    .sim-tabela td:first-child, .sim-tabela th:first-child { text-align: left; white-space: nowrap; }
+    .sim-tabela td:last-child { white-space: normal; width: auto; text-align: left; font-size: var(--fs-12); color: var(--grafite); }
+    .cal-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; font-size: var(--fs-13); }
+    .cal-lista li { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--linha-suave); }
+    .cal-lista .cal-data { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .cal-lista .cal-amb-producao { color: var(--carimbo); }
+    .cal-lista .cal-amb-homologacao { color: var(--atencao); }
+    .cal-lista small { color: var(--grafite); }
     .secao-lista { font-size: var(--fs-13); font-weight: 700; margin-top: 0.4rem; }
     .secao-lista-revisao { color: var(--atencao); }
     .vazio { padding: 1.25rem; border: 1px dashed var(--linha); border-radius: var(--r-folha); font-size: var(--fs-13); color: var(--grafite); background: var(--folha); }
@@ -547,7 +621,9 @@
       .laudo-cabecalho .campo:nth-child(2) { border-left: 1px solid var(--linha); border-top: 0; border-radius: 0 0 0 var(--r-folha); }
       .laudo-cabecalho .campo:nth-child(n+3) { border-top: 0; }
       .carimbo-area { justify-content: flex-start; padding-left: 0.5rem; }
-      .linha-busca, .ingestao-grade { grid-template-columns: 1fr; }
+      .linha-busca, .ingestao-grade, .linha-busca-3 { grid-template-columns: 1fr; }
+      .sim-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .painel-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .gaveta-topo { flex-wrap: wrap; }
       .resposta-topo { flex-direction: column-reverse; }
       .trecho { grid-template-columns: 2.5rem 1fr; gap: 0 0.6rem; }
@@ -596,7 +672,7 @@
         <button type="button" role="tab" id="modeTabPerguntar" data-mode="perguntar" aria-selected="false" aria-controls="composerDropCard" class="modo-btn">Perguntar às normas</button>
       </div>
       <div id="composerDropCard" class="compositor" role="tabpanel" aria-labelledby="modeTabValidar">
-        <input id="jsonFileInput" type="file" accept=".json,application/json,text/json" class="hidden" />
+        <input id="jsonFileInput" type="file" accept=".json,.xml,.zip,application/json,text/json,application/xml,text/xml,application/zip" multiple class="hidden" />
         <div id="dropOverlayBadge" class="aviso-soltar hidden">Solte o arquivo .json para validar</div>
         <div id="attachedFilePill" class="anexo hidden">
           <span id="attachedFileName">arquivo.json</span>
@@ -613,6 +689,7 @@
             <span>Testar com</span>
             <button type="button" data-sample="nfse_ok" class="sample-btn">NFS-e Nacional</button>
             <button type="button" data-sample="nfe_uf_warn" class="sample-btn">NF-e</button>
+            <button type="button" data-sample="nfe_xml_calc" class="sample-btn">XML com erro de cálculo</button>
             <button type="button" data-sample="cteos_warn" class="sample-btn">CT-e Aéreo</button>
           </div>
           <div class="exemplos hidden" data-for-mode="perguntar">
@@ -636,7 +713,7 @@
             </label>
           </div>
           <div class="compositor-acoes">
-            <button id="attachJsonBtn" type="button" class="btn-icone" title="Abrir arquivo JSON" aria-label="Abrir arquivo JSON">
+            <button id="attachJsonBtn" type="button" class="btn-icone" title="Abrir JSON, XML ou ZIP com várias notas" aria-label="Abrir JSON, XML ou ZIP com várias notas">
               <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>
             </button>
             <button id="clearInputBtn" type="button" class="btn-icone hidden" title="Limpar" aria-label="Limpar">
@@ -646,7 +723,7 @@
           </div>
         </div>
       </div>
-      <p class="dica-teclado" id="dicaTeclado">Enter valida. Shift + Enter quebra a linha. Também dá para arrastar um arquivo .json para o campo.</p>
+      <p class="dica-teclado" id="dicaTeclado">Enter valida. Shift + Enter quebra a linha. Também dá para arrastar um JSON, um XML ou um ZIP com várias notas para o campo.</p>
     </div>
   </main>
 
@@ -697,8 +774,10 @@
     <div class="abas" role="tablist" aria-label="Seções da base normativa">
       <button type="button" role="tab" data-tab="rules" aria-selected="true" class="drawer-tab-btn">Regras <span class="contador" id="rulesCountBadge">0</span></button>
       <button type="button" role="tab" data-tab="nts" aria-selected="false" class="drawer-tab-btn">Notas Técnicas <span class="contador" id="ntCountBadge">0</span></button>
+      <button type="button" role="tab" data-tab="reforma" aria-selected="false" class="drawer-tab-btn">Reforma tributária</button>
       <button type="button" role="tab" data-tab="ingest" aria-selected="false" class="drawer-tab-btn">Ensinar norma</button>
       <button type="button" role="tab" data-tab="logs" aria-selected="false" class="drawer-tab-btn">Atividade</button>
+      <button type="button" role="tab" data-tab="painel" aria-selected="false" class="drawer-tab-btn hidden" id="painelTabBtn">Painel</button>
     </div>
 
     <div class="gaveta-corpo">
@@ -779,6 +858,63 @@
         <button id="ntLoadMoreBtn" type="button" class="btn hidden">Carregar mais notas</button>
       </div>
 
+      <div id="tabPanelReforma" class="painel hidden" role="tabpanel">
+        <section class="reforma-secao" aria-labelledby="ccTitulo">
+          <h3 id="ccTitulo">Classificação tributária (cClassTrib)</h3>
+          <p class="painel-intro">Qual cClassTrib usar com cada CST do IBS/CBS e em quais documentos ele vale, pela tabela oficial do Portal da NF-e. A validação do XML usa a mesma tabela.</p>
+          <div class="linha-busca linha-busca-3">
+            <select id="ccCstSelect" class="seletor" aria-label="Filtrar por CST"><option value="">Todos os CST</option></select>
+            <select id="ccDocSelect" class="seletor" aria-label="Filtrar por documento">
+              <option value="">Todos os documentos</option>
+              <option value="NFe">NF-e</option>
+              <option value="NFCe">NFC-e</option>
+              <option value="CTe">CT-e</option>
+              <option value="CTeOS">CT-e OS</option>
+              <option value="BPe">BP-e</option>
+              <option value="NFSe">NFS-e</option>
+              <option value="NF3e">NF3e</option>
+              <option value="NFCom">NFCom</option>
+            </select>
+            <input id="ccSearchInput" type="search" class="entrada" placeholder="Código (ex.: 200034) ou assunto (ex.: alimentos)" aria-label="Buscar cClassTrib" />
+          </div>
+          <p id="ccStatus" class="painel-intro" aria-live="polite"></p>
+          <div id="ccList" class="lista cc-lista"></div>
+        </section>
+
+        <section class="reforma-secao" aria-labelledby="simTitulo">
+          <h3 id="simTitulo">Simulador da transição 2026–2033</h3>
+          <p class="painel-intro">Carga sobre um mesmo valor, ano a ano. As alíquotas de referência de CBS e IBS ainda dependem de resolução do Senado: os valores abaixo são só um ponto de partida, troque pelos seus.</p>
+          <div class="sim-grade">
+            <label>Valor da operação (R$)<input id="simValor" class="entrada" type="number" min="0" step="0.01" value="1000"></label>
+            <label>ICMS atual (%)<input id="simIcms" class="entrada" type="number" min="0" step="0.01" value="18"></label>
+            <label>ISS atual (%)<input id="simIss" class="entrada" type="number" min="0" step="0.01" value="0"></label>
+            <label>PIS + COFINS (%)<input id="simPisCofins" class="entrada" type="number" min="0" step="0.01" value="9.25"></label>
+            <label>Referência da CBS (%)<input id="simRefCbs" class="entrada" type="number" min="0" step="0.01" value="8.8"></label>
+            <label>Referência do IBS (%)<input id="simRefIbs" class="entrada" type="number" min="0" step="0.01" value="17.7"></label>
+          </div>
+          <div class="lote-tabela-wrap"><table class="conferencia lote-tabela sim-tabela" id="simTabela"></table></div>
+          <p class="laudo-nota">Cronograma da EC 132/2023 (ADCT, arts. 125 a 133) e da LC 214/2025 (arts. 343 a 346). Todos os tributos calculados sobre o mesmo valor, sem cálculo "por dentro": serve para comparar a carga entre os anos, não para emitir nota. Em 2026 a CBS e o IBS de teste aparecem à parte, porque são compensáveis com PIS/COFINS.</p>
+        </section>
+
+        <section class="reforma-secao" aria-labelledby="calTitulo">
+          <h3 id="calTitulo">Calendário de implantação</h3>
+          <p class="painel-intro">Datas em que regras novas passam a valer em homologação e em produção, lidas do texto das Notas Técnicas vigentes.</p>
+          <div class="linha-busca">
+            <select id="calDocSelect" class="seletor" aria-label="Filtrar por documento">
+              <option value="">Todos os documentos</option>
+              <option value="nfe">NF-e</option>
+              <option value="nfce">NFC-e</option>
+              <option value="cte">CT-e</option>
+              <option value="bpe">BP-e</option>
+              <option value="mdfe">MDF-e</option>
+            </select>
+            <label class="alternador"><input type="checkbox" id="calPassadas"> Mostrar datas que já passaram</label>
+          </div>
+          <p id="calStatus" class="painel-intro" aria-live="polite"></p>
+          <ol id="calList" class="cal-lista"></ol>
+        </section>
+      </div>
+
       <div id="tabPanelIngest" class="painel hidden" role="tabpanel">
         <p class="painel-intro">Cole um trecho de diário oficial, RICMS, Nota Técnica ou MOC. O servidor guarda a fonte original, extrai as regras e as coloca na fila de revisão. Elas só entram na validação depois de aprovadas por um revisor.</p>
         <div class="ingestao-grade">
@@ -812,6 +948,20 @@
           <span id="ingestFeedback" class="feedback" aria-live="polite"></span>
           <button id="runIngestBtn" type="button" class="btn btn-primario">Enviar para revisão</button>
         </div>
+      </div>
+
+      <div id="tabPanelPainel" class="painel hidden" role="tabpanel">
+        <p class="painel-intro">Como a equipe está usando o validador: o que mais aparece, o que a base ainda não cobre e quanto do diagnóstico resolve. Só revisores e admins veem.</p>
+        <div class="linha-busca">
+          <select id="painelDias" class="seletor" aria-label="Período">
+            <option value="7">Últimos 7 dias</option>
+            <option value="30" selected>Últimos 30 dias</option>
+            <option value="90">Últimos 90 dias</option>
+            <option value="365">Último ano</option>
+          </select>
+          <p id="painelStatus" class="painel-intro" aria-live="polite"></p>
+        </div>
+        <div id="painelConteudo"></div>
       </div>
 
       <div id="tabPanelLogs" class="painel hidden" role="tabpanel">
@@ -1966,7 +2116,9 @@
           label.classList.remove('hidden');
         }
         if (btn) btn.textContent = 'Sair';
+        document.getElementById('painelTabBtn').classList.toggle('hidden', !isReviewer());
       } else {
+        document.getElementById('painelTabBtn').classList.add('hidden');
         if (label) { label.textContent = ''; label.classList.add('hidden'); }
         if (btn) btn.textContent = 'Entrar';
       }
@@ -3086,7 +3238,7 @@
       return 'nfe';
     }
 
-    function validateDocument(jsonObj) {
+    function validateDocument(jsonObj, fiscalModel = null) {
       const flat = flattenPayload(jsonObj);
       const docType = detectDocumentType(jsonObj, flat);
 
@@ -3257,7 +3409,7 @@
             addFinding('cliente', 'ausente', 'Insc. Estadual / RG', 'Obrigatório informar a Inscrição Estadual quando o destinatário é Contribuinte ICMS (1).');
           }
           if (indIeDest === '9' && ieDestVal && ieDestVal.toUpperCase() !== 'ISENTO') {
-            addFinding('cliente', 'alerta', 'Contribuinte ICMS', 'Destinatário marcado como Não Contribuinte (9) com Inscrição Estadual preenchida (risco de Rejeição 725).');
+            addFinding('cliente', 'alerta', 'Contribuinte ICMS', 'Destinatário marcado como Não Contribuinte (9) com Inscrição Estadual preenchida (confira o cadastro do cliente).');
           }
         }
 
@@ -3327,11 +3479,7 @@
               addFinding('tabela2', 'ausente', 'CFOP', 'O código CFOP do item deve conter exatamente 4 dígitos numéricos.');
             } else {
               addFinding('tabela2', 'valido', 'CFOP', 'CFOP do item em conformidade (4 dígitos).');
-              if (localDest === '1' && !['1', '5'].includes(cfopStr[0])) {
-                addFinding('tabela2', 'alerta', 'CFOP', 'Operação interna (1) exige CFOP iniciado com 1 (entrada) ou 5 (saída).');
-              } else if (localDest === '2' && !['2', '6'].includes(cfopStr[0])) {
-                addFinding('tabela2', 'alerta', 'CFOP', 'Operação interestadual (2) exige CFOP iniciado com 2 (entrada) ou 6 (saída).');
-              }
+              // CFOP × tipo de operação: conferido pelo núcleo fiscal (rejeições 518 a 523, 731 a 733).
             }
 
             const ncmStr = digitsOnly(item.codigo_ncm || item.ncm);
@@ -3669,6 +3817,60 @@
         groups.clear();
       }
 
+      // Núcleo fiscal: dígitos verificadores, CFOP × operação e auditoria de cálculo.
+      let auditoria = null;
+      if (docType === 'nfe' && !isPureErrorPayload && window.FiscalCore) {
+        const model = fiscalModel || (FiscalCore.isFocusNfe(jsonObj) ? FiscalCore.modelFromFocus(jsonObj) : null);
+        if (model) {
+          const { achados, conferidas } = FiscalCore.auditDetalhado(model);
+          const prazos = FiscalCore.prazos(model);
+          if (prazos) {
+            achados.forEach((f) => {
+              const info = FiscalCore.cceInfo(f);
+              const ate = formatDataHora(prazos.cce.ate);
+              let txt;
+              if (info.pode === 'nao') {
+                txt = `Nota já autorizada: não corrige com CC-e (${info.motivo}). ` +
+                  (prazos.cancelamento.dentro
+                    ? `Cancele até ${formatDataHora(prazos.cancelamento.ate)} e emita de novo.`
+                    : 'O prazo de cancelamento terminou: regularize com nota complementar, de ajuste ou devolução, conforme o caso.');
+              } else if (!prazos.cce.dentro) {
+                txt = `Nota já autorizada: o prazo da CC-e terminou em ${ate}.`;
+              } else if (info.pode === 'sim') {
+                txt = `Nota já autorizada: dá para corrigir com CC-e até ${ate}.`;
+              } else {
+                txt = `Nota já autorizada: a CC-e serve ${info.motivo.replace(/^pode, /, '')} (até ${ate}).`;
+              }
+              f.como_corrigir = `${f.como_corrigir || ''} ${txt}`.trim();
+              f.cce = info;
+            });
+          }
+          auditoria = {
+            achados,
+            conferidas,
+            prazos,
+            nProt: model.nProt || null,
+            origem: model.origem,
+            itens: model.itens.length,
+            cStat: model.cStat || null,
+            xMotivo: model.xMotivo || null,
+            chave: model.chave || null
+          };
+          achados.forEach((f) => addFinding(
+            f.tela,
+            f.severidade === 'corrigir' ? 'ausente' : 'alerta',
+            f.item && !/^CFOP/.test(f.campo) ? `${f.campo} · item ${f.item}` : f.campo,
+            f.mensagem,
+            f.fonte,
+            f.como_corrigir
+          ));
+          if (!achados.length) {
+            addFinding('nfe', 'valido', 'Cálculo e cadastro',
+              `Conferidos CNPJ/CPF, IE, CFOP × tipo de operação e ${model.itens.length} item(ns): impostos e totais batem.`);
+          }
+        }
+      }
+
       jsonErrorEntries.forEach((errEntry) => {
         addFinding(
           errEntry.screenKey,
@@ -3701,7 +3903,9 @@
         docType,
         docTitle: isPureErrorPayload
           ? 'Retorno de erro da SEFAZ'
-          : (docTitles[docType] || 'Validação Fiscal Focus NFe v2'),
+          : fiscalModel && fiscalModel.origem === 'xml'
+            ? `${fiscalModel.ide.mod === '65' ? 'NFC-e' : 'NF-e'} 4.0 (XML${fiscalModel.ide.nNF ? ` nº ${fiscalModel.ide.nNF}` : ''})`
+            : (docTitles[docType] || 'Validação Fiscal Focus NFe v2'),
         groups: groupedList,
         counts: {
           ausente: totalAusente,
@@ -3711,6 +3915,7 @@
         isPerfect: totalAusente === 0 && totalAlerta === 0 && totalValido > 0,
         ignoredFieldsNote,
         isPureErrorPayload,
+        auditoria,
         errorSnippets: jsonErrorEntries.map((e) => e.snippet).filter(Boolean)
       };
     }
@@ -3759,14 +3964,19 @@
       revealInFeed(wrapper);
     }
 
-    function appendSyntaxErrorBubble() {
+    function appendSyntaxErrorBubble(detail, titulo = 'Não deu para ler o XML') {
       activateConversationLayout();
       const wrapper = document.createElement('div');
       wrapper.className = 'aviso-erro entra';
       wrapper.setAttribute('role', 'alert');
-      wrapper.innerHTML = `
+      wrapper.innerHTML = detail
+        ? `
+        <h3>${escapeHtml(titulo)}</h3>
+        <p>${escapeHtml(detail)}.${titulo === 'Não deu para ler o XML' ? ' Cole o XML inteiro da nota (nfeProc ou NFe), do jeito que saiu do emissor.' : ''}</p>
+      `
+        : `
         <h3>Não deu para ler o conteúdo colado</h3>
-        <p>Confira se o JSON está completo (chaves, aspas e vírgulas) ou cole só o texto da rejeição, por exemplo "Rejeição 1037: Alíquota da CBS inválida".</p>
+        <p>Confira se o JSON ou o XML está completo, ou cole só o texto da rejeição, por exemplo "Rejeição 1037: Alíquota da CBS inválida".</p>
       `;
       conversationFeed.appendChild(wrapper);
       revealInFeed(wrapper);
@@ -3853,7 +4063,7 @@
                   <span class="local-modulo">Onde corrigir no CAVOK</span>
                   ${escapeHtml(group.menu)}
                 </div>
-                <span class="local-rota">Rota <b>${escapeHtml(group.rota)}</b></span>
+                <span class="local-rota">Rota ${rotaHtml(group.rota)}</span>
               </div>
               ${rowsHtml}
             </section>`;
@@ -3864,6 +4074,27 @@
         ? `<details class="recolhido validados" data-valid-fields="${validCount}">
             <summary>Ver ${validCount === 1 ? 'o campo validado' : `os ${validCount} campos validados`}</summary>
             <div class="validados-lista">${renderGroups(validGroups)}</div>
+          </details>`
+        : '';
+
+      const prazos = result.auditoria && result.auditoria.prazos;
+      const prazosHtml = prazos
+        ? `<div class="aviso-prazo" data-prazos>
+            <h3>Nota já autorizada</h3>
+            <p>Autorizada em ${escapeHtml(formatDataHora(prazos.autorizadaEm))}${result.auditoria.nProt ? `, protocolo ${escapeHtml(result.auditoria.nProt)}` : ''}. Erros nela não se corrigem reenviando: cada pendência diz se cabe CC-e ou cancelamento.</p>
+            <p>Cancelamento: até ${escapeHtml(formatDataHora(prazos.cancelamento.ate))} <span class="${prazos.cancelamento.dentro ? 'aberto' : 'encerrado'}">(${prazos.cancelamento.dentro ? 'aberto' : 'encerrado'})</span>. <small>${escapeHtml(prazos.cancelamento.fonte)}</small></p>
+            <p>Carta de Correção: até ${escapeHtml(formatDataHora(prazos.cce.ate))} <span class="${prazos.cce.dentro ? 'aberto' : 'encerrado'}">(${prazos.cce.dentro ? 'aberto' : 'encerrado'})</span>. Não corrige valores do imposto, a troca de remetente ou destinatário, nem a data de emissão ou saída. <small>Convênio s/nº de 1970, art. 7º, § 1º-A; ${escapeHtml(prazos.cce.fonte)}</small></p>
+          </div>`
+        : '';
+      const conferidas = (result.auditoria && result.auditoria.conferidas) || [];
+      const confErros = conferidas.filter((c) => c.status === 'erro').length;
+      const conferidasHtml = conferidas.length
+        ? `<details class="recolhido conferidas" data-rules-checked="${conferidas.length}">
+            <summary>Regras oficiais conferidas: ${conferidas.length} <small>(${confErros === 0 ? 'nenhuma com erro' : confErros === 1 ? '1 com erro' : `${confErros} com erro`})</small></summary>
+            <ul class="conferidas-lista">${conferidas.map((c) => `
+              <li><span class="conf-status ${c.status}">${c.status === 'ok' ? 'OK' : 'Erro'}</span>
+                <span>${escapeHtml(c.titulo)} <span class="regra-id">(rejeição ${escapeHtml(c.codigo)}, regra ${escapeHtml(c.regra)})</span></span></li>`).join('')}
+            </ul>
           </details>`
         : '';
 
@@ -3880,9 +4111,11 @@
           </div>
           <div class="carimbo-area">${stampHtml(result, rawText)}</div>
         </div>
+        ${prazosHtml}
         ${congratsHtml}
         ${groupsHtml}
         ${validHtml}
+        ${conferidasHtml}
         ${result.ignoredFieldsNote ? `<p class="laudo-nota">${escapeHtml(result.ignoredFieldsNote)}</p>` : ''}
       `;
 
@@ -3892,6 +4125,26 @@
     function tryParseLooseOrStrictJson(rawText) {
       const trimmed = String(rawText || '').trim();
       if (!trimmed) return { ok: false, data: null };
+
+      // 0a. Retorno da SEFAZ (lote, consulta, evento)
+      if (window.FiscalCore && FiscalCore.looksLikeRetorno(trimmed)) {
+        try {
+          const retorno = FiscalCore.parseRetorno(trimmed);
+          return { ok: true, data: { erro: trimmed, mensagem: trimmed }, retorno, mode: 'retorno' };
+        } catch (err) {
+          return { ok: false, data: null, mode: 'xml-invalid', error: err.message };
+        }
+      }
+
+      // 0. XML da NF-e/NFC-e (nfeProc, NFe ou infNFe)
+      if (window.FiscalCore && FiscalCore.looksLikeNFeXml(trimmed)) {
+        try {
+          const model = FiscalCore.modelFromXml(trimmed);
+          return { ok: true, data: FiscalCore.modelToFocus(model), model, mode: 'xml' };
+        } catch (err) {
+          return { ok: false, data: null, mode: 'xml-invalid', error: err.message };
+        }
+      }
 
       // 1. Tentativa direta de JSON válido
       try {
@@ -4219,6 +4472,8 @@
               </div>
               ${nt.descricao ? `<p class="nt-descricao">${escapeHtml(nt.descricao.slice(0, 280))}</p>` : ''}
               <div class="etiquetas">${docTypeChips(nt.doc_types)}</div>
+              <div class="nt-diff-acao"><button type="button" class="link" data-nt-diff="${escapeHtml(nt.id)}" aria-expanded="false">O que mudou desde a versão anterior</button></div>
+              <div class="nt-diff hidden" data-nt-diff-box="${escapeHtml(nt.id)}" aria-live="polite"></div>
             </article>`;
         }).join('');
       }
@@ -4305,6 +4560,7 @@
     }
 
     document.addEventListener('click', (ev) => {
+      if (ev.target.closest('.nt-diff, .nt-diff-acao')) return;
       const el = ev.target.closest('[data-open-source-pdf]');
       if (!el) return;
       ev.preventDefault();
@@ -4378,6 +4634,10 @@
         document.getElementById('tabPanelNts').classList.toggle('hidden', tab !== 'nts');
         if (tab === 'nts' && !ntState.loadedOnce) loadNotasTecnicas(true);
         document.getElementById('tabPanelLogs').classList.toggle('hidden', tab !== 'logs');
+        document.getElementById('tabPanelReforma').classList.toggle('hidden', tab !== 'reforma');
+        document.getElementById('tabPanelPainel').classList.toggle('hidden', tab !== 'painel');
+        if (tab === 'reforma') abrirReforma();
+        if (tab === 'painel') carregarPainel();
       });
     });
 
@@ -4528,9 +4788,9 @@
         consumidor_final: 0,
         presenca_comprador: 1,
         cnpj_emitente: '12345678000195',
-        inscricao_estadual_emitente: '9012345678',
+        inscricao_estadual_emitente: '9012345663',
         uf_emitente: 'PR',
-        cnpj_destinatario: '98765432000110',
+        cnpj_destinatario: '98765432000198',
         nome_destinatario: 'AEROTAXI PARANA LTDA',
         logradouro_destinatario: 'AV DAS TORRES',
         numero_destinatario: '1500',
@@ -4538,7 +4798,7 @@
         municipio_destinatario: 'CURITIBA',
         uf_destinatario: 'PR',
         indicador_inscricao_estadual_destinatario: 1,
-        inscricao_estadual_destinatario: '9087654321',
+        inscricao_estadual_destinatario: '9087654351',
         valor_total: 12800.0,
         items: [
           {
@@ -4548,6 +4808,7 @@
           }
         ]
       },
+      nfe_xml_calc: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<nfeProc xmlns=\"http://www.portalfiscal.inf.br/nfe\" versao=\"4.00\">\n <NFe>\n  <infNFe Id=\"NFe35261211222333000181550010000045211000452103\" versao=\"4.00\">\n   <ide><cUF>35<\/cUF><cNF>00045210<\/cNF><natOp>VENDA DE MERCADORIA<\/natOp><mod>55<\/mod><serie>1<\/serie><nNF>4521<\/nNF><tpNF>1<\/tpNF><idDest>2<\/idDest><tpEmis>1<\/tpEmis><cDV>3<\/cDV><finNFe>1<\/finNFe><indFinal>0<\/indFinal><indPres>1<\/indPres><\/ide>\n   <emit><CNPJ>11222333000181<\/CNPJ><xNome>EMITENTE EXEMPLO LTDA<\/xNome><enderEmit><UF>SP<\/UF><\/enderEmit><IE>110042490114<\/IE><CRT>3<\/CRT><\/emit>\n   <dest><CNPJ>11444777000161<\/CNPJ><xNome>CLIENTE EXEMPLO LTDA<\/xNome><enderDest><xLgr>RUA DO PORTO<\/xLgr><nro>100<\/nro><xBairro>CENTRO<\/xBairro><cMun>3304557<\/cMun><xMun>RIO DE JANEIRO<\/xMun><UF>RJ<\/UF><CEP>20010000<\/CEP><\/enderDest><indIEDest>1<\/indIEDest><IE>12345678<\/IE><\/dest>\n   <det nItem=\"1\"><prod><CFOP>6102<\/CFOP><NCM>84713012<\/NCM><qCom>10.0000<\/qCom><vUnCom>45.9000<\/vUnCom><vProd>459.00<\/vProd><indTot>1<\/indTot><\/prod>\n    <imposto><ICMS><ICMS00><orig>0<\/orig><CST>00<\/CST><modBC>3<\/modBC><vBC>459.00<\/vBC><pICMS>12.00<\/pICMS><vICMS>55.08<\/vICMS><\/ICMS00><\/ICMS><\/imposto><\/det>\n   <det nItem=\"2\"><prod><CFOP>6102<\/CFOP><NCM>84716052<\/NCM><qCom>3.0000<\/qCom><vUnCom>120.0000<\/vUnCom><vProd>350.00<\/vProd><indTot>1<\/indTot><\/prod>\n    <imposto><ICMS><ICMS00><orig>0<\/orig><CST>00<\/CST><modBC>3<\/modBC><vBC>350.00<\/vBC><pICMS>12.00<\/pICMS><vICMS>42.00<\/vICMS><\/ICMS00><\/ICMS><\/imposto><\/det>\n   <total><ICMSTot><vBC>809.00<\/vBC><vICMS>97.08<\/vICMS><vBCST>0.00<\/vBCST><vST>0.00<\/vST><vProd>809.00<\/vProd><vFrete>0.00<\/vFrete><vSeg>0.00<\/vSeg><vDesc>0.00<\/vDesc><vII>0.00<\/vII><vIPI>0.00<\/vIPI><vPIS>0.00<\/vPIS><vCOFINS>0.00<\/vCOFINS><vOutro>0.00<\/vOutro><vNF>829.00<\/vNF><\/ICMSTot><\/total>\n   <transp><modFrete>9<\/modFrete><\/transp>\n  <\/infNFe>\n <\/NFe>\n<\/nfeProc>",
       cteos_warn: {
         cfop: '6352',
         natureza_operacao: 'PRESTACAO DE SERVICO DE TRANSPORTE AEREO',
@@ -4588,7 +4849,7 @@
         const key = btn.getAttribute('data-sample');
         const sample = SAMPLE_PAYLOADS[key];
         if (!sample) return;
-        jsonPayloadInput.value = JSON.stringify(sample, null, 2);
+        jsonPayloadInput.value = typeof sample === 'string' ? sample : JSON.stringify(sample, null, 2);
         jsonPayloadInput.style.height = 'auto';
         jsonPayloadInput.style.height = `${Math.min(jsonPayloadInput.scrollHeight, 240)}px`;
         clearInputBtn.classList.remove('hidden');
@@ -4608,9 +4869,8 @@
     function loadJsonFileIntoComposer(file) {
       if (!file) return;
       const isJson =
-        file.name.toLowerCase().endsWith('.json') ||
-        file.type === 'application/json' ||
-        file.type === 'text/json';
+        /\.(json|xml)$/i.test(file.name) ||
+        /^(application|text)\/(json|xml)$/.test(file.type);
 
       if (!isJson) {
         appendSyntaxErrorBubble();
@@ -4639,8 +4899,7 @@
     if (attachJsonBtn && jsonFileInput) {
       attachJsonBtn.addEventListener('click', () => jsonFileInput.click());
       jsonFileInput.addEventListener('change', () => {
-        const file = jsonFileInput.files && jsonFileInput.files[0];
-        if (file) loadJsonFileIntoComposer(file);
+        handleIncomingFiles(Array.from(jsonFileInput.files || []));
         jsonFileInput.value = '';
       });
     }
@@ -4701,10 +4960,7 @@
         e.preventDefault();
         dragCounter = 0;
         setDragVisual(false);
-        const files = e.dataTransfer.files;
-        if (files && files.length > 0) {
-          loadJsonFileIntoComposer(files[0]);
-        }
+        handleIncomingFiles(Array.from(e.dataTransfer.files || []));
       });
     }
 
@@ -4961,7 +5217,7 @@
         rotulo: 'Retorno da SEFAZ ou JSON do documento',
         placeholder: 'Ex.: Rejeição 1037: Alíquota da CBS inválida — ou o JSON da NF-e, NFC-e, NFS-e, CT-e ou MDF-e',
         botao: 'Validar',
-        dica: 'Enter valida. Shift + Enter quebra a linha. Também dá para arrastar um arquivo .json para o campo.'
+        dica: 'Enter valida. Shift + Enter quebra a linha. Também dá para arrastar um JSON, um XML ou um ZIP com várias notas para o campo.'
       },
       perguntar: {
         titulo: 'O que dizem as normas?',
@@ -5177,7 +5433,29 @@
       }
     }
 
+    // Resposta do buscador próprio (sem IA): trechos das páginas, como vieram.
+    function buscadorAnswerHtml(web) {
+      const trechos = (web.trechos || []).map((t) => ({ ...t, href: safeUrl(t.url) })).filter((t) => t.href);
+      const legal = web.base_legal || [];
+      return `
+        <h4 class="bloco-titulo"><span>Na web</span>${certezaHtml('web')}</h4>
+        <p class="web-texto">${escapeHtml(web.texto)}</p>
+        ${trechos.length ? `<ol class="web-fontes web-trechos">${trechos.map((t) => `<li>
+          <a class="link" href="${escapeHtml(t.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.titulo || t.href)}</a>
+          <small>${escapeHtml(t.host)}</small>
+          ${t.trecho ? `<p>${escapeHtml(t.trecho)}</p>` : ''}</li>`).join('')}</ol>` : ''}
+        <p class="memoria-grupo">Base legal</p>
+        ${legal.length
+          ? `<ul class="base-legal" data-web-legal="${legal.length}">${legal.map((b) => {
+              const href = b.fonte_url && safeUrl(b.fonte_url);
+              return `<li><b>${escapeHtml(b.texto)}</b>${href ? ` <small>citada em <a class="link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(new URL(href).hostname)}</a></small>` : ''}</li>`;
+            }).join('')}</ul>`
+          : `<p class="web-aviso" data-web-legal="0">${trechos.length ? 'Os trechos encontrados não citam lei, decreto, convênio ou NT. Use como orientação, não como fundamento legal.' : 'Sem páginas, sem base legal.'}</p>`}
+        <p class="web-aviso">Trechos copiados das páginas que o buscador da CAVOK indexa, sem IA e sem revisão da equipe. A base legal lista só as normas que aparecem nos próprios trechos. Confira na norma antes de aplicar.</p>`;
+    }
+
     function webAnswerHtml(web) {
+      if (web.modelo === 'buscador-local') return buscadorAnswerHtml(web);
       const fontes = (web.fontes || []).map((f) => ({ ...f, href: safeUrl(f.url) })).filter((f) => f.href);
       const legal = web.base_legal || [];
       let legalHtml;
@@ -5225,7 +5503,7 @@
       const slot = card.querySelector('[data-web-slot]');
       if (!slot || slot.getAttribute('aria-busy') === 'true') return;
       slot.setAttribute('aria-busy', 'true');
-      slot.innerHTML = '<p class="aguardando">Buscando na web e conferindo as fontes… costuma levar de 20 a 60 segundos.</p>';
+      slot.innerHTML = '<p class="aguardando">Buscando na web e conferindo as fontes…</p>';
       const pergunta = card.__pergunta || '';
       try {
         const web = await apiFetch('/ask/web', {
@@ -5417,7 +5695,7 @@
           <div class="local">
             <div class="local-topo">
               <div class="local-caminho"><span class="local-modulo">${escapeHtml(scr.modulo || 'CAVOK')}</span>${escapeHtml(scr.menu)}</div>
-              <span class="local-rota">Rota <b>${escapeHtml(scr.rota)}</b></span>
+              <span class="local-rota">Rota ${rotaHtml(scr.rota)}</span>
             </div>
             <div class="achado achado-ausente">
               <span class="achado-marca" aria-hidden="true"></span>
@@ -5576,16 +5854,547 @@
       }
       card.innerHTML = diagnosisCardHtml(errorText, docTitle, cross, loc, res, false);
       card.setAttribute('aria-busy', 'false');
-      return { cross, res };
+      const codigo = extractRejectionCodes(errorText)[0];
+      if (codigo) anexarSolucoes(card, codigo, rejectionDocTypeFor(errorText, docType));
+      return { cross, res, card };
+    }
+
+    // Rota do CAVOK como link, quando o endereço do sistema está configurado.
+    function rotaHtml(rota) {
+      const base = String((window.CAVOK_CONFIG || {}).cavokBaseUrl || '').trim().replace(/\/+$/, '');
+      if (!/^https?:\/\/[^\s"'<>]+$/i.test(base) || !/^\/[\w\-/]*$/.test(String(rota || ''))) {
+        return `<b>${escapeHtml(rota)}</b>`;
+      }
+      return `<a href="${escapeHtml(base + rota)}" target="_blank" rel="noopener"><b>${escapeHtml(rota)}</b></a>`;
+    }
+
+    // Abrir o validador já preenchido, a partir do CAVOK ou do ERP:
+    //   https://.../#validar=<texto da rejeição, JSON ou XML, com encodeURIComponent>
+    function validarDoEndereco() {
+      const m = /^#validar=([\s\S]+)$/.exec(window.location.hash || '');
+      if (!m) return;
+      let texto = '';
+      try { texto = decodeURIComponent(m[1]); } catch (_) { return; }
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      if (!texto.trim() || texto.length > 2000000) return;
+      jsonPayloadInput.value = texto;
+      handleValidationSubmit();
+    }
+
+    // ---------- Soluções da equipe e "Isso resolveu?" ----------
+    // Tabelas solucoes e feedback_diagnostico (migration 013). Só com login.
+    async function anexarSolucoes(card, codigo, docType) {
+      let box = card.querySelector('[data-solucoes]');
+      if (!box) {
+        box = document.createElement('section');
+        box.className = 'solucoes';
+        box.setAttribute('aria-live', 'polite');
+        card.appendChild(box);
+      }
+      box.dataset.solucoes = codigo;
+      box.dataset.docType = docType || '';
+      if (!sbClient || !authState.session) {
+        box.innerHTML = `<p class="solucoes-nota">Entre para ver o que a equipe já fez para resolver a rejeição ${escapeHtml(codigo)} e dizer se o diagnóstico resolveu.</p>`;
+        return;
+      }
+      await renderSolucoes(box);
+    }
+
+    async function renderSolucoes(box) {
+      const codigo = box.dataset.solucoes;
+      const docType = box.dataset.docType || null;
+      const { data, error } = await sbClient.rpc('solucoes_para', { p_codigo: codigo, p_doc_type: docType });
+      if (error) {
+        box.innerHTML = `<p class="solucoes-nota">As soluções da equipe não carregaram: ${escapeHtml(error.message)}</p>`;
+        return;
+      }
+      const lista = data || [];
+      const votoDiag = box.dataset.votoDiag || '';
+      const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+      box.innerHTML = `
+        <h4>O que a equipe fez para resolver a rejeição ${escapeHtml(codigo)}</h4>
+        ${lista.length ? `<ul class="solucoes-lista">${lista.map((s) => `
+          <li data-solucao="${escapeHtml(s.id)}" class="${s.confirmacoes > s.negativas ? 'confirmada' : ''}">
+            <p>${escapeHtml(s.texto)}</p>
+            <p class="solucao-meta">${s.confirmacoes ? `Resolveu para ${plural(s.confirmacoes, 'analista', 'analistas')}` : 'Ninguém confirmou ainda'}${s.negativas ? `; não resolveu para ${s.negativas}` : ''}${s.minha ? '. Você registrou esta solução' : ''}.</p>
+            <div class="solucao-acoes"><span>Resolveu para você?</span>
+              <button type="button" class="btn btn-pequeno" data-voto-solucao="sim" aria-pressed="${s.meu_voto === true}">Resolveu</button>
+              <button type="button" class="btn btn-pequeno" data-voto-solucao="nao" aria-pressed="${s.meu_voto === false}">Não resolveu</button>
+            </div>
+          </li>`).join('')}</ul>` : '<p class="solucoes-nota">Ninguém registrou ainda como resolveu esta rejeição.</p>'}
+        <div class="feedback-diag"><span>Este diagnóstico resolveu?</span>
+          <button type="button" class="btn btn-pequeno" data-voto-diag="sim" aria-pressed="${votoDiag === 'sim'}">Sim</button>
+          <button type="button" class="btn btn-pequeno" data-voto-diag="nao" aria-pressed="${votoDiag === 'nao'}">Não</button>
+          <span data-feedback-status></span>
+        </div>
+        <form class="nova-solucao ${votoDiag === 'nao' ? '' : 'hidden'}" data-nova-solucao>
+          <label>Quando descobrir o que resolveu, registre aqui. Aparece para quem tiver a rejeição ${escapeHtml(codigo)} depois.
+            <textarea maxlength="2000" minlength="10" required placeholder="Ex.: o cadastro do produto estava com CST 200 e cClassTrib 000001. Troquei o cClassTrib para 200034 e a nota foi autorizada."></textarea>
+          </label>
+          <div class="acoes"><button type="submit" class="btn btn-primario btn-pequeno">Registrar solução</button><span data-nova-status class="solucoes-nota"></span></div>
+        </form>
+        ${votoDiag === 'nao' ? '' : '<button type="button" class="link" data-abrir-nova-solucao>Registrar o que resolveu</button>'}`;
+    }
+
+    async function registrarFeedback(box, resolveu, solucaoId = null) {
+      const card = box.closest('[data-answer]');
+      const { error } = await sbClient.rpc('registrar_feedback', {
+        p_codigo: box.dataset.solucoes,
+        p_doc_type: box.dataset.docType || '',
+        p_resolveu: resolveu,
+        p_consulta: (card && card.dataset.consultaId) || null,
+        p_solucao: solucaoId
+      });
+      return error;
+    }
+
+    conversationFeed.addEventListener('click', async (ev) => {
+      const box = ev.target.closest('[data-solucoes]');
+      if (!box) return;
+      const votoSol = ev.target.closest('[data-voto-solucao]');
+      const votoDiag = ev.target.closest('[data-voto-diag]');
+      if (votoSol) {
+        votoSol.disabled = true;
+        const err = await registrarFeedback(box, votoSol.dataset.votoSolucao === 'sim', votoSol.closest('[data-solucao]').dataset.solucao);
+        if (err) { votoSol.disabled = false; votoSol.closest('li').querySelector('.solucao-meta').textContent = `O voto não foi gravado: ${err.message}`; return; }
+        await renderSolucoes(box);
+      } else if (votoDiag) {
+        const sim = votoDiag.dataset.votoDiag === 'sim';
+        votoDiag.disabled = true;
+        const err = await registrarFeedback(box, sim);
+        if (err) { votoDiag.disabled = false; box.querySelector('[data-feedback-status]').textContent = `Não foi gravado: ${err.message}`; return; }
+        box.dataset.votoDiag = sim ? 'sim' : 'nao';
+        await renderSolucoes(box);
+        box.querySelector('[data-feedback-status]').textContent = sim ? 'Registrado. Obrigado.' : 'Registrado. Se descobrir o que resolveu, conte abaixo.';
+        if (!sim) box.querySelector('[data-nova-solucao] textarea').focus();
+      } else if (ev.target.closest('[data-abrir-nova-solucao]')) {
+        box.querySelector('[data-nova-solucao]').classList.remove('hidden');
+        ev.target.closest('[data-abrir-nova-solucao]').remove();
+        box.querySelector('[data-nova-solucao] textarea').focus();
+      }
+    });
+
+    conversationFeed.addEventListener('submit', async (ev) => {
+      const form = ev.target.closest('[data-nova-solucao]');
+      if (!form) return;
+      ev.preventDefault();
+      const box = form.closest('[data-solucoes]');
+      const texto = form.querySelector('textarea').value.trim();
+      const status = form.querySelector('[data-nova-status]');
+      if (texto.length < 10) { status.textContent = 'Descreva em pelo menos 10 caracteres o que foi feito.'; return; }
+      form.querySelector('button[type="submit"]').disabled = true;
+      const { error } = await sbClient.from('solucoes').insert({
+        codigo_rejeicao: box.dataset.solucoes,
+        doc_type: box.dataset.docType || null,
+        texto
+      });
+      if (error) {
+        form.querySelector('button[type="submit"]').disabled = false;
+        status.textContent = `A solução não foi registrada: ${error.message}`;
+        return;
+      }
+      await renderSolucoes(box);
+      const fb = box.querySelector('[data-feedback-status]');
+      if (fb) fb.textContent = 'Solução registrada.';
+    });
+
+    // ---------- O que mudou na NT (diff com a versão anterior) ----------
+    async function mostrarDiffNt(id, btn) {
+      const box = document.querySelector(`[data-nt-diff-box="${CSS.escape(id)}"]`);
+      if (!box) return;
+      const aberto = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!aberto));
+      box.classList.toggle('hidden', aberto);
+      if (aberto || box.dataset.carregado) return;
+      box.textContent = 'Comparando as regras de validação…';
+      try {
+        const d = await apiFetch(`/notas-tecnicas/${encodeURIComponent(id)}/diff`);
+        box.dataset.carregado = '1';
+        if (!d.anterior) {
+          box.innerHTML = '<p class="solucoes-nota">A base ainda não tem uma versão anterior desta NT para comparar. A comparação aparece quando uma nova versão for publicada e sincronizada.</p>';
+          return;
+        }
+        const nome = (r, docs) => [r.codigo_rejeicao && `Rejeição ${r.codigo_rejeicao}`, r.regra_validacao && `regra ${r.regra_validacao}`, docs.join(' e ')].filter(Boolean).join(', ');
+        const texto = (r) => r.descricao_regra || r.mensagem_oficial || '';
+        // NF-e e NFC-e repetem a mesma regra: junta numa linha só.
+        const juntar = (itens, pega = (x) => x) => {
+          const m = new Map();
+          for (const it of itens) {
+            const r = pega(it);
+            const k = [r.codigo_rejeicao, r.regra_validacao, texto(r), it.antes ? texto(it.antes) : ''].join('|');
+            if (!m.has(k)) m.set(k, { ...it, docs: [] });
+            const doc = DOC_TYPE_LABELS[r.doc_type] || r.doc_type;
+            if (!m.get(k).docs.includes(doc)) m.get(k).docs.push(doc);
+          }
+          return [...m.values()];
+        };
+        const MAX = 40;
+        const lista = (titulo, itens, fmt) => itens.length ? `<h4>${titulo} (${itens.length})</h4><ul>${itens.slice(0, MAX).map(fmt).join('')}</ul>${itens.length > MAX ? `<p class="solucoes-nota">E mais ${itens.length - MAX}.</p>` : ''}` : '';
+        const CAMPOS = { descricao_regra: 'descrição', mensagem_oficial: 'mensagem', aplicacao: 'aplicação' };
+        const novas = juntar(d.incluidas);
+        const alteradas = juntar(d.alteradas, (a) => a.depois);
+        const removidas = juntar(d.removidas);
+        const total = novas.length + removidas.length + alteradas.length;
+        box.innerHTML = `
+          <p>Comparado com a v${escapeHtml(d.anterior.versao_documento || '?')}${d.anterior.data_publicacao ? `, publicada em ${escapeHtml(formatDateBr(d.anterior.data_publicacao))}` : ''}: ${total ? `${total} ${total === 1 ? 'regra mudou' : 'regras mudaram'}, ${d.iguais} ${d.iguais === 1 ? 'ficou igual' : 'ficaram iguais'}.` : `nenhuma regra de validação mudou (${d.iguais} iguais).`}</p>
+          ${lista('Novas', novas, (r) => `<li><b>${escapeHtml(nome(r, r.docs))}</b>: ${escapeHtml(texto(r).slice(0, 240))}</li>`)}
+          ${lista('Alteradas', alteradas, (a) => `<li><b>${escapeHtml(nome(a.depois, a.docs))}</b> (${escapeHtml(a.campos.map((c) => CAMPOS[c] || c).join(', '))})<br><del>${escapeHtml(texto(a.antes).slice(0, 200))}</del><br><ins>${escapeHtml(texto(a.depois).slice(0, 200))}</ins></li>`)}
+          ${lista('Removidas', removidas, (r) => `<li><b>${escapeHtml(nome(r, r.docs))}</b>: ${escapeHtml(texto(r).slice(0, 240))}</li>`)}`;
+      } catch (err) {
+        box.textContent = `Não deu para comparar: ${err.message}`;
+      }
+    }
+    document.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('[data-nt-diff]');
+      if (btn) mostrarDiffNt(btn.dataset.ntDiff, btn);
+    });
+
+    // ---------- Painel gerencial (revisor/admin) ----------
+    const painelState = { seq: 0 };
+    async function carregarPainel() {
+      const seq = ++painelState.seq;
+      const status = document.getElementById('painelStatus');
+      const alvo = document.getElementById('painelConteudo');
+      if (!sbClient || !isReviewer()) {
+        status.textContent = 'Entre com uma conta de revisor ou admin para ver o painel.';
+        alvo.innerHTML = '';
+        return;
+      }
+      status.textContent = 'Carregando…';
+      const { data, error } = await sbClient.rpc('painel_gerencial', { p_dias: Number(document.getElementById('painelDias').value) });
+      if (seq !== painelState.seq) return;
+      if (error) {
+        status.textContent = `O painel não carregou: ${error.message}`;
+        alvo.innerHTML = '';
+        return;
+      }
+      status.textContent = '';
+      const p = data;
+      const fb = p.feedback || {};
+      const taxa = fb.total ? Math.round((100 * fb.resolveu) / fb.total) : null;
+      const mediana = fb.mediana_minutos == null ? null : Number(fb.mediana_minutos);
+      const tempo = mediana == null ? '–' : (mediana < 60 ? `${String(Math.round(mediana))} min` : `${String((mediana / 60).toFixed(1)).replace('.', ',')} h`);
+      const tabela = (linhas, vazio) => linhas.length ? `
+        <div class="lote-tabela-wrap"><table class="conferencia lote-tabela painel-tabela">
+          <thead><tr><th>Rejeição</th><th>Consultas</th><th>Regra na base</th><th>Soluções</th></tr></thead>
+          <tbody>${linhas.map((l) => `<tr data-painel-cod="${escapeHtml(l.cod)}"><td>${escapeHtml(l.cod)}</td><td>${l.consultas}</td><td>${l.tem_regra ? 'Sim' : '<b>Não</b>'}</td><td>${l.solucoes}</td></tr>`).join('')}</tbody>
+        </table></div>` : `<p class="solucoes-nota">${vazio}</p>`;
+      alvo.innerHTML = `
+        <dl class="painel-numeros">
+          <div><dt>Consultas</dt><dd>${p.consultas}<small>${p.validacoes} validações, ${p.perguntas} perguntas</small></dd></div>
+          <div><dt>Pessoas</dt><dd>${p.usuarios}</dd></div>
+          <div><dt>Diagnóstico resolveu</dt><dd>${taxa == null ? '–' : `${taxa}%`}<small>${fb.total ? `${fb.resolveu} de ${fb.total} respostas` : 'sem respostas ainda'}</small></dd></div>
+          <div><dt>Tempo até resolver</dt><dd>${tempo}<small>mediana, da consulta ao "resolveu"</small></dd></div>
+          <div><dt>Perguntas sem resposta na base</dt><dd>${p.perguntas_sem_base}</dd></div>
+          <div><dt>Soluções registradas</dt><dd>${p.solucoes.total}<small>${p.solucoes.novas} no período</small></dd></div>
+        </dl>
+        <section class="reforma-secao"><h3>Rejeições mais consultadas</h3>${tabela(p.top_rejeicoes, 'Nenhuma rejeição consultada no período.')}</section>
+        <section class="reforma-secao"><h3>Lacunas: rejeições sem regra na base</h3>
+          <p class="painel-intro">Códigos que a equipe consultou e a base não explica. Cadastre a NT correspondente em "Ensinar norma".</p>
+          ${tabela(p.lacunas, 'Nenhuma lacuna no período: todas as rejeições consultadas têm regra na base.')}</section>
+        <p class="laudo-nota">Período: últimos ${p.dias} dias. Os números vêm do histórico de quem usa o validador com login; consultas feitas sem login não entram.</p>`;
+    }
+    document.getElementById('painelDias').addEventListener('change', carregarPainel);
+
+    // ---------- Reforma tributária: cClassTrib, simulador e calendário ----------
+    const reformaState = { tabela: null, carregando: null, calSeq: 0, calLoaded: false };
+    function carregarTabelaCClassTrib() {
+      if (reformaState.carregando) return reformaState.carregando;
+      reformaState.carregando = fetch('data/cclasstrib.json')
+        .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+        .then((data) => { reformaState.tabela = data; FiscalCore.setTabelaCClassTrib(data); return data; })
+        .catch((err) => { reformaState.carregando = null; throw err; });
+      return reformaState.carregando;
+    }
+
+    async function abrirReforma() {
+      renderSimulador();
+      try {
+        const data = await carregarTabelaCClassTrib();
+        const sel = document.getElementById('ccCstSelect');
+        if (sel.options.length <= 1) {
+          data.cst.forEach((c) => {
+            const o = document.createElement('option');
+            o.value = c.cst;
+            o.textContent = `${c.cst} · ${c.descricao}`;
+            sel.appendChild(o);
+          });
+        }
+        renderCClassTrib();
+      } catch (err) {
+        document.getElementById('ccStatus').textContent = `Não deu para carregar a tabela de cClassTrib (${err.message}). Recarregue a página.`;
+      }
+      if (!reformaState.calLoaded) carregarCalendario();
+    }
+
+    function renderCClassTrib() {
+      if (!reformaState.tabela) return;
+      const termo = document.getElementById('ccSearchInput').value;
+      const cst = document.getElementById('ccCstSelect').value;
+      const doc = document.getElementById('ccDocSelect').value;
+      const achados = FiscalCore.buscarCClassTrib(termo, { cst, doc });
+      const MAX = 60;
+      const NOMES_DOC = { NFe: 'NF-e', NFCe: 'NFC-e', CTe: 'CT-e', CTeOS: 'CT-e OS', BPe: 'BP-e', NFSe: 'NFS-e', NF3e: 'NF3e', NFCom: 'NFCom', NFAg: 'NFAg', NFGas: 'NFGas', NFeABI: 'NF-e ABI' };
+      const fmtPct = (n) => `${String(n).replace('.', ',')}%`;
+      document.getElementById('ccStatus').textContent = achados.length
+        ? `${achados.length} ${achados.length === 1 ? 'código' : 'códigos'}${achados.length > MAX ? `; mostrando os ${MAX} primeiros` : ''}. Fonte: ${reformaState.tabela.versao}, publicada em ${reformaState.tabela.publicada.split('-').reverse().join('/')}.`
+        : 'Nenhum código com esses filtros. Tente outro termo ou tire o filtro de documento.';
+      document.getElementById('ccList').innerHTML = achados.slice(0, MAX).map((c) => {
+        const red = c.pRedIBS || c.pRedCBS ? `Redução: IBS ${fmtPct(c.pRedIBS)}, CBS ${fmtPct(c.pRedCBS)}.` : '';
+        const vig = c.dFimVig ? ` Vigente até ${c.dFimVig.split('-').reverse().join('/')}.` : '';
+        return `<article class="cc-item" data-cclass="${escapeHtml(c.cClassTrib)}">
+          <header><span class="cc-codigo">${escapeHtml(c.cClassTrib)}</span><span class="cc-cst">CST ${escapeHtml(c.cst)}</span><span>${escapeHtml(c.nome || '')}</span></header>
+          <p>${escapeHtml(c.tipoAliquota || '')}${c.tipoAliquota ? '. ' : ''}${escapeHtml(red)}${c.lc214 ? ` LC 214/2025, ${escapeHtml(c.lc214)}.` : ''}${escapeHtml(vig)}${c.tribRegular ? ' Tributação regular: IBS e CBS com alíquota zero no documento.' : ''}</p>
+          <p class="cc-docs">Vale em: ${c.docs.length ? escapeHtml(c.docs.map((d) => NOMES_DOC[d] || d).join(', ')) : 'nenhum documento fiscal eletrônico'}</p>
+        </article>`;
+      }).join('');
+    }
+
+    function renderSimulador() {
+      const val = (id) => Number(String(document.getElementById(id).value).replace(',', '.')) || 0;
+      const anos = FiscalCore.simularTransicao({
+        valor: val('simValor'), icms: val('simIcms'), iss: val('simIss'), pisCofins: val('simPisCofins'),
+        refCBS: val('simRefCbs'), refIBS: val('simRefIbs')
+      });
+      const b = (n) => FiscalCore.brl(n);
+      document.getElementById('simTabela').innerHTML = `
+        <thead><tr><th>Ano</th><th>ICMS + ISS</th><th>PIS/COFINS</th><th>CBS</th><th>IBS</th><th>Carga</th><th>O que muda</th></tr></thead>
+        <tbody>${anos.map((a) => `<tr data-ano="${a.ano}">
+          <td>${a.ano}</td><td>${b(a.vICMS + a.vISS)}</td><td>${b(a.vPisCofins)}</td>
+          <td>${b(a.vCBS)}<br><small>${String(a.pCBS).replace('.', ',')}%</small></td>
+          <td>${b(a.vIBS)}<br><small>${String(a.pIBS).replace('.', ',')}%</small></td>
+          <td><b>${b(a.total)}</b>${a.destaqueTeste ? `<br><small>+ ${b(a.destaqueTeste)} de teste</small>` : ''}</td>
+          <td>${escapeHtml(a.nota)}</td></tr>`).join('')}</tbody>`;
+    }
+
+    async function carregarCalendario() {
+      const seq = ++reformaState.calSeq;
+      const status = document.getElementById('calStatus');
+      const lista = document.getElementById('calList');
+      status.textContent = 'Carregando o calendário...';
+      const dt = document.getElementById('calDocSelect').value;
+      try {
+        const res = await apiFetch(`/calendario${dt ? `?doc_type=${encodeURIComponent(dt)}` : ''}`);
+        if (seq !== reformaState.calSeq) return;
+        reformaState.calLoaded = true;
+        const hoje = new Date().toISOString().slice(0, 10);
+        const passadas = document.getElementById('calPassadas').checked;
+        const eventos = (res.eventos || []).filter((e) => passadas || e.data >= hoje);
+        const NOMES = { nfe: 'NF-e', nfce: 'NFC-e', cte: 'CT-e', cteos: 'CT-e OS', bpe: 'BP-e', mdfe: 'MDF-e', gtve: 'GTV-e', nfse: 'NFS-e' };
+        status.textContent = eventos.length
+          ? `${eventos.length} ${eventos.length === 1 ? 'data' : 'datas'}${passadas ? '' : ' a partir de hoje'}.`
+          : (passadas ? 'Nenhuma data encontrada nas NTs vigentes.' : 'Nenhuma data futura nas NTs vigentes. Marque "Mostrar datas que já passaram" para ver o histórico.');
+        lista.innerHTML = eventos.map((e) => {
+          const amb = e.ambiente === 'produção' ? 'producao' : 'homologacao';
+          const regras = e.regras.slice(0, 12).map((r) => [r.codigo && `rejeição ${r.codigo}`, r.regra && `regra ${r.regra}`].filter(Boolean).join(', ')).join('; ');
+          return `<li data-cal-data="${escapeHtml(e.data)}"><span class="cal-data">${escapeHtml(e.data.split('-').reverse().join('/'))}</span>
+            <span><b class="cal-amb-${amb}">${e.ambiente === 'produção' ? 'Produção' : 'Homologação'}</b>: ${escapeHtml(e.nt)}${e.versao ? ` v${escapeHtml(e.versao)}` : ''} (${escapeHtml(e.doc_types.map((d) => NOMES[d] || d).join(', '))})<br>
+            <small>${escapeHtml(regras)}${e.regras.length > 12 ? ` e mais ${e.regras.length - 12}` : ''}</small></span></li>`;
+        }).join('');
+      } catch (err) {
+        if (seq !== reformaState.calSeq) return;
+        status.textContent = `Não deu para carregar o calendário: ${err.message}`;
+        lista.innerHTML = '';
+      }
+    }
+
+    ['ccSearchInput', 'ccCstSelect', 'ccDocSelect'].forEach((id) => {
+      document.getElementById(id).addEventListener(id === 'ccSearchInput' ? 'input' : 'change', renderCClassTrib);
+    });
+    ['simValor', 'simIcms', 'simIss', 'simPisCofins', 'simRefCbs', 'simRefIbs'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', renderSimulador);
+    });
+    document.getElementById('calDocSelect').addEventListener('change', carregarCalendario);
+    document.getElementById('calPassadas').addEventListener('change', carregarCalendario);
+    // A validação do XML também usa a tabela (cClassTrib × CST × modelo).
+    carregarTabelaCClassTrib().catch(() => {});
+
+    function formatDataHora(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso || '');
+      return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    // ---------- Retorno da SEFAZ: explica cada status ----------
+    function runRetorno(rawText, retorno, { save = true } = {}) {
+      appendUserSubmissionBubble('Retorno da SEFAZ', rawText, 'retorno');
+      activateConversationLayout();
+      const card = document.createElement('article');
+      card.className = 'laudo entra';
+      card.setAttribute('aria-label', 'Retorno da SEFAZ');
+      card.dataset.retorno = '';
+      const rejeicoes = retorno.itens.filter((i) => !i.sucesso);
+      const linhas = retorno.itens.map((i) => {
+        const numero = i.chave && i.chave.length === 44 ? i.chave.slice(25, 34).replace(/^0+/, '') : '';
+        const onde = i.tipo === 'Nota' ? `Nota${numero ? ` nº ${escapeHtml(numero)}` : ''}`
+          : i.tipo === 'Evento' ? escapeHtml(i.evento || 'Evento')
+          : i.tipo === 'Inutilização' ? 'Inutilização' : 'Lote ou serviço';
+        const sig = i.sucesso
+          ? escapeHtml(i.significado || i.xMotivo || '')
+          : `${escapeHtml(i.xMotivo || '')} <small>(diagnóstico abaixo)</small>`;
+        return `<tr><td>${escapeHtml(i.cStat)}</td><td>${onde}</td><td>${sig}${i.nProt ? `<br><small>Protocolo ${escapeHtml(i.nProt)}</small>` : ''}</td><td class="${i.sucesso ? 'st-ok' : 'st-erro'}">${i.sucesso ? 'OK' : 'Rejeitado'}</td></tr>`;
+      }).join('');
+      card.innerHTML = `
+        <div class="laudo-cabecalho"><div class="campo"><span class="campo-rotulo">Retorno analisado</span><span class="campo-valor">${escapeHtml(retorno.raiz)}</span></div></div>
+        <div class="lote-tabela-wrap">
+          <table class="conferencia lote-tabela">
+            <thead><tr><th>cStat</th><th>Sobre</th><th>O que significa</th><th>Situação</th></tr></thead>
+            <tbody>${linhas || '<tr><td colspan="4">O retorno não traz nenhum cStat.</td></tr>'}</tbody>
+          </table>
+        </div>`;
+      conversationFeed.appendChild(card);
+      revealInFeed(card);
+      const errorText = rejeicoes.map((i) => `Rejeição ${i.cStat}: ${String(i.xMotivo || '').replace(/^Rejei[cç][aã]o:\s*/i, '')}`).join(' | ');
+      const diagnosis = errorText ? runErrorDiagnosis(errorText, 'Retorno da SEFAZ', 'nfe', {}) : Promise.resolve(null);
+      if (save) {
+        diagnosis.then(() => saveHistoryEntry({
+          modo: 'validar',
+          entrada: rawText,
+          titulo: `Retorno da SEFAZ: ${retorno.itens.map((i) => i.cStat).join(', ')}`.slice(0, 300),
+          doc_type: 'nfe',
+          resumo: { docTitle: 'Retorno da SEFAZ', counts: null, codigos: rejeicoes.map((i) => i.cStat), mapeado: null }
+        }));
+      }
+    }
+
+    // ---------- Lote: vários arquivos ou um ZIP ----------
+    const LOTE_MAX = 500;
+    async function handleIncomingFiles(files) {
+      if (!files.length) return;
+      const isZip = (f) => /\.zip$/i.test(f.name) || /zip/.test(f.type);
+      if (files.length === 1 && !isZip(files[0])) {
+        loadJsonFileIntoComposer(files[0]);
+        return;
+      }
+      const entradas = [];
+      try {
+        for (const f of files) {
+          if (isZip(f)) {
+            const arqs = await FiscalCore.readZip(await f.arrayBuffer());
+            arqs.forEach((a) => entradas.push({ nome: `${f.name} › ${a.nome}`, bytes: a.bytes }));
+          } else {
+            entradas.push({ nome: f.name, bytes: new Uint8Array(await f.arrayBuffer()) });
+          }
+        }
+      } catch (err) {
+        appendSyntaxErrorBubble(err.message, 'Não deu para abrir os arquivos');
+        return;
+      }
+      const validos = entradas.filter((e) => /\.(xml|json)$/i.test(e.nome));
+      runLote(validos.slice(0, LOTE_MAX), {
+        ignorados: entradas.length - validos.length,
+        cortados: Math.max(0, validos.length - LOTE_MAX)
+      });
+    }
+
+    function runLote(entradas, { ignorados = 0, cortados = 0 } = {}) {
+      activateConversationLayout();
+      const dec = new TextDecoder();
+      const linhas = entradas.map((e) => {
+        const texto = dec.decode(e.bytes);
+        const parsed = tryParseLooseOrStrictJson(texto);
+        if (!parsed.ok || !parsed.data || parsed.mode === 'error-text') {
+          return { arquivo: e.nome, texto, status: 'ilegivel', documento: '', numero: '', pend: 0, alert: 0, codigos: [], erro: parsed.error || 'Não é JSON nem XML de nota' };
+        }
+        if (parsed.mode === 'retorno') {
+          const rej = parsed.retorno.itens.filter((i) => !i.sucesso).map((i) => i.cStat);
+          return { arquivo: e.nome, texto, status: rej.length ? 'erro' : 'ok', documento: 'Retorno da SEFAZ', numero: '', pend: rej.length, alert: 0, codigos: rej };
+        }
+        const result = validateDocument(parsed.data, parsed.model);
+        const codigos = result.auditoria ? [...new Set(result.auditoria.achados.filter((f) => f.codigo && f.severidade === 'corrigir').map((f) => f.codigo))] : [];
+        return {
+          arquivo: e.nome,
+          texto,
+          result,
+          status: result.counts.ausente ? 'erro' : result.counts.alerta ? 'alerta' : 'ok',
+          documento: result.docTitle,
+          numero: parsed.model && parsed.model.ide.nNF ? parsed.model.ide.nNF : '',
+          pend: result.counts.ausente,
+          alert: result.counts.alerta,
+          codigos
+        };
+      });
+
+      const n = linhas.length;
+      const comErro = linhas.filter((l) => l.status === 'erro').length;
+      const comAlerta = linhas.filter((l) => l.status === 'alerta').length;
+      const ilegiveis = linhas.filter((l) => l.status === 'ilegivel').length;
+      const freq = new Map();
+      linhas.forEach((l) => l.codigos.forEach((c) => freq.set(c, (freq.get(c) || 0) + 1)));
+      const top = [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const ST = { ok: ['st-ok', 'Sem pendência'], alerta: ['st-alerta', 'Conferir'], erro: ['st-erro', 'Com pendência'], ilegivel: ['st-erro', 'Não lido'] };
+
+      const card = document.createElement('article');
+      card.className = 'laudo entra';
+      card.dataset.lote = String(n);
+      card.setAttribute('aria-label', `Lote de ${n} arquivos`);
+      card.innerHTML = `
+        <div class="laudo-cabecalho">
+          <div class="campo"><span class="campo-rotulo">Lote analisado</span><span class="campo-valor">${n} ${n === 1 ? 'arquivo' : 'arquivos'}</span></div>
+          <div class="campo"><span class="campo-rotulo">Com pendência</span><span class="campo-valor">${comErro}</span></div>
+          <div class="campo"><span class="campo-rotulo">Para conferir</span><span class="campo-valor">${comAlerta}</span></div>
+          <div class="campo"><span class="campo-rotulo">Sem pendência</span><span class="campo-valor">${n - comErro - comAlerta - ilegiveis}</span></div>
+        </div>
+        ${top.length ? `<p class="lote-resumo"><b>Rejeições mais frequentes:</b>${top.map(([c, q]) => `<span>${escapeHtml(c)} em ${q} ${q === 1 ? 'nota' : 'notas'}</span>`).join('')}</p>` : ''}
+        ${ignorados || cortados || ilegiveis ? `<p class="laudo-nota">${[
+          ignorados ? `${ignorados} arquivo(s) ignorado(s) por não serem .xml nem .json.` : '',
+          cortados ? `Foram analisados os primeiros ${LOTE_MAX}; ${cortados} ficaram de fora.` : '',
+          ilegiveis ? `${ilegiveis} arquivo(s) não puderam ser lidos.` : ''
+        ].filter(Boolean).join(' ')}</p>` : ''}
+        <div class="lote-acoes"><button type="button" class="btn btn-pequeno" data-lote-csv>Baixar planilha (CSV)</button></div>
+        <div class="lote-tabela-wrap">
+          <table class="conferencia lote-tabela">
+            <thead><tr><th>Arquivo</th><th>Nº</th><th>Pendências</th><th>Rejeições</th><th>Situação</th><th></th></tr></thead>
+            <tbody>${linhas.map((l, i) => `
+              <tr data-lote-linha="${i}">
+                <td>${escapeHtml(l.arquivo)}</td>
+                <td>${escapeHtml(l.numero)}</td>
+                <td>${l.status === 'ilegivel' ? escapeHtml(l.erro) : `${l.pend}${l.alert ? ` + ${l.alert} para conferir` : ''}`}</td>
+                <td>${escapeHtml(l.codigos.join(', '))}</td>
+                <td class="${ST[l.status][0]}">${ST[l.status][1]}</td>
+                <td>${l.result ? `<button type="button" class="btn btn-pequeno" data-lote-ver="${i}">Ver laudo</button>` : ''}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+      card.addEventListener('click', (ev) => {
+        const ver = ev.target.closest('[data-lote-ver]');
+        if (ver) {
+          const l = linhas[Number(ver.dataset.loteVer)];
+          appendValidationResultBubble(l.result, l.texto);
+          return;
+        }
+        if (ev.target.closest('[data-lote-csv]')) {
+          const csv = FiscalCore.toCsv([
+            ['Arquivo', 'Documento', 'Número', 'Situação', 'Pendências', 'Para conferir', 'Rejeições', 'Detalhe'],
+            ...linhas.map((l) => [l.arquivo, l.documento, l.numero, ST[l.status][1], l.pend, l.alert, l.codigos.join(' '),
+              l.result && l.result.auditoria ? l.result.auditoria.achados.map((f) => `${f.codigo ? `${f.codigo}: ` : ''}${f.mensagem}`).join(' | ') : (l.erro || '')])
+          ]);
+          const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `validacao-lote-${new Date().toISOString().slice(0, 10)}.csv`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+      });
+      conversationFeed.appendChild(card);
+      revealInFeed(card);
     }
 
     function runValidation(rawText, { save = true } = {}) {
       const parsedResult = tryParseLooseOrStrictJson(rawText);
       if (!parsedResult.ok || !parsedResult.data) {
-        appendSyntaxErrorBubble();
+        appendSyntaxErrorBubble(parsedResult.error);
         return;
       }
-      const result = validateDocument(parsedResult.data);
+      if (parsedResult.mode === 'retorno') {
+        runRetorno(rawText, parsedResult.retorno, { save });
+        return;
+      }
+      const result = validateDocument(parsedResult.data, parsedResult.model);
       appendUserSubmissionBubble(result.docTitle, rawText, parsedResult.mode);
 
       const isErrorText = parsedResult.mode === 'error-text';
@@ -5616,9 +6425,10 @@
               docTitle: result.docTitle,
               counts: errorText && (isErrorText || result.isPureErrorPayload) ? null : result.counts,
               codigos,
+              codigos_todos: extractRejectionCodes(errorText),
               mapeado: d ? Boolean(cavokLocationFromCross(d.cross)) : null
             }
-          });
+          }).then((id) => { if (id && d && d.card) d.card.dataset.consultaId = id; });
         });
       }
     }
@@ -5681,7 +6491,7 @@
         doc_type: entry.doc_type || null,
         resumo: entry.resumo || {}
       };
-      if (!row.entrada) return;
+      if (!row.entrada) return null;
       if (usingAccountHistory()) {
         const { data, error } = await sbClient
           .from('consultas')
@@ -5691,7 +6501,7 @@
         if (!error && data) {
           historyState.items.unshift(data);
           renderHistory();
-          return;
+          return data.id;
         }
       }
       const local = { ...row, id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, created_at: new Date().toISOString() };
@@ -5921,7 +6731,9 @@
       } else {
         await refreshEverything();
       }
+      validarDoEndereco();
     });
+    window.addEventListener('hashchange', validarDoEndereco);
   </script>
 </body>
 </html>

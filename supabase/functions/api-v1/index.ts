@@ -28,6 +28,16 @@ import {
 import { buildCalcExample, CalcExample } from '../_shared/calc_examples.ts';
 import { buildWebUserPrompt } from '../_shared/web_answer.ts';
 import { askClaudeWithWeb, WebAnswerError } from '../_shared/web_client.ts';
+// Núcleo fiscal compartilhado com a página (cópia de docs/fiscal-core.js; o teste
+// fiscal_core_sync.test.ts garante que as duas cópias são iguais).
+import '../_shared/fiscal_core.js';
+import tabelaCClassTrib from '../_shared/cclasstrib.json' with { type: 'json' };
+import { montarCalendario } from '../_shared/vigencias.ts';
+import { diffRegras, escolherAnterior, type FonteNt, type RegraNt } from '../_shared/nt_diff.ts';
+import { BuscadorError, buscarNoBuscador } from '../_shared/buscador.ts';
+// deno-lint-ignore no-explicit-any
+const FiscalCore = (globalThis as any).FiscalCore;
+FiscalCore.setTabelaCClassTrib(tabelaCClassTrib);
 
 const WEB_LIMIT_USER = Math.max(1, Number(Deno.env.get('WEB_ANSWER_DAILY_LIMIT_USER')) || 20);
 const WEB_LIMIT_TOTAL = Math.max(1, Number(Deno.env.get('WEB_ANSWER_DAILY_LIMIT_TOTAL')) || 200);
@@ -56,6 +66,49 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 /** Parse a JSON object body; null when the body is missing or not a JSON object. */
+// deno-lint-ignore no-explicit-any
+export function auditPayload(body: Record<string, any>): { status: number; body: unknown } {
+  try {
+    if (typeof body.xml === 'string' && body.xml.trim()) {
+      const xml = body.xml.trim();
+      if (FiscalCore.looksLikeRetorno(xml)) {
+        return { status: 200, body: { tipo: 'retorno', ...FiscalCore.parseRetorno(xml) } };
+      }
+      if (!FiscalCore.looksLikeNFeXml(xml)) {
+        return { status: 400, body: { error: 'O XML não é de NF-e/NFC-e nem um retorno da SEFAZ.' } };
+      }
+      const model = FiscalCore.modelFromXml(xml);
+      return { status: 200, body: auditResponse(model) };
+    }
+    if (body.json && typeof body.json === 'object' && !Array.isArray(body.json)) {
+      if (!FiscalCore.isFocusNfe(body.json)) {
+        return { status: 400, body: { error: 'O JSON não parece uma NF-e no formato Focus NFe v2 (faltam items e os campos da operação).' } };
+      }
+      return { status: 200, body: auditResponse(FiscalCore.modelFromFocus(body.json)) };
+    }
+    return { status: 400, body: { error: 'Informe "xml" (texto) ou "json" (objeto).' } };
+  } catch (err) {
+    return { status: 400, body: { error: (err as Error).message } };
+  }
+}
+
+// deno-lint-ignore no-explicit-any
+function auditResponse(model: any) {
+  const { achados, conferidas } = FiscalCore.auditDetalhado(model);
+  const prazos = FiscalCore.prazos(model);
+  return {
+    tipo: 'nota',
+    origem: model.origem,
+    chave: model.chave || null,
+    numero: model.ide.nNF || null,
+    pode_transmitir: !achados.some((f: { severidade: string }) => f.severidade === 'corrigir'),
+    // deno-lint-ignore no-explicit-any
+    achados: achados.map((f: any) => ({ ...f, cce: prazos ? FiscalCore.cceInfo(f) : undefined })),
+    conferidas,
+    prazos,
+  };
+}
+
 async function readJsonObject(req: Request): Promise<Record<string, any> | null> {
   try {
     const body = await req.json();
@@ -714,6 +767,53 @@ Deno.serve(async (req) => {
       });
     }
 
+    // 5c2. GET /v1/notas-tecnicas/:id/diff?doc_type= — o que mudou nas regras
+    // de validação desta NT em relação à versão anterior que está na base.
+    const diffMatch = path.match(/^\/v1\/notas-tecnicas\/([0-9a-f-]{36})\/diff$/);
+    if (req.method === 'GET' && diffMatch) {
+      const docType = (url.searchParams.get('doc_type') || '').toLowerCase();
+      if (docType && !DOC_TYPES.has(docType)) {
+        return jsonResponse({ error: `doc_type inválido (use: ${[...DOC_TYPES].join(', ')}).` }, 400);
+      }
+      const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
+      const isReviewer = !!user && ['revisor', 'admin'].includes(role);
+      const COLS = 'id, titulo, codigo_documento, versao_documento, doc_types, data_publicacao, vigente, pii_review_status';
+      const visivel = (f: { pii_review_status?: string }) => isReviewer || ['clean', 'anonymized'].includes(String(f.pii_review_status));
+
+      const { data: atual, error: e1 } = await adminClient
+        .from('legal_sources').select(COLS).eq('id', diffMatch[1]).eq('tipo_fonte', 'Notas Técnicas').maybeSingle();
+      if (e1) return jsonResponse({ error: e1.message }, 500);
+      if (!atual || !visivel(atual)) return jsonResponse({ error: 'Nota Técnica não encontrada.' }, 404);
+
+      const { data: cands, error: e2 } = await adminClient
+        .from('legal_sources').select(COLS).eq('tipo_fonte', 'Notas Técnicas').eq('codigo_documento', atual.codigo_documento);
+      if (e2) return jsonResponse({ error: e2.message }, 500);
+      const anterior = escolherAnterior(atual as FonteNt, ((cands || []).filter(visivel)) as FonteNt[]);
+      const resumo = (f: Record<string, unknown> | null) => f && {
+        id: f.id, titulo: f.titulo, codigo_documento: f.codigo_documento, versao_documento: f.versao_documento,
+        data_publicacao: f.data_publicacao, vigente: f.vigente,
+      };
+      if (!anterior) {
+        return jsonResponse({ atual: resumo(atual), anterior: null, incluidas: [], removidas: [], alteradas: [], iguais: 0 });
+      }
+
+      const regras = async (sourceId: string) => {
+        let q = adminClient.from('rejection_code_catalog')
+          .select('doc_type, codigo_rejeicao, regra_validacao, mensagem_oficial, descricao_regra, aplicacao')
+          .eq('source_id', sourceId).range(0, 4999);
+        if (docType) q = q.eq('doc_type', docType);
+        const { data, error } = await q;
+        if (error) throw new Error(error.message);
+        return (data || []) as RegraNt[];
+      };
+      try {
+        const [antes, depois] = await Promise.all([regras(anterior.id), regras(atual.id)]);
+        return jsonResponse({ atual: resumo(atual), anterior: resumo(anterior as unknown as Record<string, unknown>), ...diffRegras(antes, depois) });
+      } catch (err) {
+        return jsonResponse({ error: (err as Error).message }, 500);
+      }
+    }
+
     // 5d. GET /v1/rejections/:codigo?doc_type= — regra oficial (NT) por cStat.
     const rejectionMatch = path.match(/^\/v1\/rejections\/([^/]+)$/);
     if (req.method === 'GET' && rejectionMatch) {
@@ -736,6 +836,46 @@ Deno.serve(async (req) => {
     // citados e (b) os trechos das NTs/normas que mais casam com a pergunta,
     // com fonte e página. Público, como /v1/validate; revisor também vê
     // fontes ainda em revisão de PII.
+    // POST /v1/audit — pré-validação para o ERP, antes de transmitir.
+    // Recebe { xml } (NF-e/NFC-e ou retorno da SEFAZ) ou { json } (Focus NFe v2).
+    // Só cálculo local: não grava nada e não exige login.
+    if (req.method === 'POST' && path === '/v1/audit') {
+      const len = Number(req.headers.get('content-length') || 0);
+      if (len > 5 * 1024 * 1024) return jsonResponse({ error: 'Conteúdo maior que 5 MB.' }, 413);
+      const body = await readJsonObject(req);
+      if (!body) return jsonResponse({ error: 'Envie um JSON com o campo "xml" (texto do XML) ou "json" (objeto Focus NFe v2).' }, 400);
+      const resultado = auditPayload(body);
+      return jsonResponse(resultado.body, resultado.status);
+    }
+
+    // GET /v1/calendario — datas de implantação das regras (homologação e
+    // produção), lidas do texto oficial das NTs vigentes. Público.
+    if (req.method === 'GET' && path === '/v1/calendario') {
+      const docType = (url.searchParams.get('doc_type') || '').toLowerCase().trim();
+      if (docType && !DOC_TYPES.has(docType)) {
+        return jsonResponse({ error: `doc_type inválido (use: ${[...DOC_TYPES].join(', ')}).` }, 400);
+      }
+      let q = adminClient
+        .from('rejection_code_catalog')
+        .select('doc_type, codigo_rejeicao, regra_validacao, descricao_regra, legal_sources(codigo_documento, versao_documento)')
+        .eq('vigente', true)
+        .filter('descricao_regra', 'imatch', '(homologa|produ).{0,80}[0-9]{2}/[0-9]{2}/[0-9]{4}')
+        .limit(2000);
+      if (docType) q = q.eq('doc_type', docType);
+      const { data, error } = await q;
+      if (error) return jsonResponse({ error: error.message }, 500);
+      // deno-lint-ignore no-explicit-any
+      const linhas = (data || []).map((r: any) => ({
+        doc_type: r.doc_type,
+        codigo_rejeicao: r.codigo_rejeicao,
+        regra_validacao: r.regra_validacao,
+        descricao_regra: r.descricao_regra,
+        nt: r.legal_sources?.codigo_documento || null,
+        versao: r.legal_sources?.versao_documento || null,
+      }));
+      return jsonResponse({ eventos: montarCalendario(linhas) });
+    }
+
     if (req.method === 'POST' && path === '/v1/ask') {
       const body = await readJsonObject(req);
       if (!body) return jsonResponse({ error: 'Envie um JSON com o campo "pergunta".' }, 400);
@@ -797,21 +937,36 @@ Deno.serve(async (req) => {
       });
     }
 
-    // 5f. POST /v1/ask/web — complemento com busca na web (Claude). Exige
-    // login e tem cota diária por usuário e total, porque cada chamada gasta
-    // crédito da API. A base legal só sai quando as páginas citadas a trazem.
+    // 5f. POST /v1/ask/web — complemento com busca na web. Exige login.
+    // Dois motores:
+    //   * Claude com web search (ANTHROPIC_API_KEY): cota diária por usuário
+    //     e total, porque cada chamada gasta crédito da API.
+    //   * Buscador próprio (BUSCADOR_URL, pasta buscador/): sem IA, sem chave
+    //     e sem cota. Usado quando não há chave, ou com { "motor": "local" }.
+    // Nos dois, a base legal só sai quando as páginas consultadas a trazem.
     if (req.method === 'POST' && path === '/v1/ask/web') {
       const { user } = await getAuthContext(req, supabaseUrl, anonKey);
       if (!user) return jsonResponse({ error: 'Entre na sua conta para usar a busca na web.' }, 401);
-
-      const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
-      if (!apiKey) return jsonResponse({ error: 'A busca na web ainda não foi configurada no servidor.' }, 503);
 
       const body = await readJsonObject(req);
       if (!body) return jsonResponse({ error: 'Envie um JSON com o campo "pergunta".' }, 400);
       const pergunta = typeof body.pergunta === 'string' ? body.pergunta.trim() : '';
       if (pergunta.length < 2) return jsonResponse({ error: 'Escreva a pergunta (pelo menos 2 caracteres).' }, 400);
       if (pergunta.length > 2000) return jsonResponse({ error: 'Pergunta longa demais (máximo de 2.000 caracteres).' }, 400);
+
+      const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
+      const buscadorUrl = Deno.env.get('BUSCADOR_URL');
+      if (buscadorUrl && (!apiKey || body.motor === 'local')) {
+        try {
+          return jsonResponse({ pergunta, ...(await buscarNoBuscador(buscadorUrl, pergunta)) });
+        } catch (err) {
+          const status = err instanceof BuscadorError ? err.status : 502;
+          return jsonResponse({ error: err instanceof Error ? err.message : 'Falha no buscador.' }, status);
+        }
+      }
+      if (!apiKey) {
+        return jsonResponse({ error: 'A busca na web ainda não foi configurada no servidor (defina BUSCADOR_URL ou ANTHROPIC_API_KEY).' }, 503);
+      }
       const normas = Array.isArray(body.normas)
         ? body.normas.filter((n: unknown): n is string => typeof n === 'string').slice(0, 6).map((n: string) => n.slice(0, 200))
         : [];
