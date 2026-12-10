@@ -44,7 +44,7 @@
   const alnum = (v) => str(v).toUpperCase().replace(/[^0-9A-Z]/g, '');
   function brl(n) {
     if (!has(n)) return '—';
-    return round2(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (round2(n) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
   // ---------------------------------------------------------------------------
@@ -178,7 +178,8 @@
   const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => {
     if (e[0] === '#') {
       const code = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-      return Number.isFinite(code) ? String.fromCodePoint(code) : m;
+      // Código fora do Unicode (> 0x10FFFF) fica como veio, em vez de derrubar a leitura.
+      return Number.isFinite(code) && code >= 0 && code <= 0x10FFFF ? String.fromCodePoint(code) : m;
     }
     return ENT[e.toLowerCase()] ?? m;
   });
@@ -864,8 +865,15 @@
    *  sem PIS/COFINS; 2029–2032 ICMS/ISS a 90%, 80%, 70%, 60% e IBS a 10%–40%;
    *  2033 só IBS e CBS.
    */
-  function simularTransicao({ valor = 1000, icms = 18, iss = 0, pisCofins = 9.25, refCBS = 8.8, refIBS = 17.7 } = {}) {
-    const V = Number(valor) || 0;
+  function simularTransicao(premissas = {}) {
+    // Valores e alíquotas negativos não fazem sentido aqui: viram zero.
+    const pos = (v, padrao) => Math.max(0, v === undefined ? padrao : (Number(v) || 0));
+    const V = pos(premissas.valor, 1000);
+    const icms = pos(premissas.icms, 18);
+    const iss = pos(premissas.iss, 0);
+    const pisCofins = pos(premissas.pisCofins, 9.25);
+    const refCBS = pos(premissas.refCBS, 8.8);
+    const refIBS = pos(premissas.refIBS, 17.7);
     const anos = [];
     for (let ano = 2026; ano <= 2033; ano += 1) {
       let fICMS = 1; let fIBS = 0; let pCBS; let pIBS; let pPisCofins = pisCofins; let nota = '';
@@ -1139,7 +1147,10 @@
   /** Texto CSV (separador ;) para abrir no Excel em português. */
   function toCsv(linhas) {
     const esc = (v) => {
-      const t = v === undefined || v === null ? '' : String(v);
+      let t = v === undefined || v === null ? '' : String(v);
+      // Texto que começa com = + - @ vira fórmula no Excel (nome de arquivo do
+      // ZIP, por exemplo). Prefixa com apóstrofo; números negativos ficam.
+      if (/^[=+\-@\t\r]/.test(t) && !/^-?\d+(?:[.,]\d+)?$/.test(t)) t = `'${t}`;
       return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
     };
     return '\uFEFF' + linhas.map((l) => l.map(esc).join(';')).join('\r\n');

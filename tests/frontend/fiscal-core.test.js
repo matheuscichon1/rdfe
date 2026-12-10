@@ -273,3 +273,13 @@ test('Simulador da transição', () => {
   assert.equal(s[3].vICMS, 162); assert.equal(s[3].vIBS, 17.7);
   assert.equal(s[7].vICMS, 0); assert.equal(s[7].total, 265);
 });
+
+test('robustez: entidade fora do Unicode, CSV com fórmula, simulador com negativos, -0', () => {
+  assert.equal(F.parseXml('<a>&#x110000;&#65;</a>').children[0].text, '&#x110000;A');
+  const csv = F.toCsv([['=HYPERLINK("http://x")', '+1', '-2', '@SUM(1)', '-3,5', 'normal']]);
+  assert.equal(csv, '\uFEFF"\'=HYPERLINK(""http://x"")";\'+1;-2;\'@SUM(1);-3,5;normal');
+  const s = F.simularTransicao({ valor: -100, icms: -5 });
+  assert.ok(s.every((a) => a.total >= 0 && a.vICMS >= 0));
+  assert.equal(F.simularTransicao({ valor: 1000, icms: 0 })[0].vICMS, 0);
+  assert.equal(F.brl(-0.004), '0,00');
+});
