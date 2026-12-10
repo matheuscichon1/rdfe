@@ -237,6 +237,9 @@
       <button type="button" data-tab="rules" class="drawer-tab-btn pb-2.5 text-xs font-semibold text-slate-900 border-b-2 border-slate-900 cursor-pointer">
         Regras (<span id="rulesCountBadge">0</span>)
       </button>
+      <button type="button" data-tab="nts" class="drawer-tab-btn pb-2.5 text-xs font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent cursor-pointer">
+        Notas Técnicas (<span id="ntCountBadge">0</span>)
+      </button>
       <button type="button" data-tab="ingest" class="drawer-tab-btn pb-2.5 text-xs font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent cursor-pointer">
         Ensinar Nova Norma / RICMS
       </button>
@@ -315,6 +318,28 @@
         </div>
 
         <div id="indexedRulesList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- ABA: Notas Técnicas (PDFs oficiais guardados no banco) -->
+      <div id="tabPanelNts" class="hidden space-y-3">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Notas Técnicas vigentes dos portais nacionais (NF-e/NFC-e, CT-e/CT-e OS/BP-e e MDF-e), sincronizadas automaticamente. Clique numa NT para abrir o PDF oficial guardado na base.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <select id="ntDocTypeSelect" aria-label="Filtrar por documento" class="sm:w-40 px-3 py-2 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-slate-800 focus:outline-none focus:border-slate-400">
+            <option value="">Todos os documentos</option>
+            <option value="nfe">NF-e</option>
+            <option value="nfce">NFC-e</option>
+            <option value="cte">CT-e</option>
+            <option value="cteos">CT-e OS</option>
+            <option value="bpe">BP-e</option>
+            <option value="mdfe">MDF-e</option>
+          </select>
+          <input id="ntSearchInput" type="search" placeholder="Buscar por número (ex.: 2025.002), título ou assunto..." class="flex-1 px-3 py-2 text-xs bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400" />
+        </div>
+        <div id="ntListStatus" class="text-[11px] text-slate-400"></div>
+        <div id="ntList" class="space-y-2"></div>
+        <button id="ntLoadMoreBtn" type="button" class="hidden w-full px-3 py-2 rounded-xl text-xs font-medium bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700 hover:bg-slate-100 cursor-pointer">Carregar mais</button>
       </div>
 
       <!-- ABA 2: Ingestão Manual -->
@@ -402,6 +427,24 @@
         <button id="authSubmitBtn" type="submit" class="px-4 py-2 rounded-full text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">Entrar</button>
       </div>
     </form>
+  </div>
+
+  <!-- Visualizador de PDF das Notas Técnicas -->
+  <div id="ntPdfModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-900/40 backdrop-blur-[1px] p-2 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="ntPdfTitle">
+    <div class="w-full max-w-5xl h-full bg-white rounded-2xl border border-[#E2E8F0] shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-[#E2E8F0] flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h2 id="ntPdfTitle" class="text-sm font-semibold text-slate-900 truncate">Nota Técnica</h2>
+          <p id="ntPdfSubtitle" class="text-[11px] text-slate-500 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="ntPdfOpenTab" href="#" target="_blank" rel="noopener" class="hidden px-3 py-1.5 rounded-full text-xs font-medium bg-[#F8FAFC] border border-[#E2E8F0] text-slate-700 hover:bg-slate-100">Abrir em nova aba</a>
+          <button id="ntPdfCloseBtn" type="button" aria-label="Fechar" class="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">&times;</button>
+        </div>
+      </div>
+      <div id="ntPdfStatus" class="px-4 py-2 text-xs text-slate-500"></div>
+      <iframe id="ntPdfFrame" title="PDF da Nota Técnica" class="flex-1 w-full border-0 hidden"></iframe>
+    </div>
   </div>
 
   <script>
@@ -1522,6 +1565,15 @@
       await loadCatalogFromStorage();
       await refreshScraperStatusPill();
       renderScraperModalContent();
+      refreshNtCount();
+    }
+
+    async function refreshNtCount() {
+      try {
+        const res = await apiFetch('/notas-tecnicas?limit=1');
+        const badge = document.getElementById('ntCountBadge');
+        if (badge && !ntState.loadedOnce) badge.textContent = String(res.total || 0);
+      } catch (_) {}
     }
 
     async function applySession(session) {
@@ -2240,23 +2292,50 @@
       ].join(' | ');
 
       const normText = normalizeForMatch(combinedText);
+      // Palavras que aparecem em quase toda mensagem/regra de rejeição: não
+      // distinguem uma regra da outra e, somadas, geravam falsos positivos.
+      const GENERIC_TOKENS = new Set([
+        'para', 'com', 'sem', 'por', 'que', 'dos', 'das', 'em', 'na', 'no', 'de', 'do', 'da', 'ou', 'e', 'o', 'a', 'os', 'as', 'ao', 'aos',
+        'rejeicao', 'rejeitada', 'rejeitado', 'rej', 'invalida', 'invalido', 'invalidas', 'invalidos', 'informada', 'informado',
+        'erro', 'campo', 'nao', 'deve', 'ser', 'esta', 'sefaz', 'nota', 'fiscal', 'documento', 'valor', 'codigo', 'cstat',
+        'xmotivo', 'motivo', 'mensagem', 'obrigatorio', 'obrigatoria', 'preenchimento', 'existe', 'difere', 'divergente'
+      ]);
       const tokens = Array.from(
-        new Set(
-          normText
-            .split(/\s+/)
-            .filter((t) => t.length >= 2 && !['para', 'com', 'sem', 'por', 'que', 'dos', 'das', 'em', 'na', 'no', 'de', 'do', 'da', 'ou', 'e', 'o', 'a', 'os', 'as', 'ao', 'aos'].includes(t))
-        )
+        new Set(normText.split(/\s+/).filter((t) => t.length >= 2 && !GENERIC_TOKENS.has(t)))
       );
 
-      const matchedCodes = Array.from(
-        new Set(
-          Array.from(combinedText.matchAll(/\b([Ee]\d{3,5}|\d{3,4})\b/g)).map((mm) => mm[1].toLowerCase())
-        )
-      );
+      // Códigos de rejeição: número após "Rejeição", "Rej.", "cStat" ou
+      // "Código"; também códigos alfanuméricos de regra (ex.: E123).
+      const rejectionCodeSet = new Set();
+      for (const mm of combinedText.matchAll(/(?:rejei[cç][aã]o|rej\.?|cstat|c[oó]digo(?:\s+de\s+rejei[cç][aã]o)?)\s*[:#n.º°-]*\s*(\d{3,4})\b/gi)) {
+        rejectionCodeSet.add(mm[1]);
+      }
+      for (const mm of combinedText.matchAll(/\b([Ee]\d{3,5})\b/g)) rejectionCodeSet.add(mm[1].toLowerCase());
+      // Sem rótulo, um número de 3-4 dígitos isolado na mensagem bruta ainda
+      // conta como possível código (ex.: "1037 - Alíquota..."), mas nunca os
+      // que vierem rotulados como CFOP/NCM/CEST.
+      for (const mm of String(rawErrorText || '').matchAll(/(?<!(?:cfop|ncm|cest)\s*[:=]?\s*)\b(\d{3,4})\b/gi)) {
+        rejectionCodeSet.add(mm[1]);
+      }
+      const matchedCodes = Array.from(rejectionCodeSet);
 
       const detectedUfs = extractReferencedUfsFromErrorText(combinedText, flat);
-      const ncmMatches = Array.from(new Set(Array.from(combinedText.matchAll(/\b(\d{8})\b/g)).map((mm) => mm[1])));
-      const cfopMatches = Array.from(new Set(Array.from(combinedText.matchAll(/\b([123567]\d{3})\b/g)).map((mm) => mm[1])));
+      // CFOP/NCM só quando rotulados no texto ou vindos de campos próprios do
+      // JSON; um código de rejeição como 1037 casava com o padrão de CFOP.
+      const labeledValues = (labelRe, valueRe) => {
+        const out = new Set();
+        for (const mm of combinedText.matchAll(new RegExp(`(?:${labelRe})[a-z_]*\\s*[:=]?\\s*(${valueRe})\\b`, 'gi'))) out.add(mm[1]);
+        Object.keys(flat || {}).forEach((k) => {
+          if (new RegExp(labelRe, 'i').test(k)) {
+            const v = String(flat[k] ?? '').replace(/\D/g, '');
+            if (new RegExp(`^${valueRe}$`).test(v)) out.add(v);
+          }
+        });
+        return Array.from(out);
+      };
+      const cfopMatches = labeledValues('cfop', '[1235-7]\\d{3}');
+      const ncmMatches = labeledValues('ncm', '\\d{8}');
+      const isWholeWordIn = (haystackNorm, word) => (' ' + haystackNorm + ' ').includes(' ' + word + ' ');
 
       const activeRulesPool = (Array.isArray(ntMocCatalog) && ntMocCatalog.length > 0)
         ? ntMocCatalog
@@ -2270,23 +2349,28 @@
           `${rule.id || ''} ${rule.esfera || ''} ${rule.uf || ''} ${rule.fonteTipo || ''} ${rule.fonte || ''} ${rule.documento || ''} ${rule.codigoRejeicao || ''} ${rule.fieldLabel || ''} ${rule.ruleDesc || ''} ${rule.correctionSuggestion || ''}`
         );
 
+        let strongSignals = 0;
         matchedCodes.forEach((code) => {
-          if (ruleCodeLower.includes(code) || ruleBlobNorm.includes(code)) {
+          if (isWholeWordIn(normalizeForMatch(ruleCodeLower), code) || isWholeWordIn(ruleBlobNorm, code)) {
             score += 60;
+            strongSignals += 1;
             reasons.push(`código ${code.toUpperCase()}`);
           }
         });
 
         if (rule.uf && detectedUfs.includes(rule.uf.toUpperCase())) {
           score += 45;
+          strongSignals += 1;
           reasons.push(`UF ${rule.uf.toUpperCase()}`);
         }
 
-        tokens.forEach((tok) => {
-          if (tok.length >= 3 && ruleBlobNorm.includes(tok)) {
-            score += 8;
-          }
-        });
+        const matchedTokens = tokens.filter((tok) => tok.length >= 3 && isWholeWordIn(ruleBlobNorm, tok));
+        score += matchedTokens.length * 8;
+        if (matchedTokens.length >= 2) strongSignals += 1;
+        // Desempate: o termo aparece na descrição/sugestão da própria regra
+        // (não só no título da NT de onde ela veio).
+        const descNorm = normalizeForMatch(`${rule.fieldLabel || ''} ${rule.ruleDesc || ''} ${rule.correctionSuggestion || ''}`);
+        score += matchedTokens.filter((tok) => isWholeWordIn(descNorm, tok)).length * 4;
 
         if (ncmMatches.length > 0 && /ncm|cest|reducao|beneficio|cst|conv|880|300|310|840|852|901/i.test(ruleBlobNorm)) {
           score += 18;
@@ -2298,7 +2382,7 @@
           reasons.push(`CFOP ${cfopMatches.join(', ')}`);
         }
 
-        const matchedKeywords = tokens.filter((tok) => tok.length >= 4 && ruleBlobNorm.includes(tok)).slice(0, 4);
+        const matchedKeywords = matchedTokens.filter((tok) => tok.length >= 3).slice(0, 4);
         if (matchedKeywords.length > 0) {
           reasons.push(`termos: ${matchedKeywords.join(', ')}`);
         }
@@ -2306,19 +2390,40 @@
         return {
           rule,
           score,
+          strongSignals,
+          matchedTokenCount: matchedTokens.length,
+          matchedTokens,
           reasons: Array.from(new Set(reasons))
         };
       });
 
+      // Só vira diagnóstico uma regra com sinal forte (código, UF ou 2+
+      // termos específicos em comum). Um único termo (ex.: "CBS") só a torna
+      // "relacionada": aparece como pista, nunca como causa apontada.
       const topMatchedRules = scoredRules
-        .filter((entry) => entry.score >= 16)
+        .filter((entry) => entry.strongSignals > 0 && entry.score >= 16)
         .sort((a, b) => b.score - a.score)
         .slice(0, 4);
+      // Relacionadas = regras que compartilham o termo mais específico do erro
+      // (o que aparece em menos regras do catálogo, ex.: "cbs" e não "aliquota").
+      let relatedRules = [];
+      if (topMatchedRules.length === 0) {
+        const candidates = scoredRules.filter((entry) => entry.matchedTokenCount >= 1);
+        const df = new Map();
+        candidates.forEach((entry) => entry.matchedTokens.forEach((t) => df.set(t, (df.get(t) || 0) + 1)));
+        const rarest = Array.from(df.entries()).sort((a, b) => a[1] - b[1])[0];
+        if (rarest && rarest[1] <= 8) {
+          relatedRules = candidates
+            .filter((entry) => entry.matchedTokens.includes(rarest[0]))
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 3);
+        }
+      }
 
       const matchedUfs = ALL_BRAZIL_UFS.filter((ufRow) => {
         if (detectedUfs.includes(ufRow.uf)) return true;
         const ufNorm = normalizeForMatch(`${ufRow.uf} ${ufRow.nome} ${ufRow.ricms} ${ufRow.diario} ${ufRow.fieldLabel} ${ufRow.ruleDesc}`);
-        return matchedCodes.some((c) => normalizeForMatch(ufRow.codigoRejeicao).includes(c));
+        return matchedCodes.some((c) => isWholeWordIn(normalizeForMatch(ufRow.codigoRejeicao), c));
       }).slice(0, 3);
 
       const matchedKnownErrors = matchedCodes
@@ -2371,6 +2476,19 @@
             matchedKnownErrors
               .map((k) => `${k.code.toUpperCase()} → ${k.info.title}`)
               .join(' | ')
+        );
+      }
+
+      if (sheetSummaryParts.length === 0 && relatedRules.length > 0) {
+        const codesLabel = matchedCodes.length > 0 ? ` para a rejeição ${matchedCodes.map((c) => c.toUpperCase()).join('/')}` : '';
+        sheetSummaryParts.push(
+          `Nenhuma regra aprendida de mapeamento para o CAVOK cobre este erro${codesLabel} de forma específica ` +
+            '(a regra oficial da Nota Técnica, quando houver, aparece logo abaixo). ' +
+            'Regras relacionadas pelo assunto (confirme antes de aplicar): ' +
+            relatedRules
+              .map((m) => `${m.rule.fonte} [${m.rule.codigoRejeicao}] → campo "${m.rule.fieldLabel}" (${(CAVOK_SCREENS[m.rule.screenKey] || CAVOK_SCREENS.nfe).rota}; ${m.reasons.join(', ')})`)
+              .join(' | ') +
+            '. Para mapear esta rejeição a um campo do CAVOK, um revisor pode cadastrar a regra em "Ensinar Nova Norma".'
         );
       }
 
@@ -3378,6 +3496,7 @@
       const result = validateDocument(parsedResult.data);
       appendUserSubmissionBubble(result.docTitle);
       appendValidationResultBubble(result);
+      appendOfficialNtRulesBubble(rawText, result.docType);
 
       jsonPayloadInput.value = '';
       jsonPayloadInput.style.height = 'auto';
@@ -3584,6 +3703,248 @@
       }
     }
 
+    /**
+     * ============================================================================
+     * NOTAS TÉCNICAS: catálogo (aba da Base Normativa), PDF e regra oficial
+     * ============================================================================
+     */
+    const DOC_TYPE_LABELS = { nfe: 'NF-e', nfce: 'NFC-e', cte: 'CT-e', cteos: 'CT-e OS', bpe: 'BP-e', gtve: 'GTV-e', mdfe: 'MDF-e', nfse: 'NFS-e' };
+    const ntState = { page: 1, limit: 50, total: 0, items: [], loadedOnce: false, loading: false, seq: 0 };
+
+    function formatDateBr(iso) {
+      if (!iso) return '';
+      const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : String(iso);
+    }
+
+    function formatBytes(n) {
+      if (!n) return '';
+      return n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+    }
+
+    function docTypeChips(types) {
+      return (types || []).map((t) =>
+        `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-white text-slate-600 border border-[#E2E8F0]">${escapeHtml(DOC_TYPE_LABELS[t] || t)}</span>`
+      ).join(' ');
+    }
+
+    function pdfButtonHtml(sourceId, title, label = 'Ver PDF') {
+      if (!sourceId) return '';
+      return `<button type="button" data-open-source-pdf="${escapeHtml(sourceId)}" data-pdf-title="${escapeHtml(title || '')}"
+        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+        ${escapeHtml(label)}</button>`;
+    }
+
+    function renderNtList() {
+      const list = document.getElementById('ntList');
+      const status = document.getElementById('ntListStatus');
+      const more = document.getElementById('ntLoadMoreBtn');
+      document.getElementById('ntCountBadge').textContent = String(ntState.total || 0);
+      status.textContent = ntState.loading
+        ? 'Carregando Notas Técnicas...'
+        : (ntState.total ? `${ntState.items.length} de ${ntState.total} Nota(s) Técnica(s) vigente(s)` : '');
+      if (!ntState.loading && ntState.loadedOnce && ntState.items.length === 0) {
+        list.innerHTML = `<div class="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-slate-500">Nenhuma Nota Técnica encontrada${apiOnline ? '' : ' (servidor indisponível)'}.</div>`;
+      } else {
+        list.innerHTML = ntState.items.map((nt) => {
+          const meta = [
+            nt.codigo_documento,
+            nt.versao_documento ? `v${nt.versao_documento}` : '',
+            nt.data_publicacao ? `publicada em ${formatDateBr(nt.data_publicacao)}` : '',
+            formatBytes(nt.arquivo_bytes),
+          ].filter(Boolean).join(' · ');
+          return `
+            <div class="nt-item p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-slate-300 transition-colors ${nt.arquivo ? 'cursor-pointer' : ''}"
+              ${nt.arquivo ? `data-open-source-pdf="${escapeHtml(nt.id)}" data-pdf-title="${escapeHtml(nt.titulo)}"` : ''}>
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <div class="text-xs font-semibold text-slate-900">${escapeHtml(nt.titulo)}</div>
+                  <div class="text-[11px] text-slate-500">${escapeHtml(meta)}</div>
+                  ${nt.descricao ? `<p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(nt.descricao.slice(0, 280))}</p>` : ''}
+                  <div class="flex flex-wrap gap-1">${docTypeChips(nt.doc_types)}</div>
+                </div>
+                <div class="shrink-0">${nt.arquivo ? pdfButtonHtml(nt.id, nt.titulo, 'Abrir PDF') : ''}</div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+      more.classList.toggle('hidden', ntState.loading || ntState.items.length >= ntState.total);
+    }
+
+    async function loadNotasTecnicas(reset = false) {
+      const seq = ++ntState.seq;
+      if (reset) { ntState.page = 1; ntState.items = []; }
+      ntState.loading = true;
+      renderNtList();
+      const qs = new URLSearchParams({ page: String(ntState.page), limit: String(ntState.limit) });
+      const q = document.getElementById('ntSearchInput').value.trim();
+      const dt = document.getElementById('ntDocTypeSelect').value;
+      if (q) qs.set('q', q);
+      if (dt) qs.set('doc_type', dt);
+      try {
+        const res = await apiFetch(`/notas-tecnicas?${qs.toString()}`);
+        if (seq !== ntState.seq) return; // resposta de uma busca antiga
+        ntState.items = ntState.items.concat(res.data || []);
+        ntState.total = res.total || 0;
+      } catch (err) {
+        if (seq !== ntState.seq) return;
+        document.getElementById('ntListStatus').textContent = `Erro ao carregar Notas Técnicas: ${err.message}`;
+      } finally {
+        if (seq === ntState.seq) {
+          ntState.loading = false;
+          ntState.loadedOnce = true;
+          renderNtList();
+        }
+      }
+    }
+
+    // O servidor devolve a URL assinada com o host que ele enxerga; o caminho
+    // e o token valem no endereço público do projeto.
+    function publicStorageUrl(signedUrl) {
+      try {
+        const u = new URL(signedUrl, CAVOK_CFG.supabaseUrl || window.location.href);
+        if (!CAVOK_CFG.supabaseUrl) return u.toString();
+        return `${CAVOK_CFG.supabaseUrl.replace(/\/$/, '')}${u.pathname}${u.search}`;
+      } catch (_) {
+        return signedUrl;
+      }
+    }
+
+    const ntPdfModal = document.getElementById('ntPdfModal');
+    const ntPdfFrame = document.getElementById('ntPdfFrame');
+
+    function closeNtPdfModal() {
+      ntPdfModal.classList.add('hidden');
+      ntPdfModal.classList.remove('flex');
+      ntPdfFrame.removeAttribute('src');
+      ntPdfFrame.classList.add('hidden');
+    }
+
+    async function openSourcePdf(sourceId, title) {
+      document.getElementById('ntPdfTitle').textContent = title || 'Nota Técnica';
+      document.getElementById('ntPdfSubtitle').textContent = 'PDF oficial guardado na base normativa (link temporário de 5 minutos)';
+      const status = document.getElementById('ntPdfStatus');
+      const openTab = document.getElementById('ntPdfOpenTab');
+      status.textContent = 'Carregando PDF...';
+      status.classList.remove('hidden');
+      openTab.classList.add('hidden');
+      ntPdfFrame.classList.add('hidden');
+      ntPdfModal.classList.remove('hidden');
+      ntPdfModal.classList.add('flex');
+      try {
+        const res = await apiFetch(`/sources/${encodeURIComponent(sourceId)}/file`);
+        const pdfUrl = publicStorageUrl(res.url);
+        ntPdfFrame.src = pdfUrl;
+        ntPdfFrame.classList.remove('hidden');
+        openTab.href = pdfUrl;
+        openTab.classList.remove('hidden');
+        status.classList.add('hidden');
+        document.getElementById('ntPdfCloseBtn').focus();
+      } catch (err) {
+        status.textContent = err.status === 403
+          ? 'Este documento ainda está em revisão de dados pessoais (LGPD) e só pode ser aberto por revisores.'
+          : `Não foi possível abrir o PDF: ${err.message}`;
+      }
+    }
+
+    document.addEventListener('click', (ev) => {
+      const el = ev.target.closest('[data-open-source-pdf]');
+      if (!el) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      openSourcePdf(el.getAttribute('data-open-source-pdf'), el.getAttribute('data-pdf-title'));
+    });
+    document.getElementById('ntPdfCloseBtn').addEventListener('click', closeNtPdfModal);
+    ntPdfModal.addEventListener('click', (ev) => { if (ev.target === ntPdfModal) closeNtPdfModal(); });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && !ntPdfModal.classList.contains('hidden')) closeNtPdfModal();
+    });
+
+    let ntSearchTimer = null;
+    document.getElementById('ntSearchInput').addEventListener('input', () => {
+      clearTimeout(ntSearchTimer);
+      ntSearchTimer = setTimeout(() => loadNotasTecnicas(true), 300);
+    });
+    document.getElementById('ntDocTypeSelect').addEventListener('change', () => loadNotasTecnicas(true));
+    document.getElementById('ntLoadMoreBtn').addEventListener('click', () => {
+      ntState.page += 1;
+      loadNotasTecnicas(false);
+    });
+
+    // Códigos de rejeição citados no texto colado ("Rejeição 1037", "cStat 539", "Rej. 806").
+    function extractRejectionCodes(text) {
+      const codes = new Set();
+      const src = String(text || '');
+      for (const m of src.matchAll(/(?:rejei[çc][ãa]o|rej\.?|cstat|c[óo]digo(?:\s+de\s+rejei[çc][ãa]o)?|erro)\s*(?:n[º°o.]*\s*)?[:#-]?\s*"?(\d{3,4})(?!\d)/gi)) codes.add(m[1]);
+      const lead = src.trim().match(/^"?(\d{3,4})\s*[-:–]/);
+      if (lead) codes.add(lead[1]);
+      return Array.from(codes).slice(0, 3);
+    }
+
+    // Tipo de documento para a busca da regra: o que o texto diz, senão o detectado no JSON.
+    function rejectionDocTypeFor(text, detected) {
+      const t = String(text || '');
+      if (/\bNFC-?e\b/i.test(t)) return 'nfce';
+      if (/\bBP-?e\b/i.test(t)) return 'bpe';
+      if (/\bMDF-?e\b/i.test(t)) return 'mdfe';
+      if (/\bCT-?e\s*OS\b/i.test(t)) return 'cteos';
+      if (/\bCT-?e\b/i.test(t)) return 'cte';
+      if (/\bNF-?e\b/i.test(t)) return 'nfe';
+      if (detected === 'mdfe') return 'mdfe';
+      if (detected === 'cteos' || detected === 'cteaero') return 'cte';
+      return ''; // texto puro de erro: mostra todas, com o tipo de documento de cada regra
+    }
+
+    async function appendOfficialNtRulesBubble(rawText, detectedDocType) {
+      const codes = extractRejectionCodes(rawText);
+      if (codes.length === 0) return;
+      const docType = rejectionDocTypeFor(rawText, detectedDocType);
+      const blocks = [];
+      for (const code of codes) {
+        try {
+          const qs = docType ? `?doc_type=${docType}` : '';
+          const res = await apiFetch(`/rejections/${code}${qs}`);
+          if (res && Array.isArray(res.regras) && res.regras.length) blocks.push({ code, regras: res.regras.slice(0, 4) });
+        } catch (_) {
+          // API fora do ar: o diagnóstico local já foi exibido.
+        }
+      }
+      if (blocks.length === 0) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'w-full animate-fade-up';
+      wrapper.setAttribute('data-official-nt-rules', blocks.map((b) => b.code).join(','));
+      wrapper.innerHTML = blocks.map((b) => `
+        <section class="p-4 sm:p-5 rounded-2xl bg-white border border-[#E2E8F0] space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-semibold text-slate-900">Regra oficial da Nota Técnica · Rejeição ${escapeHtml(b.code)}</div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Fonte: NT vigente</span>
+          </div>
+          ${b.regras.map((r) => {
+            const fonte = r.fonte || {};
+            const fonteLabel = [fonte.codigo_documento || fonte.titulo, fonte.versao_documento ? `v${fonte.versao_documento}` : ''].filter(Boolean).join(' ');
+            return `
+              <div class="p-3 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1.5">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  ${r.regra_validacao ? `<span class="px-1.5 py-0.5 rounded-md font-semibold bg-slate-900 text-white">${escapeHtml(r.regra_validacao)}</span>` : ''}
+                  ${r.aplicacao ? `<span class="text-slate-500">${escapeHtml(r.aplicacao)}</span>` : ''}
+                  ${r.modelos ? `<span class="text-slate-500">· modelo ${escapeHtml(r.modelos)}</span>` : ''}
+                  ${docTypeChips(r.doc_types)}
+                </div>
+                <div class="text-[13px] font-medium text-slate-900">${escapeHtml(r.mensagem_oficial)}</div>
+                ${r.descricao_regra ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(r.descricao_regra.slice(0, 1200))}${r.descricao_regra.length > 1200 ? '…' : ''}</p>` : ''}
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span class="text-[11px] text-slate-500">${escapeHtml(fonteLabel)}${fonte.data_publicacao ? ` · publicada em ${escapeHtml(formatDateBr(fonte.data_publicacao))}` : ''}</span>
+                  ${fonte.arquivo ? pdfButtonHtml(fonte.id, fonte.titulo, 'Ver PDF da NT') : ''}
+                </div>
+              </div>`;
+          }).join('')}
+        </section>`).join('');
+      conversationFeed.appendChild(wrapper);
+      conversationFeed.scrollTop = conversationFeed.scrollHeight;
+    }
+
     // Eventos da gaveta e abas
     openScraperBtn.addEventListener('click', openScraperDrawer);
     closeScraperBtn.addEventListener('click', closeScraperDrawer);
@@ -3603,6 +3964,8 @@
 
         document.getElementById('tabPanelRules').classList.toggle('hidden', tab !== 'rules');
         document.getElementById('tabPanelIngest').classList.toggle('hidden', tab !== 'ingest');
+        document.getElementById('tabPanelNts').classList.toggle('hidden', tab !== 'nts');
+        if (tab === 'nts' && !ntState.loadedOnce) loadNotasTecnicas(true);
         document.getElementById('tabPanelLogs').classList.toggle('hidden', tab !== 'logs');
       });
     });
