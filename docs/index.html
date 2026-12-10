@@ -307,6 +307,88 @@
     .aviso-erro { padding: 0.85rem 1rem; border: 1px solid #E5B5B0; border-radius: var(--r-folha); background: var(--carimbo-clara); font-size: var(--fs-13); }
     .aviso-erro h3 { font-size: var(--fs-15); color: var(--carimbo); margin-bottom: 0.2rem; }
 
+    /* ---------- Abas de modo: orelhas de pasta presas ao compositor ---------- */
+    .modos { display: flex; gap: 0.25rem; padding-left: 0.6rem; }
+    .modo-btn {
+      position: relative; margin-bottom: -1px; padding: 0.45rem 0.9rem 0.5rem;
+      border: 1px solid transparent; border-bottom: 0; border-radius: var(--r-folha) var(--r-folha) 0 0;
+      background: transparent; color: var(--grafite); font-size: var(--fs-13); font-weight: 600;
+    }
+    .modo-btn:hover { color: var(--tinta); }
+    .modo-btn[aria-selected="true"] { background: var(--folha); border-color: var(--linha); color: var(--tinta); z-index: 1; }
+    .modo-btn[aria-selected="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--folha); }
+    .compositor { position: relative; }
+    .seletor-compacto { width: auto; padding: 0.25rem 0.5rem; font-size: var(--fs-12); }
+    .exemplos .question-btn { border: 0; background: none; padding: 0.2rem 0; color: var(--caneta); font-weight: 600; font-size: var(--fs-12); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(39, 66, 166, 0.35); }
+
+    /* ---------- Resposta: diagnóstico e consulta às normas ---------- */
+    .resposta { border: 1px solid var(--linha); border-radius: var(--r-folha); background: var(--folha); }
+    .resposta-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1rem 1rem 0.9rem; border-bottom: 1px solid var(--linha-suave); }
+    .resposta-pergunta { font-size: var(--fs-12); color: var(--grafite); }
+    .resposta-titulo { margin-top: 0.2rem; font-size: var(--fs-19); font-weight: 700; line-height: 1.3; max-width: 52ch; overflow-wrap: anywhere; }
+    .resposta-sintese { margin-top: 0.55rem; font-size: var(--fs-15); max-width: 66ch; }
+    .resposta-sintese b { font-weight: 700; }
+    .resposta .carimbo { flex-shrink: 0; }
+    .resposta .carimbo-codigo { font-size: var(--fs-32); }
+    .bloco { padding: 0.9rem 1rem 1rem; }
+    .bloco + .bloco { border-top: 1px solid var(--linha-suave); }
+    .bloco-titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; flex-wrap: wrap; font-size: var(--fs-15); font-weight: 700; }
+    .bloco-titulo small { font-size: var(--fs-12); font-weight: 400; color: var(--grafite); }
+    .bloco > p { margin-top: 0.3rem; font-size: var(--fs-13); color: #3E4B47; max-width: 68ch; }
+    .bloco .local { margin-top: 0.6rem; }
+    .bloco .regra { padding: 0.75rem 0 0; }
+    .bloco .regra + .regra { margin-top: 0.75rem; }
+    .aguardando { font-size: var(--fs-13); color: var(--grafite); }
+    .aguardando::before { content: ''; display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.45rem; border-radius: 50%; background: var(--atencao); vertical-align: 0.05em; animation: pulsa 1s ease-in-out infinite alternate; }
+    @keyframes pulsa { from { opacity: .35; } to { opacity: 1; } }
+
+    /* Grau de certeza de cada achado. */
+    .certeza { display: inline-block; padding: 0.05rem 0.45rem; border: 1px solid currentColor; border-radius: 3px; font-size: var(--fs-12); font-weight: 700; line-height: 1.5; white-space: nowrap; }
+    .certeza-oficial { color: var(--aprovado); }
+    .certeza-mapeado { color: var(--caneta); }
+    .certeza-provavel { color: var(--atencao); }
+    .certeza-pista { color: var(--grafite); }
+
+    /* Trechos: o número da página fica na margem, como citação de parecer. */
+    .trechos { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.85rem; }
+    .trecho { display: grid; grid-template-columns: 3.25rem 1fr; gap: 0 0.85rem; }
+    .trecho-pagina { padding-top: 0.1rem; text-align: right; font-size: var(--fs-12); color: var(--grafite); line-height: 1.25; }
+    .trecho-pagina b { display: block; font-size: var(--fs-24); font-weight: 800; color: var(--tinta); font-stretch: 62%; font-variation-settings: 'wdth' 62; line-height: 1; }
+    .trecho-corpo { min-width: 0; padding-left: 0.85rem; border-left: 2px solid var(--linha); }
+    .trecho-texto { font-size: var(--fs-13); color: #2F3B37; max-width: 70ch; white-space: pre-line; overflow-wrap: anywhere; }
+    .trecho-texto mark { background: none; color: var(--tinta); font-weight: 700; box-shadow: inset 0 -0.45em 0 rgba(39, 66, 166, 0.18); }
+    .trecho-fonte { display: flex; align-items: center; gap: 0.25rem 0.75rem; flex-wrap: wrap; margin-top: 0.35rem; font-size: var(--fs-12); color: var(--grafite); }
+    .trecho-fonte b { color: var(--tinta); }
+
+    /* Conferência do cruzamento: cada sinal do erro e onde foi encontrado. */
+    .conferencia { width: 100%; margin-top: 0.6rem; border-collapse: collapse; font-size: var(--fs-13); }
+    .conferencia th { padding: 0 0.6rem 0.35rem 0; text-align: left; font-size: var(--fs-12); font-weight: 400; color: var(--grafite); border-bottom: 1px solid var(--linha); }
+    .conferencia td { padding: 0.5rem 0.6rem 0.5rem 0; vertical-align: top; border-bottom: 1px solid var(--linha-suave); }
+    .conferencia tr:last-child td { border-bottom: 0; }
+    .conferencia td:first-child { font-weight: 700; white-space: nowrap; }
+    .conferencia td:last-child { width: 1%; white-space: nowrap; padding-right: 0; }
+
+    .relacionadas { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: var(--fs-13); color: #3E4B47; }
+    .relacionadas li + li { margin-top: 0.3rem; }
+    .relacionadas .certeza { margin-left: 0.3rem; }
+
+    /* ---------- Histórico (gaveta à esquerda) ---------- */
+    .gaveta.gaveta-esquerda { left: 0; right: auto; width: min(28rem, 100%); border-left: 0; border-right: 1px solid var(--linha); box-shadow: 18px 0 40px rgba(28, 39, 51, 0.16); transform: translateX(-100%); }
+    .lista-historico { display: flex; flex-direction: column; }
+    .historico-dia { margin: 1rem 0 0.35rem; font-size: var(--fs-12); color: var(--grafite); }
+    .historico-dia:first-child { margin-top: 0; }
+    .item-historico { display: grid; grid-template-columns: 1fr auto; align-items: start; border: 1px solid var(--linha); background: var(--folha); }
+    .item-historico + .item-historico { margin-top: -1px; }
+    .item-historico:first-of-type { border-radius: var(--r-folha) var(--r-folha) 0 0; }
+    .item-historico-abrir { min-width: 0; padding: 0.6rem 0.75rem; border: 0; background: none; text-align: left; }
+    .item-historico-abrir:hover .item-historico-texto { color: var(--caneta); }
+    .item-historico-meta { display: flex; gap: 0.5rem; font-size: var(--fs-12); color: var(--grafite); }
+    .item-historico-meta b { color: var(--tinta); font-weight: 600; }
+    .item-historico-texto { display: block; margin-top: 0.1rem; font-size: var(--fs-13); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .item-historico-resumo { display: block; margin-top: 0.1rem; font-size: var(--fs-12); color: var(--grafite); }
+    .item-historico .btn-icone { margin: 0.35rem 0.25rem 0 0; width: 1.9rem; height: 1.9rem; }
+    .historico-vazio { padding: 1rem; border: 1px dashed var(--linha); border-radius: var(--r-folha); font-size: var(--fs-13); color: var(--grafite); }
+
     .entra { animation: entra .2s ease-out both; }
     @keyframes entra { from { opacity: 0; } to { opacity: 1; } }
 
@@ -424,6 +506,11 @@
       .carimbo-area { justify-content: flex-start; padding-left: 0.5rem; }
       .linha-busca, .ingestao-grade { grid-template-columns: 1fr; }
       .gaveta-topo { flex-wrap: wrap; }
+      .resposta-topo { flex-direction: column-reverse; }
+      .trecho { grid-template-columns: 2.5rem 1fr; gap: 0 0.6rem; }
+      .conferencia td:first-child { white-space: normal; }
+      .modo-btn { padding: 0.45rem 0.65rem 0.5rem; }
+      #historyBtn { padding-inline: 0.6rem; }
     }
     @media (hover: none) { .dica-teclado { display: none; } }
     @media (prefers-reduced-motion: reduce) {
@@ -441,6 +528,7 @@
       <span class="marca-produto">Validador fiscal</span>
     </div>
     <div class="topo-acoes">
+      <button id="historyBtn" type="button" class="btn" aria-controls="historyDrawer">Histórico</button>
       <button id="openScraperBtn" type="button" class="base-status" aria-controls="scraperDrawer" title="Abrir a base normativa: regras, Notas Técnicas e legislação">
         <span id="scraperDot" class="sinal" aria-hidden="true"></span>
         <span id="scraperPing" class="hidden"></span>
@@ -454,31 +542,51 @@
   <main id="mainContainer" class="principal">
     <section class="abertura" aria-labelledby="tituloAbertura">
       <h1 id="tituloAbertura">Qual foi a resposta da SEFAZ?</h1>
-      <p>Cole a rejeição ou o JSON da nota. Mostramos onde corrigir no CAVOK e a regra oficial que se aplica.</p>
+      <p id="textoAbertura">Cole a rejeição ou o JSON da nota. Mostramos onde corrigir no CAVOK e a regra oficial que se aplica.</p>
     </section>
 
     <div id="conversationFeed" class="historico hidden" aria-live="polite"></div>
 
     <div id="composerWrapper">
-      <div id="composerDropCard" class="compositor">
+      <div class="modos" role="tablist" aria-label="O que você quer fazer">
+        <button type="button" role="tab" id="modeTabValidar" data-mode="validar" aria-selected="true" aria-controls="composerDropCard" class="modo-btn">Validar retorno ou JSON</button>
+        <button type="button" role="tab" id="modeTabPerguntar" data-mode="perguntar" aria-selected="false" aria-controls="composerDropCard" class="modo-btn">Perguntar às normas</button>
+      </div>
+      <div id="composerDropCard" class="compositor" role="tabpanel" aria-labelledby="modeTabValidar">
         <input id="jsonFileInput" type="file" accept=".json,application/json,text/json" class="hidden" />
         <div id="dropOverlayBadge" class="aviso-soltar hidden">Solte o arquivo .json para validar</div>
         <div id="attachedFilePill" class="anexo hidden">
           <span id="attachedFileName">arquivo.json</span>
           <button id="removeAttachedFileBtn" type="button" aria-label="Remover arquivo">×</button>
         </div>
-        <label for="jsonPayloadInput" class="compositor-rotulo">Retorno da SEFAZ ou JSON do documento</label>
+        <label for="jsonPayloadInput" id="composerLabel" class="compositor-rotulo">Retorno da SEFAZ ou JSON do documento</label>
         <textarea
           id="jsonPayloadInput"
           rows="3"
           placeholder="Ex.: Rejeição 1037: Alíquota da CBS inválida — ou o JSON da NF-e, NFC-e, NFS-e, CT-e ou MDF-e"
         ></textarea>
         <div class="compositor-rodape">
-          <div class="exemplos">
+          <div class="exemplos" data-for-mode="validar">
             <span>Testar com</span>
             <button type="button" data-sample="nfse_ok" class="sample-btn">NFS-e Nacional</button>
             <button type="button" data-sample="nfe_uf_warn" class="sample-btn">NF-e</button>
             <button type="button" data-sample="cteos_warn" class="sample-btn">CT-e Aéreo</button>
+          </div>
+          <div class="exemplos hidden" data-for-mode="perguntar">
+            <label for="askDocTypeSelect" class="sr-only">Documento</label>
+            <select id="askDocTypeSelect" class="seletor seletor-compacto">
+              <option value="">Todos os documentos</option>
+              <option value="nfe">NF-e</option>
+              <option value="nfce">NFC-e</option>
+              <option value="cte">CT-e</option>
+              <option value="mdfe">MDF-e</option>
+              <option value="bpe">BP-e</option>
+              <option value="nfse">NFS-e</option>
+            </select>
+            <span>Exemplos</span>
+            <button type="button" data-question="Quando o grupo gIBSCBS é obrigatório?" class="question-btn">grupo gIBSCBS</button>
+            <button type="button" data-question="O que significa a rejeição 1037?" class="question-btn">rejeição 1037</button>
+            <button type="button" data-question="Como preencher a tag cClassTrib?" class="question-btn">cClassTrib</button>
           </div>
           <div class="compositor-acoes">
             <button id="attachJsonBtn" type="button" class="btn-icone" title="Abrir arquivo JSON" aria-label="Abrir arquivo JSON">
@@ -491,9 +599,29 @@
           </div>
         </div>
       </div>
-      <p class="dica-teclado">Enter valida. Shift + Enter quebra a linha. Também dá para arrastar um arquivo .json para o campo.</p>
+      <p class="dica-teclado" id="dicaTeclado">Enter valida. Shift + Enter quebra a linha. Também dá para arrastar um arquivo .json para o campo.</p>
     </div>
   </main>
+
+  <!-- Histórico de consultas (gaveta à esquerda) -->
+  <div id="historyBackdrop" class="veu hidden"></div>
+  <aside id="historyDrawer" class="gaveta gaveta-esquerda" aria-hidden="true" aria-labelledby="tituloHistorico">
+    <div class="gaveta-topo">
+      <div>
+        <h2 id="tituloHistorico">Histórico</h2>
+        <p id="historyNote">Suas validações e perguntas, da mais recente para a mais antiga.</p>
+      </div>
+      <div class="gaveta-topo-acoes">
+        <button id="historyClearBtn" type="button" class="btn btn-pequeno btn-rejeitar">Apagar tudo</button>
+        <button id="historyCloseBtn" type="button" class="btn-icone" aria-label="Fechar o histórico">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+    </div>
+    <div class="gaveta-corpo">
+      <div id="historyList" class="lista-historico"></div>
+    </div>
+  </aside>
 
   <!-- Base normativa (gaveta lateral) -->
   <div id="scraperBackdrop" class="veu hidden"></div>
@@ -1817,6 +1945,7 @@
       authState.email = session && session.user ? session.user.email : null;
       await refreshAuthRole();
       renderAuthUi();
+      loadHistory();
       await refreshEverything();
     }
 
@@ -2740,14 +2869,36 @@
             ? `Estadual (${matchedUfs[0].uf}) • ${matchedUfs[0].ricms} / ${matchedUfs[0].diario}`
             : 'Cruzamento Interno • Planilhas Normativas CAVOK';
 
+      // Frase curta para o laudo; o cruzamento completo aparece na tabela
+      // "Como cruzamos" do diagnóstico.
+      const shortGuidance = matchedKnownErrors.length > 0
+        ? matchedKnownErrors[0].info.detail
+        : topMatchedRules.length > 0
+          ? `Casou com ${topMatchedRules[0].rule.fonte} por ${topMatchedRules[0].reasons.join(', ')}.`
+          : matchedUfs.length > 0
+            ? `A mensagem cita a UF ${matchedUfs[0].uf}; veja ${matchedUfs[0].ricms}.`
+            : 'Nenhuma regra da base CAVOK cobre este erro de forma específica; veja o diagnóstico abaixo.';
+      const keywordSet = new Set();
+      [...topMatchedRules, ...relatedRules].forEach((m) => m.matchedTokens.forEach((t) => keywordSet.add(t)));
+      if (keywordSet.size === 0) tokens.filter((t) => t.length >= 3 && !/^\d+$/.test(t)).slice(0, 5).forEach((t) => keywordSet.add(t));
+
       return {
         screenKey: primaryScreenKey,
         fieldLabel: primaryFieldLabel,
-        guidance: `${rawErrorText ? 'Erro analisado: ' + rawErrorText + ' — ' : ''}${crossAnalysisText}`,
+        guidance: shortGuidance,
+        crossAnalysisText,
         normativeOrigin: originLabel,
         correctionSuggestion: primarySuggestion,
         matchedRules: topMatchedRules.map((m) => m.rule),
-        matchedUfs
+        matchedUfs,
+        codes: matchedCodes.filter((c) => /^\d+$/.test(c)),
+        knownErrors: matchedKnownErrors,
+        topMatches: topMatchedRules,
+        related: relatedRules,
+        ufs: detectedUfs,
+        cfops: cfopMatches,
+        ncms: ncmMatches,
+        keywords: Array.from(keywordSet).filter((t) => !/^\d+$/.test(t))
       };
     }
 
@@ -2819,6 +2970,7 @@
       uniqueSnippets.forEach((snippet) => {
         const cross = crossReferenceErrorWithInternalSheets(snippet, jsonObj, flat);
         found.push({
+          snippet,
           screenKey: cross.screenKey,
           fieldLabel: cross.fieldLabel,
           guidance: cross.guidance,
@@ -3509,7 +3661,9 @@
           valido: totalValido
         },
         isPerfect: totalAusente === 0 && totalAlerta === 0 && totalValido > 0,
-        ignoredFieldsNote
+        ignoredFieldsNote,
+        isPureErrorPayload,
+        errorSnippets: jsonErrorEntries.map((e) => e.snippet).filter(Boolean)
       };
     }
 
@@ -3543,6 +3697,12 @@
       wrapper.className = 'consulta';
       const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
       const trecho = String(rawText || '').replace(/\s+/g, ' ').trim();
+      if (mode === 'pergunta') {
+        wrapper.innerHTML = `<span>Pergunta das ${escapeHtml(hora)}: <q>${escapeHtml(trecho.length > 120 ? `${trecho.slice(0, 120)}…` : trecho)}</q></span>`;
+        conversationFeed.appendChild(wrapper);
+        revealInFeed(wrapper);
+        return;
+      }
       const oQue = mode === 'error-text' && trecho
         ? `<q>${escapeHtml(trecho.length > 90 ? `${trecho.slice(0, 90)}…` : trecho)}</q>`
         : `<strong>${escapeHtml(docTitle)}</strong>`;
@@ -3722,23 +3882,12 @@
         jsonPayloadInput.focus();
         return;
       }
-
-      const parsedResult = tryParseLooseOrStrictJson(rawText);
-      if (!parsedResult.ok || !parsedResult.data) {
-        appendSyntaxErrorBubble();
+      clearComposer();
+      if (appState.mode === 'perguntar') {
+        runAsk(rawText, askDocTypeSelect ? askDocTypeSelect.value : '');
         return;
       }
-
-      const result = validateDocument(parsedResult.data);
-      appendUserSubmissionBubble(result.docTitle, rawText, parsedResult.mode);
-      appendValidationResultBubble(result, rawText);
-      appendOfficialNtRulesBubble(rawText, result.docType);
-
-      jsonPayloadInput.value = '';
-      jsonPayloadInput.style.height = 'auto';
-      clearInputBtn.classList.add('hidden');
-      const attachedPill = document.getElementById('attachedFilePill');
-      if (attachedPill) attachedPill.classList.add('hidden');
+      runValidation(rawText);
     }
 
     /**
@@ -4061,8 +4210,10 @@
       ntPdfFrame.classList.add('hidden');
     }
 
-    async function openSourcePdf(sourceId, title) {
-      document.getElementById('ntPdfTitle').textContent = title || 'Nota Técnica';
+    async function openSourcePdf(sourceId, title, page) {
+      document.getElementById('ntPdfTitle').textContent = Number(page) > 0
+        ? `${title || 'Nota Técnica'}, página ${Math.floor(Number(page))}`
+        : (title || 'Nota Técnica');
       document.getElementById('ntPdfSubtitle').textContent = 'PDF oficial guardado na base normativa (link temporário de 5 minutos)';
       const status = document.getElementById('ntPdfStatus');
       const openTab = document.getElementById('ntPdfOpenTab');
@@ -4075,7 +4226,8 @@
       try {
         const res = await apiFetch(`/sources/${encodeURIComponent(sourceId)}/file`);
         const pdfUrl = publicStorageUrl(res.url);
-        ntPdfFrame.src = pdfUrl;
+        const pagina = Number(page) > 0 ? Math.floor(Number(page)) : 0;
+        ntPdfFrame.src = pagina ? `${pdfUrl}#page=${pagina}` : pdfUrl;
         ntPdfFrame.classList.remove('hidden');
         openTab.href = pdfUrl;
         openTab.classList.remove('hidden');
@@ -4093,7 +4245,7 @@
       if (!el) return;
       ev.preventDefault();
       ev.stopPropagation();
-      openSourcePdf(el.getAttribute('data-open-source-pdf'), el.getAttribute('data-pdf-title'));
+      openSourcePdf(el.getAttribute('data-open-source-pdf'), el.getAttribute('data-pdf-title'), el.getAttribute('data-pdf-page'));
     });
     document.addEventListener('keydown', (ev) => {
       if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('.nt-item[data-open-source-pdf]')) {
@@ -4140,55 +4292,6 @@
       if (detected === 'mdfe') return 'mdfe';
       if (detected === 'cteos' || detected === 'cteaero') return 'cte';
       return ''; // texto puro de erro: mostra todas, com o tipo de documento de cada regra
-    }
-
-    async function appendOfficialNtRulesBubble(rawText, detectedDocType) {
-      const codes = extractRejectionCodes(rawText);
-      if (codes.length === 0) return;
-      const docType = rejectionDocTypeFor(rawText, detectedDocType);
-      const blocks = [];
-      for (const code of codes) {
-        try {
-          const qs = docType ? `?doc_type=${docType}` : '';
-          const res = await apiFetch(`/rejections/${code}${qs}`);
-          if (res && Array.isArray(res.regras) && res.regras.length) blocks.push({ code, regras: res.regras.slice(0, 4) });
-        } catch (_) {
-          // API fora do ar: o diagnóstico local já foi exibido.
-        }
-      }
-      if (blocks.length === 0) return;
-
-      const wrapper = document.createElement('section');
-      wrapper.className = 'regra-oficial entra';
-      wrapper.setAttribute('data-official-nt-rules', blocks.map((b) => b.code).join(','));
-      wrapper.innerHTML = blocks.map((b) => `
-        <div class="regra-oficial-topo">
-          <h3>Regra oficial da rejeição ${escapeHtml(b.code)}</h3>
-          <p>Texto da Nota Técnica vigente, como publicado no portal nacional.</p>
-        </div>
-        ${b.regras.map((r) => {
-          const fonte = r.fonte || {};
-          const fonteLabel = ntCodeLabel(fonte.codigo_documento || fonte.titulo, fonte.versao_documento);
-          const campos = [
-            r.regra_validacao ? ['Regra', r.regra_validacao] : null,
-            r.aplicacao ? ['Aplicação', r.aplicacao] : null,
-            r.modelos ? ['Modelo', r.modelos] : null,
-            (r.doc_types || []).length ? ['Documentos', r.doc_types.map((t) => DOC_TYPE_LABELS[t] || t).join(', ')] : null,
-          ].filter(Boolean);
-          return `
-            <div class="regra">
-              ${campos.length ? `<div class="regra-campos">${campos.map(([k, v]) => `
-                <div class="campo"><span class="campo-rotulo">${escapeHtml(k)}</span><span class="campo-valor">${escapeHtml(v)}</span></div>`).join('')}
-              </div>` : ''}
-              <p class="regra-mensagem">${escapeHtml(r.mensagem_oficial)}</p>
-              ${r.descricao_regra ? `<p class="regra-descricao">${escapeHtml(r.descricao_regra.slice(0, 1200))}${r.descricao_regra.length > 1200 ? '…' : ''}</p>` : ''}
-              <div class="regra-fonte">
-                <span>Fonte: <b>${escapeHtml(fonteLabel)}</b>${fonte.data_publicacao ? `, publicada em ${escapeHtml(formatDateBr(fonte.data_publicacao))}` : ''}</span>
-                ${fonte.arquivo ? pdfButtonHtml(fonte.id, fonte.titulo, 'Abrir PDF da NT') : ''}
-              </div>
-            </div>`;
-        }).join('')}`).join('');
-      conversationFeed.appendChild(wrapper);
     }
 
     // Eventos da gaveta e abas
@@ -4777,6 +4880,777 @@
         submitBtn.disabled = false;
       }
     });
+
+
+    /**
+     * ============================================================================
+     * MODOS (VALIDAR x PERGUNTAR), RESPOSTA ESTRUTURADA E HISTÓRICO
+     * ============================================================================
+     * A resposta não gera texto: monta frases a partir do que a base trouxe
+     * (regra oficial, mapeamento CAVOK, trechos das NTs) e diz de onde veio
+     * cada parte e com que grau de certeza.
+     */
+    const MODE_COPY = {
+      validar: {
+        titulo: 'Qual foi a resposta da SEFAZ?',
+        texto: 'Cole a rejeição ou o JSON da nota. Mostramos onde corrigir no CAVOK e a regra oficial que se aplica.',
+        rotulo: 'Retorno da SEFAZ ou JSON do documento',
+        placeholder: 'Ex.: Rejeição 1037: Alíquota da CBS inválida — ou o JSON da NF-e, NFC-e, NFS-e, CT-e ou MDF-e',
+        botao: 'Validar',
+        dica: 'Enter valida. Shift + Enter quebra a linha. Também dá para arrastar um arquivo .json para o campo.'
+      },
+      perguntar: {
+        titulo: 'O que dizem as normas?',
+        texto: 'Pergunte sobre uma tag, um grupo, uma rejeição ou uma regra. A resposta cita a Nota Técnica e a página de onde saiu.',
+        rotulo: 'Sua pergunta',
+        placeholder: 'Ex.: Quando o grupo gIBSCBS é obrigatório na NFC-e?',
+        botao: 'Perguntar',
+        dica: 'Enter pergunta. Shift + Enter quebra a linha. A resposta usa só o texto das Notas Técnicas e normas da base.'
+      }
+    };
+    const appState = { mode: 'validar' };
+    const askDocTypeSelect = document.getElementById('askDocTypeSelect');
+
+    function setAppMode(mode, { focus = false } = {}) {
+      if (!MODE_COPY[mode]) return;
+      appState.mode = mode;
+      const copy = MODE_COPY[mode];
+      document.querySelectorAll('.modo-btn').forEach((b) => {
+        const on = b.getAttribute('data-mode') === mode;
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        b.tabIndex = on ? 0 : -1;
+      });
+      composerDropCard.setAttribute('aria-labelledby', mode === 'perguntar' ? 'modeTabPerguntar' : 'modeTabValidar');
+      document.getElementById('tituloAbertura').textContent = copy.titulo;
+      document.getElementById('textoAbertura').textContent = copy.texto;
+      document.getElementById('composerLabel').textContent = copy.rotulo;
+      document.getElementById('dicaTeclado').textContent = copy.dica;
+      jsonPayloadInput.placeholder = copy.placeholder;
+      validateBtn.textContent = copy.botao;
+      document.querySelectorAll('[data-for-mode]').forEach((el) => {
+        el.classList.toggle('hidden', el.getAttribute('data-for-mode') !== mode);
+      });
+      attachJsonBtn.classList.toggle('hidden', mode === 'perguntar');
+      if (focus) jsonPayloadInput.focus();
+    }
+
+    function clearComposer() {
+      jsonPayloadInput.value = '';
+      jsonPayloadInput.style.height = 'auto';
+      clearInputBtn.classList.add('hidden');
+      const attachedPill = document.getElementById('attachedFilePill');
+      if (attachedPill) attachedPill.classList.add('hidden');
+    }
+
+    // ---------- Peças de HTML reutilizadas pelas respostas ----------
+    const CERTEZA_LABELS = {
+      oficial: 'Texto oficial',
+      mapeado: 'Mapeado',
+      provavel: 'Provável',
+      pista: 'Só pista'
+    };
+    function certezaHtml(kind) {
+      return `<span class="certeza certeza-${kind}">${CERTEZA_LABELS[kind]}</span>`;
+    }
+
+    function highlightPassage(text) {
+      // O servidor marca os termos encontrados com ⟦ ⟧; o resto é escapado.
+      return escapeHtml(text).replace(/⟦/g, '<mark>').replace(/⟧/g, '</mark>');
+    }
+
+    function sourceLabel(fonte) {
+      if (!fonte) return 'Fonte';
+      if (fonte.codigo_documento) return ntCodeLabel(fonte.codigo_documento, fonte.versao_documento);
+      return fonte.titulo || 'Fonte';
+    }
+
+    function docTypesLabel(types) {
+      const labels = (types || []).map((t) => DOC_TYPE_LABELS[t] || t);
+      if (labels.length <= 1) return labels.join('');
+      return `${labels.slice(0, -1).join(', ')} e ${labels[labels.length - 1]}`;
+    }
+
+    function passagesHtml(trechos) {
+      return `<ol class="trechos">${trechos.map((t) => {
+        const fonte = t.fonte || {};
+        const label = sourceLabel(fonte);
+        const docs = docTypesLabel(fonte.doc_types);
+        const temPdf = Boolean(fonte.arquivo);
+        return `
+          <li class="trecho">
+            <div class="trecho-pagina">${temPdf ? `pág.<b>${escapeHtml(String(t.pagina))}</b>` : ''}</div>
+            <div class="trecho-corpo">
+              <p class="trecho-texto">${highlightPassage(t.trecho)}</p>
+              <div class="trecho-fonte">
+                <span><b>${escapeHtml(label)}</b>${docs ? `, ${escapeHtml(docs)}` : ''}</span>
+                <span>casa com ${t.termos_encontrados} de ${t.termos_total} termos da busca</span>
+                ${temPdf ? `<button type="button" class="link" data-open-source-pdf="${escapeHtml(fonte.id)}" data-pdf-title="${escapeHtml(label)}" data-pdf-page="${escapeHtml(String(t.pagina))}">Abrir na página ${escapeHtml(String(t.pagina))}</button>` : ''}
+              </div>
+            </div>
+          </li>`;
+      }).join('')}</ol>`;
+    }
+
+    function officialRuleHtml(r) {
+      const fonte = r.fonte || {};
+      const fonteLabel = ntCodeLabel(fonte.codigo_documento || fonte.titulo, fonte.versao_documento);
+      const campos = [
+        r.regra_validacao ? ['Regra', r.regra_validacao] : null,
+        r.aplicacao ? ['Aplicação', r.aplicacao] : null,
+        r.modelos ? ['Modelo', r.modelos] : null,
+        (r.doc_types || []).length ? ['Documentos', r.doc_types.map((t) => DOC_TYPE_LABELS[t] || t).join(', ')] : null
+      ].filter(Boolean);
+      return `
+        <div class="regra">
+          ${campos.length ? `<div class="regra-campos">${campos.map(([k, v]) => `
+            <div class="campo"><span class="campo-rotulo">${escapeHtml(k)}</span><span class="campo-valor">${escapeHtml(v)}</span></div>`).join('')}
+          </div>` : ''}
+          <p class="regra-mensagem">${escapeHtml(r.mensagem_oficial)}</p>
+          ${r.descricao_regra ? `<p class="regra-descricao">${escapeHtml(r.descricao_regra.slice(0, 1200))}${r.descricao_regra.length > 1200 ? '…' : ''}</p>` : ''}
+          <div class="regra-fonte">
+            <span>Fonte: <b>${escapeHtml(fonteLabel)}</b>${fonte.data_publicacao ? `, publicada em ${escapeHtml(formatDateBr(fonte.data_publicacao))}` : ''}</span>
+            ${fonte.arquivo ? pdfButtonHtml(fonte.id, fonte.titulo, 'Abrir PDF da NT') : ''}
+          </div>
+        </div>`;
+    }
+
+    function rejectionStampHtml(codes) {
+      if (!codes.length) return '';
+      return `<div class="carimbo" role="img" aria-label="Rejeição ${escapeHtml(codes.join(', '))}">
+          <span class="carimbo-linha">Rejeição</span>
+          <span class="carimbo-codigo">${escapeHtml(codes.join(' · '))}</span>
+        </div>`;
+    }
+
+    // Referência da regra oficial, sem artigo: "regra UB56-10 da NT 2025.002 v1.61".
+    function ruleReference(r) {
+      const fonte = r.fonte || {};
+      const nt = ntCodeLabel(fonte.codigo_documento || fonte.titulo, fonte.versao_documento);
+      return r.regra_validacao
+        ? `regra <b>${escapeHtml(r.regra_validacao)}</b> da <b>${escapeHtml(nt)}</b>`
+        : `<b>${escapeHtml(nt)}</b>`;
+    }
+
+    async function askApi(pergunta, docType) {
+      const payload = { pergunta: pergunta.slice(0, 2000) };
+      if (docType) payload.doc_type = docType;
+      return apiFetch('/ask', { method: 'POST', body: JSON.stringify(payload) });
+    }
+
+    // ---------- Modo "Perguntar às normas" ----------
+    function askSynthesisHtml(res) {
+      const comRegra = (res.codigos || []).filter((c) => c.regras.length > 0);
+      if (comRegra.length > 0) {
+        const c = comRegra[0];
+        const r = c.regras[0];
+        const outras = c.regras.length - 1;
+        return `A rejeição <b>${escapeHtml(c.codigo)}</b> vem da ${ruleReference(r)}: “${escapeHtml(r.mensagem_oficial)}”.` +
+          (outras > 0 ? ` ${outras === 1 ? 'Outra regra usa o mesmo código; ela está logo abaixo.' : `Outras ${outras} regras usam o mesmo código; estão logo abaixo.`}` : '');
+      }
+      const semRegra = (res.codigos || []).map((c) => c.codigo);
+      const trechos = res.trechos || [];
+      if (trechos.length > 0) {
+        const t = trechos[0];
+        const onde = `<b>${escapeHtml(sourceLabel(t.fonte))}</b>${t.fonte && t.fonte.arquivo ? `, página ${escapeHtml(String(t.pagina))}` : ''}`;
+        return (semRegra.length ? `O código ${escapeHtml(semRegra.join(', '))} não está no catálogo de regras das NTs vigentes. ` : '') +
+          `O trecho que mais se aproxima da pergunta está na ${onde}. ` +
+          `${trechos.length === 1 ? 'Ele está abaixo' : `Abaixo estão os ${trechos.length} trechos encontrados`}, com o termo procurado marcado.`;
+      }
+      return 'Nenhuma Nota Técnica ou norma da base trata disso com essas palavras. ' +
+        'Tente pelo nome da tag (ex.: cClassTrib), do grupo (ex.: gIBSCBS) ou pelo número da rejeição.';
+    }
+
+    function askCardHtml(pergunta, docType, res, err) {
+      const codes = res ? (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => c.codigo) : [];
+      const filtro = docType ? `Pergunta sobre ${DOC_TYPE_LABELS[docType] || docType}` : 'Pergunta';
+      const topo = `
+        <div class="resposta-topo">
+          <div>
+            <p class="resposta-pergunta">${escapeHtml(filtro)}</p>
+            <h3 class="resposta-titulo">${escapeHtml(pergunta.length > 220 ? `${pergunta.slice(0, 220)}…` : pergunta)}</h3>
+            ${res ? `<p class="resposta-sintese">${askSynthesisHtml(res)}</p>` : ''}
+            ${err ? `<p class="resposta-sintese">A base normativa não respondeu (${escapeHtml(err.message)}). Tente de novo em instantes.</p>` : ''}
+          </div>
+          ${rejectionStampHtml(codes)}
+        </div>`;
+      if (!res) return topo;
+
+      const blocos = [];
+      (res.codigos || []).filter((c) => c.regras.length > 0).forEach((c) => {
+        blocos.push(`
+          <section class="bloco" data-official-nt-rules="${escapeHtml(c.codigo)}">
+            <h4 class="bloco-titulo"><span>Regra oficial da rejeição ${escapeHtml(c.codigo)}</span>${certezaHtml('oficial')}</h4>
+            ${c.regras.map(officialRuleHtml).join('')}
+          </section>`);
+      });
+      if ((res.trechos || []).length > 0) {
+        blocos.push(`
+          <section class="bloco" data-passages="${res.trechos.length}">
+            <h4 class="bloco-titulo"><span>O que as normas dizem</span><small>trechos das NTs vigentes, do mais ao menos relevante</small></h4>
+            ${passagesHtml(res.trechos)}
+          </section>`);
+      }
+      return topo + blocos.join('');
+    }
+
+    async function runAsk(pergunta, docType, { save = true } = {}) {
+      appendUserSubmissionBubble('', pergunta, 'pergunta');
+      const card = document.createElement('article');
+      card.className = 'resposta entra';
+      card.setAttribute('data-answer', 'perguntar');
+      card.setAttribute('aria-busy', 'true');
+      card.innerHTML = askCardHtml(pergunta, docType, null, null) +
+        '<div class="bloco"><p class="aguardando">Procurando nas Notas Técnicas e normas…</p></div>';
+      conversationFeed.appendChild(card);
+
+      let res = null;
+      let err = null;
+      try {
+        res = await askApi(pergunta, docType);
+      } catch (e) {
+        err = e;
+      }
+      card.innerHTML = askCardHtml(pergunta, docType, res, err);
+      card.setAttribute('aria-busy', 'false');
+      card.setAttribute('data-cobertura', res ? res.cobertura : 'erro');
+
+      if (save) {
+        const fontes = res ? Array.from(new Set((res.trechos || []).map((t) => sourceLabel(t.fonte)))).slice(0, 3) : [];
+        saveHistoryEntry({
+          modo: 'perguntar',
+          entrada: pergunta,
+          titulo: pergunta.slice(0, 300),
+          doc_type: docType || null,
+          resumo: {
+            cobertura: res ? res.cobertura : 'erro',
+            codigos: res ? (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => c.codigo) : [],
+            trechos: res ? (res.trechos || []).length : 0,
+            fontes
+          }
+        });
+      }
+    }
+
+    // ---------- Modo "Validar": diagnóstico de rejeição ----------
+    // Onde corrigir no CAVOK, a partir do cruzamento local. Cada caminho diz
+    // com que certeza chegou à tela.
+    function cavokLocationFromCross(cross) {
+      if (cross.knownErrors.length > 0) {
+        const k = cross.knownErrors[0];
+        return {
+          certeza: 'mapeado',
+          screenKey: k.info.screenKey,
+          field: k.info.fieldLabel,
+          detail: k.info.detail,
+          suggestion: k.info.suggestion,
+          why: `A rejeição ${k.code} está na tabela de rejeições mapeadas para o CAVOK.`
+        };
+      }
+      if (cross.topMatches.length > 0) {
+        const m = cross.topMatches[0];
+        return {
+          certeza: 'provavel',
+          screenKey: m.rule.screenKey || 'nfe',
+          field: m.rule.fieldLabel || 'Parâmetro fiscal',
+          detail: m.rule.ruleDesc || '',
+          suggestion: m.rule.correctionSuggestion || '',
+          why: `Regra da base CAVOK (${m.rule.fonte}) que casou por ${m.reasons.join(', ')}.`
+        };
+      }
+      if (cross.matchedUfs.length > 0) {
+        const u = cross.matchedUfs[0];
+        return {
+          certeza: 'provavel',
+          screenKey: u.screenKey || 'tabela2',
+          field: `${u.fieldLabel} (${u.uf})`,
+          detail: u.ruleDesc || '',
+          suggestion: u.correctionSuggestion || '',
+          why: `A mensagem cita a UF ${u.uf}; a regra vem de ${u.ricms}.`
+        };
+      }
+      return null;
+    }
+
+    function cavokBlockHtml(loc, cross) {
+      if (!loc) {
+        const rel = cross.related.slice(0, 3);
+        return `
+          <section class="bloco" data-cavok-location="none">
+            <h4 class="bloco-titulo"><span>Onde corrigir no CAVOK</span></h4>
+            <p>Esta rejeição ainda não tem tela do CAVOK mapeada. A regra oficial (abaixo, quando houver) diz qual tag a SEFAZ verificou; com ela, um revisor pode cadastrar o mapeamento em Base normativa, Ensinar norma.</p>
+            ${rel.length ? `
+              <p>Regras da base CAVOK com o mesmo assunto, para conferir antes de aplicar:</p>
+              <ul class="relacionadas">${rel.map((m) => {
+                const scr = CAVOK_SCREENS[m.rule.screenKey] || CAVOK_SCREENS.nfe;
+                return `<li><b>${escapeHtml(m.rule.fieldLabel || 'Campo')}</b> em ${escapeHtml(scr.menu)} (${escapeHtml(scr.rota)}), de ${escapeHtml(m.rule.fonte)} ${certezaHtml('pista')}</li>`;
+              }).join('')}</ul>` : ''}
+          </section>`;
+      }
+      const scr = CAVOK_SCREENS[loc.screenKey] || CAVOK_SCREENS.nfe;
+      return `
+        <section class="bloco" data-cavok-location="${loc.certeza}">
+          <h4 class="bloco-titulo"><span>Onde corrigir no CAVOK</span>${certezaHtml(loc.certeza)}</h4>
+          <div class="local">
+            <div class="local-topo">
+              <div class="local-caminho"><span class="local-modulo">${escapeHtml(scr.modulo || 'CAVOK')}</span>${escapeHtml(scr.menu)}</div>
+              <span class="local-rota">Rota <b>${escapeHtml(scr.rota)}</b></span>
+            </div>
+            <div class="achado achado-ausente">
+              <span class="achado-marca" aria-hidden="true"></span>
+              <div>
+                <div class="achado-titulo"><span class="achado-campo">${escapeHtml(loc.field)}</span></div>
+                ${loc.detail ? `<p class="achado-texto">${escapeHtml(loc.detail)}</p>` : ''}
+                ${loc.suggestion ? `<p class="sugestao"><b>Como corrigir:</b> ${escapeHtml(loc.suggestion)}</p>` : ''}
+                <p class="achado-origem">${escapeHtml(loc.why)}</p>
+              </div>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    // Tabela "Como cruzamos": cada sinal tirado do erro, onde foi encontrado
+    // e quanto pesou. É o cruzamento de dados à vista, não um parágrafo.
+    function crossTableHtml(cross, res) {
+      const rows = [];
+      const officialByCode = new Map(((res && res.codigos) || []).map((c) => [c.codigo, c.regras]));
+      cross.codes.forEach((code) => {
+        const found = [];
+        const regras = officialByCode.get(code) || [];
+        if (regras.length) {
+          // Agrupa por NT: "NT 2025.002 v1.61 (UB56-10, UB56-20)".
+          const porNt = new Map();
+          regras.forEach((r) => {
+            const f = r.fonte || {};
+            const nt = ntCodeLabel(f.codigo_documento || f.titulo, f.versao_documento);
+            if (!porNt.has(nt)) porNt.set(nt, new Set());
+            if (r.regra_validacao) porNt.get(nt).add(r.regra_validacao);
+          });
+          const refs = Array.from(porNt.entries()).map(([nt, ids]) => (ids.size ? `${nt} (${Array.from(ids).join(', ')})` : nt));
+          found.push(`Catálogo oficial das NTs: ${refs.join('; ')}`);
+        } else if (res) {
+          found.push('Catálogo oficial das NTs: nenhuma regra vigente com este código');
+        }
+        const known = cross.knownErrors.find((k) => k.code === code);
+        if (known) found.push(`Tabela de rejeições do CAVOK: ${known.info.title}`);
+        const rules = cross.topMatches.filter((m) => m.reasons.some((r) => r.includes(`código ${code.toUpperCase()}`)));
+        if (rules.length) found.push(`Base CAVOK: ${rules.map((m) => m.rule.fonte).join('; ')}`);
+        if (!found.length) found.push(res ? 'Nenhuma fonte cita este código' : 'Base oficial fora do ar; só o cruzamento local foi feito');
+        const peso = regras.length || known ? 'Decisivo' : 'Sem efeito';
+        rows.push([`Código ${code}`, found.join('. '), peso]);
+      });
+      cross.ufs.forEach((uf) => {
+        const u = cross.matchedUfs.find((x) => x.uf === uf);
+        rows.push([`UF ${uf}`, u ? `${u.ricms}, ${u.diario}` : 'UF citada, sem regra estadual própria na base', u ? 'Apoio' : 'Sem efeito']);
+      });
+      if (cross.cfops.length) rows.push([`CFOP ${cross.cfops.join(', ')}`, 'Regras que tratam de CFOP e operação interestadual', 'Apoio']);
+      if (cross.ncms.length) rows.push([`NCM ${cross.ncms.join(', ')}`, 'Regras de NCM, CEST e benefícios', 'Apoio']);
+      const termos = cross.keywords.slice(0, 5);
+      if (termos.length) {
+        const n = cross.topMatches.length + cross.related.length;
+        rows.push([
+          `Termos: ${termos.join(', ')}`,
+          n ? `${n} ${n === 1 ? 'regra' : 'regras'} da base CAVOK com esses termos` : 'Nenhuma regra da base CAVOK usa esses termos',
+          cross.topMatches.length ? 'Apoio' : 'Só pista'
+        ]);
+      }
+      if (res) {
+        const n = (res.trechos || []).length;
+        rows.push(['Texto das NTs', n ? `${n} ${n === 1 ? 'trecho' : 'trechos'} citam esses termos` : 'Nenhum trecho cita esses termos', n ? 'Apoio' : 'Sem efeito']);
+      }
+      if (!rows.length) return '';
+      return `
+        <section class="bloco" data-cross-table>
+          <h4 class="bloco-titulo"><span>Como cruzamos</span><small>o que foi tirado do erro e onde foi encontrado</small></h4>
+          <table class="conferencia">
+            <thead><tr><th scope="col">Sinal</th><th scope="col">Onde encontramos</th><th scope="col">Peso</th></tr></thead>
+            <tbody>${rows.map(([a, b, c]) => `<tr><td>${escapeHtml(a)}</td><td>${escapeHtml(b)}</td><td>${escapeHtml(c)}</td></tr>`).join('')}</tbody>
+          </table>
+        </section>`;
+    }
+
+    function diagnosisSynthesisHtml(cross, loc, res) {
+      const partes = [];
+      const comRegra = res ? (res.codigos || []).filter((c) => c.regras.length > 0) : [];
+      if (comRegra.length) {
+        const c = comRegra[0];
+        partes.push(`A SEFAZ aplicou a ${ruleReference(c.regras[0])}: “${escapeHtml(c.regras[0].mensagem_oficial)}”.`);
+      } else if (res && cross.codes.length) {
+        partes.push(`O código ${escapeHtml(cross.codes.join(', '))} não está no catálogo das Notas Técnicas vigentes.`);
+      } else if (!res) {
+        partes.push('A base oficial não respondeu agora; abaixo está só o cruzamento feito neste navegador.');
+      }
+      if (loc && loc.certeza === 'mapeado') {
+        const scr = CAVOK_SCREENS[loc.screenKey] || CAVOK_SCREENS.nfe;
+        partes.push(`No CAVOK, corrija o campo <b>${escapeHtml(loc.field)}</b> em ${escapeHtml(scr.menu)}.`);
+      } else if (loc) {
+        const scr = CAVOK_SCREENS[loc.screenKey] || CAVOK_SCREENS.nfe;
+        partes.push(`O campo provável no CAVOK é <b>${escapeHtml(loc.field)}</b>, em ${escapeHtml(scr.menu)}; confirme com a regra oficial.`);
+      } else {
+        partes.push('Ainda não há tela do CAVOK mapeada para este erro.');
+      }
+      return partes.join(' ');
+    }
+
+    function diagnosisCardHtml(errorText, docTitle, cross, loc, res, pending) {
+      const codes = cross.codes.filter((c) => /^\d+$/.test(c));
+      const stampCodes = res
+        ? (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => c.codigo)
+        : codes;
+      const blocos = [];
+      // Com tela mapeada, onde corrigir vem primeiro; sem ela, a regra
+      // oficial é a informação mais útil e sobe para o topo.
+      if (loc || pending) blocos.push(cavokBlockHtml(loc, cross));
+      if (pending) {
+        blocos.push('<div class="bloco"><p class="aguardando">Consultando a regra oficial e o texto das Notas Técnicas…</p></div>');
+      } else if (res) {
+        (res.codigos || []).filter((c) => c.regras.length > 0).forEach((c) => {
+          blocos.push(`
+            <section class="bloco" data-official-nt-rules="${escapeHtml(c.codigo)}">
+              <h4 class="bloco-titulo"><span>Regra oficial da rejeição ${escapeHtml(c.codigo)}</span>${certezaHtml('oficial')}</h4>
+              ${c.regras.map(officialRuleHtml).join('')}
+            </section>`);
+        });
+        const trechos = (res.trechos || []).slice(0, 3);
+        if (trechos.length) {
+          blocos.push(`
+            <section class="bloco" data-passages="${trechos.length}">
+              <h4 class="bloco-titulo"><span>Trechos das normas</span><small>para entender o contexto da regra</small></h4>
+              ${passagesHtml(trechos)}
+            </section>`);
+        }
+      }
+      if (!loc && !pending) blocos.push(cavokBlockHtml(loc, cross));
+      if (!pending) blocos.push(crossTableHtml(cross, res));
+      return `
+        <div class="resposta-topo">
+          <div>
+            <p class="resposta-pergunta">Erro analisado${docTitle ? `, ${escapeHtml(docTitle)}` : ''}</p>
+            <h3 class="resposta-titulo">${escapeHtml(errorText.length > 220 ? `${errorText.slice(0, 220)}…` : errorText)}</h3>
+            ${pending ? '' : `<p class="resposta-sintese">${diagnosisSynthesisHtml(cross, loc, res)}</p>`}
+          </div>
+          ${rejectionStampHtml(stampCodes.slice(0, 2))}
+        </div>
+        ${blocos.join('')}`;
+    }
+
+    async function runErrorDiagnosis(errorText, docTitle, docType, jsonObj = {}) {
+      const flat = flattenPayload(jsonObj || {});
+      const cross = crossReferenceErrorWithInternalSheets(errorText, jsonObj || {}, flat);
+      const loc = cavokLocationFromCross(cross);
+      const card = document.createElement('article');
+      card.className = 'resposta entra';
+      card.setAttribute('data-answer', 'diagnostico');
+      card.setAttribute('aria-busy', 'true');
+      card.innerHTML = diagnosisCardHtml(errorText, docTitle, cross, loc, null, true);
+      conversationFeed.appendChild(card);
+
+      let res = null;
+      try {
+        res = await askApi(errorText, rejectionDocTypeFor(errorText, docType));
+      } catch (_) {
+        res = null;
+      }
+      card.innerHTML = diagnosisCardHtml(errorText, docTitle, cross, loc, res, false);
+      card.setAttribute('aria-busy', 'false');
+      return { cross, res };
+    }
+
+    function runValidation(rawText, { save = true } = {}) {
+      const parsedResult = tryParseLooseOrStrictJson(rawText);
+      if (!parsedResult.ok || !parsedResult.data) {
+        appendSyntaxErrorBubble();
+        return;
+      }
+      const result = validateDocument(parsedResult.data);
+      appendUserSubmissionBubble(result.docTitle, rawText, parsedResult.mode);
+
+      const isErrorText = parsedResult.mode === 'error-text';
+      const errorText = isErrorText ? rawText : (result.errorSnippets || []).join(' | ');
+      if (!isErrorText && !result.isPureErrorPayload) appendValidationResultBubble(result, rawText);
+
+      let diagnosis = Promise.resolve(null);
+      if (errorText) {
+        diagnosis = runErrorDiagnosis(
+          errorText,
+          isErrorText ? '' : result.docTitle,
+          result.docType,
+          isErrorText ? {} : parsedResult.data
+        );
+      }
+
+      if (save) {
+        diagnosis.then((d) => {
+          const codigos = d && d.res
+            ? (d.res.codigos || []).filter((c) => c.regras.length > 0).map((c) => c.codigo)
+            : extractRejectionCodes(errorText);
+          saveHistoryEntry({
+            modo: 'validar',
+            entrada: rawText,
+            titulo: (isErrorText ? rawText.replace(/\s+/g, ' ') : result.docTitle).slice(0, 300),
+            doc_type: result.docType || null,
+            resumo: {
+              docTitle: result.docTitle,
+              counts: errorText && (isErrorText || result.isPureErrorPayload) ? null : result.counts,
+              codigos,
+              mapeado: d ? Boolean(cavokLocationFromCross(d.cross)) : null
+            }
+          });
+        });
+      }
+    }
+
+    // ---------- Histórico ----------
+    // Com login, fica na tabela consultas (RLS: só o dono vê). Sem login,
+    // fica só neste navegador. As duas listas não se misturam: num computador
+    // compartilhado, o que foi feito sem login não vai para a conta de ninguém.
+    const HISTORY_LOCAL_KEY = 'cavok.historico.v1';
+    const HISTORY_MAX_LOCAL = 60;
+    const historyState = { items: [], source: 'local', loading: false };
+    const historyDrawer = document.getElementById('historyDrawer');
+    const historyBackdrop = document.getElementById('historyBackdrop');
+    const historyBtn = document.getElementById('historyBtn');
+    const historyList = document.getElementById('historyList');
+
+    function readLocalHistory() {
+      try {
+        const v = JSON.parse(localStorage.getItem(HISTORY_LOCAL_KEY) || '[]');
+        return Array.isArray(v) ? v : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function writeLocalHistory(items) {
+      try {
+        localStorage.setItem(HISTORY_LOCAL_KEY, JSON.stringify(items.slice(0, HISTORY_MAX_LOCAL)));
+      } catch (_) {}
+    }
+
+    function usingAccountHistory() {
+      return Boolean(sbClient && authState.session);
+    }
+
+    async function loadHistory() {
+      if (usingAccountHistory()) {
+        const { data, error } = await sbClient
+          .from('consultas')
+          .select('id, modo, entrada, titulo, doc_type, resumo, created_at')
+          .order('created_at', { ascending: false })
+          .limit(100);
+        if (!error) {
+          historyState.items = data || [];
+          historyState.source = 'conta';
+          renderHistory();
+          return;
+        }
+      }
+      historyState.items = readLocalHistory();
+      historyState.source = 'local';
+      renderHistory();
+    }
+
+    async function saveHistoryEntry(entry) {
+      const row = {
+        modo: entry.modo,
+        entrada: String(entry.entrada || '').slice(0, 20000),
+        titulo: entry.titulo ? String(entry.titulo).slice(0, 300) : null,
+        doc_type: entry.doc_type || null,
+        resumo: entry.resumo || {}
+      };
+      if (!row.entrada) return;
+      if (usingAccountHistory()) {
+        const { data, error } = await sbClient
+          .from('consultas')
+          .insert(row)
+          .select('id, modo, entrada, titulo, doc_type, resumo, created_at')
+          .single();
+        if (!error && data) {
+          historyState.items.unshift(data);
+          renderHistory();
+          return;
+        }
+      }
+      const local = { ...row, id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, created_at: new Date().toISOString() };
+      const items = [local, ...readLocalHistory()].slice(0, HISTORY_MAX_LOCAL);
+      writeLocalHistory(items);
+      if (historyState.source === 'local') {
+        historyState.items = items;
+        renderHistory();
+      }
+    }
+
+    async function deleteHistoryEntry(id) {
+      if (historyState.source === 'conta' && !String(id).startsWith('local-')) {
+        const { error } = await sbClient.from('consultas').delete().eq('id', id);
+        if (error) return;
+      } else {
+        writeLocalHistory(readLocalHistory().filter((it) => it.id !== id));
+      }
+      historyState.items = historyState.items.filter((it) => it.id !== id);
+      renderHistory();
+    }
+
+    async function clearHistory() {
+      if (!historyState.items.length) return;
+      const onde = historyState.source === 'conta' ? 'da sua conta' : 'deste navegador';
+      if (!window.confirm(`Apagar todo o histórico ${onde}? Não dá para desfazer.`)) return;
+      if (historyState.source === 'conta') {
+        const { error } = await sbClient.from('consultas').delete().eq('user_id', authState.session.user.id);
+        if (error) return;
+      } else {
+        writeLocalHistory([]);
+      }
+      historyState.items = [];
+      renderHistory();
+    }
+
+    function historyDayLabel(iso) {
+      const d = new Date(iso);
+      const hoje = new Date();
+      const ontem = new Date();
+      ontem.setDate(hoje.getDate() - 1);
+      const same = (a, b) => a.toDateString() === b.toDateString();
+      if (same(d, hoje)) return 'Hoje';
+      if (same(d, ontem)) return 'Ontem';
+      return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function historySummary(item) {
+      const r = item.resumo || {};
+      const codigos = (r.codigos || []).length ? `Rejeição ${r.codigos.join(', ')}` : '';
+      if (item.modo === 'perguntar') {
+        if (r.cobertura === 'regra_oficial') return [codigos || 'Regra oficial encontrada', ...(r.fontes || []).slice(0, 1)].filter(Boolean).join(', ');
+        if (r.cobertura === 'trechos') return `${r.trechos} ${r.trechos === 1 ? 'trecho' : 'trechos'}${(r.fontes || []).length ? `, de ${r.fontes.join(', ')}` : ''}`;
+        if (r.cobertura === 'nada') return 'Nada encontrado na base';
+        return 'Sem resposta da base';
+      }
+      const partes = [];
+      if (codigos) partes.push(codigos);
+      if (r.mapeado === true) partes.push('tela do CAVOK mapeada');
+      if (r.mapeado === false) partes.push('sem tela mapeada');
+      if (r.counts) {
+        const c = r.counts;
+        if (c.ausente) partes.push(`${c.ausente} ${c.ausente === 1 ? 'pendência' : 'pendências'}`);
+        if (c.alerta) partes.push(`${c.alerta} ${c.alerta === 1 ? 'alerta' : 'alertas'}`);
+        if (!c.ausente && !c.alerta && c.valido) partes.push('em conformidade');
+      }
+      return partes.join(', ');
+    }
+
+    function renderHistory() {
+      const note = document.getElementById('historyNote');
+      const clearBtn = document.getElementById('historyClearBtn');
+      if (note) {
+        note.textContent = historyState.source === 'conta'
+          ? 'Guardado na sua conta. Só você vê.'
+          : 'Guardado só neste navegador. Entre para manter o histórico na sua conta.';
+      }
+      if (clearBtn) clearBtn.disabled = historyState.items.length === 0;
+      if (!historyList) return;
+      if (!historyState.items.length) {
+        historyList.innerHTML = '<p class="historico-vazio">Nenhuma consulta ainda. Cada validação e cada pergunta aparece aqui, e dá para abrir de novo com um clique.</p>';
+        return;
+      }
+      let lastDay = '';
+      const html = [];
+      historyState.items.forEach((item) => {
+        const day = historyDayLabel(item.created_at);
+        if (day !== lastDay) {
+          html.push(`<h3 class="historico-dia">${escapeHtml(day)}</h3>`);
+          lastDay = day;
+        }
+        const hora = new Date(item.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        const texto = String(item.titulo || item.entrada || '').replace(/\s+/g, ' ').trim();
+        const resumo = historySummary(item);
+        const modoLabel = item.modo === 'perguntar'
+          ? `Pergunta${item.doc_type ? `, ${DOC_TYPE_LABELS[item.doc_type] || item.doc_type}` : ''}`
+          : 'Validação';
+        html.push(`
+          <div class="item-historico">
+            <button type="button" class="item-historico-abrir" data-history-open="${escapeHtml(item.id)}">
+              <span class="item-historico-meta"><b>${escapeHtml(modoLabel)}</b><span>${escapeHtml(hora)}</span></span>
+              <span class="item-historico-texto">${escapeHtml(texto)}</span>
+              ${resumo ? `<span class="item-historico-resumo">${escapeHtml(resumo)}</span>` : ''}
+            </button>
+            <button type="button" class="btn-icone" data-history-delete="${escapeHtml(item.id)}" aria-label="Apagar esta consulta do histórico">
+              <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+          </div>`);
+      });
+      historyList.innerHTML = html.join('');
+    }
+
+    function openHistoryDrawer() {
+      historyBackdrop.classList.remove('hidden');
+      historyDrawer.classList.add('is-open');
+      historyDrawer.setAttribute('aria-hidden', 'false');
+      historyBtn.setAttribute('aria-expanded', 'true');
+      renderHistory();
+      loadHistory();
+      document.getElementById('historyCloseBtn').focus();
+    }
+
+    function closeHistoryDrawer({ restoreFocus = true } = {}) {
+      historyDrawer.classList.remove('is-open');
+      historyDrawer.setAttribute('aria-hidden', 'true');
+      historyBtn.setAttribute('aria-expanded', 'false');
+      historyBackdrop.classList.add('hidden');
+      if (restoreFocus) historyBtn.focus();
+    }
+
+    function reopenHistoryItem(id) {
+      const item = historyState.items.find((it) => String(it.id) === String(id));
+      if (!item) return;
+      closeHistoryDrawer({ restoreFocus: false });
+      setAppMode(item.modo === 'perguntar' ? 'perguntar' : 'validar');
+      if (item.modo === 'perguntar') {
+        if (askDocTypeSelect) askDocTypeSelect.value = item.doc_type || '';
+        runAsk(item.entrada, item.doc_type || '', { save: false });
+      } else {
+        runValidation(item.entrada, { save: false });
+      }
+      jsonPayloadInput.focus();
+    }
+
+    historyBtn.setAttribute('aria-expanded', 'false');
+    historyBtn.addEventListener('click', openHistoryDrawer);
+    document.getElementById('historyCloseBtn').addEventListener('click', () => closeHistoryDrawer());
+    historyBackdrop.addEventListener('click', () => closeHistoryDrawer());
+    document.getElementById('historyClearBtn').addEventListener('click', clearHistory);
+    historyList.addEventListener('click', (ev) => {
+      const del = ev.target.closest('[data-history-delete]');
+      if (del) {
+        deleteHistoryEntry(del.getAttribute('data-history-delete'));
+        return;
+      }
+      const open = ev.target.closest('[data-history-open]');
+      if (open) reopenHistoryItem(open.getAttribute('data-history-open'));
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && historyDrawer.classList.contains('is-open')) closeHistoryDrawer();
+    });
+
+    // Abas de modo: clique e setas do teclado (padrão de tablist).
+    document.querySelectorAll('.modo-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setAppMode(btn.getAttribute('data-mode'), { focus: true }));
+      btn.addEventListener('keydown', (ev) => {
+        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+        ev.preventDefault();
+        const next = appState.mode === 'validar' ? 'perguntar' : 'validar';
+        setAppMode(next);
+        document.querySelector(`.modo-btn[data-mode="${next}"]`).focus();
+      });
+    });
+    document.querySelectorAll('.question-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const q = btn.getAttribute('data-question');
+        if (!q) return;
+        clearComposer();
+        runAsk(q, askDocTypeSelect ? askDocTypeSelect.value : '');
+      });
+    });
+    setAppMode('validar');
+    renderHistory();
 
     // Inicialização segura ao carregar a janela
     window.addEventListener('load', async () => {
