@@ -7,6 +7,12 @@ Deno.test('cópia do núcleo fiscal é igual à da página', async () => {
   assertEquals(funcao, pagina, 'rode: cp docs/fiscal-core.js supabase/functions/_shared/fiscal_core.js');
 });
 
+Deno.test('cópia da tabela de cClassTrib é igual à da página', async () => {
+  const pagina = await Deno.readTextFile(new URL('../../../docs/data/cclasstrib.json', import.meta.url));
+  const funcao = await Deno.readTextFile(new URL('./cclasstrib.json', import.meta.url));
+  assertEquals(funcao, pagina, 'rode: cp docs/data/cclasstrib.json supabase/functions/_shared/cclasstrib.json');
+});
+
 Deno.test('núcleo carrega no Deno e audita', async () => {
   await import('./fiscal_core.js');
   // deno-lint-ignore no-explicit-any

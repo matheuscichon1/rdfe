@@ -31,8 +31,11 @@ import { askClaudeWithWeb, WebAnswerError } from '../_shared/web_client.ts';
 // Núcleo fiscal compartilhado com a página (cópia de docs/fiscal-core.js; o teste
 // fiscal_core_sync.test.ts garante que as duas cópias são iguais).
 import '../_shared/fiscal_core.js';
+import tabelaCClassTrib from '../_shared/cclasstrib.json' with { type: 'json' };
+import { montarCalendario } from '../_shared/vigencias.ts';
 // deno-lint-ignore no-explicit-any
 const FiscalCore = (globalThis as any).FiscalCore;
+FiscalCore.setTabelaCClassTrib(tabelaCClassTrib);
 
 const WEB_LIMIT_USER = Math.max(1, Number(Deno.env.get('WEB_ANSWER_DAILY_LIMIT_USER')) || 20);
 const WEB_LIMIT_TOTAL = Math.max(1, Number(Deno.env.get('WEB_ANSWER_DAILY_LIMIT_TOTAL')) || 200);
@@ -794,6 +797,34 @@ Deno.serve(async (req) => {
       if (!body) return jsonResponse({ error: 'Envie um JSON com o campo "xml" (texto do XML) ou "json" (objeto Focus NFe v2).' }, 400);
       const resultado = auditPayload(body);
       return jsonResponse(resultado.body, resultado.status);
+    }
+
+    // GET /v1/calendario — datas de implantação das regras (homologação e
+    // produção), lidas do texto oficial das NTs vigentes. Público.
+    if (req.method === 'GET' && path === '/v1/calendario') {
+      const docType = (url.searchParams.get('doc_type') || '').toLowerCase().trim();
+      if (docType && !DOC_TYPES.has(docType)) {
+        return jsonResponse({ error: `doc_type inválido (use: ${[...DOC_TYPES].join(', ')}).` }, 400);
+      }
+      let q = adminClient
+        .from('rejection_code_catalog')
+        .select('doc_type, codigo_rejeicao, regra_validacao, descricao_regra, legal_sources(codigo_documento, versao_documento)')
+        .eq('vigente', true)
+        .filter('descricao_regra', 'imatch', '(homologa|produ).{0,80}[0-9]{2}/[0-9]{2}/[0-9]{4}')
+        .limit(2000);
+      if (docType) q = q.eq('doc_type', docType);
+      const { data, error } = await q;
+      if (error) return jsonResponse({ error: error.message }, 500);
+      // deno-lint-ignore no-explicit-any
+      const linhas = (data || []).map((r: any) => ({
+        doc_type: r.doc_type,
+        codigo_rejeicao: r.codigo_rejeicao,
+        regra_validacao: r.regra_validacao,
+        descricao_regra: r.descricao_regra,
+        nt: r.legal_sources?.codigo_documento || null,
+        versao: r.legal_sources?.versao_documento || null,
+      }));
+      return jsonResponse({ eventos: montarCalendario(linhas) });
     }
 
     if (req.method === 'POST' && path === '/v1/ask') {

@@ -300,7 +300,11 @@
           pIBSUF: num(txt(find(gIbs, 'gIBSUF'), 'pIBSUF')),
           vIBSUF: num(txt(find(gIbs, 'gIBSUF'), 'vIBSUF')),
           pIBSMun: num(txt(find(gIbs, 'gIBSMun'), 'pIBSMun')),
-          vIBSMun: num(txt(find(gIbs, 'gIBSMun'), 'vIBSMun'))
+          vIBSMun: num(txt(find(gIbs, 'gIBSMun'), 'vIBSMun')),
+          // Com redução de alíquota (gRed), o valor usa a alíquota efetiva
+          pCBSEfet: num(txt(child(find(gIbs, 'gCBS'), 'gRed'), 'pAliqEfet')),
+          pIBSUFEfet: num(txt(child(find(gIbs, 'gIBSUF'), 'gRed'), 'pAliqEfet')),
+          pIBSMunEfet: num(txt(child(find(gIbs, 'gIBSMun'), 'gRed'), 'pAliqEfet'))
         } : undefined
       };
     });
@@ -327,6 +331,7 @@
         indFinal: txt(ide, 'indFinal'),
         indPres: txt(ide, 'indPres'),
         tpEmis: txt(ide, 'tpEmis'),
+        tpAmb: txt(ide, 'tpAmb'),
         cNF: txt(ide, 'cNF'),
         cDV: txt(ide, 'cDV'),
         natOp: txt(ide, 'natOp')
@@ -707,10 +712,11 @@
       const ib = it.ibscbs;
       if (ib && has(ib.vBC)) {
         [['pCBS', 'vCBS', 'CBS'], ['pIBSUF', 'vIBSUF', 'IBS estadual'], ['pIBSMun', 'vIBSMun', 'IBS municipal']].forEach(([p, v, nome]) => {
-          if (has(ib[p]) && has(ib[v])) {
-            const esperado = pct(ib.vBC, ib[p]);
+          const aliq = has(ib[`${p}Efet`]) ? ib[`${p}Efet`] : ib[p];
+          if (has(aliq) && has(ib[v])) {
+            const esperado = pct(ib.vBC, aliq);
             if (differs(esperado, ib[v])) {
-              audit({ severidade: 'conferir', item: n, campo: `${nome} do item`, fonte: 'Auditoria de cálculo (LC 214/2025)', mensagem: `Item ${n}: ${nome} de ${brl(ib[v])}, mas base ${brl(ib.vBC)} × ${ib[p]}% = ${brl(esperado)}.`, esperado, informado: ib[v], como_corrigir: 'Confira a alíquota do IBS/CBS e a classificação tributária (cClassTrib) do item.' });
+              audit({ severidade: 'conferir', item: n, campo: `${nome} do item`, fonte: 'Auditoria de cálculo (LC 214/2025)', mensagem: `Item ${n}: ${nome} de ${brl(ib[v])}, mas base ${brl(ib.vBC)} × ${aliq}%${has(ib[`${p}Efet`]) ? ' (alíquota efetiva)' : ''} = ${brl(esperado)}.`, esperado, informado: ib[v], como_corrigir: 'Confira a alíquota do IBS/CBS e a classificação tributária (cClassTrib) do item.' });
             }
           }
         });
@@ -760,10 +766,129 @@
     return out;
   }
 
+  // ---------------------------------------------------------------------------
+  // Reforma tributária (IBS/CBS)
+  // ---------------------------------------------------------------------------
+  // Tabela oficial de cClassTrib e de CST (docs/data/cclasstrib.json), carregada
+  // por quem usa o núcleo: a página busca o JSON; a api-v1 importa o arquivo.
+  let TABELA = null;
+  function setTabelaCClassTrib(data) {
+    if (!data || !Array.isArray(data.cClassTrib)) { TABELA = null; return; }
+    TABELA = {
+      fonte: data.fonte,
+      versao: data.versao,
+      porCodigo: new Map(data.cClassTrib.map((c) => [c.cClassTrib, c])),
+      cst: new Map((data.cst || []).map((c) => [c.cst, c])),
+      lista: data.cClassTrib
+    };
+  }
+  const tabela = () => TABELA;
+
+  const anoEmissao = (m) => { const a = Number(str(m.ide.dhEmi).slice(0, 4)); return a >= 2000 ? a : null; };
+  const dataEmissao = (m) => (/^\d{4}-\d{2}-\d{2}/.test(str(m.ide.dhEmi)) ? str(m.ide.dhEmi).slice(0, 10) : null);
+  const MODELO_DOC = { 55: 'NFe', 65: 'NFCe' };
+
+  function checkReforma(m) {
+    const out = [];
+    const mod = m.ide.mod || '55';
+    const ano = anoEmissao(m);
+    const dia = dataEmissao(m);
+    const fin = m.ide.finNFe;
+    const homolog = m.ide.tpAmb === '2';
+    m.itens.forEach((it) => {
+      const ib = it.ibscbs;
+      if (!ib) return;
+      const n = it.n;
+      const add = (f) => out.push(finding({ tela: 'tabela2', item: n, ...f }));
+      const cc = ib.cClassTrib && TABELA ? TABELA.porCodigo.get(str(ib.cClassTrib).padStart(6, '0')) : null;
+      if (ib.cClassTrib && TABELA) {
+        if (!cc) {
+          add({ ...regra('1023', 'UB14-10'), campo: 'cClassTrib', mensagem: `Item ${n}: cClassTrib ${ib.cClassTrib} não existe na tabela oficial (${TABELA.versao}).`, como_corrigir: 'Escolha um código da tabela de Classificação Tributária do IBS e CBS (aba Reforma tributária da base normativa).' });
+        } else {
+          if (ib.cst && cc.cst !== str(ib.cst).padStart(3, '0')) {
+            add({ ...regra('1024', 'UB14-20'), campo: 'cClassTrib', mensagem: `Item ${n}: cClassTrib ${cc.cClassTrib} pertence ao CST ${cc.cst}, mas o item usa CST ${ib.cst}.`, como_corrigir: `Use CST ${cc.cst} com esse cClassTrib, ou escolha um cClassTrib do CST ${ib.cst}.` });
+          }
+          const doc = MODELO_DOC[mod];
+          if (doc && !cc.docs.includes(doc)) {
+            add({ ...regra('1025', 'UB14-25'), campo: 'cClassTrib', mensagem: `Item ${n}: cClassTrib ${cc.cClassTrib} não pode ser usado em ${doc === 'NFe' ? 'NF-e' : 'NFC-e'} (indicador ind${doc} = 0 na tabela).`, como_corrigir: 'Escolha um cClassTrib permitido para este modelo de documento.' });
+          }
+          if (dia && ((cc.dIniVig && dia < cc.dIniVig) || (cc.dFimVig && dia > cc.dFimVig))) {
+            add({ severidade: 'conferir', campo: 'cClassTrib', fonte: `Tabela de cClassTrib (${TABELA.versao})`, mensagem: `Item ${n}: na data de emissão (${dia.split('-').reverse().join('/')}) o cClassTrib ${cc.cClassTrib} está fora da vigência da tabela (${cc.dIniVig || '…'} a ${cc.dFimVig || '…'}).`, como_corrigir: 'Confira na tabela vigente qual código substitui este.' });
+          }
+        }
+      }
+      // Alíquotas de teste (LC 214/2025, arts. 343, 344 e 346)
+      if (!ano || ['2', '4'].includes(fin)) return;
+      const regular = cc && cc.tribRegular;
+      const igual = (a, b) => has(a) && Math.abs(a - b) < 1e-6;
+      const checa = (valor, permitidos, cod, id, nome, artigo) => {
+        if (!has(valor)) return;
+        const ok = regular ? igual(valor, 0) : permitidos.some((p) => igual(valor, p));
+        if (!ok) {
+          const esperado = regular ? '0% (cClassTrib com tributação regular)' : permitidos.map((p) => `${String(p).replace('.', ',')}%`).join(' ou ');
+          add({ ...regra(cod, id), campo: nome, mensagem: `Item ${n}: ${nome} de ${String(valor).replace('.', ',')}% em nota de ${ano}; o esperado é ${esperado}.`, como_corrigir: `Ajuste a alíquota na parametrização do IBS/CBS (${artigo}).` });
+        }
+      };
+      if (ano <= 2026) {
+        if (has(ib.pCBS) && !igual(ib.pCBS, 0)) checa(ib.pCBS, [0.9], '1037', 'UB56-10', 'Alíquota da CBS', 'LC 214/2025, art. 346');
+        checa(ib.pIBSUF, homolog && ano === 2026 ? [0.1, 0.05] : [0.1], '1026', 'UB18-10', 'Alíquota do IBS estadual', 'LC 214/2025, art. 343');
+        checa(ib.pIBSMun, homolog && ano === 2026 ? [0, 0.05] : [0], '1036', 'UB37-10', 'Alíquota do IBS municipal', 'LC 214/2025, art. 343');
+      } else if (ano <= 2028) {
+        checa(ib.pIBSUF, [0.05], '1026', 'UB18-10', 'Alíquota do IBS estadual', 'LC 214/2025, art. 344');
+        checa(ib.pIBSMun, [0.05], '1036', 'UB37-10', 'Alíquota do IBS municipal', 'LC 214/2025, art. 344');
+      }
+    });
+    return out;
+  }
+
+  /** Busca na tabela de cClassTrib por código, CST ou texto. */
+  function buscarCClassTrib(termo = '', { cst = '', doc = '' } = {}) {
+    if (!TABELA) return [];
+    const t = str(termo).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return TABELA.lista.filter((c) => {
+      if (cst && c.cst !== cst) return false;
+      if (doc && !c.docs.includes(doc)) return false;
+      if (!t) return true;
+      if (/^\d+$/.test(t)) return c.cClassTrib.startsWith(t) || c.cst.startsWith(t);
+      const blob = `${c.nome || ''} ${c.descricao || ''} ${c.lc214 || ''}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return t.split(/\s+/).every((w) => blob.includes(w));
+    });
+  }
+
+  /**
+   * Simulação da transição 2026–2033 sobre um mesmo valor V (sem cálculo "por
+   * dentro"). Premissas editáveis: alíquotas de referência de CBS e IBS e as
+   * alíquotas atuais de ICMS, ISS e PIS/COFINS.
+   * Cronograma: EC 132/2023 (ADCT, arts. 125 a 133) e LC 214/2025 (arts. 343 a 346):
+   *  2026 teste (CBS 0,9%, IBS 0,1%); 2027–2028 CBS cheia menos 0,1 p.p. e IBS 0,1%,
+   *  sem PIS/COFINS; 2029–2032 ICMS/ISS a 90%, 80%, 70%, 60% e IBS a 10%–40%;
+   *  2033 só IBS e CBS.
+   */
+  function simularTransicao({ valor = 1000, icms = 18, iss = 0, pisCofins = 9.25, refCBS = 8.8, refIBS = 17.7 } = {}) {
+    const V = Number(valor) || 0;
+    const anos = [];
+    for (let ano = 2026; ano <= 2033; ano += 1) {
+      let fICMS = 1; let fIBS = 0; let pCBS; let pIBS; let pPisCofins = pisCofins; let nota = '';
+      if (ano === 2026) { pCBS = 0.9; pIBS = 0.1; nota = 'Ano de teste: CBS e IBS destacados com alíquotas de teste, compensáveis com PIS/COFINS (LC 214/2025, arts. 343 e 346).'; }
+      else if (ano <= 2028) { pCBS = Math.max(0, refCBS - 0.1); pIBS = 0.1; pPisCofins = 0; nota = 'PIS e COFINS extintos; CBS pela alíquota de referência menos 0,1 p.p.; IBS de 0,1% (LC 214/2025, art. 344).'; }
+      else if (ano <= 2032) { fICMS = 1 - (ano - 2028) * 0.1; fIBS = (ano - 2028) * 0.1; pCBS = refCBS; pIBS = refIBS * fIBS; pPisCofins = 0; nota = `ICMS e ISS a ${Math.round(fICMS * 100)}% das alíquotas atuais; IBS a ${Math.round(fIBS * 100)}% da referência (ADCT, art. 128).`; }
+      else { fICMS = 0; pCBS = refCBS; pIBS = refIBS; pPisCofins = 0; nota = 'ICMS e ISS extintos; IBS e CBS integrais.'; }
+      const vICMS = round2(V * icms * fICMS / 100);
+      const vISS = round2(V * iss * fICMS / 100);
+      const vPC = round2(V * pPisCofins / 100);
+      const vCBS = round2(V * pCBS / 100);
+      const vIBS = round2(V * pIBS / 100);
+      const atual = ano === 2026;
+      anos.push({ ano, pCBS: round2(pCBS * 100) / 100, pIBS: round2(pIBS * 100) / 100, vICMS, vISS, vPisCofins: vPC, vCBS, vIBS,
+        total: round2(vICMS + vISS + vPC + (atual ? 0 : vCBS + vIBS)), destaqueTeste: atual ? round2(vCBS + vIBS) : 0, nota });
+    }
+    return anos;
+  }
+
   /** Executa todas as conferências sobre o modelo e devolve a lista de achados. */
   function audit(model) {
     if (!model) return [];
-    return [...checkCadastro(model), ...checkOperacao(model), ...checkCalculo(model)];
+    return [...checkCadastro(model), ...checkOperacao(model), ...checkCalculo(model), ...checkReforma(model)];
   }
 
   // Regras oficiais que o núcleo sabe conferir, com a condição em que se aplicam.
@@ -813,7 +938,13 @@
     ['601', 'W11-10', 'Total do II = soma dos itens', tot('vII')],
     ['602', 'W13-10', 'Total do PIS = soma dos itens', tot('vPIS')],
     ['603', 'W14-10', 'Total da COFINS = soma dos itens', tot('vCOFINS')],
-    ['610', 'W16-10', 'Valor total da nota pela fórmula oficial', (m) => tot('vNF')(m) && tot('vProd')(m)]
+    ['610', 'W16-10', 'Valor total da nota pela fórmula oficial', (m) => tot('vNF')(m) && tot('vProd')(m)],
+    ['1023', 'UB14-10', 'cClassTrib existe na tabela oficial', (m) => !!TABELA && m.itens.some((it) => it.ibscbs && it.ibscbs.cClassTrib)],
+    ['1024', 'UB14-20', 'cClassTrib compatível com o CST', (m) => !!TABELA && m.itens.some((it) => it.ibscbs && it.ibscbs.cClassTrib && it.ibscbs.cst)],
+    ['1025', 'UB14-25', 'cClassTrib permitido no modelo do documento', (m) => !!TABELA && m.itens.some((it) => it.ibscbs && it.ibscbs.cClassTrib)],
+    ['1037', 'UB56-10', 'Alíquota da CBS do ano', (m) => (anoEmissao(m) || 9999) <= 2026 && m.itens.some((it) => it.ibscbs && has(it.ibscbs.pCBS))],
+    ['1026', 'UB18-10', 'Alíquota do IBS estadual do ano', (m) => (anoEmissao(m) || 9999) <= 2028 && m.itens.some((it) => it.ibscbs && has(it.ibscbs.pIBSUF))],
+    ['1036', 'UB37-10', 'Alíquota do IBS municipal do ano', (m) => (anoEmissao(m) || 9999) <= 2028 && m.itens.some((it) => it.ibscbs && has(it.ibscbs.pIBSMun))]
   ];
 
   /**
@@ -1024,6 +1155,7 @@
     validCpf, validCnpj, validChave, chaveDv, parseChave, validIe, UF_CODES,
     parseXml, looksLikeNFeXml, modelFromXml, modelFromFocus, modelToFocus, isFocusNfe,
     checkCadastro, checkOperacao, checkCalculo, audit, auditDetalhado, RULES,
+    setTabelaCClassTrib, tabela, buscarCClassTrib, simularTransicao, checkReforma,
     looksLikeRetorno, parseRetorno, STATUS_SUCESSO, EVENTOS, prazos, cceInfo, readZip, toCsv
   };
 });

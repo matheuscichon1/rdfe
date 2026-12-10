@@ -498,6 +498,27 @@
     .segmentos button[aria-pressed="true"] { background: var(--tinta); color: #fff; font-weight: 600; }
     .linha-busca { display: grid; grid-template-columns: minmax(9rem, 13rem) 1fr; gap: 0.5rem; }
     .lista { display: flex; flex-direction: column; gap: 0.6rem; }
+    .reforma-secao { display: flex; flex-direction: column; gap: 0.6rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--linha-suave); }
+    .reforma-secao:last-child { border-bottom: 0; }
+    .reforma-secao h3 { margin: 0; font-size: var(--fs-15); }
+    .linha-busca-3 { grid-template-columns: minmax(8rem, 11rem) minmax(8rem, 11rem) 1fr; }
+    .cc-item { border: 1px solid var(--linha); border-radius: var(--r-campo); background: var(--folha); padding: 0.6rem 0.8rem; font-size: var(--fs-13); }
+    .cc-item header { display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; }
+    .cc-item .cc-codigo { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .cc-item .cc-cst { color: var(--grafite); }
+    .cc-item p { margin: 0.25rem 0 0; color: var(--grafite); }
+    .cc-item .cc-docs { color: var(--tinta); }
+    .sim-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 0.75rem; font-size: var(--fs-12); color: var(--grafite); }
+    .sim-grade label { display: flex; flex-direction: column; gap: 0.2rem; }
+    .sim-tabela td, .sim-tabela th { text-align: right; font-variant-numeric: tabular-nums; }
+    .sim-tabela td:first-child, .sim-tabela th:first-child { text-align: left; white-space: nowrap; }
+    .sim-tabela td:last-child { white-space: normal; width: auto; text-align: left; font-size: var(--fs-12); color: var(--grafite); }
+    .cal-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; font-size: var(--fs-13); }
+    .cal-lista li { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--linha-suave); }
+    .cal-lista .cal-data { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .cal-lista .cal-amb-producao { color: var(--carimbo); }
+    .cal-lista .cal-amb-homologacao { color: var(--atencao); }
+    .cal-lista small { color: var(--grafite); }
     .secao-lista { font-size: var(--fs-13); font-weight: 700; margin-top: 0.4rem; }
     .secao-lista-revisao { color: var(--atencao); }
     .vazio { padding: 1.25rem; border: 1px dashed var(--linha); border-radius: var(--r-folha); font-size: var(--fs-13); color: var(--grafite); background: var(--folha); }
@@ -569,7 +590,8 @@
       .laudo-cabecalho .campo:nth-child(2) { border-left: 1px solid var(--linha); border-top: 0; border-radius: 0 0 0 var(--r-folha); }
       .laudo-cabecalho .campo:nth-child(n+3) { border-top: 0; }
       .carimbo-area { justify-content: flex-start; padding-left: 0.5rem; }
-      .linha-busca, .ingestao-grade { grid-template-columns: 1fr; }
+      .linha-busca, .ingestao-grade, .linha-busca-3 { grid-template-columns: 1fr; }
+      .sim-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .gaveta-topo { flex-wrap: wrap; }
       .resposta-topo { flex-direction: column-reverse; }
       .trecho { grid-template-columns: 2.5rem 1fr; gap: 0 0.6rem; }
@@ -720,6 +742,7 @@
     <div class="abas" role="tablist" aria-label="Seções da base normativa">
       <button type="button" role="tab" data-tab="rules" aria-selected="true" class="drawer-tab-btn">Regras <span class="contador" id="rulesCountBadge">0</span></button>
       <button type="button" role="tab" data-tab="nts" aria-selected="false" class="drawer-tab-btn">Notas Técnicas <span class="contador" id="ntCountBadge">0</span></button>
+      <button type="button" role="tab" data-tab="reforma" aria-selected="false" class="drawer-tab-btn">Reforma tributária</button>
       <button type="button" role="tab" data-tab="ingest" aria-selected="false" class="drawer-tab-btn">Ensinar norma</button>
       <button type="button" role="tab" data-tab="logs" aria-selected="false" class="drawer-tab-btn">Atividade</button>
     </div>
@@ -800,6 +823,63 @@
         <div id="ntListStatus" class="painel-intro" aria-live="polite"></div>
         <div id="ntList" class="lista"></div>
         <button id="ntLoadMoreBtn" type="button" class="btn hidden">Carregar mais notas</button>
+      </div>
+
+      <div id="tabPanelReforma" class="painel hidden" role="tabpanel">
+        <section class="reforma-secao" aria-labelledby="ccTitulo">
+          <h3 id="ccTitulo">Classificação tributária (cClassTrib)</h3>
+          <p class="painel-intro">Qual cClassTrib usar com cada CST do IBS/CBS e em quais documentos ele vale, pela tabela oficial do Portal da NF-e. A validação do XML usa a mesma tabela.</p>
+          <div class="linha-busca linha-busca-3">
+            <select id="ccCstSelect" class="seletor" aria-label="Filtrar por CST"><option value="">Todos os CST</option></select>
+            <select id="ccDocSelect" class="seletor" aria-label="Filtrar por documento">
+              <option value="">Todos os documentos</option>
+              <option value="NFe">NF-e</option>
+              <option value="NFCe">NFC-e</option>
+              <option value="CTe">CT-e</option>
+              <option value="CTeOS">CT-e OS</option>
+              <option value="BPe">BP-e</option>
+              <option value="NFSe">NFS-e</option>
+              <option value="NF3e">NF3e</option>
+              <option value="NFCom">NFCom</option>
+            </select>
+            <input id="ccSearchInput" type="search" class="entrada" placeholder="Código (ex.: 200034) ou assunto (ex.: alimentos)" aria-label="Buscar cClassTrib" />
+          </div>
+          <p id="ccStatus" class="painel-intro" aria-live="polite"></p>
+          <div id="ccList" class="lista cc-lista"></div>
+        </section>
+
+        <section class="reforma-secao" aria-labelledby="simTitulo">
+          <h3 id="simTitulo">Simulador da transição 2026–2033</h3>
+          <p class="painel-intro">Carga sobre um mesmo valor, ano a ano. As alíquotas de referência de CBS e IBS ainda dependem de resolução do Senado: os valores abaixo são só um ponto de partida, troque pelos seus.</p>
+          <div class="sim-grade">
+            <label>Valor da operação (R$)<input id="simValor" class="entrada" type="number" min="0" step="0.01" value="1000"></label>
+            <label>ICMS atual (%)<input id="simIcms" class="entrada" type="number" min="0" step="0.01" value="18"></label>
+            <label>ISS atual (%)<input id="simIss" class="entrada" type="number" min="0" step="0.01" value="0"></label>
+            <label>PIS + COFINS (%)<input id="simPisCofins" class="entrada" type="number" min="0" step="0.01" value="9.25"></label>
+            <label>Referência da CBS (%)<input id="simRefCbs" class="entrada" type="number" min="0" step="0.01" value="8.8"></label>
+            <label>Referência do IBS (%)<input id="simRefIbs" class="entrada" type="number" min="0" step="0.01" value="17.7"></label>
+          </div>
+          <div class="lote-tabela-wrap"><table class="conferencia lote-tabela sim-tabela" id="simTabela"></table></div>
+          <p class="laudo-nota">Cronograma da EC 132/2023 (ADCT, arts. 125 a 133) e da LC 214/2025 (arts. 343 a 346). Todos os tributos calculados sobre o mesmo valor, sem cálculo "por dentro": serve para comparar a carga entre os anos, não para emitir nota. Em 2026 a CBS e o IBS de teste aparecem à parte, porque são compensáveis com PIS/COFINS.</p>
+        </section>
+
+        <section class="reforma-secao" aria-labelledby="calTitulo">
+          <h3 id="calTitulo">Calendário de implantação</h3>
+          <p class="painel-intro">Datas em que regras novas passam a valer em homologação e em produção, lidas do texto das Notas Técnicas vigentes.</p>
+          <div class="linha-busca">
+            <select id="calDocSelect" class="seletor" aria-label="Filtrar por documento">
+              <option value="">Todos os documentos</option>
+              <option value="nfe">NF-e</option>
+              <option value="nfce">NFC-e</option>
+              <option value="cte">CT-e</option>
+              <option value="bpe">BP-e</option>
+              <option value="mdfe">MDF-e</option>
+            </select>
+            <label class="alternador"><input type="checkbox" id="calPassadas"> Mostrar datas que já passaram</label>
+          </div>
+          <p id="calStatus" class="painel-intro" aria-live="polite"></p>
+          <ol id="calList" class="cal-lista"></ol>
+        </section>
       </div>
 
       <div id="tabPanelIngest" class="painel hidden" role="tabpanel">
@@ -4502,6 +4582,8 @@
         document.getElementById('tabPanelNts').classList.toggle('hidden', tab !== 'nts');
         if (tab === 'nts' && !ntState.loadedOnce) loadNotasTecnicas(true);
         document.getElementById('tabPanelLogs').classList.toggle('hidden', tab !== 'logs');
+        document.getElementById('tabPanelReforma').classList.toggle('hidden', tab !== 'reforma');
+        if (tab === 'reforma') abrirReforma();
       });
     });
 
@@ -5720,6 +5802,119 @@
       jsonPayloadInput.value = texto;
       handleValidationSubmit();
     }
+
+    // ---------- Reforma tributária: cClassTrib, simulador e calendário ----------
+    const reformaState = { tabela: null, carregando: null, calSeq: 0, calLoaded: false };
+    function carregarTabelaCClassTrib() {
+      if (reformaState.carregando) return reformaState.carregando;
+      reformaState.carregando = fetch('data/cclasstrib.json')
+        .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+        .then((data) => { reformaState.tabela = data; FiscalCore.setTabelaCClassTrib(data); return data; })
+        .catch((err) => { reformaState.carregando = null; throw err; });
+      return reformaState.carregando;
+    }
+
+    async function abrirReforma() {
+      renderSimulador();
+      try {
+        const data = await carregarTabelaCClassTrib();
+        const sel = document.getElementById('ccCstSelect');
+        if (sel.options.length <= 1) {
+          data.cst.forEach((c) => {
+            const o = document.createElement('option');
+            o.value = c.cst;
+            o.textContent = `${c.cst} · ${c.descricao}`;
+            sel.appendChild(o);
+          });
+        }
+        renderCClassTrib();
+      } catch (err) {
+        document.getElementById('ccStatus').textContent = `Não deu para carregar a tabela de cClassTrib (${err.message}). Recarregue a página.`;
+      }
+      if (!reformaState.calLoaded) carregarCalendario();
+    }
+
+    function renderCClassTrib() {
+      if (!reformaState.tabela) return;
+      const termo = document.getElementById('ccSearchInput').value;
+      const cst = document.getElementById('ccCstSelect').value;
+      const doc = document.getElementById('ccDocSelect').value;
+      const achados = FiscalCore.buscarCClassTrib(termo, { cst, doc });
+      const MAX = 60;
+      const NOMES_DOC = { NFe: 'NF-e', NFCe: 'NFC-e', CTe: 'CT-e', CTeOS: 'CT-e OS', BPe: 'BP-e', NFSe: 'NFS-e', NF3e: 'NF3e', NFCom: 'NFCom', NFAg: 'NFAg', NFGas: 'NFGas', NFeABI: 'NF-e ABI' };
+      const fmtPct = (n) => `${String(n).replace('.', ',')}%`;
+      document.getElementById('ccStatus').textContent = achados.length
+        ? `${achados.length} ${achados.length === 1 ? 'código' : 'códigos'}${achados.length > MAX ? `; mostrando os ${MAX} primeiros` : ''}. Fonte: ${reformaState.tabela.versao}, publicada em ${reformaState.tabela.publicada.split('-').reverse().join('/')}.`
+        : 'Nenhum código com esses filtros. Tente outro termo ou tire o filtro de documento.';
+      document.getElementById('ccList').innerHTML = achados.slice(0, MAX).map((c) => {
+        const red = c.pRedIBS || c.pRedCBS ? `Redução: IBS ${fmtPct(c.pRedIBS)}, CBS ${fmtPct(c.pRedCBS)}.` : '';
+        const vig = c.dFimVig ? ` Vigente até ${c.dFimVig.split('-').reverse().join('/')}.` : '';
+        return `<article class="cc-item" data-cclass="${escapeHtml(c.cClassTrib)}">
+          <header><span class="cc-codigo">${escapeHtml(c.cClassTrib)}</span><span class="cc-cst">CST ${escapeHtml(c.cst)}</span><span>${escapeHtml(c.nome || '')}</span></header>
+          <p>${escapeHtml(c.tipoAliquota || '')}${c.tipoAliquota ? '. ' : ''}${escapeHtml(red)}${c.lc214 ? ` LC 214/2025, ${escapeHtml(c.lc214)}.` : ''}${escapeHtml(vig)}${c.tribRegular ? ' Tributação regular: IBS e CBS com alíquota zero no documento.' : ''}</p>
+          <p class="cc-docs">Vale em: ${c.docs.length ? escapeHtml(c.docs.map((d) => NOMES_DOC[d] || d).join(', ')) : 'nenhum documento fiscal eletrônico'}</p>
+        </article>`;
+      }).join('');
+    }
+
+    function renderSimulador() {
+      const val = (id) => Number(String(document.getElementById(id).value).replace(',', '.')) || 0;
+      const anos = FiscalCore.simularTransicao({
+        valor: val('simValor'), icms: val('simIcms'), iss: val('simIss'), pisCofins: val('simPisCofins'),
+        refCBS: val('simRefCbs'), refIBS: val('simRefIbs')
+      });
+      const b = (n) => FiscalCore.brl(n);
+      document.getElementById('simTabela').innerHTML = `
+        <thead><tr><th>Ano</th><th>ICMS + ISS</th><th>PIS/COFINS</th><th>CBS</th><th>IBS</th><th>Carga</th><th>O que muda</th></tr></thead>
+        <tbody>${anos.map((a) => `<tr data-ano="${a.ano}">
+          <td>${a.ano}</td><td>${b(a.vICMS + a.vISS)}</td><td>${b(a.vPisCofins)}</td>
+          <td>${b(a.vCBS)}<br><small>${String(a.pCBS).replace('.', ',')}%</small></td>
+          <td>${b(a.vIBS)}<br><small>${String(a.pIBS).replace('.', ',')}%</small></td>
+          <td><b>${b(a.total)}</b>${a.destaqueTeste ? `<br><small>+ ${b(a.destaqueTeste)} de teste</small>` : ''}</td>
+          <td>${escapeHtml(a.nota)}</td></tr>`).join('')}</tbody>`;
+    }
+
+    async function carregarCalendario() {
+      const seq = ++reformaState.calSeq;
+      const status = document.getElementById('calStatus');
+      const lista = document.getElementById('calList');
+      status.textContent = 'Carregando o calendário...';
+      const dt = document.getElementById('calDocSelect').value;
+      try {
+        const res = await apiFetch(`/calendario${dt ? `?doc_type=${encodeURIComponent(dt)}` : ''}`);
+        if (seq !== reformaState.calSeq) return;
+        reformaState.calLoaded = true;
+        const hoje = new Date().toISOString().slice(0, 10);
+        const passadas = document.getElementById('calPassadas').checked;
+        const eventos = (res.eventos || []).filter((e) => passadas || e.data >= hoje);
+        const NOMES = { nfe: 'NF-e', nfce: 'NFC-e', cte: 'CT-e', cteos: 'CT-e OS', bpe: 'BP-e', mdfe: 'MDF-e', gtve: 'GTV-e', nfse: 'NFS-e' };
+        status.textContent = eventos.length
+          ? `${eventos.length} ${eventos.length === 1 ? 'data' : 'datas'}${passadas ? '' : ' a partir de hoje'}.`
+          : (passadas ? 'Nenhuma data encontrada nas NTs vigentes.' : 'Nenhuma data futura nas NTs vigentes. Marque "Mostrar datas que já passaram" para ver o histórico.');
+        lista.innerHTML = eventos.map((e) => {
+          const amb = e.ambiente === 'produção' ? 'producao' : 'homologacao';
+          const regras = e.regras.slice(0, 12).map((r) => [r.codigo && `rejeição ${r.codigo}`, r.regra && `regra ${r.regra}`].filter(Boolean).join(', ')).join('; ');
+          return `<li data-cal-data="${escapeHtml(e.data)}"><span class="cal-data">${escapeHtml(e.data.split('-').reverse().join('/'))}</span>
+            <span><b class="cal-amb-${amb}">${e.ambiente === 'produção' ? 'Produção' : 'Homologação'}</b>: ${escapeHtml(e.nt)}${e.versao ? ` v${escapeHtml(e.versao)}` : ''} (${escapeHtml(e.doc_types.map((d) => NOMES[d] || d).join(', '))})<br>
+            <small>${escapeHtml(regras)}${e.regras.length > 12 ? ` e mais ${e.regras.length - 12}` : ''}</small></span></li>`;
+        }).join('');
+      } catch (err) {
+        if (seq !== reformaState.calSeq) return;
+        status.textContent = `Não deu para carregar o calendário: ${err.message}`;
+        lista.innerHTML = '';
+      }
+    }
+
+    ['ccSearchInput', 'ccCstSelect', 'ccDocSelect'].forEach((id) => {
+      document.getElementById(id).addEventListener(id === 'ccSearchInput' ? 'input' : 'change', renderCClassTrib);
+    });
+    ['simValor', 'simIcms', 'simIss', 'simPisCofins', 'simRefCbs', 'simRefIbs'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', renderSimulador);
+    });
+    document.getElementById('calDocSelect').addEventListener('change', carregarCalendario);
+    document.getElementById('calPassadas').addEventListener('change', carregarCalendario);
+    // A validação do XML também usa a tabela (cClassTrib × CST × modelo).
+    carregarTabelaCClassTrib().catch(() => {});
 
     function formatDataHora(iso) {
       const d = new Date(iso);

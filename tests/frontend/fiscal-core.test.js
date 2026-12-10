@@ -219,3 +219,57 @@ test('CSV com BOM e aspas', () => {
   const csv = F.toCsv([['a', 'b;c'], ['d"e', 1]]);
   assert.equal(csv, '﻿a;"b;c"\r\n"d""e";1');
 });
+
+const TABELA = JSON.parse(require('node:fs').readFileSync(__dirname + '/../../docs/data/cclasstrib.json', 'utf8'));
+
+function xmlReforma({ cst = '000', cClassTrib = '000001', pCBS = '0.90', pIBSUF = '0.10', pIBSMun = '0.00', dhEmi = '2026-12-01T10:00:00-03:00', mod = '55', tpAmb = '1', red = '' }) {
+  const vbc = 1000;
+  const v = (p) => (vbc * Number(p) / 100).toFixed(2);
+  const ibs = `<IBSCBS><CST>${cst}</CST><cClassTrib>${cClassTrib}</cClassTrib><gIBSCBS><vBC>${vbc}.00</vBC><gIBSUF><pIBSUF>${pIBSUF}</pIBSUF>${red}<vIBSUF>${v(pIBSUF)}</vIBSUF></gIBSUF><gIBSMun><pIBSMun>${pIBSMun}</pIBSMun><vIBSMun>${v(pIBSMun)}</vIBSMun></gIBSMun><gCBS><pCBS>${pCBS}</pCBS><vCBS>${v(pCBS)}</vCBS></gCBS></gIBSCBS></IBSCBS>`;
+  return xmlNota({ ide: { mod, tpAmb, dhEmi, indFinal: mod === '65' ? '1' : '0' }, itens: [{ cfop: '5102', qCom: '1', vUnCom: '1000', vProd: '1000.00', cst: '40', ipi: ibs }], total: {} });
+}
+
+test('Reforma: tabela oficial carregada e busca', () => {
+  F.setTabelaCClassTrib(TABELA);
+  assert.ok(F.tabela().porCodigo.size > 100);
+  assert.ok(F.buscarCClassTrib('000001').length >= 1);
+  assert.ok(F.buscarCClassTrib('', { cst: '200' }).every((c) => c.cst === '200'));
+  assert.ok(F.buscarCClassTrib('combustivel').length > 0);
+});
+
+test('Reforma: cClassTrib inexistente, incompatível com CST e com o modelo', () => {
+  F.setTabelaCClassTrib(TABELA);
+  const ok = F.audit(F.modelFromXml(xmlReforma({})));
+  assert.deepEqual(ok.map((f) => f.codigo), []);
+  assert.ok(F.audit(F.modelFromXml(xmlReforma({ cClassTrib: '999999' }))).some((f) => f.codigo === '1023'));
+  const outroCst = TABELA.cClassTrib.find((c) => c.cst === '200');
+  assert.ok(F.audit(F.modelFromXml(xmlReforma({ cst: '000', cClassTrib: outroCst.cClassTrib }))).some((f) => f.codigo === '1024'));
+  const soNFe = TABELA.cClassTrib.find((c) => c.docs.includes('NFe') && !c.docs.includes('NFCe'));
+  const r = F.audit(F.modelFromXml(xmlReforma({ cst: soNFe.cst, cClassTrib: soNFe.cClassTrib, mod: '65' }))).map((f) => f.codigo);
+  assert.ok(r.includes('1025'), r);
+});
+
+test('Reforma: alíquotas de 2026 (1037, 1026, 1036) e homologação', () => {
+  F.setTabelaCClassTrib(TABELA);
+  const codes = F.audit(F.modelFromXml(xmlReforma({ pCBS: '1.00', pIBSUF: '0.05', pIBSMun: '0.05' }))).map((f) => f.codigo);
+  ['1037', '1026', '1036'].forEach((c) => assert.ok(codes.includes(c), `${c} em ${codes}`));
+  const hom = F.audit(F.modelFromXml(xmlReforma({ pIBSUF: '0.05', pIBSMun: '0.05', tpAmb: '2' }))).map((f) => f.codigo);
+  assert.deepEqual(hom, []);
+  const r2027 = F.audit(F.modelFromXml(xmlReforma({ dhEmi: '2027-03-01T10:00:00-03:00', pCBS: '8.70', pIBSUF: '0.10', pIBSMun: '0.05' }))).map((f) => f.codigo);
+  assert.deepEqual(r2027, ['1026']);
+});
+
+test('Reforma: valor do IBS com redução usa a alíquota efetiva', () => {
+  F.setTabelaCClassTrib(null);
+  const xml = xmlReforma({}).replace('<vIBSUF>1.00</vIBSUF>', '<vIBSUF>0.40</vIBSUF>').replace('<pIBSUF>0.10</pIBSUF>', '<pIBSUF>0.10</pIBSUF><gRed><pRedAliq>60.00</pRedAliq><pAliqEfet>0.04</pAliqEfet></gRed>');
+  assert.deepEqual(F.audit(F.modelFromXml(xml)).map((f) => f.campo), []);
+});
+
+test('Simulador da transição', () => {
+  const s = F.simularTransicao({ valor: 1000, icms: 18, pisCofins: 9.25, refCBS: 8.8, refIBS: 17.7 });
+  assert.equal(s.length, 8);
+  assert.equal(s[0].ano, 2026); assert.equal(s[0].vCBS, 9); assert.equal(s[0].vIBS, 1); assert.equal(s[0].total, 272.5);
+  assert.equal(s[1].vPisCofins, 0); assert.equal(s[1].vCBS, 87);
+  assert.equal(s[3].vICMS, 162); assert.equal(s[3].vIBS, 17.7);
+  assert.equal(s[7].vICMS, 0); assert.equal(s[7].total, 265);
+});
