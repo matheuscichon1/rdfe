@@ -316,3 +316,7 @@ test('ZIP: tamanho declarado falso não estoura o limite; diretório truncado d�
   ok.writeUInt32LE(999999, ok.length - 6);
   await assert.rejects(F.readZip(ok), /corrompido/);
 });
+
+test('XML aninhado demais dá erro legível', () => {
+  assert.throws(() => F.modelFromXml('<a>'.repeat(5000) + '</a>'.repeat(5000)), /aninhamento profundo/);
+});

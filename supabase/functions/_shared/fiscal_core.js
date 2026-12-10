@@ -203,7 +203,11 @@
           node.attrs[a[1].replace(/^.*:/, '')] = decode(a[3] ?? a[4] ?? '');
         }
         top.children.push(node);
-        if (!m[5]) stack.push(node);
+        if (!m[5]) {
+          // NF-e real não passa de ~10 níveis; limita para a busca recursiva não estourar a pilha.
+          if (stack.length > 256) throw new Error('XML malformado: aninhamento profundo demais');
+          stack.push(node);
+        }
       } else if (m[6] !== undefined) {
         top.text += decode(m[6]);
       }
