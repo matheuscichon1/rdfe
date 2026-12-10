@@ -8,6 +8,10 @@ import {
   extractTaxTablesFromText,
   FormulaTipo,
 } from '../_shared/tax_calculator.ts';
+import {
+  extractSefazRejection,
+  getPayloadValueByPath,
+} from '../_shared/sefaz_dilution.ts';
 import { sha256Hex } from '../_shared/pdf_extractor.ts';
 
 const corsHeaders = {
@@ -183,6 +187,92 @@ Deno.serve(async (req) => {
       }
 
       return jsonResponse(responseBody);
+    }
+
+    // 1b. POST /v1/validate — SEFAZ raw error dilution + Focus payload inspection
+    if (req.method === 'POST' && path === '/v1/validate') {
+      const body = await req.json();
+      const erroSefaz = String(body.erro_sefaz || '');
+      const payload = body.payload || {};
+      const docType = String(body.doc_type || 'nfe').toLowerCase();
+
+      const extracted = extractSefazRejection(erroSefaz);
+      const codigo = extracted.codigo_rejeicao;
+
+      const { data: catalogEntry } = codigo
+        ? await adminClient
+            .from('rejection_code_catalog')
+            .select('id, codigo_rejeicao, mensagem_oficial, grupo_campo, explicacao, source_id')
+            .eq('codigo_rejeicao', codigo)
+            .eq('doc_type', docType)
+            .eq('vigente', true)
+            .order('versao', { ascending: false })
+            .limit(1)
+            .maybeSingle()
+        : { data: null };
+
+      let candidateFields: any[] = [];
+      if (codigo) {
+        const { data: mappings } = await adminClient
+          .from('focus_field_mapping')
+          .select('*, legal_sources(url, titulo)')
+          .eq('doc_type', docType)
+          .contains('rejection_codes_relacionados', [codigo])
+          .limit(5);
+        candidateFields = mappings || [];
+      }
+
+      const primary = candidateFields[0] || null;
+      const fieldPath = primary?.focus_field_path || 'items[0].cfop';
+      const valorAtual = getPayloadValueByPath(payload, fieldPath) ?? null;
+
+      const { data: linkedRule } = await adminClient
+        .from('normative_rules')
+        .select('fonte, trecho_citado, confidence_score, legal_sources(url, arquivo_original_url, data_publicacao, data_coletada, vigente)')
+        .eq('status', 'approved')
+        .eq('vigente', true)
+        .eq('doc_type', docType)
+        .ilike('codigo_rejeicao', `%${codigo || ''}%`)
+        .limit(1)
+        .maybeSingle();
+
+      const explicacao =
+        primary?.condicional_regra ||
+        primary?.descricao ||
+        catalogEntry?.explicacao ||
+        extracted.mensagem_raw;
+
+      await adminClient.from('validation_feedback').insert({
+        doc_type: docType,
+        codigo_rejeicao: codigo,
+        campo_json_focus: fieldPath,
+        valor_atual: valorAtual !== null ? String(valorAtual) : null,
+        diagnostico: explicacao,
+        rejection_catalog_id: catalogEntry?.id || null,
+        documentation_source_id: primary?.documentation_source_id || null,
+      });
+
+      return jsonResponse({
+        erro_bruto_interpretado: {
+          codigo_rejeicao: codigo,
+          mensagem_oficial: catalogEntry?.mensagem_oficial || extracted.mensagem_raw,
+        },
+        diagnostico: {
+          campo_json_focus: fieldPath,
+          valor_atual: valorAtual,
+          explicacao,
+          fonte_documentacao_focus: primary?.legal_sources?.url || null,
+          onde_corrigir_cavok: primary?.onde_corrigir_cavok || null,
+        },
+        base_legal: linkedRule
+          ? {
+              fonte: linkedRule.fonte,
+              trecho_citado: linkedRule.trecho_citado,
+              confidence_score: Number(linkedRule.confidence_score),
+              ...(linkedRule as any).legal_sources,
+            }
+          : null,
+      });
     }
 
     // 2. GET /v1/rules

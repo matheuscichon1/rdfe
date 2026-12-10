@@ -1,0 +1,132 @@
+/**
+ * Parser de tabelas Markdown + padrões de texto da documentação Focus NFe.
+ * Lida com dois formatos observados:
+ *  1) Tabelas GFM: | Campo | O que é | Ocorrência | Regras |
+ *  2) Blocos de referência de campo (campos.focusnfe.com.br):
+ *     "# nome_campo" seguido de "Tag XML xxx" e descrição em texto corrido.
+ */
+
+export interface ParsedFieldEntry {
+  focus_field_path: string;
+  xml_tag_equivalente: string | null;
+  descricao: string;
+  obrigatorio: boolean;
+  regras_relacionadas: string[];
+}
+
+export function parseFocusMarkdown(markdown: string): ParsedFieldEntry[] {
+  const entries: ParsedFieldEntry[] = [];
+  entries.push(...parseGfmTables(markdown));
+  entries.push(...parseFieldReferenceBlocks(markdown));
+  return dedupeEntries(entries);
+}
+
+function parseGfmTables(markdown: string): ParsedFieldEntry[] {
+  const results: ParsedFieldEntry[] = [];
+  const lines = markdown.split(/\r?\n/);
+
+  for (let i = 0; i < lines.length; i++) {
+    const header = lines[i].trim();
+    if (!header.startsWith('|') || !/campo/i.test(header)) continue;
+
+    const separator = (lines[i + 1] || '').trim();
+    if (!/^\|[\s:-]+\|/.test(separator)) continue;
+
+    const headerCols = splitRow(header);
+    const colIndex = {
+      campo: headerCols.findIndex((c) => /campo/i.test(c)),
+      descricao: headerCols.findIndex((c) => /o que é|descri/i.test(c)),
+      ocorrencia: headerCols.findIndex((c) => /ocorr/i.test(c)),
+      regras: headerCols.findIndex((c) => /regra/i.test(c)),
+    };
+    if (colIndex.campo === -1) continue;
+
+    let j = i + 2;
+    while (j < lines.length && lines[j].trim().startsWith('|')) {
+      const cols = splitRow(lines[j]);
+      const campoRaw = cols[colIndex.campo] || '';
+      if (campoRaw) {
+        const descricao = colIndex.descricao >= 0 ? (cols[colIndex.descricao] || '') : '';
+        const ocorrencia = colIndex.ocorrencia >= 0 ? (cols[colIndex.ocorrencia] || '') : '';
+        const regrasRaw = colIndex.regras >= 0 ? (cols[colIndex.regras] || '') : '';
+
+        results.push({
+          focus_field_path: normalizeFieldPath(campoRaw),
+          xml_tag_equivalente: extractXmlTagFromText(campoRaw + ' ' + descricao),
+          descricao: descricao.trim(),
+          obrigatorio: /obrigat[óo]rio/i.test(ocorrencia),
+          regras_relacionadas: extractRuleCodes(regrasRaw),
+        });
+      }
+      j++;
+    }
+    i = j - 1;
+  }
+
+  return results;
+}
+
+function splitRow(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((c) => c.trim());
+}
+
+function parseFieldReferenceBlocks(markdown: string): ParsedFieldEntry[] {
+  const results: ParsedFieldEntry[] = [];
+  const blocks = markdown.split(/\n(?=# )/);
+
+  for (const block of blocks) {
+    const headingMatch = block.match(/^#\s+(.+)/);
+    if (!headingMatch) continue;
+    const fieldName = headingMatch[1].trim();
+    if (!/^[a-z0-9_]+$/i.test(fieldName.replace(/\s/g, '_'))) continue;
+
+    const xmlTagMatch = block.match(/Tag XML\s+([A-Za-z0-9_]+)/);
+    const obrigatorio = /obrigat[óo]rio/i.test(block);
+
+    const descLine = block
+      .split('\n')
+      .slice(1)
+      .find((l) => l.trim() && !/^Tag XML|^obrigat|^(String|Integer|Decimal|Coleção)/i.test(l.trim()));
+
+    results.push({
+      focus_field_path: fieldName,
+      xml_tag_equivalente: xmlTagMatch ? xmlTagMatch[1] : null,
+      descricao: (descLine || '').trim(),
+      obrigatorio,
+      regras_relacionadas: extractRuleCodes(block),
+    });
+  }
+
+  return results;
+}
+
+function normalizeFieldPath(raw: string): string {
+  return raw.replace(/\\\//g, '/').replace(/[`*]/g, '').trim();
+}
+
+function extractXmlTagFromText(text: string): string | null {
+  const match = text.match(/tag xml\s+([A-Za-z0-9_]+)/i);
+  return match ? match[1] : null;
+}
+
+function extractRuleCodes(text: string): string[] {
+  const matches = text.match(/\b\d{2,4}(_[A-Z0-9-]+)?\b/g);
+  return matches ? [...new Set(matches)] : [];
+}
+
+function dedupeEntries(entries: ParsedFieldEntry[]): ParsedFieldEntry[] {
+  const seen = new Map<string, ParsedFieldEntry>();
+  for (const e of entries) {
+    const key = e.focus_field_path.toLowerCase();
+    const existing = seen.get(key);
+    if (!existing || (!existing.xml_tag_equivalente && e.xml_tag_equivalente) || e.descricao.length > existing.descricao.length) {
+      seen.set(key, e);
+    }
+  }
+  return [...seen.values()];
+}
