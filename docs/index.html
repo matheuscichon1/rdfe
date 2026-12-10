@@ -388,6 +388,8 @@
     .memoria-total span { font-size: var(--fs-12); color: var(--grafite); }
     .memoria-total b { font-size: var(--fs-24); font-weight: 800; border-bottom: 3px double var(--tinta); line-height: 1.25; }
     .recolhido { margin-top: 0.4rem; }
+    .validados { margin-top: 0; }
+    .validados-lista { display: flex; flex-direction: column; gap: 1rem; margin-top: 0.75rem; }
     .recolhido > summary { cursor: pointer; font-size: var(--fs-13); font-weight: 600; color: var(--caneta); }
     .recolhido > summary small { font-weight: 400; color: var(--grafite); }
     .base-legal { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: var(--fs-13); }
@@ -3810,7 +3812,15 @@
           </div>`
         : '';
 
-      const groupsHtml = result.groups
+      // Só o que tem problema aparece aberto; os validados ficam recolhidos.
+      const splitGroups = (keep) => result.groups
+        .map((group) => ({ ...group, items: group.items.filter((item) => keep(item.status)) }))
+        .filter((group) => group.items.length > 0);
+      const problemGroups = splitGroups((st) => st !== 'valido');
+      const validGroups = splitGroups((st) => st === 'valido');
+      const validCount = validGroups.reduce((n, g) => n + g.items.length, 0);
+
+      const renderGroups = (groups) => groups
         .map((group) => {
           const rowsHtml = group.items
             .map((item) => {
@@ -3849,6 +3859,13 @@
             </section>`;
         })
         .join('');
+      const groupsHtml = renderGroups(problemGroups);
+      const validHtml = validCount > 0
+        ? `<details class="recolhido validados" data-valid-fields="${validCount}">
+            <summary>Ver ${validCount === 1 ? 'o campo validado' : `os ${validCount} campos validados`}</summary>
+            <div class="validados-lista">${renderGroups(validGroups)}</div>
+          </details>`
+        : '';
 
       wrapper.innerHTML = `
         <div class="laudo-topo">
@@ -3865,6 +3882,7 @@
         </div>
         ${congratsHtml}
         ${groupsHtml}
+        ${validHtml}
         ${result.ignoredFieldsNote ? `<p class="laudo-nota">${escapeHtml(result.ignoredFieldsNote)}</p>` : ''}
       `;
 
