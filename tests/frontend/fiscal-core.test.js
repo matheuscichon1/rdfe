@@ -159,3 +159,63 @@ test('Lançamento de cupom (5929) exige documento referenciado', () => {
   const comRef = xml.replace('<natOp>', '<NFref><refNFe>35261211222333000181650010000000011000000019</refNFe></NFref><natOp>');
   assert.ok(!F.audit(F.modelFromXml(comRef)).some((f) => f.regra === 'I08-184'));
 });
+
+const zlib = require('node:zlib');
+function makeZip(files) {
+  const parts = []; const central = []; let off = 0;
+  files.forEach(({ nome, conteudo, deflate }) => {
+    const name = Buffer.from(nome); const raw = Buffer.from(conteudo);
+    const data = deflate ? zlib.deflateRawSync(raw) : raw;
+    const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(deflate ? 8 : 0, 8);
+    h.writeUInt32LE(data.length, 18); h.writeUInt32LE(raw.length, 22); h.writeUInt16LE(name.length, 26);
+    parts.push(h, name, data);
+    const c = Buffer.alloc(46); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 6); c.writeUInt16LE(deflate ? 8 : 0, 10);
+    c.writeUInt32LE(data.length, 20); c.writeUInt32LE(raw.length, 24); c.writeUInt16LE(name.length, 28); c.writeUInt32LE(off, 42);
+    central.push(c, name);
+    off += 30 + name.length + data.length;
+  });
+  const cd = Buffer.concat(central);
+  const e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(files.length, 8); e.writeUInt16LE(files.length, 10);
+  e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(off, 16);
+  return Buffer.concat([...parts, cd, e]);
+}
+
+test('ZIP: lê arquivos armazenados e comprimidos', async () => {
+  const zip = makeZip([{ nome: 'a.xml', conteudo: '<x>á</x>' }, { nome: 'pasta/', conteudo: '' }, { nome: 'b.json', conteudo: '{"a":1}'.repeat(50), deflate: true }]);
+  const arqs = await F.readZip(zip);
+  assert.deepEqual(arqs.map((a) => a.nome), ['a.xml', 'b.json']);
+  assert.equal(new TextDecoder().decode(arqs[0].bytes), '<x>á</x>');
+  assert.equal(new TextDecoder().decode(arqs[1].bytes), '{"a":1}'.repeat(50));
+  await assert.rejects(F.readZip(Buffer.from('não é zip')), /ZIP inválido/);
+});
+
+test('Retorno da SEFAZ: lote com nota rejeitada e evento', () => {
+  const ret = '<retConsReciNFe xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00"><tpAmb>1</tpAmb><cStat>104</cStat><xMotivo>Lote processado</xMotivo><protNFe><infProt><chNFe>3526</chNFe><cStat>539</cStat><xMotivo>Rejeição: Duplicidade de NF-e</xMotivo></infProt></protNFe></retConsReciNFe>';
+  assert.equal(F.looksLikeRetorno(ret), true);
+  const r = F.parseRetorno(ret);
+  assert.deepEqual(r.itens.map((i) => [i.tipo, i.cStat, i.sucesso]), [['retConsReciNFe', '104', true], ['Nota', '539', false]]);
+  const ev = '<procEventoNFe versao="1.00"><evento><infEvento><tpEvento>110111</tpEvento></infEvento></evento><retEvento versao="1.00"><infEvento><cStat>135</cStat><xMotivo>Evento registrado e vinculado a NF-e</xMotivo><tpEvento>110111</tpEvento><chNFe>35</chNFe></infEvento></retEvento></procEventoNFe>';
+  const e = F.parseRetorno(ev);
+  assert.equal(e.itens[0].evento, 'Cancelamento');
+  assert.equal(e.itens[0].significado, 'Evento registrado e vinculado à NF-e');
+  assert.equal(F.looksLikeRetorno(xmlNota({ itens: [], total: {} })), false);
+});
+
+test('Nota autorizada: prazos de cancelamento e CC-e', () => {
+  const xml = xmlNota({ itens: [{ cfop: '5102', qCom: '1', vUnCom: '10', vProd: '10.00', cst: '40' }], total: {} }).replace('<cStat>100</cStat>', '<dhRecbto>2026-12-01T10:00:00-03:00</dhRecbto><cStat>100</cStat>');
+  const m = F.modelFromXml(xml);
+  const p = F.prazos(m, new Date('2026-12-01T20:00:00-03:00'));
+  assert.equal(p.cancelamento.dentro, true);
+  assert.equal(p.cancelamento.ate, '2026-12-02T13:00:00.000Z');
+  assert.equal(p.cce.dentro, true);
+  assert.equal(F.prazos(m, new Date('2027-01-05T00:00:00Z')).cce.dentro, false);
+  assert.equal(F.cceInfo({ codigo: '629', campo: 'Valor do produto' }).pode, 'nao');
+  assert.equal(F.cceInfo({ codigo: '208' }).pode, 'nao');
+  assert.equal(F.cceInfo({ codigo: '732', campo: 'CFOP 6102' }).pode, 'depende');
+  assert.equal(F.cceInfo({ codigo: '210', campo: 'IE do destinatário' }).pode, 'sim');
+});
+
+test('CSV com BOM e aspas', () => {
+  const csv = F.toCsv([['a', 'b;c'], ['d"e', 1]]);
+  assert.equal(csv, '﻿a;"b;c"\r\n"d""e";1');
+});

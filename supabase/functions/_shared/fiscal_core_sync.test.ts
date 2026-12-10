@@ -1,0 +1,17 @@
+// A página (docs/fiscal-core.js) e a api-v1 usam o mesmo núcleo fiscal.
+import { assertEquals, assert } from 'jsr:@std/assert@1';
+
+Deno.test('cópia do núcleo fiscal é igual à da página', async () => {
+  const pagina = await Deno.readTextFile(new URL('../../../docs/fiscal-core.js', import.meta.url));
+  const funcao = await Deno.readTextFile(new URL('./fiscal_core.js', import.meta.url));
+  assertEquals(funcao, pagina, 'rode: cp docs/fiscal-core.js supabase/functions/_shared/fiscal_core.js');
+});
+
+Deno.test('núcleo carrega no Deno e audita', async () => {
+  await import('./fiscal_core.js');
+  // deno-lint-ignore no-explicit-any
+  const F = (globalThis as any).FiscalCore;
+  assert(F.validCnpj('11.222.333/0001-81'));
+  const m = F.modelFromFocus({ natureza_operacao: 'Venda', tipo_documento: 1, local_destino: 1, finalidade_emissao: 1, items: [{ cfop: '6102', quantidade_comercial: 2, valor_unitario_comercial: 10, valor_bruto: 20 }] });
+  assertEquals(F.audit(m).map((f: { codigo: string }) => f.codigo), ['732']);
+});

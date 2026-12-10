@@ -832,6 +832,188 @@
     return { achados, conferidas };
   }
 
+  // ---------------------------------------------------------------------------
+  // Retornos da SEFAZ (lote, consulta, eventos)
+  // ---------------------------------------------------------------------------
+  // Códigos de sucesso e processamento (os demais, de 200 em diante, são rejeições
+  // ou denegações e vão para o diagnóstico com a base normativa).
+  const STATUS_SUCESSO = {
+    100: 'Autorizado o uso da NF-e',
+    101: 'Cancelamento homologado',
+    102: 'Inutilização de número homologada',
+    103: 'Lote recebido com sucesso',
+    104: 'Lote processado',
+    105: 'Lote em processamento: consulte o recibo mais tarde',
+    106: 'Lote não localizado',
+    107: 'Serviço em operação',
+    110: 'Uso denegado',
+    124: 'EPEC autorizado',
+    128: 'Lote de evento processado',
+    135: 'Evento registrado e vinculado à NF-e',
+    136: 'Evento registrado, mas não vinculado à NF-e',
+    150: 'Autorizado o uso da NF-e, autorização concedida fora de prazo',
+    151: 'Cancelamento homologado fora de prazo',
+    155: 'Cancelamento homologado fora de prazo'
+  };
+  const EVENTOS = {
+    110110: 'Carta de Correção',
+    110111: 'Cancelamento',
+    110112: 'Cancelamento por substituição',
+    110140: 'EPEC',
+    210200: 'Confirmação da operação',
+    210210: 'Ciência da operação',
+    210220: 'Desconhecimento da operação',
+    210240: 'Operação não realizada'
+  };
+  const RET_ROOTS = /<\s*(?:\w+:)?(retEnviNFe|retConsReciNFe|retConsSitNFe|retEvento|retEnvEvento|procEventoNFe|retInutNFe|procInutNFe|retConsStatServ)\b/;
+  function looksLikeRetorno(text) {
+    const t = String(text || '').trim();
+    if (!t.startsWith('<') || /<\s*(?:\w+:)?infNFe\b/.test(t)) return false;
+    return RET_ROOTS.test(t) || /<\s*(?:\w+:)?infProt\b/.test(t);
+  }
+  /** Lista os status de um retorno: o do lote/serviço e o de cada nota ou evento. */
+  function parseRetorno(text) {
+    const doc = parseXml(text);
+    const raiz = doc.children[0];
+    const itens = [];
+    const push = (n, tipo) => {
+      if (!n) return;
+      const cStat = txt(n, 'cStat');
+      if (!cStat) return;
+      const tpEvento = txt(n, 'tpEvento');
+      itens.push({
+        tipo,
+        cStat,
+        xMotivo: txt(n, 'xMotivo'),
+        chave: txt(n, 'chNFe'),
+        nProt: txt(n, 'nProt'),
+        dh: txt(n, 'dhRecbto') || txt(n, 'dhRegEvento'),
+        tpEvento,
+        evento: tpEvento ? (EVENTOS[tpEvento] || txt(n, 'xEvento') || `Evento ${tpEvento}`) : undefined,
+        sucesso: Number(cStat) < 200 && Number(cStat) !== 110 && Number(cStat) !== 106,
+        significado: STATUS_SUCESSO[Number(cStat)]
+      });
+    };
+    if (!raiz) throw new Error('XML vazio');
+    push(raiz, raiz.name);
+    const walk = (n) => n.children.forEach((c) => {
+      if (c.name === 'infProt') push(c, 'Nota');
+      else if (c.name === 'infEvento' && txt(c, 'cStat')) push(c, 'Evento');
+      else if (c.name === 'infInut') push(c, 'Inutilização');
+      else walk(c);
+    });
+    walk(raiz);
+    // o status do lote vem repetido quando o XML só tem um nível
+    const vistos = new Set();
+    return {
+      raiz: raiz.name,
+      itens: itens.filter((i) => { const k = `${i.tipo}|${i.cStat}|${i.chave || ''}|${i.tpEvento || ''}`; if (vistos.has(k)) return false; vistos.add(k); return true; })
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Nota já autorizada: prazos e o que dá para corrigir com CC-e
+  // ---------------------------------------------------------------------------
+  const HORA = 3600 * 1000;
+  /**
+   * Prazos a partir da autorização: cancelamento em 24 horas (regra P12-14,
+   * rejeição 501, com exceções na legislação de cada UF) e CC-e em até 720 horas
+   * (NT 2011.004, regra GA02).
+   */
+  function prazos(model, agora = new Date()) {
+    if (!model || !['100', '150'].includes(str(model.cStat)) || !model.dhRecbto) return null;
+    const aut = new Date(model.dhRecbto);
+    if (Number.isNaN(aut.getTime())) return null;
+    const canc = new Date(aut.getTime() + 24 * HORA);
+    const cce = new Date(aut.getTime() + 720 * HORA);
+    return {
+      autorizadaEm: aut.toISOString(),
+      cancelamento: { ate: canc.toISOString(), dentro: agora < canc, fonte: 'Rejeição 501 · regra P12-14 (24 horas; a UF pode prever prazo maior para cancelamento extemporâneo)' },
+      cce: { ate: cce.toISOString(), dentro: agora < cce, fonte: 'NT 2011.004, regra GA02 (720 horas)' }
+    };
+  }
+  const CCE_FONTE = 'Convênio s/nº de 1970, art. 7º, § 1º-A';
+  /**
+   * Diz se o erro de um achado pode ser corrigido com Carta de Correção.
+   * Não pode: valores que determinam o imposto (base, alíquota, quantidade, valor),
+   * dados que mudem o remetente ou o destinatário, e a data de emissão ou saída.
+   */
+  function cceInfo(f) {
+    const cod = str(f && f.codigo);
+    const campo = str(f && f.campo);
+    if (['207', '208', '237', '220'].includes(cod)) return { pode: 'nao', motivo: 'muda a identificação do remetente ou do destinatário' };
+    if (['236', '502'].includes(cod)) return { pode: 'nao', motivo: 'a chave de acesso não pode ser alterada' };
+    if (/^(629|53[1-8]|564|60[1-3]|610)$/.test(cod) || /ICMS|IPI|PIS|COFINS|CBS|IBS|Base|Valor/.test(campo)) {
+      return { pode: 'nao', motivo: 'altera base de cálculo, alíquota, quantidade ou valor' };
+    }
+    if (['209', '210'].includes(cod)) return { pode: 'sim', motivo: 'corrige dado cadastral sem trocar a empresa' };
+    if (/^(518|519|52[0-5]|59[79]|69[56]|72[5]|73[1-3]|77[13]|374|701|953)$/.test(cod)) {
+      return { pode: 'depende', motivo: 'pode, se a correção não mudar a base, a alíquota nem o valor do imposto' };
+    }
+    return { pode: 'depende', motivo: 'confira se a correção não mexe em valores do imposto' };
+  }
+
+  // ---------------------------------------------------------------------------
+  // ZIP (lote): leitor mínimo com DecompressionStream (navegador e Node 18+)
+  // ---------------------------------------------------------------------------
+  async function inflateRaw(bytes) {
+    const ds = new DecompressionStream('deflate-raw');
+    const stream = new Blob([bytes]).stream().pipeThrough(ds);
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  /** Devolve [{ nome, bytes }] dos arquivos do ZIP (pastas ignoradas). */
+  async function readZip(buffer, { maxArquivos = 1000, maxBytes = 200 * 1024 * 1024 } = {}) {
+    const u8 = new Uint8Array(buffer);
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    let eocd = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i -= 1) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('Arquivo ZIP inválido ou corrompido');
+    const total = dv.getUint16(eocd + 10, true);
+    let p = dv.getUint32(eocd + 16, true);
+    if (total > maxArquivos) throw new Error(`O ZIP tem ${total} arquivos; o limite é ${maxArquivos}`);
+    const out = [];
+    let soma = 0;
+    const dec = new TextDecoder();
+    for (let k = 0; k < total; k += 1) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('Diretório do ZIP corrompido');
+      const metodo = dv.getUint16(p + 10, true);
+      const flags = dv.getUint16(p + 8, true);
+      const tamComp = dv.getUint32(p + 20, true);
+      const tam = dv.getUint32(p + 24, true);
+      const nLen = dv.getUint16(p + 28, true);
+      const xLen = dv.getUint16(p + 30, true);
+      const cLen = dv.getUint16(p + 32, true);
+      const local = dv.getUint32(p + 42, true);
+      const nome = dec.decode(u8.subarray(p + 46, p + 46 + nLen));
+      p += 46 + nLen + xLen + cLen;
+      if (nome.endsWith('/')) continue;
+      if (flags & 1) throw new Error(`"${nome}" está protegido por senha`);
+      soma += tam;
+      if (soma > maxBytes) throw new Error('O conteúdo do ZIP passa de 200 MB');
+      const lnLen = dv.getUint16(local + 26, true);
+      const lxLen = dv.getUint16(local + 28, true);
+      const ini = local + 30 + lnLen + lxLen;
+      const dados = u8.subarray(ini, ini + tamComp);
+      let bytes;
+      if (metodo === 0) bytes = dados.slice();
+      else if (metodo === 8) bytes = await inflateRaw(dados);
+      else throw new Error(`"${nome}" usa compressão não suportada (método ${metodo})`);
+      out.push({ nome, bytes });
+    }
+    return out;
+  }
+
+  /** Texto CSV (separador ;) para abrir no Excel em português. */
+  function toCsv(linhas) {
+    const esc = (v) => {
+      const t = v === undefined || v === null ? '' : String(v);
+      return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+    };
+    return '\uFEFF' + linhas.map((l) => l.map(esc).join(';')).join('\r\n');
+  }
+
   function isFocusNfe(o) {
     return !!(o && typeof o === 'object' && (Array.isArray(o.items) || Array.isArray(o.itens)) &&
       (o.natureza_operacao !== undefined || o.cnpj_emitente !== undefined || o.tipo_documento !== undefined || o.local_destino !== undefined));
@@ -841,6 +1023,7 @@
     TOL, num, round2, brl,
     validCpf, validCnpj, validChave, chaveDv, parseChave, validIe, UF_CODES,
     parseXml, looksLikeNFeXml, modelFromXml, modelFromFocus, modelToFocus, isFocusNfe,
-    checkCadastro, checkOperacao, checkCalculo, audit, auditDetalhado, RULES
+    checkCadastro, checkOperacao, checkCalculo, audit, auditDetalhado, RULES,
+    looksLikeRetorno, parseRetorno, STATUS_SUCESSO, EVENTOS, prazos, cceInfo, readZip, toCsv
   };
 });

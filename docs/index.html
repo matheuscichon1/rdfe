@@ -20,6 +20,9 @@
     // acesso aos dados é controlado por RLS e pelas checagens da api-v1.
     window.CAVOK_CONFIG = window.CAVOK_CONFIG || {
       supabaseUrl: 'https://okgkebsridvnkyhewijk.supabase.co',
+      // Endereço do CAVOK (ex.: https://app.suaempresa.com.br). Com ele, a rota de
+      // cada pendência vira link para a tela certa. Vazio: a rota aparece como texto.
+      cavokBaseUrl: '',
       supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9rZ2tlYnNyaWR2bmt5aGV3aWprIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4OTU3NjYsImV4cCI6MjExMjQ3MTc2Nn0.BUNA7HtRWcWzcElj80htywSE4uYsjcZw-BGhin3OMx8'
     };
   </script>
@@ -393,6 +396,18 @@
     .validados-lista { display: flex; flex-direction: column; gap: 1rem; margin-top: 0.75rem; }
     .recolhido > summary { cursor: pointer; font-size: var(--fs-13); font-weight: 600; color: var(--caneta); }
     .recolhido > summary small { font-weight: 400; color: var(--grafite); }
+    .aviso-prazo { border: 1px solid var(--linha); border-left: 3px solid var(--atencao); background: var(--atencao-clara); padding: 0.75rem 1rem; font-size: var(--fs-13); }
+    .aviso-prazo h3 { margin: 0 0 0.35rem; font-size: var(--fs-15); }
+    .aviso-prazo p { margin: 0.2rem 0; }
+    .aviso-prazo .encerrado { color: var(--carimbo); font-weight: 600; }
+    .aviso-prazo .aberto { color: var(--aprovado); font-weight: 600; }
+    .lote-resumo { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: var(--fs-13); margin: 0; }
+    .lote-tabela-wrap { overflow-x: auto; }
+    .lote-tabela td:first-child { font-weight: 400; max-width: 16rem; overflow-wrap: anywhere; white-space: normal; }
+    .lote-tabela .st-ok { color: var(--aprovado); font-weight: 600; }
+    .lote-tabela .st-erro { color: var(--carimbo); font-weight: 600; }
+    .lote-tabela .st-alerta { color: var(--atencao); font-weight: 600; }
+    .lote-acoes { display: flex; gap: 0.5rem; flex-wrap: wrap; }
     .conferidas-lista { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.3rem; font-size: var(--fs-13); }
     .conferidas-lista li { display: grid; grid-template-columns: 3.2rem 1fr; gap: 0.6rem; align-items: baseline; }
     .conferidas-lista .regra-id { color: var(--grafite); }
@@ -603,7 +618,7 @@
         <button type="button" role="tab" id="modeTabPerguntar" data-mode="perguntar" aria-selected="false" aria-controls="composerDropCard" class="modo-btn">Perguntar às normas</button>
       </div>
       <div id="composerDropCard" class="compositor" role="tabpanel" aria-labelledby="modeTabValidar">
-        <input id="jsonFileInput" type="file" accept=".json,.xml,application/json,text/json,application/xml,text/xml" class="hidden" />
+        <input id="jsonFileInput" type="file" accept=".json,.xml,.zip,application/json,text/json,application/xml,text/xml,application/zip" multiple class="hidden" />
         <div id="dropOverlayBadge" class="aviso-soltar hidden">Solte o arquivo .json para validar</div>
         <div id="attachedFilePill" class="anexo hidden">
           <span id="attachedFileName">arquivo.json</span>
@@ -644,7 +659,7 @@
             </label>
           </div>
           <div class="compositor-acoes">
-            <button id="attachJsonBtn" type="button" class="btn-icone" title="Abrir arquivo JSON" aria-label="Abrir arquivo JSON">
+            <button id="attachJsonBtn" type="button" class="btn-icone" title="Abrir JSON, XML ou ZIP com várias notas" aria-label="Abrir JSON, XML ou ZIP com várias notas">
               <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>
             </button>
             <button id="clearInputBtn" type="button" class="btn-icone hidden" title="Limpar" aria-label="Limpar">
@@ -654,7 +669,7 @@
           </div>
         </div>
       </div>
-      <p class="dica-teclado" id="dicaTeclado">Enter valida. Shift + Enter quebra a linha. Também dá para arrastar um arquivo .json para o campo.</p>
+      <p class="dica-teclado" id="dicaTeclado">Enter valida. Shift + Enter quebra a linha. Também dá para arrastar um JSON, um XML ou um ZIP com várias notas para o campo.</p>
     </div>
   </main>
 
@@ -3679,9 +3694,33 @@
         const model = fiscalModel || (FiscalCore.isFocusNfe(jsonObj) ? FiscalCore.modelFromFocus(jsonObj) : null);
         if (model) {
           const { achados, conferidas } = FiscalCore.auditDetalhado(model);
+          const prazos = FiscalCore.prazos(model);
+          if (prazos) {
+            achados.forEach((f) => {
+              const info = FiscalCore.cceInfo(f);
+              const ate = formatDataHora(prazos.cce.ate);
+              let txt;
+              if (info.pode === 'nao') {
+                txt = `Nota já autorizada: não corrige com CC-e (${info.motivo}). ` +
+                  (prazos.cancelamento.dentro
+                    ? `Cancele até ${formatDataHora(prazos.cancelamento.ate)} e emita de novo.`
+                    : 'O prazo de cancelamento terminou: regularize com nota complementar, de ajuste ou devolução, conforme o caso.');
+              } else if (!prazos.cce.dentro) {
+                txt = `Nota já autorizada: o prazo da CC-e terminou em ${ate}.`;
+              } else if (info.pode === 'sim') {
+                txt = `Nota já autorizada: dá para corrigir com CC-e até ${ate}.`;
+              } else {
+                txt = `Nota já autorizada: a CC-e serve ${info.motivo.replace(/^pode, /, '')} (até ${ate}).`;
+              }
+              f.como_corrigir = `${f.como_corrigir || ''} ${txt}`.trim();
+              f.cce = info;
+            });
+          }
           auditoria = {
             achados,
             conferidas,
+            prazos,
+            nProt: model.nProt || null,
             origem: model.origem,
             itens: model.itens.length,
             cStat: model.cStat || null,
@@ -3796,15 +3835,15 @@
       revealInFeed(wrapper);
     }
 
-    function appendSyntaxErrorBubble(detail) {
+    function appendSyntaxErrorBubble(detail, titulo = 'Não deu para ler o XML') {
       activateConversationLayout();
       const wrapper = document.createElement('div');
       wrapper.className = 'aviso-erro entra';
       wrapper.setAttribute('role', 'alert');
       wrapper.innerHTML = detail
         ? `
-        <h3>Não deu para ler o XML</h3>
-        <p>${escapeHtml(detail)}. Cole o XML inteiro da nota (nfeProc ou NFe), do jeito que saiu do emissor.</p>
+        <h3>${escapeHtml(titulo)}</h3>
+        <p>${escapeHtml(detail)}.${titulo === 'Não deu para ler o XML' ? ' Cole o XML inteiro da nota (nfeProc ou NFe), do jeito que saiu do emissor.' : ''}</p>
       `
         : `
         <h3>Não deu para ler o conteúdo colado</h3>
@@ -3895,7 +3934,7 @@
                   <span class="local-modulo">Onde corrigir no CAVOK</span>
                   ${escapeHtml(group.menu)}
                 </div>
-                <span class="local-rota">Rota <b>${escapeHtml(group.rota)}</b></span>
+                <span class="local-rota">Rota ${rotaHtml(group.rota)}</span>
               </div>
               ${rowsHtml}
             </section>`;
@@ -3909,6 +3948,15 @@
           </details>`
         : '';
 
+      const prazos = result.auditoria && result.auditoria.prazos;
+      const prazosHtml = prazos
+        ? `<div class="aviso-prazo" data-prazos>
+            <h3>Nota já autorizada</h3>
+            <p>Autorizada em ${escapeHtml(formatDataHora(prazos.autorizadaEm))}${result.auditoria.nProt ? `, protocolo ${escapeHtml(result.auditoria.nProt)}` : ''}. Erros nela não se corrigem reenviando: cada pendência diz se cabe CC-e ou cancelamento.</p>
+            <p>Cancelamento: até ${escapeHtml(formatDataHora(prazos.cancelamento.ate))} <span class="${prazos.cancelamento.dentro ? 'aberto' : 'encerrado'}">(${prazos.cancelamento.dentro ? 'aberto' : 'encerrado'})</span>. <small>${escapeHtml(prazos.cancelamento.fonte)}</small></p>
+            <p>Carta de Correção: até ${escapeHtml(formatDataHora(prazos.cce.ate))} <span class="${prazos.cce.dentro ? 'aberto' : 'encerrado'}">(${prazos.cce.dentro ? 'aberto' : 'encerrado'})</span>. Não corrige valores do imposto, a troca de remetente ou destinatário, nem a data de emissão ou saída. <small>Convênio s/nº de 1970, art. 7º, § 1º-A; ${escapeHtml(prazos.cce.fonte)}</small></p>
+          </div>`
+        : '';
       const conferidas = (result.auditoria && result.auditoria.conferidas) || [];
       const confErros = conferidas.filter((c) => c.status === 'erro').length;
       const conferidasHtml = conferidas.length
@@ -3934,6 +3982,7 @@
           </div>
           <div class="carimbo-area">${stampHtml(result, rawText)}</div>
         </div>
+        ${prazosHtml}
         ${congratsHtml}
         ${groupsHtml}
         ${validHtml}
@@ -3947,6 +3996,16 @@
     function tryParseLooseOrStrictJson(rawText) {
       const trimmed = String(rawText || '').trim();
       if (!trimmed) return { ok: false, data: null };
+
+      // 0a. Retorno da SEFAZ (lote, consulta, evento)
+      if (window.FiscalCore && FiscalCore.looksLikeRetorno(trimmed)) {
+        try {
+          const retorno = FiscalCore.parseRetorno(trimmed);
+          return { ok: true, data: { erro: trimmed, mensagem: trimmed }, retorno, mode: 'retorno' };
+        } catch (err) {
+          return { ok: false, data: null, mode: 'xml-invalid', error: err.message };
+        }
+      }
 
       // 0. XML da NF-e/NFC-e (nfeProc, NFe ou infNFe)
       if (window.FiscalCore && FiscalCore.looksLikeNFeXml(trimmed)) {
@@ -4704,8 +4763,7 @@
     if (attachJsonBtn && jsonFileInput) {
       attachJsonBtn.addEventListener('click', () => jsonFileInput.click());
       jsonFileInput.addEventListener('change', () => {
-        const file = jsonFileInput.files && jsonFileInput.files[0];
-        if (file) loadJsonFileIntoComposer(file);
+        handleIncomingFiles(Array.from(jsonFileInput.files || []));
         jsonFileInput.value = '';
       });
     }
@@ -4766,10 +4824,7 @@
         e.preventDefault();
         dragCounter = 0;
         setDragVisual(false);
-        const files = e.dataTransfer.files;
-        if (files && files.length > 0) {
-          loadJsonFileIntoComposer(files[0]);
-        }
+        handleIncomingFiles(Array.from(e.dataTransfer.files || []));
       });
     }
 
@@ -5026,7 +5081,7 @@
         rotulo: 'Retorno da SEFAZ ou JSON do documento',
         placeholder: 'Ex.: Rejeição 1037: Alíquota da CBS inválida — ou o JSON da NF-e, NFC-e, NFS-e, CT-e ou MDF-e',
         botao: 'Validar',
-        dica: 'Enter valida. Shift + Enter quebra a linha. Também dá para arrastar um arquivo .json para o campo.'
+        dica: 'Enter valida. Shift + Enter quebra a linha. Também dá para arrastar um JSON, um XML ou um ZIP com várias notas para o campo.'
       },
       perguntar: {
         titulo: 'O que dizem as normas?',
@@ -5482,7 +5537,7 @@
           <div class="local">
             <div class="local-topo">
               <div class="local-caminho"><span class="local-modulo">${escapeHtml(scr.modulo || 'CAVOK')}</span>${escapeHtml(scr.menu)}</div>
-              <span class="local-rota">Rota <b>${escapeHtml(scr.rota)}</b></span>
+              <span class="local-rota">Rota ${rotaHtml(scr.rota)}</span>
             </div>
             <div class="achado achado-ausente">
               <span class="achado-marca" aria-hidden="true"></span>
@@ -5644,10 +5699,211 @@
       return { cross, res };
     }
 
+    // Rota do CAVOK como link, quando o endereço do sistema está configurado.
+    function rotaHtml(rota) {
+      const base = String((window.CAVOK_CONFIG || {}).cavokBaseUrl || '').trim().replace(/\/+$/, '');
+      if (!/^https?:\/\/[^\s"'<>]+$/i.test(base) || !/^\/[\w\-/]*$/.test(String(rota || ''))) {
+        return `<b>${escapeHtml(rota)}</b>`;
+      }
+      return `<a href="${escapeHtml(base + rota)}" target="_blank" rel="noopener"><b>${escapeHtml(rota)}</b></a>`;
+    }
+
+    // Abrir o validador já preenchido, a partir do CAVOK ou do ERP:
+    //   https://.../#validar=<texto da rejeição, JSON ou XML, com encodeURIComponent>
+    function validarDoEndereco() {
+      const m = /^#validar=([\s\S]+)$/.exec(window.location.hash || '');
+      if (!m) return;
+      let texto = '';
+      try { texto = decodeURIComponent(m[1]); } catch (_) { return; }
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      if (!texto.trim() || texto.length > 2000000) return;
+      jsonPayloadInput.value = texto;
+      handleValidationSubmit();
+    }
+
+    function formatDataHora(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso || '');
+      return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    // ---------- Retorno da SEFAZ: explica cada status ----------
+    function runRetorno(rawText, retorno, { save = true } = {}) {
+      appendUserSubmissionBubble('Retorno da SEFAZ', rawText, 'retorno');
+      activateConversationLayout();
+      const card = document.createElement('article');
+      card.className = 'laudo entra';
+      card.setAttribute('aria-label', 'Retorno da SEFAZ');
+      card.dataset.retorno = '';
+      const rejeicoes = retorno.itens.filter((i) => !i.sucesso);
+      const linhas = retorno.itens.map((i) => {
+        const numero = i.chave && i.chave.length === 44 ? i.chave.slice(25, 34).replace(/^0+/, '') : '';
+        const onde = i.tipo === 'Nota' ? `Nota${numero ? ` nº ${escapeHtml(numero)}` : ''}`
+          : i.tipo === 'Evento' ? escapeHtml(i.evento || 'Evento')
+          : i.tipo === 'Inutilização' ? 'Inutilização' : 'Lote ou serviço';
+        const sig = i.sucesso
+          ? escapeHtml(i.significado || i.xMotivo || '')
+          : `${escapeHtml(i.xMotivo || '')} <small>(diagnóstico abaixo)</small>`;
+        return `<tr><td>${escapeHtml(i.cStat)}</td><td>${onde}</td><td>${sig}${i.nProt ? `<br><small>Protocolo ${escapeHtml(i.nProt)}</small>` : ''}</td><td class="${i.sucesso ? 'st-ok' : 'st-erro'}">${i.sucesso ? 'OK' : 'Rejeitado'}</td></tr>`;
+      }).join('');
+      card.innerHTML = `
+        <div class="laudo-cabecalho"><div class="campo"><span class="campo-rotulo">Retorno analisado</span><span class="campo-valor">${escapeHtml(retorno.raiz)}</span></div></div>
+        <div class="lote-tabela-wrap">
+          <table class="conferencia lote-tabela">
+            <thead><tr><th>cStat</th><th>Sobre</th><th>O que significa</th><th>Situação</th></tr></thead>
+            <tbody>${linhas || '<tr><td colspan="4">O retorno não traz nenhum cStat.</td></tr>'}</tbody>
+          </table>
+        </div>`;
+      conversationFeed.appendChild(card);
+      revealInFeed(card);
+      const errorText = rejeicoes.map((i) => `Rejeição ${i.cStat}: ${String(i.xMotivo || '').replace(/^Rejei[cç][aã]o:\s*/i, '')}`).join(' | ');
+      const diagnosis = errorText ? runErrorDiagnosis(errorText, 'Retorno da SEFAZ', 'nfe', {}) : Promise.resolve(null);
+      if (save) {
+        diagnosis.then(() => saveHistoryEntry({
+          modo: 'validar',
+          entrada: rawText,
+          titulo: `Retorno da SEFAZ: ${retorno.itens.map((i) => i.cStat).join(', ')}`.slice(0, 300),
+          doc_type: 'nfe',
+          resumo: { docTitle: 'Retorno da SEFAZ', counts: null, codigos: rejeicoes.map((i) => i.cStat), mapeado: null }
+        }));
+      }
+    }
+
+    // ---------- Lote: vários arquivos ou um ZIP ----------
+    const LOTE_MAX = 500;
+    async function handleIncomingFiles(files) {
+      if (!files.length) return;
+      const isZip = (f) => /\.zip$/i.test(f.name) || /zip/.test(f.type);
+      if (files.length === 1 && !isZip(files[0])) {
+        loadJsonFileIntoComposer(files[0]);
+        return;
+      }
+      const entradas = [];
+      try {
+        for (const f of files) {
+          if (isZip(f)) {
+            const arqs = await FiscalCore.readZip(await f.arrayBuffer());
+            arqs.forEach((a) => entradas.push({ nome: `${f.name} › ${a.nome}`, bytes: a.bytes }));
+          } else {
+            entradas.push({ nome: f.name, bytes: new Uint8Array(await f.arrayBuffer()) });
+          }
+        }
+      } catch (err) {
+        appendSyntaxErrorBubble(err.message, 'Não deu para abrir os arquivos');
+        return;
+      }
+      const validos = entradas.filter((e) => /\.(xml|json)$/i.test(e.nome));
+      runLote(validos.slice(0, LOTE_MAX), {
+        ignorados: entradas.length - validos.length,
+        cortados: Math.max(0, validos.length - LOTE_MAX)
+      });
+    }
+
+    function runLote(entradas, { ignorados = 0, cortados = 0 } = {}) {
+      activateConversationLayout();
+      const dec = new TextDecoder();
+      const linhas = entradas.map((e) => {
+        const texto = dec.decode(e.bytes);
+        const parsed = tryParseLooseOrStrictJson(texto);
+        if (!parsed.ok || !parsed.data || parsed.mode === 'error-text') {
+          return { arquivo: e.nome, texto, status: 'ilegivel', documento: '', numero: '', pend: 0, alert: 0, codigos: [], erro: parsed.error || 'Não é JSON nem XML de nota' };
+        }
+        if (parsed.mode === 'retorno') {
+          const rej = parsed.retorno.itens.filter((i) => !i.sucesso).map((i) => i.cStat);
+          return { arquivo: e.nome, texto, status: rej.length ? 'erro' : 'ok', documento: 'Retorno da SEFAZ', numero: '', pend: rej.length, alert: 0, codigos: rej };
+        }
+        const result = validateDocument(parsed.data, parsed.model);
+        const codigos = result.auditoria ? [...new Set(result.auditoria.achados.filter((f) => f.codigo && f.severidade === 'corrigir').map((f) => f.codigo))] : [];
+        return {
+          arquivo: e.nome,
+          texto,
+          result,
+          status: result.counts.ausente ? 'erro' : result.counts.alerta ? 'alerta' : 'ok',
+          documento: result.docTitle,
+          numero: parsed.model && parsed.model.ide.nNF ? parsed.model.ide.nNF : '',
+          pend: result.counts.ausente,
+          alert: result.counts.alerta,
+          codigos
+        };
+      });
+
+      const n = linhas.length;
+      const comErro = linhas.filter((l) => l.status === 'erro').length;
+      const comAlerta = linhas.filter((l) => l.status === 'alerta').length;
+      const ilegiveis = linhas.filter((l) => l.status === 'ilegivel').length;
+      const freq = new Map();
+      linhas.forEach((l) => l.codigos.forEach((c) => freq.set(c, (freq.get(c) || 0) + 1)));
+      const top = [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const ST = { ok: ['st-ok', 'Sem pendência'], alerta: ['st-alerta', 'Conferir'], erro: ['st-erro', 'Com pendência'], ilegivel: ['st-erro', 'Não lido'] };
+
+      const card = document.createElement('article');
+      card.className = 'laudo entra';
+      card.dataset.lote = String(n);
+      card.setAttribute('aria-label', `Lote de ${n} arquivos`);
+      card.innerHTML = `
+        <div class="laudo-cabecalho">
+          <div class="campo"><span class="campo-rotulo">Lote analisado</span><span class="campo-valor">${n} ${n === 1 ? 'arquivo' : 'arquivos'}</span></div>
+          <div class="campo"><span class="campo-rotulo">Com pendência</span><span class="campo-valor">${comErro}</span></div>
+          <div class="campo"><span class="campo-rotulo">Para conferir</span><span class="campo-valor">${comAlerta}</span></div>
+          <div class="campo"><span class="campo-rotulo">Sem pendência</span><span class="campo-valor">${n - comErro - comAlerta - ilegiveis}</span></div>
+        </div>
+        ${top.length ? `<p class="lote-resumo"><b>Rejeições mais frequentes:</b>${top.map(([c, q]) => `<span>${escapeHtml(c)} em ${q} ${q === 1 ? 'nota' : 'notas'}</span>`).join('')}</p>` : ''}
+        ${ignorados || cortados || ilegiveis ? `<p class="laudo-nota">${[
+          ignorados ? `${ignorados} arquivo(s) ignorado(s) por não serem .xml nem .json.` : '',
+          cortados ? `Foram analisados os primeiros ${LOTE_MAX}; ${cortados} ficaram de fora.` : '',
+          ilegiveis ? `${ilegiveis} arquivo(s) não puderam ser lidos.` : ''
+        ].filter(Boolean).join(' ')}</p>` : ''}
+        <div class="lote-acoes"><button type="button" class="btn btn-pequeno" data-lote-csv>Baixar planilha (CSV)</button></div>
+        <div class="lote-tabela-wrap">
+          <table class="conferencia lote-tabela">
+            <thead><tr><th>Arquivo</th><th>Nº</th><th>Pendências</th><th>Rejeições</th><th>Situação</th><th></th></tr></thead>
+            <tbody>${linhas.map((l, i) => `
+              <tr data-lote-linha="${i}">
+                <td>${escapeHtml(l.arquivo)}</td>
+                <td>${escapeHtml(l.numero)}</td>
+                <td>${l.status === 'ilegivel' ? escapeHtml(l.erro) : `${l.pend}${l.alert ? ` + ${l.alert} para conferir` : ''}`}</td>
+                <td>${escapeHtml(l.codigos.join(', '))}</td>
+                <td class="${ST[l.status][0]}">${ST[l.status][1]}</td>
+                <td>${l.result ? `<button type="button" class="btn btn-pequeno" data-lote-ver="${i}">Ver laudo</button>` : ''}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+      card.addEventListener('click', (ev) => {
+        const ver = ev.target.closest('[data-lote-ver]');
+        if (ver) {
+          const l = linhas[Number(ver.dataset.loteVer)];
+          appendValidationResultBubble(l.result, l.texto);
+          return;
+        }
+        if (ev.target.closest('[data-lote-csv]')) {
+          const csv = FiscalCore.toCsv([
+            ['Arquivo', 'Documento', 'Número', 'Situação', 'Pendências', 'Para conferir', 'Rejeições', 'Detalhe'],
+            ...linhas.map((l) => [l.arquivo, l.documento, l.numero, ST[l.status][1], l.pend, l.alert, l.codigos.join(' '),
+              l.result && l.result.auditoria ? l.result.auditoria.achados.map((f) => `${f.codigo ? `${f.codigo}: ` : ''}${f.mensagem}`).join(' | ') : (l.erro || '')])
+          ]);
+          const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `validacao-lote-${new Date().toISOString().slice(0, 10)}.csv`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+      });
+      conversationFeed.appendChild(card);
+      revealInFeed(card);
+    }
+
     function runValidation(rawText, { save = true } = {}) {
       const parsedResult = tryParseLooseOrStrictJson(rawText);
       if (!parsedResult.ok || !parsedResult.data) {
         appendSyntaxErrorBubble(parsedResult.error);
+        return;
+      }
+      if (parsedResult.mode === 'retorno') {
+        runRetorno(rawText, parsedResult.retorno, { save });
         return;
       }
       const result = validateDocument(parsedResult.data, parsedResult.model);
@@ -5986,7 +6242,9 @@
       } else {
         await refreshEverything();
       }
+      validarDoEndereco();
     });
+    window.addEventListener('hashchange', validarDoEndereco);
   </script>
 </body>
 </html>

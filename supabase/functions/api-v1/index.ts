@@ -28,6 +28,11 @@ import {
 import { buildCalcExample, CalcExample } from '../_shared/calc_examples.ts';
 import { buildWebUserPrompt } from '../_shared/web_answer.ts';
 import { askClaudeWithWeb, WebAnswerError } from '../_shared/web_client.ts';
+// Núcleo fiscal compartilhado com a página (cópia de docs/fiscal-core.js; o teste
+// fiscal_core_sync.test.ts garante que as duas cópias são iguais).
+import '../_shared/fiscal_core.js';
+// deno-lint-ignore no-explicit-any
+const FiscalCore = (globalThis as any).FiscalCore;
 
 const WEB_LIMIT_USER = Math.max(1, Number(Deno.env.get('WEB_ANSWER_DAILY_LIMIT_USER')) || 20);
 const WEB_LIMIT_TOTAL = Math.max(1, Number(Deno.env.get('WEB_ANSWER_DAILY_LIMIT_TOTAL')) || 200);
@@ -56,6 +61,49 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 /** Parse a JSON object body; null when the body is missing or not a JSON object. */
+// deno-lint-ignore no-explicit-any
+export function auditPayload(body: Record<string, any>): { status: number; body: unknown } {
+  try {
+    if (typeof body.xml === 'string' && body.xml.trim()) {
+      const xml = body.xml.trim();
+      if (FiscalCore.looksLikeRetorno(xml)) {
+        return { status: 200, body: { tipo: 'retorno', ...FiscalCore.parseRetorno(xml) } };
+      }
+      if (!FiscalCore.looksLikeNFeXml(xml)) {
+        return { status: 400, body: { error: 'O XML não é de NF-e/NFC-e nem um retorno da SEFAZ.' } };
+      }
+      const model = FiscalCore.modelFromXml(xml);
+      return { status: 200, body: auditResponse(model) };
+    }
+    if (body.json && typeof body.json === 'object' && !Array.isArray(body.json)) {
+      if (!FiscalCore.isFocusNfe(body.json)) {
+        return { status: 400, body: { error: 'O JSON não parece uma NF-e no formato Focus NFe v2 (faltam items e os campos da operação).' } };
+      }
+      return { status: 200, body: auditResponse(FiscalCore.modelFromFocus(body.json)) };
+    }
+    return { status: 400, body: { error: 'Informe "xml" (texto) ou "json" (objeto).' } };
+  } catch (err) {
+    return { status: 400, body: { error: (err as Error).message } };
+  }
+}
+
+// deno-lint-ignore no-explicit-any
+function auditResponse(model: any) {
+  const { achados, conferidas } = FiscalCore.auditDetalhado(model);
+  const prazos = FiscalCore.prazos(model);
+  return {
+    tipo: 'nota',
+    origem: model.origem,
+    chave: model.chave || null,
+    numero: model.ide.nNF || null,
+    pode_transmitir: !achados.some((f: { severidade: string }) => f.severidade === 'corrigir'),
+    // deno-lint-ignore no-explicit-any
+    achados: achados.map((f: any) => ({ ...f, cce: prazos ? FiscalCore.cceInfo(f) : undefined })),
+    conferidas,
+    prazos,
+  };
+}
+
 async function readJsonObject(req: Request): Promise<Record<string, any> | null> {
   try {
     const body = await req.json();
@@ -736,6 +784,18 @@ Deno.serve(async (req) => {
     // citados e (b) os trechos das NTs/normas que mais casam com a pergunta,
     // com fonte e página. Público, como /v1/validate; revisor também vê
     // fontes ainda em revisão de PII.
+    // POST /v1/audit — pré-validação para o ERP, antes de transmitir.
+    // Recebe { xml } (NF-e/NFC-e ou retorno da SEFAZ) ou { json } (Focus NFe v2).
+    // Só cálculo local: não grava nada e não exige login.
+    if (req.method === 'POST' && path === '/v1/audit') {
+      const len = Number(req.headers.get('content-length') || 0);
+      if (len > 5 * 1024 * 1024) return jsonResponse({ error: 'Conteúdo maior que 5 MB.' }, 413);
+      const body = await readJsonObject(req);
+      if (!body) return jsonResponse({ error: 'Envie um JSON com o campo "xml" (texto do XML) ou "json" (objeto Focus NFe v2).' }, 400);
+      const resultado = auditPayload(body);
+      return jsonResponse(resultado.body, resultado.status);
+    }
+
     if (req.method === 'POST' && path === '/v1/ask') {
       const body = await readJsonObject(req);
       if (!body) return jsonResponse({ error: 'Envie um JSON com o campo "pergunta".' }, 400);
