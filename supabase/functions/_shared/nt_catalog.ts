@@ -242,15 +242,21 @@ export async function discoverNotasTecnicas(portals: NtPortal[] = ['nfe', 'cte',
   const listings: NtListing[] = [];
   const errors: Record<string, string> = {};
   for (const portal of portals) {
-    try {
-      const resp = await portalFetch(NT_PORTALS[portal].listUrl);
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const html = new TextDecoder('utf-8').decode(new Uint8Array(await resp.arrayBuffer()));
-      const items = portal === 'mdfe' ? parseSvrsMdfeList(html) : parseFazendaPortalList(html, portal);
-      if (items.length === 0) throw new Error('nenhuma NT encontrada (layout da página mudou?)');
-      listings.push(...items);
-    } catch (err) {
-      errors[portal] = err instanceof Error ? err.message : String(err);
+    // Os portais derrubam conexões com frequência: até 4 tentativas.
+    for (let attempt = 1; attempt <= 4; attempt++) {
+      try {
+        const resp = await portalFetch(NT_PORTALS[portal].listUrl);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const html = new TextDecoder('utf-8').decode(new Uint8Array(await resp.arrayBuffer()));
+        const items = portal === 'mdfe' ? parseSvrsMdfeList(html) : parseFazendaPortalList(html, portal);
+        if (items.length === 0) throw new Error('nenhuma NT encontrada (layout da página mudou?)');
+        listings.push(...items);
+        delete errors[portal];
+        break;
+      } catch (err) {
+        errors[portal] = err instanceof Error ? err.message : String(err);
+        if (attempt < 4) await new Promise((r) => setTimeout(r, 5000 * attempt));
+      }
     }
   }
   return { listings, errors };
