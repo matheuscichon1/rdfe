@@ -305,3 +305,14 @@ test('Importação: sem falso alerta de base do ICMS nem de vNF', () => {
   assert.ok(!fs.some((f) => f.campo === 'Base do ICMS'), JSON.stringify(fs.map((f) => f.campo)));
   assert.ok(!fs.some((f) => f.codigo === '610'));
 });
+
+test('ZIP: tamanho declarado falso não estoura o limite; diretório truncado dá erro legível', async () => {
+  const zip = makeZip([{ nome: 'grande.xml', conteudo: 'a'.repeat(5 * 1024 * 1024), deflate: true }]);
+  // Mente o tamanho descomprimido no diretório central (offset 24 de cada entrada).
+  const cd = zip.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]));
+  zip.writeUInt32LE(10, cd + 24);
+  await assert.rejects(F.readZip(zip, { maxBytes: 1024 * 1024 }), /passa de 1 MB/);
+  const ok = makeZip([{ nome: 'a.xml', conteudo: '<x/>' }]);
+  ok.writeUInt32LE(999999, ok.length - 6);
+  await assert.rejects(F.readZip(ok), /corrompido/);
+});

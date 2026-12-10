@@ -1124,10 +1124,26 @@
   // ---------------------------------------------------------------------------
   // ZIP (lote): leitor mínimo com DecompressionStream (navegador e Node 18+)
   // ---------------------------------------------------------------------------
-  async function inflateRaw(bytes) {
+  /** Descomprime parando em `limite` bytes: o tamanho declarado no ZIP pode mentir. */
+  async function inflateRaw(bytes, limite = Infinity) {
     const ds = new DecompressionStream('deflate-raw');
-    const stream = new Blob([bytes]).stream().pipeThrough(ds);
-    return new Uint8Array(await new Response(stream).arrayBuffer());
+    const reader = new Blob([bytes]).stream().pipeThrough(ds).getReader();
+    const partes = [];
+    let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > limite) {
+        await reader.cancel().catch(() => {});
+        throw new Error('LIMITE');
+      }
+      partes.push(value);
+    }
+    const out = new Uint8Array(total);
+    let o = 0;
+    for (const pt of partes) { out.set(pt, o); o += pt.length; }
+    return out;
   }
   /** Devolve [{ nome, bytes }] dos arquivos do ZIP (pastas ignoradas). */
   async function readZip(buffer, { maxArquivos = 1000, maxBytes = 200 * 1024 * 1024 } = {}) {
@@ -1145,7 +1161,7 @@
     let soma = 0;
     const dec = new TextDecoder();
     for (let k = 0; k < total; k += 1) {
-      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('Diretório do ZIP corrompido');
+      if (p + 46 > u8.length || dv.getUint32(p, true) !== 0x02014b50) throw new Error('Diretório do ZIP corrompido');
       const metodo = dv.getUint16(p + 10, true);
       const flags = dv.getUint16(p + 8, true);
       const tamComp = dv.getUint32(p + 20, true);
@@ -1158,16 +1174,27 @@
       p += 46 + nLen + xLen + cLen;
       if (nome.endsWith('/')) continue;
       if (flags & 1) throw new Error(`"${nome}" está protegido por senha`);
-      soma += tam;
-      if (soma > maxBytes) throw new Error('O conteúdo do ZIP passa de 200 MB');
+      if (tam === 0xFFFFFFFF || tamComp === 0xFFFFFFFF) throw new Error(`"${nome}" está num ZIP64, que não é suportado; gere o ZIP sem a opção ZIP64`);
+      const excede = () => new Error(`O conteúdo do ZIP passa de ${Math.round(maxBytes / 1048576)} MB`);
+      if (soma + tam > maxBytes) throw excede();
+      if (local + 30 > u8.length) throw new Error('Arquivo ZIP inválido ou corrompido');
       const lnLen = dv.getUint16(local + 26, true);
       const lxLen = dv.getUint16(local + 28, true);
       const ini = local + 30 + lnLen + lxLen;
+      if (ini + tamComp > u8.length) throw new Error(`"${nome}" está truncado no ZIP`);
       const dados = u8.subarray(ini, ini + tamComp);
       let bytes;
       if (metodo === 0) bytes = dados.slice();
-      else if (metodo === 8) bytes = await inflateRaw(dados);
-      else throw new Error(`"${nome}" usa compressão não suportada (método ${metodo})`);
+      else if (metodo === 8) {
+        try {
+          bytes = await inflateRaw(dados, maxBytes - soma);
+        } catch (e) {
+          if (e && e.message === 'LIMITE') throw excede();
+          throw new Error(`"${nome}" está corrompido no ZIP`);
+        }
+      } else throw new Error(`"${nome}" usa compressão não suportada (método ${metodo})`);
+      soma += bytes.length;
+      if (soma > maxBytes) throw excede();
       out.push({ nome, bytes });
     }
     return out;
