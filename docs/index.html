@@ -348,6 +348,7 @@
     .certeza-mapeado { color: var(--caneta); }
     .certeza-provavel { color: var(--atencao); }
     .certeza-pista { color: var(--grafite); }
+    .certeza-calculo { color: var(--caneta); }
 
     /* Trechos: o número da página fica na margem, como citação de parecer. */
     .trechos { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.85rem; }
@@ -367,6 +368,46 @@
     .conferencia tr:last-child td { border-bottom: 0; }
     .conferencia td:first-child { font-weight: 700; white-space: nowrap; }
     .conferencia td:last-child { width: 1%; white-space: nowrap; padding-right: 0; }
+
+    /* Memória de cálculo: livro-razão, valores alinhados à direita e o total
+       com sublinhado duplo, como no fechamento de um demonstrativo. */
+    .memoria { margin-top: 0.6rem; font-variant-numeric: tabular-nums; }
+    .memoria-grupo { margin-top: 0.85rem; font-size: var(--fs-12); color: var(--grafite); }
+    .memoria-grupo:first-child { margin-top: 0; }
+    .memoria-linhas { list-style: none; margin: 0.25rem 0 0; padding: 0; }
+    .memoria-linha { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: 0.4rem 0; border-bottom: 1px solid var(--linha-suave); font-size: var(--fs-13); }
+    .memoria-linha .tag, .memoria-passo .tag { margin-left: 0.4rem; font-size: var(--fs-12); color: var(--caneta); }
+    .memoria-valor { text-align: right; white-space: nowrap; }
+    .memoria-passos { list-style: none; counter-reset: passo; margin: 0.25rem 0 0; padding: 0; }
+    .memoria-passo { counter-increment: passo; display: grid; grid-template-columns: 1.6rem 1fr auto; gap: 0 0.75rem; padding: 0.55rem 0; border-bottom: 1px solid var(--linha-suave); font-size: var(--fs-13); }
+    .memoria-passo::before { content: counter(passo); font-weight: 800; color: var(--grafite); }
+    .memoria-passo .formula { display: block; margin-top: 0.1rem; font-size: var(--fs-12); color: var(--grafite); overflow-wrap: anywhere; }
+    .memoria-passo .memoria-valor { font-weight: 700; }
+    .memoria-total { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-top: 0.9rem; }
+    .memoria-total div { display: flex; flex-direction: column; }
+    .memoria-total span { font-size: var(--fs-12); color: var(--grafite); }
+    .memoria-total b { font-size: var(--fs-24); font-weight: 800; border-bottom: 3px double var(--tinta); line-height: 1.25; }
+    .recolhido { margin-top: 0.4rem; }
+    .recolhido > summary { cursor: pointer; font-size: var(--fs-13); font-weight: 600; color: var(--caneta); }
+    .recolhido > summary small { font-weight: 400; color: var(--grafite); }
+    .base-legal { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: var(--fs-13); }
+    .base-legal li + li { margin-top: 0.3rem; }
+    .base-legal small { color: var(--grafite); }
+
+    /* Resposta da web: fica visivelmente fora da base, com borda tracejada. */
+    .bloco-web { margin: 0 1rem 1rem; padding: 0.9rem 1rem 1rem; border: 1px dashed var(--linha); border-radius: var(--r-folha); background: var(--papel); }
+    .bloco + .bloco-web, .bloco-web:first-child { margin-top: 1rem; }
+    .certeza-web { color: var(--grafite); border-style: dashed; }
+    .web-texto { margin-top: 0.5rem; font-size: var(--fs-15); max-width: 68ch; }
+    .web-texto p + p, .web-texto p + ul, .web-texto ul + p, .web-texto p + ol, .web-texto ol + p { margin-top: 0.6rem; }
+    .web-texto ul, .web-texto ol { padding-left: 1.2rem; }
+    .web-texto li + li { margin-top: 0.2rem; }
+    .web-fontes { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: var(--fs-13); overflow-wrap: anywhere; }
+    .web-aviso { margin-top: 0.75rem; font-size: var(--fs-12); color: var(--grafite); max-width: 68ch; }
+    .web-acao { display: flex; align-items: center; gap: 0.5rem 1rem; flex-wrap: wrap; }
+    .web-acao p { font-size: var(--fs-13); color: var(--grafite); }
+    .alternador { display: inline-flex; align-items: center; gap: 0.35rem; font-size: var(--fs-12); color: var(--grafite); cursor: pointer; }
+    .alternador input { accent-color: var(--caneta); }
 
     .relacionadas { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: var(--fs-13); color: #3E4B47; }
     .relacionadas li + li { margin-top: 0.3rem; }
@@ -587,6 +628,10 @@
             <button type="button" data-question="Quando o grupo gIBSCBS é obrigatório?" class="question-btn">grupo gIBSCBS</button>
             <button type="button" data-question="O que significa a rejeição 1037?" class="question-btn">rejeição 1037</button>
             <button type="button" data-question="Como preencher a tag cClassTrib?" class="question-btn">cClassTrib</button>
+            <button type="button" data-question="Como funciona o cálculo da base simples do ICMS?" class="question-btn">cálculo do ICMS</button>
+            <label class="alternador" title="Cada busca na web usa uma cota diária. É preciso entrar na conta.">
+              <input type="checkbox" id="askWebToggle"> Complementar com a web
+            </label>
           </div>
           <div class="compositor-acoes">
             <button id="attachJsonBtn" type="button" class="btn-icone" title="Abrir arquivo JSON" aria-label="Abrir arquivo JSON">
@@ -1946,6 +1991,7 @@
       await refreshAuthRole();
       renderAuthUi();
       loadHistory();
+      if (typeof refreshWebPrompts === 'function') refreshWebPrompts();
       await refreshEverything();
     }
 
@@ -3884,7 +3930,7 @@
       }
       clearComposer();
       if (appState.mode === 'perguntar') {
-        runAsk(rawText, askDocTypeSelect ? askDocTypeSelect.value : '');
+        runAsk(rawText, askDocTypeSelect ? askDocTypeSelect.value : '', { web: wantsWebAnswer() });
         return;
       }
       runValidation(rawText);
@@ -4947,7 +4993,9 @@
       oficial: 'Texto oficial',
       mapeado: 'Mapeado',
       provavel: 'Provável',
-      pista: 'Só pista'
+      pista: 'Só pista',
+      calculo: 'Calculado pelo sistema',
+      web: 'Da web, fora da base'
     };
     function certezaHtml(kind) {
       return `<span class="certeza certeza-${kind}">${CERTEZA_LABELS[kind]}</span>`;
@@ -5037,6 +5085,146 @@
       return apiFetch('/ask', { method: 'POST', body: JSON.stringify(payload) });
     }
 
+    // ---------- Exemplo de cálculo ----------
+    function calcLineHtml(l) {
+      return `<li class="memoria-linha"><span>${escapeHtml(l.rotulo)}${l.tag ? `<span class="tag">${escapeHtml(l.tag)}</span>` : ''}</span><span class="memoria-valor">${escapeHtml(l.valor)}</span></li>`;
+    }
+
+    function calcBlockHtml(calc) {
+      const informados = calc.valores_da_pergunta || [];
+      const origem = informados.length
+        ? `Com ${escapeHtml(informados.join(', '))} da sua pergunta; o resto são valores de exemplo`
+        : 'Valores de exemplo; escreva os seus na pergunta (ex.: "venda de 2.500,00 com alíquota de 12%")';
+      return `
+        <section class="bloco" data-calculo="${escapeHtml(calc.topico)}">
+          <h4 class="bloco-titulo"><span>Exemplo de cálculo: ${escapeHtml(calc.titulo)}</span>${certezaHtml('calculo')}</h4>
+          <p>${origem}.</p>
+          <div class="memoria">
+            <p class="memoria-grupo">Premissas</p>
+            <ul class="memoria-linhas">${calc.premissas.map(calcLineHtml).join('')}</ul>
+            <p class="memoria-grupo">Conta, passo a passo</p>
+            <ol class="memoria-passos">${calc.passos.map((p) => `
+              <li class="memoria-passo">
+                <span>${escapeHtml(p.rotulo)}${p.tag ? `<span class="tag">${escapeHtml(p.tag)}</span>` : ''}<span class="formula">${escapeHtml(p.formula)} = ${escapeHtml(p.conta)}</span></span>
+                <span class="memoria-valor">${escapeHtml(p.resultado)}</span>
+              </li>`).join('')}
+            </ol>
+            <div class="memoria-total" data-calc-result>${calc.resultado.map((r) => `
+              <div><span>${escapeHtml(r.rotulo)}${r.tag ? ` (${escapeHtml(r.tag)})` : ''}</span><b>${escapeHtml(r.valor)}</b></div>`).join('')}
+            </div>
+          </div>
+          ${(calc.observacoes || []).length ? `<ul class="relacionadas">${calc.observacoes.map((o) => `<li>${escapeHtml(o)}</li>`).join('')}</ul>` : ''}
+          <p class="memoria-grupo">Base legal</p>
+          <ul class="base-legal" data-calc-legal>${calc.base_legal.map((b) => `
+            <li><b>${escapeHtml(b.norma)}</b>${b.dispositivo ? `, ${escapeHtml(b.dispositivo)}` : ''} <small>${escapeHtml(b.assunto)}</small></li>`).join('')}
+          </ul>
+        </section>`;
+    }
+
+    // ---------- Complemento com a web ----------
+    const WEB_PREF_KEY = 'cavok.perguntar.web';
+    function webInlineHtml(text) {
+      return escapeHtml(text).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    }
+    // Markdown mínimo e seguro: tudo é escapado antes; só parágrafos, listas e negrito.
+    function webTextHtml(text) {
+      const out = [];
+      let list = null;
+      const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
+      String(text || '').split('\n').forEach((raw) => {
+        const line = raw.trim();
+        if (!line) { close(); return; }
+        const ul = line.match(/^[-•*]\s+(.*)$/);
+        const ol = line.match(/^\d+[.)]\s+(.*)$/);
+        if (ul || ol) {
+          const kind = ul ? 'ul' : 'ol';
+          if (list !== kind) { close(); out.push(`<${kind}>`); list = kind; }
+          out.push(`<li>${webInlineHtml((ul || ol)[1])}</li>`);
+          return;
+        }
+        close();
+        const h = line.match(/^#{1,6}\s+(.*)$/);
+        out.push(`<p>${h ? `<b>${webInlineHtml(h[1])}</b>` : webInlineHtml(line)}</p>`);
+      });
+      close();
+      return out.join('');
+    }
+
+    function safeUrl(url) {
+      try {
+        const u = new URL(url);
+        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function webAnswerHtml(web) {
+      const fontes = (web.fontes || []).map((f) => ({ ...f, href: safeUrl(f.url) })).filter((f) => f.href);
+      const legal = web.base_legal || [];
+      let legalHtml;
+      if (legal.length) {
+        legalHtml = `<ul class="base-legal" data-web-legal="${legal.length}">${legal.map((b) => {
+          const href = b.fonte_url && safeUrl(b.fonte_url);
+          return `<li><b>${escapeHtml(b.texto)}</b>${href ? ` <small>citada em <a class="link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(new URL(href).hostname)}</a></small>` : ''}</li>`;
+        }).join('')}</ul>`;
+      } else {
+        legalHtml = '<p class="web-aviso" data-web-legal="0">As páginas consultadas não citam lei, decreto, convênio ou NT. Use esta resposta como orientação, não como fundamento legal.</p>';
+      }
+      const descartadas = web.base_legal_descartada || 0;
+      return `
+        <h4 class="bloco-titulo"><span>Na web</span>${certezaHtml('web')}</h4>
+        <div class="web-texto">${webTextHtml(web.texto)}</div>
+        <p class="memoria-grupo">Base legal</p>
+        ${legalHtml}
+        ${descartadas ? `<p class="web-aviso">${descartadas === 1 ? 'Uma norma mencionada na resposta não aparecia' : `${descartadas} normas mencionadas na resposta não apareciam`} nas páginas consultadas e ${descartadas === 1 ? 'foi retirada' : 'foram retiradas'}.</p>` : ''}
+        ${fontes.length ? `<p class="memoria-grupo">Páginas consultadas</p>
+        <ol class="web-fontes">${fontes.map((f) => `<li><a class="link" href="${escapeHtml(f.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.titulo || f.href)}</a></li>`).join('')}</ol>` : ''}
+        <p class="web-aviso">Resposta gerada por IA a partir de páginas da internet, sem revisão da equipe. Confira na norma antes de aplicar.${typeof web.cota_restante === 'number' ? ` Restam ${web.cota_restante} buscas na web hoje.` : ''}</p>`;
+    }
+
+    function webPromptHtml() {
+      if (!authState.session) {
+        return `<div class="web-acao"><p>Quer completar com o que há na internet? Entre na sua conta para buscar na web.</p>
+          <button type="button" class="btn btn-pequeno" data-web-login>Entrar</button></div>`;
+      }
+      return `<div class="web-acao"><p>Quer completar com o que há na internet? A resposta vem com as páginas consultadas.</p>
+        <button type="button" class="btn btn-pequeno" data-web-search>Buscar na web</button></div>`;
+    }
+
+    function normsForWeb(res) {
+      if (!res) return [];
+      const out = [];
+      (res.codigos || []).forEach((c) => c.regras.slice(0, 2).forEach((r) => {
+        const f = r.fonte || {};
+        out.push(`${ntCodeLabel(f.codigo_documento || f.titulo, f.versao_documento)}${r.regra_validacao ? `, regra ${r.regra_validacao}` : ''}`);
+      }));
+      (res.trechos || []).forEach((t) => out.push(`${sourceLabel(t.fonte)}, página ${t.pagina}`));
+      return Array.from(new Set(out)).slice(0, 6);
+    }
+
+    async function runWebAnswer(card) {
+      const slot = card.querySelector('[data-web-slot]');
+      if (!slot || slot.getAttribute('aria-busy') === 'true') return;
+      slot.setAttribute('aria-busy', 'true');
+      slot.innerHTML = '<p class="aguardando">Buscando na web e conferindo as fontes… costuma levar de 20 a 60 segundos.</p>';
+      const pergunta = card.__pergunta || '';
+      try {
+        const web = await apiFetch('/ask/web', {
+          method: 'POST',
+          body: JSON.stringify({ pergunta: pergunta.slice(0, 2000), normas: normsForWeb(card.__res) })
+        });
+        slot.innerHTML = webAnswerHtml(web);
+        slot.setAttribute('data-web', 'ok');
+      } catch (e) {
+        slot.innerHTML = `<div class="web-acao"><p>A busca na web não deu certo: ${escapeHtml(e.message)}</p>
+          ${e.status === 429 || e.status === 401 ? '' : '<button type="button" class="btn btn-pequeno" data-web-search>Tentar de novo</button>'}</div>`;
+        slot.setAttribute('data-web', 'erro');
+        if (e.status === 401) slot.innerHTML += webPromptHtml();
+      }
+      slot.setAttribute('aria-busy', 'false');
+    }
+
     // ---------- Modo "Perguntar às normas" ----------
     function askSynthesisHtml(res) {
       const comRegra = (res.codigos || []).filter((c) => c.regras.length > 0);
@@ -5046,6 +5234,9 @@
         const outras = c.regras.length - 1;
         return `A rejeição <b>${escapeHtml(c.codigo)}</b> vem da ${ruleReference(r)}: “${escapeHtml(r.mensagem_oficial)}”.` +
           (outras > 0 ? ` ${outras === 1 ? 'Outra regra usa o mesmo código; ela está logo abaixo.' : `Outras ${outras} regras usam o mesmo código; estão logo abaixo.`}` : '');
+      }
+      if (res.calculo) {
+        return escapeHtml(res.calculo.resumo) + ' A conta completa, com a base legal, está logo abaixo.';
       }
       const semRegra = (res.codigos || []).map((c) => c.codigo);
       const trechos = res.trechos || [];
@@ -5083,17 +5274,28 @@
             ${c.regras.map(officialRuleHtml).join('')}
           </section>`);
       });
-      if ((res.trechos || []).length > 0) {
+      if (res.calculo) blocos.push(calcBlockHtml(res.calculo));
+      if ((res.trechos || []).length > 0 && res.calculo) {
+        // Com exemplo de cálculo, os trechos são apoio: ficam recolhidos.
+        blocos.push(`
+          <section class="bloco" data-passages="${res.trechos.length}">
+            <details class="recolhido">
+              <summary>Trechos das NTs com esses termos <small>(${res.trechos.length}, para conferir o leiaute)</small></summary>
+              ${passagesHtml(res.trechos)}
+            </details>
+          </section>`);
+      } else if ((res.trechos || []).length > 0) {
         blocos.push(`
           <section class="bloco" data-passages="${res.trechos.length}">
             <h4 class="bloco-titulo"><span>O que as normas dizem</span><small>trechos das NTs vigentes, do mais ao menos relevante</small></h4>
             ${passagesHtml(res.trechos)}
           </section>`);
       }
+      blocos.push(`<section class="bloco-web" data-web-slot aria-live="polite">${webPromptHtml()}</section>`);
       return topo + blocos.join('');
     }
 
-    async function runAsk(pergunta, docType, { save = true } = {}) {
+    async function runAsk(pergunta, docType, { save = true, web = false } = {}) {
       appendUserSubmissionBubble('', pergunta, 'pergunta');
       const card = document.createElement('article');
       card.className = 'resposta entra';
@@ -5113,6 +5315,9 @@
       card.innerHTML = askCardHtml(pergunta, docType, res, err);
       card.setAttribute('aria-busy', 'false');
       card.setAttribute('data-cobertura', res ? res.cobertura : 'erro');
+      card.__pergunta = pergunta;
+      card.__res = res;
+      if (web && authState.session && card.querySelector('[data-web-search]')) runWebAnswer(card);
 
       if (save) {
         const fontes = res ? Array.from(new Set((res.trechos || []).map((t) => sourceLabel(t.fonte)))).slice(0, 3) : [];
@@ -5125,6 +5330,7 @@
             cobertura: res ? res.cobertura : 'erro',
             codigos: res ? (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => c.codigo) : [],
             trechos: res ? (res.trechos || []).length : 0,
+            calculo: res && res.calculo ? res.calculo.topico : null,
             fontes
           }
         });
@@ -5646,9 +5852,38 @@
         const q = btn.getAttribute('data-question');
         if (!q) return;
         clearComposer();
-        runAsk(q, askDocTypeSelect ? askDocTypeSelect.value : '');
+        runAsk(q, askDocTypeSelect ? askDocTypeSelect.value : '', { web: wantsWebAnswer() });
       });
     });
+
+    const askWebToggle = document.getElementById('askWebToggle');
+    function wantsWebAnswer() {
+      return Boolean(askWebToggle && askWebToggle.checked);
+    }
+    if (askWebToggle) {
+      try { askWebToggle.checked = localStorage.getItem(WEB_PREF_KEY) === '1'; } catch (_) {}
+      askWebToggle.addEventListener('change', () => {
+        try { localStorage.setItem(WEB_PREF_KEY, askWebToggle.checked ? '1' : '0'); } catch (_) {}
+      });
+    }
+    // Botões da seção "Na web" dentro das respostas.
+    conversationFeed.addEventListener('click', (ev) => {
+      const login = ev.target.closest('[data-web-login]');
+      if (login) {
+        openAuthModal('Entre para buscar na web.');
+        return;
+      }
+      const btn = ev.target.closest('[data-web-search]');
+      if (!btn) return;
+      const card = btn.closest('[data-answer="perguntar"]');
+      if (card) runWebAnswer(card);
+    });
+    // Depois de entrar ou sair, atualiza o convite das respostas que ainda não buscaram.
+    function refreshWebPrompts() {
+      conversationFeed.querySelectorAll('[data-web-slot]:not([data-web])').forEach((slot) => {
+        if (slot.getAttribute('aria-busy') !== 'true') slot.innerHTML = webPromptHtml();
+      });
+    }
     setAppMode('validar');
     renderHistory();
 

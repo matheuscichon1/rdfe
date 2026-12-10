@@ -25,6 +25,20 @@ import {
   filterRelevantPassages,
   PassageRow,
 } from '../_shared/ask.ts';
+import { buildCalcExample, CalcExample } from '../_shared/calc_examples.ts';
+import { buildWebUserPrompt } from '../_shared/web_answer.ts';
+import { askClaudeWithWeb, WebAnswerError } from '../_shared/web_client.ts';
+
+const WEB_LIMIT_USER = Math.max(1, Number(Deno.env.get('WEB_ANSWER_DAILY_LIMIT_USER')) || 20);
+const WEB_LIMIT_TOTAL = Math.max(1, Number(Deno.env.get('WEB_ANSWER_DAILY_LIMIT_TOTAL')) || 200);
+
+function calcSummary(ex: CalcExample): string {
+  return [
+    ex.titulo,
+    ...ex.premissas.map((p) => `${p.rotulo}: ${p.valor}`),
+    ...ex.passos.map((p) => `${p.rotulo} = ${p.formula} = ${p.conta} = ${p.resultado}`),
+  ].join('\n');
+}
 
 const DOC_TYPES = new Set(['nfe', 'nfce', 'cte', 'cteos', 'bpe', 'gtve', 'mdfe', 'nfse']);
 
@@ -771,13 +785,63 @@ Deno.serve(async (req) => {
         },
       }));
 
+      const calculo = buildCalcExample(pergunta);
+
       return jsonResponse({
         pergunta,
         doc_type: docType || null,
         codigos,
         trechos,
+        calculo,
         cobertura: coverageLevel(codigos.filter((c) => c.regras.length > 0).length, trechos.length),
       });
+    }
+
+    // 5f. POST /v1/ask/web — complemento com busca na web (Claude). Exige
+    // login e tem cota diária por usuário e total, porque cada chamada gasta
+    // crédito da API. A base legal só sai quando as páginas citadas a trazem.
+    if (req.method === 'POST' && path === '/v1/ask/web') {
+      const { user } = await getAuthContext(req, supabaseUrl, anonKey);
+      if (!user) return jsonResponse({ error: 'Entre na sua conta para usar a busca na web.' }, 401);
+
+      const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
+      if (!apiKey) return jsonResponse({ error: 'A busca na web ainda não foi configurada no servidor.' }, 503);
+
+      const body = await readJsonObject(req);
+      if (!body) return jsonResponse({ error: 'Envie um JSON com o campo "pergunta".' }, 400);
+      const pergunta = typeof body.pergunta === 'string' ? body.pergunta.trim() : '';
+      if (pergunta.length < 2) return jsonResponse({ error: 'Escreva a pergunta (pelo menos 2 caracteres).' }, 400);
+      if (pergunta.length > 2000) return jsonResponse({ error: 'Pergunta longa demais (máximo de 2.000 caracteres).' }, 400);
+      const normas = Array.isArray(body.normas)
+        ? body.normas.filter((n: unknown): n is string => typeof n === 'string').slice(0, 6).map((n: string) => n.slice(0, 200))
+        : [];
+
+      const { data: restante, error: quotaError } = await adminClient.rpc('consume_web_answer_quota', {
+        p_user_id: user.id,
+        p_limit_user: WEB_LIMIT_USER,
+        p_limit_total: WEB_LIMIT_TOTAL,
+      });
+      if (quotaError) return jsonResponse({ error: quotaError.message }, 500);
+      if (restante === -1) {
+        return jsonResponse({ error: `Você já usou as ${WEB_LIMIT_USER} buscas na web de hoje. A cota volta amanhã.` }, 429);
+      }
+      if (restante === -2) {
+        return jsonResponse({ error: 'A cota diária de buscas na web do sistema acabou. Volta amanhã.' }, 429);
+      }
+
+      const calculo = buildCalcExample(pergunta);
+      try {
+        const resposta = await askClaudeWithWeb(
+          apiKey,
+          buildWebUserPrompt(pergunta, { normas, calculo: calculo ? calcSummary(calculo) : undefined }),
+        );
+        return jsonResponse({ pergunta, ...resposta, cota_restante: restante });
+      } catch (err) {
+        await adminClient.rpc('refund_web_answer_quota', { p_user_id: user.id });
+        const status = err instanceof WebAnswerError ? err.status : 500;
+        const message = err instanceof Error ? err.message : 'Falha na busca na web.';
+        return jsonResponse({ error: message }, status);
+      }
     }
 
     // 6. POST /v1/rules/ingest (manual ingestion -> legal_source + pending_review rules)
