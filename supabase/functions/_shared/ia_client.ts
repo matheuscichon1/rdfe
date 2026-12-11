@@ -56,11 +56,14 @@ export async function perguntarIACompativel(baseUrl: string, apiKey: string, mod
   // estiver no limite (429), fora do ar ou não existir, tenta o próximo.
   const lista = modelos.split(/[,;\n]/).map((m) => m.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
   let ultimo: ResultadoIA = { resposta: null, modelo: null, motivo: 'nenhum modelo configurado' };
+  const falhas: string[] = [];
   for (const modelo of lista) {
     ultimo = await perguntarUmModelo(baseUrl, apiKey, modelo, prompt);
     if (ultimo.resposta || /chave da API inválida/.test(ultimo.motivo || '')) return ultimo;
+    falhas.push(`${modelo}: ${ultimo.motivo}`);
   }
-  return ultimo;
+  // Com mais de um modelo, o motivo lista a falha de cada um.
+  return falhas.length > 1 ? { ...ultimo, motivo: falhas.join(' | ') } : ultimo;
 }
 
 async function perguntarUmModelo(baseUrl: string, apiKey: string, modelo: string, prompt: string): Promise<ResultadoIA> {
@@ -95,20 +98,27 @@ async function perguntarUmModelo(baseUrl: string, apiKey: string, modelo: string
   try {
     let resp = await chamar({ type: 'json_schema', json_schema: { name: 'resposta_tributaria', strict: true, schema: IA_SCHEMA } });
     if (resp.status === 400 || resp.status === 422) resp = await chamar({ type: 'json_object' });
-    if (!resp.ok) {
+    // O corpo é lido como texto: o OpenRouter pode mandar espaços ou linhas
+    // ": OPENROUTER PROCESSING" antes do JSON, e às vezes devolve 200 com um
+    // objeto "error" no lugar da resposta.
+    const corpo = await resp.text();
+    let j: any = null;
+    try { j = JSON.parse(corpo.replace(/^(?:\s*:[^\n]*\n)+/, '').trim()); } catch { /* texto puro */ }
+    const status = !resp.ok ? resp.status : j?.error ? Number(j.error.code) || 502 : 0;
+    if (status) {
       // A mensagem do provedor diz o que corrigir ("User not found", "No
       // endpoints found", "Rate limit exceeded"); a chave nunca vem nela.
-      const corpo = await resp.text();
-      let msg = corpo;
-      try { const e = JSON.parse(corpo); msg = e?.error?.message || e?.message || corpo; } catch { /* texto puro */ }
-      msg = String(msg).replace(/\s+/g, ' ').slice(0, 160);
-      console.error(`ask/ia: provedor respondeu ${resp.status}: ${msg}`);
-      const tipo = resp.status === 401 || resp.status === 403 ? 'chave da API inválida'
-        : resp.status === 429 ? 'cota do provedor esgotada'
-        : resp.status === 404 ? 'modelo não encontrado' : 'API indisponível';
-      return { resposta: null, modelo, motivo: `${tipo} (provedor ${resp.status}: ${msg})` };
+      const bruta = j?.error?.metadata?.raw;
+      let msg = j?.error?.message || j?.message || corpo;
+      if (typeof bruta === 'string' && bruta.trim()) msg = `${msg}: ${bruta}`;
+      msg = String(msg).replace(/\s+/g, ' ').slice(0, 200);
+      console.error(`ask/ia: provedor respondeu ${status}: ${msg}`);
+      const tipo = status === 401 || status === 403 ? 'chave da API inválida'
+        : status === 429 ? 'cota do provedor esgotada'
+        : status === 404 ? 'modelo não encontrado' : 'API indisponível';
+      return { resposta: null, modelo, motivo: `${tipo} (provedor ${status}: ${msg})` };
     }
-    const j = await resp.json();
+    if (!j) return { resposta: null, modelo, motivo: `saída inválida (o provedor não devolveu JSON: ${corpo.replace(/\s+/g, ' ').slice(0, 120)})` };
     const conteudo = String(j?.choices?.[0]?.message?.content || '')
       .replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
     // Alguns modelos escrevem algo antes do JSON: pega o primeiro objeto.
@@ -118,7 +128,8 @@ async function perguntarUmModelo(baseUrl: string, apiKey: string, modelo: string
     const usado = String(j?.model || modelo);
     return r ? { resposta: r, modelo: usado } : { resposta: null, modelo: usado, motivo: 'saída inválida' };
   } catch (err) {
-    console.error('ask/ia: falha no provedor:', err instanceof Error ? `${err.name}: ${err.message}` : String(err));
-    return { resposta: null, modelo: modelo, motivo: 'API indisponível' };
+    const det = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+    console.error('ask/ia: falha no provedor:', det);
+    return { resposta: null, modelo: modelo, motivo: `API indisponível (${det.replace(/\s+/g, ' ').slice(0, 160)})` };
   }
 }
