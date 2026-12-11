@@ -1,5 +1,5 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { camposAfetados, comNomesAmigaveis, fraseBoa, montarResumo, semReferencias, termosParaBusca } from './resumo_base.ts';
+import { camposAfetados, comNomesAmigaveis, fraseBoa, montarResumo, semReferencias, termosParaBusca, fraseBoaApoio } from './resumo_base.ts';
 
 const regra1037 = {
   codigo_rejeicao: '1037',
@@ -82,4 +82,16 @@ Deno.test('dúvida publicada que responde a pergunta entra inteira no topo do re
   assertEquals(r[0].startsWith('Só se o produto atender'), true, r.join(' | '));
   assertEquals(r.some((l) => l.includes('18%')), true, r.join(' | '));
   assertEquals(r.some((l) => /monofásico/.test(l)), false, r.join(' | '));
+});
+
+Deno.test('frase de apoio recusa linha de tabela colada do PDF', () => {
+  const ruins = [
+    'ISENTO com Inscrição Estadual I15 Rejeitar quando informado tomador como Contribuinte Isento de Inscrição Estadual (indIEToma=2) em UF que não permite esta situação.',
+    'E16a-35 55 Informado destinatário como Contribuinte Isento de Inscrição Estadual (indIEDest=2) em UF que não permite esta situação nas operações internas.',
+    'Total de IBS difere do calculado 023 Se informado grupo CBS (gCBS): A alíquota de CBS deverá ser 0,90 % para documento com data de emissão no ano de 2026.',
+    'Percentual de redução de alíquota da CBS.',
+  ];
+  ruins.forEach((f) => assertEquals(fraseBoaApoio(f), false, f));
+  assertEquals(fraseBoaApoio('Rejeitar quando o destinatário for contribuinte isento em UF que não permite esta situação nas operações internas.'), true);
+  assertEquals(fraseBoaApoio('A mera inscrição estadual não implica, por si só, a condição de contribuinte do imposto.'), true);
 });
