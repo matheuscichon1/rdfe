@@ -872,7 +872,6 @@
     .achado-mais[open] > summary::before { transform: rotate(45deg); }
     .achado-mais .sugestao { border-radius: 0 var(--r-campo) var(--r-campo) 0; }
     .achado-mais .sugestao > b:first-child { display: none; }
-    .achado-mais .achado-origem { margin-top: 0.45rem; }
     .copiar-rota { margin-left: 0.4rem; padding: 0 0.4rem; border: 1px solid var(--linha); border-radius: 4px; background: var(--folha); color: var(--grafite); font-size: 0.6875rem; font-weight: 600; }
     .copiar-rota:hover { color: var(--caneta); border-color: var(--caneta-borda); }
 
@@ -893,6 +892,7 @@
     .laudo[data-filtro="ausente"] .achado:not(.achado-ausente),
     .laudo[data-filtro="alerta"] .achado:not(.achado-alerta),
     .laudo[data-filtro="aberto"] .achado.corrigido { display: none; }
+    @media (max-width: 899px), (pointer: coarse) { .conferencia-dica, .inicio-dica { display: none; } }
     .laudo.tudo-corrigido .conferencia { border-color: var(--aprovado-borda); background: var(--aprovado-clara); }
     
     /* ---------- Paleta de comandos ---------- */
@@ -7508,7 +7508,8 @@
       achados.forEach((a) => {
         a.tabIndex = -1;
         const corpo = a.children[1];
-        const extras = [$('.sugestao', a), $('.achado-origem', a)].filter(Boolean);
+        // A fonte (rejeição e regra) fica à vista; só o passo a passo recolhe.
+        const extras = [$('.sugestao', a)].filter(Boolean);
         if (extras.length && corpo) {
           const det = document.createElement('details');
           det.className = 'achado-mais';
