@@ -87,6 +87,9 @@ async function perguntarUmModelo(baseUrl: string, apiKey: string, modelo: string
     temperature: 0.1,
     messages: [{ role: 'system', content: IA_SYSTEM }, { role: 'user', content: prompt + formatoNoPrompt }],
     response_format: formato,
+    // OpenRouter: limita o raciocínio dos modelos que pensam antes de
+    // responder, senão gastam todo o limite e devolvem a resposta vazia.
+    ...(/openrouter\.ai/i.test(base) ? { reasoning: { effort: 'low' } } : {}),
   });
   const chamar = async (formato: unknown) => {
     const ctrl = new AbortController();
