@@ -916,18 +916,43 @@
       "campo": "Valor Total da Carga",
       "tags": [
         "vCarga",
-        "qCarga",
-        "infPag",
-        "infANTT",
-        "CIOT"
+        "qCarga"
       ],
       "termos": [
         "valor da carga",
-        "pagamento do frete",
+        "quantidade da carga"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "CIOT e pagamento do frete (ANTT)",
+      "tags": [
+        "CIOT",
+        "infANTT",
+        "infPag",
+        "RNTRC"
+      ],
+      "termos": [
         "ciot",
         "antt",
-        "rntrc"
-      ]
+        "rntrc",
+        "pagamento do frete"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "cte",
+      "campo": "Tomador do Serviço",
+      "tags": [
+        "toma3",
+        "toma4",
+        "toma"
+      ],
+      "termos": [
+        "tomador do serviço",
+        "tomador"
+      ],
+      "confirmar": true
     }
   ],
   "rotulos": {
@@ -1099,6 +1124,10 @@
     "vIS": "Valor do Imposto Seletivo",
     "vServ": "Valor dos serviços",
     "tpOp": "Tipo de operação do veículo",
-    "veicProd": "Dados do veículo novo"
+    "veicProd": "Dados do veículo novo",
+    "RNTRC": "Registro Nacional de Transportadores (RNTRC)",
+    "toma3": "Tomador do serviço",
+    "toma4": "Tomador do serviço (outros)",
+    "toma": "Tomador do serviço"
   }
 }
