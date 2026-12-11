@@ -35,13 +35,77 @@ import tabelaCClassTrib from '../_shared/cclasstrib.json' with { type: 'json' };
 import { montarCalendario } from '../_shared/vigencias.ts';
 import { diffRegras, escolherAnterior, type FonteNt, type RegraNt } from '../_shared/nt_diff.ts';
 import { BuscadorError, buscarNoBuscador } from '../_shared/buscador.ts';
-import { camposAfetados, docCitado, montarResumo, termosParaBusca } from '../_shared/resumo_base.ts';
+import { camposAfetados, docCitado, montarResumo, termosParaBusca, type CampoAfetado, type Material } from '../_shared/resumo_base.ts';
+import { IA_MODEL, montarPromptIA, verificarResposta } from '../_shared/ia_tributaria.ts';
+import { perguntarIA } from '../_shared/ia_client.ts';
 // deno-lint-ignore no-explicit-any
 const FiscalCore = (globalThis as any).FiscalCore;
 FiscalCore.setTabelaCClassTrib(tabelaCClassTrib);
 
 const WEB_LIMIT_USER = Math.max(1, Number(Deno.env.get('WEB_ANSWER_DAILY_LIMIT_USER')) || 20);
 const WEB_LIMIT_TOTAL = Math.max(1, Number(Deno.env.get('WEB_ANSWER_DAILY_LIMIT_TOTAL')) || 200);
+// IA tributária do Perguntar: respostas novas por dia (as do cache não contam).
+const IA_LIMIT_USER = Math.max(1, Number(Deno.env.get('IA_DAILY_LIMIT_USER')) || 60);
+const IA_LIMIT_ANON = Math.max(1, Number(Deno.env.get('IA_DAILY_LIMIT_ANON')) || 100);
+const IA_LIMIT_TOTAL = Math.max(1, Number(Deno.env.get('IA_DAILY_LIMIT_TOTAL')) || 500);
+const IA_CACHE_DIAS = 7;
+
+/**
+ * Resposta da IA tributária para o material do Perguntar. Sem chave, sem cota
+ * ou se a resposta não passar na verificação, devolve ia null e o motivo; o
+ * site mostra então o resumo extrativo.
+ */
+async function respostaDaIA(
+  adminClient: SupabaseClient,
+  material: Material,
+  campos: CampoAfetado[],
+  resumo: string[],
+  userId: string | null,
+): Promise<{ ia: Record<string, unknown> | null; ia_motivo?: string }> {
+  const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
+  if (!apiKey) return { ia: null, ia_motivo: 'sem_chave' };
+
+  const prompt = montarPromptIA(material, campos, resumo);
+  const chave = await sha256Hex(`${IA_MODEL}|${material.docType || ''}|${prompt}`);
+  const montar = (r: any, modelo: string | null, cache: boolean) => ({
+    resposta: r.resposta,
+    passos: r.passos,
+    campos: (r.campos as number[]).map((i) => campos[i - 1]).filter(Boolean),
+    cobertura: r.cobertura,
+    modelo,
+    cache,
+  });
+
+  const desde = new Date(Date.now() - IA_CACHE_DIAS * 86400_000).toISOString();
+  const { data: emCache } = await adminClient.from('ia_respostas').select('resposta, modelo')
+    .eq('chave', chave).gte('created_at', desde).maybeSingle();
+  if (emCache) return { ia: montar(emCache.resposta, emCache.modelo, true) };
+
+  const chaveUso = userId ? `u:${userId}` : 'anon';
+  const { data: restante, error: cotaErro } = await adminClient.rpc('consumir_cota_ia', {
+    p_chave: chaveUso,
+    p_limite_chave: userId ? IA_LIMIT_USER : IA_LIMIT_ANON,
+    p_limite_total: IA_LIMIT_TOTAL,
+  });
+  if (cotaErro) return { ia: null, ia_motivo: 'indisponivel' };
+  if (restante === -1 || restante === -2) return { ia: null, ia_motivo: 'cota' };
+
+  const r = await perguntarIA(apiKey, prompt);
+  if (!r.resposta) {
+    await adminClient.rpc('devolver_cota_ia', { p_chave: chaveUso });
+    return { ia: null, ia_motivo: r.motivo || 'falha' };
+  }
+  const recusa = verificarResposta(r.resposta, prompt);
+  if (recusa) {
+    console.warn(`ask/ia: resposta recusada (${recusa}) para: ${material.pergunta.slice(0, 120)}`);
+    return { ia: null, ia_motivo: 'verificacao' };
+  }
+  await adminClient.from('ia_respostas').upsert({
+    chave, pergunta: material.pergunta, doc_type: material.docType || null, resposta: r.resposta, modelo: r.modelo,
+    created_at: new Date().toISOString(),
+  });
+  return { ia: montar(r.resposta, r.modelo, false) };
+}
 
 function calcSummary(ex: CalcExample): string {
   return [
@@ -1039,11 +1103,17 @@ Deno.serve(async (req) => {
         calculo: calculo ? calculo.resumo : null,
       };
 
+      const resumo = montarResumo(material);
+      const campos = camposAfetados(material);
+      // { "ia": false } pede só o resumo extrativo (testes, comparação).
+      const ia = body.ia === false ? { ia: null, ia_motivo: 'desligada' } : await respostaDaIA(adminClient, material, campos, resumo, user?.id || null);
+
       return jsonResponse({
         pergunta,
         doc_type: docBusca,
-        resumo: montarResumo(material),
-        campos: camposAfetados(material),
+        ...ia,
+        resumo,
+        campos,
         codigos,
         trechos,
         calculo,

@@ -332,6 +332,11 @@
     .resumo { padding: 1.1rem 1.25rem 1.2rem; }
     .resumo .resumo-lead { margin: 0; font-size: 1.0625rem; line-height: 1.6; color: var(--tinta); max-width: 66ch; }
     .resumo .resumo-dica { margin-top: 0.5rem; font-size: var(--fs-13); color: var(--grafite); }
+    .resumo .resumo-origem { margin: 0 0 0.45rem; font-size: var(--fs-13); color: var(--grafite); }
+    .resumo-passos { margin: 0.85rem 0 0; padding-left: 1.4rem; display: grid; gap: 0.45rem; max-width: 68ch; }
+    .resumo-passos li { font-size: var(--fs-15); line-height: 1.55; color: var(--tinta-2); padding-left: 0.2rem; }
+    .resumo-passos li::marker { color: var(--caneta); font-weight: 600; }
+    .resumo .resumo-limite { margin-top: 0.75rem; font-size: var(--fs-13); color: var(--atencao-escura); }
     .resumo-pontos { list-style: none; margin: 0.85rem 0 0; padding: 0; display: grid; gap: 0.55rem; max-width: 68ch; }
     .resumo-pontos li { position: relative; padding-left: 1.1rem; font-size: var(--fs-15); line-height: 1.55; color: var(--tinta-2); }
     .resumo-pontos li::before { content: ''; position: absolute; left: 0.1rem; top: 0.62em; width: 0.4rem; height: 0.4rem; border-radius: 1px; background: var(--caneta); }
@@ -6044,6 +6049,20 @@
         </section>`;
     }
 
+    // Resposta escrita pela IA tributária a partir da base (res.ia). Sem ela
+    // (sem chave, sem cota, recusada na verificação), vale o resumo extrativo.
+    function iaHtml(ia) {
+      const limite = ia.cobertura === 'sem_base'
+        ? 'A base ainda não cobre esta pergunta. Use "Buscar na web" ou ensine a norma ao analista.'
+        : ia.cobertura === 'parcial' ? 'A base cobre só parte da pergunta; confira o restante antes de aplicar.' : '';
+      return `<section class="bloco resumo" data-resumo="ia" data-ia-cobertura="${escapeHtml(ia.cobertura || '')}">
+          <p class="resumo-origem">Resposta da IA tributária, escrita só com o que está na base</p>
+          <p class="resumo-lead">${escapeHtml(comNomesAmigaveis(ia.resposta || ''))}</p>
+          ${(ia.passos || []).length ? `<ol class="resumo-passos">${ia.passos.map((p) => `<li>${escapeHtml(comNomesAmigaveis(p))}</li>`).join('')}</ol>` : ''}
+          ${limite ? `<p class="resumo-limite">${escapeHtml(limite)}</p>` : ''}
+        </section>`;
+    }
+
     function askCardHtml(pergunta, docType, res, err) {
       const codes = res ? (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => c.codigo) : [];
       const filtro = docType ? `Pergunta sobre ${DOC_TYPE_LABELS[docType] || docType}` : 'Pergunta';
@@ -6058,7 +6077,12 @@
       if (!res && !err) return topo;
 
       const { lista, cross } = camposDaPergunta(pergunta, res);
-      const blocos = [resumoHtml(resumoDaPergunta(res, cross), err), camposHtml(lista)];
+      const ia = res && res.ia && res.ia.resposta ? res.ia : null;
+      // Os campos que a IA mandou conferir vêm primeiro, como afetados.
+      const campos = ia && (ia.campos || []).length
+        ? [...ia.campos.map((c) => ({ ...c, grau: 'afetado' })), ...lista.filter((c) => !ia.campos.some((x) => x.tela === c.tela && x.campo === c.campo))]
+        : lista;
+      const blocos = [ia ? iaHtml(ia) : resumoHtml(resumoDaPergunta(res, cross), err), camposHtml(campos)];
       if (res && res.calculo) blocos.push(calcBlockHtml(res.calculo));
       blocos.push(`<section class="bloco-web" data-web-slot aria-live="polite">${webPromptHtml()}</section>`);
       return topo + blocos.join('');
@@ -6098,6 +6122,7 @@
             cobertura: res ? res.cobertura : 'erro',
             codigos: res ? (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => c.codigo) : [],
             resumo: res ? (res.resumo || []).length : 0,
+            ia: !!(res && res.ia && res.ia.resposta),
             campos: res ? (res.campos || []).filter((c) => c.grau === 'afetado').map((c) => c.campo).slice(0, 6) : [],
             calculo: res && res.calculo ? res.calculo.topico : null
           }
