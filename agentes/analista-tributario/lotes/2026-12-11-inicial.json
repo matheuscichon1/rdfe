@@ -1,0 +1,683 @@
+{
+ "itens": [
+  {
+   "pergunta": "Qual peso líquido deve ser informado na Declaração Única de Exportação (DU-E)?",
+   "resposta": "O peso líquido da DU-E é o peso líquido do volume somado ao peso da sua embalagem de apresentação comercial e dos acessórios, quando houver.",
+   "tema": "Exportação - DU-E",
+   "tipo_fonte": "solucao_consulta",
+   "doc_type": "nfe",
+   "fontes": [
+    {
+     "url": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/150867",
+     "titulo": "Solução de Consulta Cosit nº 70/2026",
+     "rfb": {
+      "tipo": 72,
+      "numero": "70",
+      "ano": "2026"
+     },
+     "trecho": "O peso líquido a ser informado na Declaração Única de Exportação - DU-E corresponde ao peso líquido do volume adicionado ao peso de sua embalagem de apresentação comercial e acessórios, quando houver."
+    }
+   ]
+  },
+  {
+   "pergunta": "O contribuinte substituído pode excluir o ICMS-ST da base de cálculo do PIS e da Cofins?",
+   "resposta": "Sim. Pela decisão do STJ no Tema 1125, o ICMS-ST não compõe a base do PIS/Pasep e da Cofins do contribuinte substituído na substituição tributária progressiva. O valor a excluir é o ICMS e o ICMS-ST destacados nas notas fiscais.",
+   "tema": "PIS/Cofins - base de cálculo",
+   "tipo_fonte": "solucao_consulta",
+   "fontes": [
+    {
+     "url": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/153546",
+     "titulo": "Solução de Consulta Disit/SRRF01 nº 1011/2026",
+     "rfb": {
+      "tipo": 72,
+      "numero": "1011",
+      "ano": "2026"
+     },
+     "trecho": "Em virtude da decisão proferida pelo Superior Tribunal de Justiça no julgamento do Tema 1125, o ICMS-ST não compõe a base de cálculo da Contribuição para o PIS/Pasep devida pelo contribuinte substituído no regime de substituição tributária progressiva."
+    },
+    {
+     "url": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/153546",
+     "titulo": "Solução de Consulta Disit/SRRF01 nº 1011/2026",
+     "rfb": {
+      "tipo": 72,
+      "numero": "1011",
+      "ano": "2026"
+     },
+     "trecho": "O montante do ICMS e do ICMS-ST a ser excluído da base de cálculo da referida contribuição é aquele destacado nas notas fiscais."
+    }
+   ]
+  },
+  {
+   "pergunta": "Na compra para entrega futura, quando o adquirente pode descontar o crédito de PIS/Cofins?",
+   "resposta": "Se as mercadorias já existem em estoque, o crédito pode ser descontado na celebração do contrato, com base na NF-e de simples faturamento. O ICMS destacado na nota de saída deve ser excluído da base dos créditos no mês em que ocorrer o destaque.",
+   "tema": "PIS/Cofins - créditos",
+   "tipo_fonte": "solucao_consulta",
+   "doc_type": "nfe",
+   "fontes": [
+    {
+     "url": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/149170",
+     "titulo": "Solução de Consulta Cosit nº 13/2026",
+     "rfb": {
+      "tipo": 72,
+      "numero": "13",
+      "ano": "2026"
+     },
+     "trecho": "Nas operações de venda para entrega futura, as mercadorias já existem em estoque e o desconto do crédito poderá ocorrer no momento da celebração do contrato, quando o negócio se aperfeiçoa e o comprador torna-se proprietário dos referidos bens, com base na Nota Fiscal Eletrônica - NF-e de simples faturamento."
+    },
+    {
+     "url": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/149170",
+     "titulo": "Solução de Consulta Cosit nº 13/2026",
+     "rfb": {
+      "tipo": 72,
+      "numero": "13",
+      "ano": "2026"
+     },
+     "trecho": "Na aquisição de mercadorias para entrega em momento posterior (venda para entrega futura) deve-se excluir o valor do ICMS destacado na nota fiscal de saída da base de cálculo dos créditos da Contribuição para o PIS/Pasep no mês em que ocorrer o referido destaque."
+    }
+   ]
+  },
+  {
+   "pergunta": "Qual a alíquota de PIS/Cofins na venda de etanol por distribuidor ou atacadista a partir de maio de 2025?",
+   "resposta": "Zero. A partir de 1º de maio de 2025, com os arts. 537 e 540 da Lei Complementar nº 214, a tributação do etanol passa a ser concentrada no produtor ou importador, e a alíquota fica reduzida a 0% sobre a receita do distribuidor/atacadista na venda de etanol combustível, aplicando-se também ao atacadista de álcool para outros fins.",
+   "tema": "PIS/Cofins - combustíveis",
+   "tipo_fonte": "solucao_consulta",
+   "base_legal": [
+    "arts. 537 e 540 da Lei Complementar nº 214, de 16 de janeiro de 2025"
+   ],
+   "fontes": [
+    {
+     "url": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/153597",
+     "titulo": "Solução de Consulta Disit/SRRF02 nº 2004/2026",
+     "rfb": {
+      "tipo": 72,
+      "numero": "2004",
+      "ano": "2026"
+     },
+     "trecho": "A partir 1º de maio de 2025, data da produção de efeitos dos arts. 537 e 540 da Lei Complementar nº 214, de 16 de janeiro de 2025, a tributação da Contribuição para o PIS/Pasep sobre operações com etanol, inclusive para fins carburantes, passa a ser concentrada no produtor ou no importador."
+    },
+    {
+     "url": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/153597",
+     "titulo": "Solução de Consulta Disit/SRRF02 nº 2004/2026",
+     "rfb": {
+      "tipo": 72,
+      "numero": "2004",
+      "ano": "2026"
+     },
+     "trecho": "A partir de 1º de maio de 2025, a alíquota da Contribuição para o PIS/Pasep fica reduzida a 0% (zero por cento) sobre a receita bruta de venda de álcool, inclusive para fins carburantes, auferida por distribuidor/atacadista, no caso de venda de etanol combustível, consoante o inciso IV do § 1º do art. 5º da Lei nº 9.718, de 27 de novembro de 1998, aplicando-se essa redução também ao atacadista de álcool para outros fins."
+    }
+   ]
+  },
+  {
+   "pergunta": "Energia elétrica autogerada e consumida pela própria empresa gera crédito básico de PIS/Cofins não cumulativo?",
+   "resposta": "Não. A energia autogerada e consumida pela pessoa jurídica não se enquadra no crédito do art. 3º, inciso IX, da Lei nº 10.637, de 2002, que trata só da energia adquirida de terceiros.",
+   "tema": "PIS/Cofins - créditos",
+   "tipo_fonte": "solucao_consulta",
+   "base_legal": [
+    "art. 3º, inciso IX, da Lei nº 10.637, de 30 de dezembro de 2002"
+   ],
+   "fontes": [
+    {
+     "url": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/153678",
+     "titulo": "Solução de Consulta Cosit nº 177/2026",
+     "rfb": {
+      "tipo": 72,
+      "numero": "177",
+      "ano": "2026"
+     },
+     "trecho": "A energia elétrica autogerada e consumida pela pessoa jurídica não se enquadra nas hipóteses de apuração de créditos básicos da Contribuição para o PIS/Pasep prevista no art. 3º, inciso IX, da Lei nº 10.637, de 30 de dezembro de 2002, pois tal dispositivo trata apenas dos dispêndios com a aquisição de energia elétrica de terceiros, não abrangendo a autogeração. Ademais, é expressamente vedada a apuração de créditos quando os bens ou serviços adquiridos não estiverem sujeitos ao pagamento dessa contribuição."
+    }
+   ]
+  },
+  {
+   "pergunta": "Qual o NCM de sensor eletrônico que monitora chaves fusíveis de média tensão e avisa a concessionária por radiofrequência?",
+   "resposta": "8531.80.00, segundo a Receita, para o sensor que detecta o rompimento do elo fusível, sinaliza por LED piscante e reporta o evento remotamente à concessionária.",
+   "tema": "NCM - classificação",
+   "tipo_fonte": "solucao_consulta",
+   "doc_type": "nfe",
+   "fontes": [
+    {
+     "url": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/154345",
+     "titulo": "Solução de Consulta Cosit nº 98361/2026",
+     "rfb": {
+      "tipo": 72,
+      "numero": "98361",
+      "ano": "2026"
+     },
+     "trecho": "Código NCM: 8531.80.00 Mercadoria: Sensor eletrônico inteligente para monitoramento de chaves fusíveis de média tensão em redes aéreas de distribuição de energia elétrica, próprio para detectar a movimentação do cartucho (provocada pelo rompimento do elo fusível) e sinalizar tal evento por meio de LED piscante, além de reportá-lo remotamente à concessionária via radiofrequência."
+    }
+   ]
+  },
+  {
+   "pergunta": "Como emitir a NF-e na transferência, entre estabelecimentos do mesmo titular, de mercadoria recebida com fim específico de exportação (SP)?",
+   "resposta": "Com CFOP próprio de transferência, não os CFOP de remessa com fim específico de exportação. Na exportação, o estabelecimento exportador emite a NF-e com CFOP 7.501 e referencia os documentos da cadeia de operações.",
+   "tema": "ICMS - exportação",
+   "tipo_fonte": "resposta_consulta_uf",
+   "uf": "SP",
+   "doc_type": "nfe",
+   "fontes": [
+    {
+     "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33436_2026.aspx",
+     "titulo": "Resposta à Consulta Tributária 33436/2026 (SEFAZ-SP)",
+     "trecho": "I. A transferência de mercadorias adquiridas com fim específico de exportação entre estabelecimentos do mesmo titular deve ser documentada mediante emissão de NF-e com CFOP próprio de transferência, não se aplicando os CFOPs relativos à remessa com fim específico de exportação."
+    },
+    {
+     "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33436_2026.aspx",
+     "titulo": "Resposta à Consulta Tributária 33436/2026 (SEFAZ-SP)",
+     "trecho": "II. Na posterior exportação, o estabelecimento exportador deve observar os procedimentos previstos na legislação, inclusive quanto à emissão da NF-e com CFOP 7.501 e ao referenciamento dos documentos fiscais relativos à cadeia de operações."
+    }
+   ]
+  },
+  {
+   "pergunta": "Qual a alíquota de ICMS em SP na venda interna de ônibus elétrico NCM 8702.40.90 (Ex 02 da TIPI)?",
+   "resposta": "18%. Para o ônibus elétrico do Ex 02 (habitáculo igual ou superior a 9 m³) não se aplica a alíquota de 12% do artigo 54, incisos X e XI, do RICMS/2000; vale a alíquota interna de 18% do artigo 52, inciso I.",
+   "tema": "ICMS - alíquota",
+   "tipo_fonte": "resposta_consulta_uf",
+   "uf": "SP",
+   "doc_type": "nfe",
+   "base_legal": [
+    "artigo 54, incisos X e XI, do RICMS/2000",
+    "artigo 52, inciso I, do RICMS/2000"
+   ],
+   "fontes": [
+    {
+     "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33679_2026.aspx",
+     "titulo": "Resposta à Consulta Tributária 33679/2026 (SEFAZ-SP)",
+     "trecho": "I. Nas operações internas com ônibus elétrico classificado no código 8702.40.90 da NCM e enquadrado no Ex 02 da TIPI (\"Com volume interno de habitáculo, destinado a passageiros e motorista, igual ou superior a 9 m³\"), não se aplica a alíquota de 12% prevista no artigo 54, incisos X e XI, do RICMS/2000, devendo ser aplicada a alíquota interna de 18%, prevista no artigo 52, inciso I, do RICMS/2000."
+    }
+   ]
+  },
+  {
+   "pergunta": "Laje treliçada tem alíquota de 12% de ICMS nas operações internas em SP?",
+   "resposta": "Só se o produto atender, ao mesmo tempo, à descrição e ao NCM dos itens 5 e 6 do § 2º do artigo 54 do RICMS/2000 (6810.19.00 ou 6810.91.00). Se não atender aos dois, aplica-se em regra a alíquota interna geral de 18%.",
+   "tema": "ICMS - alíquota",
+   "tipo_fonte": "resposta_consulta_uf",
+   "uf": "SP",
+   "doc_type": "nfe",
+   "base_legal": [
+    "artigo 54 do RICMS/2000",
+    "artigo 52, inciso I, do RICMS/2000"
+   ],
+   "fontes": [
+    {
+     "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33760_2026.aspx",
+     "titulo": "Resposta à Consulta Tributária 33760/2026 (SEFAZ-SP)",
+     "trecho": "I. Aplica-se a alíquota de 12% às operações internas com produtos que correspondam, cumulativamente, às descrições e aos códigos da NCM indicados nos itens 5 e 6 do § 2º do artigo 54 do RICMS/2000, quais sejam “telhas e lajes planas pré-fabricadas” classificadas no código 6810.19.00, e “painéis de lajes”, classificados no código 6810.91.00."
+    },
+    {
+     "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33760_2026.aspx",
+     "titulo": "Resposta à Consulta Tributária 33760/2026 (SEFAZ-SP)",
+     "trecho": "II. Não atendidos, cumulativamente, o código da NCM e a descrição legal do produto, aplica-se, em regra, a alíquota interna geral de 18% (artigo 52, inciso I, do RICMS/2000)."
+    }
+   ]
+  },
+  {
+   "pergunta": "Ter inscrição estadual faz do destinatário contribuinte do ICMS para fins de DIFAL em SP?",
+   "resposta": "Não por si só. A inscrição para cumprir obrigações acessórias não caracteriza a condição de contribuinte, que decorre das atividades efetivamente exercidas. Na venda interestadual a consumidor final não contribuinte em SP, o DIFAL é recolhido pelo remetente; se o destinatário for contribuinte, ele recolhe.",
+   "tema": "ICMS - DIFAL",
+   "tipo_fonte": "resposta_consulta_uf",
+   "uf": "SP",
+   "doc_type": "nfe",
+   "fontes": [
+    {
+     "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33977_2026.aspx",
+     "titulo": "Resposta à Consulta Tributária 33977/2026 (SEFAZ-SP)",
+     "trecho": "I. A inscrição no Cadastro de Contribuintes do ICMS para cumprimento de obrigações acessórias não caracteriza, por si só, a condição de contribuinte do imposto. Essa condição decorre das atividades efetivamente exercidas."
+    },
+    {
+     "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33977_2026.aspx",
+     "titulo": "Resposta à Consulta Tributária 33977/2026 (SEFAZ-SP)",
+     "trecho": "III. Nas operações interestaduais com mercadorias entregues a consumidor final não contribuinte localizado neste Estado, a responsabilidade pelo recolhimento do DIFAL é do remetente. Se o consumidor final paulista for contribuinte do imposto, cabe a ele o recolhimento."
+    }
+   ]
+  },
+  {
+   "pergunta": "Há DIFAL para SP quando o consumidor final não contribuinte paulista retira a mercadoria no estabelecimento do fornecedor em outro Estado?",
+   "resposta": "Não. O fim da isenção do artigo 175 do Anexo I do RICMS/2000 não torna exigível o DIFAL para SP quando o adquirente não contribuinte retira a mercadoria no fornecedor de outro Estado, com veículo próprio ou transportadora contratada por sua conta e ordem.",
+   "tema": "ICMS - DIFAL",
+   "tipo_fonte": "resposta_consulta_uf",
+   "uf": "SP",
+   "doc_type": "nfe",
+   "base_legal": [
+    "artigo 175 do Anexo I do RICMS/2000"
+   ],
+   "fontes": [
+    {
+     "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC34058_2026.aspx",
+     "titulo": "Resposta à Consulta Tributária 34058/2026 (SEFAZ-SP)",
+     "trecho": "I. O encerramento da isenção prevista no artigo 175 do Anexo I do RICMS/2000 não torna exigível o diferencial de alíquotas em favor do Estado de São Paulo nas operações em que o adquirente paulista, consumidor final não contribuinte do ICMS, retira a mercadoria no estabelecimento fornecedor situado em outro Estado, com veículo próprio ou por transportadora contratada por sua conta e ordem."
+    }
+   ]
+  },
+  {
+   "pergunta": "Desde quando o BP-e é obrigatório no transporte metropolitano e semiurbano de passageiros em SP?",
+   "resposta": "A partir de 1º de julho de 2026, inclusive em linha regular com cobrança por contadores, catracas ou sistemas equivalentes, nas prestações intermunicipais, interestaduais ou internacionais de caráter semiurbano e metropolitano.",
+   "tema": "Documentos fiscais - BP-e",
+   "tipo_fonte": "resposta_consulta_uf",
+   "uf": "SP",
+   "doc_type": "bpe",
+   "fontes": [
+    {
+     "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC34103_2026.aspx",
+     "titulo": "Resposta à Consulta Tributária 34103/2026 (SEFAZ-SP)",
+     "trecho": "I. A partir de 1º julho de 2026, o Bilhete de Passagem Eletrônico (BP-e) deverá ser emitido nas prestações de serviço de transporte intermunicipal, interestadual ou internacional de caráter semiurbano e metropolitano, inclusive quando realizadas em linha regular, com cobrança da passagem por meio de contadores, catracas ou sistemas equivalentes."
+    }
+   ]
+  },
+  {
+   "pergunta": "Quem registra o evento \"Insucesso na Entrega do CT-e\" quando há redespacho?",
+   "resposta": "A transportadora redespachante, responsável por todo o trajeto perante o tomador, e ela deve informar a NF-e da mercadoria que não teve sucesso na entrega. A redespachada não é obrigada, mas pode registrar se entender cabível.",
+   "tema": "Documentos fiscais - CT-e",
+   "tipo_fonte": "resposta_consulta_uf",
+   "uf": "SP",
+   "doc_type": "cte",
+   "base_legal": [
+    "Ajuste SINIEF 49/2025"
+   ],
+   "fontes": [
+    {
+     "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33689_2026.aspx",
+     "titulo": "Resposta à Consulta Tributária 33689/2026 (SEFAZ-SP)",
+     "trecho": "II. Em caso de redespacho, a transportadora redespachante na qualidade de responsável por todo o trajeto do transporte perante o tomador está obrigada ao registro do evento “Insucesso na Entrega do CT-e”, devendo ainda informar a NF-e da mercadoria transportada que não teve sucesso na entrega."
+    },
+    {
+     "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33689_2026.aspx",
+     "titulo": "Resposta à Consulta Tributária 33689/2026 (SEFAZ-SP)",
+     "trecho": "III. A transportadora redespachada não está obrigada ao registro do evento “Insucesso na Entrega do CT-e”, podendo fazer caso entenda cabível."
+    },
+    {
+     "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33689_2026.aspx",
+     "titulo": "Resposta à Consulta Tributária 33689/2026 (SEFAZ-SP)",
+     "trecho": "ICMS – Obrigações acessórias – Ajuste SINIEF 49/2025 – Recusa total ou não localização – Registro de evento – Redespacho."
+    }
+   ]
+  },
+  {
+   "pergunta": "Posto revendedor pode creditar ICMS por perdas de combustível por evaporação no regime monofásico?",
+   "resposta": "Não. No regime monofásico do ICMS, incompatível com o regime geral de apuração, não se autoriza crédito de ICMS por perdas físicas de combustíveis.",
+   "tema": "ICMS - combustíveis",
+   "tipo_fonte": "resposta_consulta_uf",
+   "uf": "SP",
+   "fontes": [
+    {
+     "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33391_2026.aspx",
+     "titulo": "Resposta à Consulta Tributária 33391/2026 (SEFAZ-SP)",
+     "trecho": "I. No caso de operações sujeitas ao regime de tributação monofásica do ICMS, incompatível com o regime geral de apuração do imposto, não se autoriza o aproveitamento de crédito de ICMS por postos revendedores em razão de perdas físicas de combustíveis."
+    }
+   ]
+  },
+  {
+   "pergunta": "O diferimento do artigo 391 do RICMS/SP se aplica a operações com peixes vivos?",
+   "resposta": "Não. Para a SEFAZ-SP, o diferimento previsto no artigo 391 do RICMS/2000 não é aplicável em operações com peixes vivos.",
+   "tema": "ICMS - diferimento",
+   "tipo_fonte": "resposta_consulta_uf",
+   "uf": "SP",
+   "base_legal": [
+    "artigo 391 do RICMS/2000"
+   ],
+   "fontes": [
+    {
+     "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC32947_2025.aspx",
+     "titulo": "Resposta à Consulta Tributária 32947/2025 (SEFAZ-SP)",
+     "trecho": "I. O diferimento previsto no artigo 391 do RICMS/2000 não é aplicável em operações com peixes vivos."
+    }
+   ]
+  },
+  {
+   "pergunta": "Ter inscrição no CADESP obriga o destinatário a recolher o DIFAL na compra interestadual para uso e consumo?",
+   "resposta": "Não. A mera inscrição estadual não implica a condição de contribuinte. Na venda interestadual para uso ou consumo de estabelecimento paulista, o remetente recolhe o DIFAL quando o destinatário é consumidor final não contribuinte, ainda que inscrito no CADESP; se for contribuinte, o destinatário recolhe.",
+   "tema": "ICMS - DIFAL",
+   "tipo_fonte": "resposta_consulta_uf",
+   "uf": "SP",
+   "doc_type": "nfe",
+   "fontes": [
+    {
+     "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC34118_2026.aspx",
+     "titulo": "Resposta à Consulta Tributária 34118/2026 (SEFAZ-SP)",
+     "trecho": "II. Na venda interestadual de mercadoria destinada a uso ou consumo de estabelecimento paulista, cabe ao remetente recolher o diferencial de alíquotas em favor do Estado de São Paulo quando o destinatário for consumidor final não contribuinte do ICMS, ainda que inscrito no CADESP. Se o estabelecimento destinatário for contribuinte do imposto, caberá a ele o recolhimento."
+    }
+   ]
+  }
+ ],
+ "fontes_lidas": [
+  {
+   "url": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/150867",
+   "tipo": "solucao_consulta",
+   "orgao": "Cosit",
+   "ref": "SC Cosit 70/2026",
+   "publicado_em": "2026-05-04",
+   "itens": 1
+  },
+  {
+   "url": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/153546",
+   "tipo": "solucao_consulta",
+   "orgao": "Disit/SRRF01",
+   "ref": "SC Disit/SRRF01 1011/2026",
+   "publicado_em": "2026-09-16",
+   "itens": 1
+  },
+  {
+   "url": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/149170",
+   "tipo": "solucao_consulta",
+   "orgao": "Cosit",
+   "ref": "SC Cosit 13/2026",
+   "publicado_em": "2026-02-06",
+   "itens": 1
+  },
+  {
+   "url": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/153597",
+   "tipo": "solucao_consulta",
+   "orgao": "Disit/SRRF02",
+   "ref": "SC Disit/SRRF02 2004/2026",
+   "publicado_em": "2026-09-18",
+   "itens": 1
+  },
+  {
+   "url": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/153678",
+   "tipo": "solucao_consulta",
+   "orgao": "Cosit",
+   "ref": "SC Cosit 177/2026",
+   "publicado_em": "2026-09-23",
+   "itens": 1
+  },
+  {
+   "url": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/154345",
+   "tipo": "solucao_consulta",
+   "orgao": "Cosit",
+   "ref": "SC Cosit 98361/2026",
+   "publicado_em": "2026-11-03",
+   "itens": 1
+  },
+  {
+   "url": "https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/152787",
+   "tipo": "solucao_consulta",
+   "orgao": "Cosit",
+   "ref": "SC Cosit 137/2026",
+   "publicado_em": "2026-08-11",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC30200M1_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC30200M1_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC32512M1_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC32512M1_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC32674_2025.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC32674_2025",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC32947_2025.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC32947_2025",
+   "itens": 1
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33052_2025.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33052_2025",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33207_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33207_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33391_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33391_2026",
+   "itens": 1
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33436_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33436_2026",
+   "itens": 1
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33622_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33622_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33651M1_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33651M1_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33679_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33679_2026",
+   "itens": 1
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33689_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33689_2026",
+   "itens": 1
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33760_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33760_2026",
+   "itens": 1
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33771_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33771_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33789_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33789_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33805_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33805_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33815_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33815_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33853_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33853_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33864_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33864_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33907_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33907_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33914_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33914_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33936_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33936_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33953_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33953_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33960_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33960_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33964_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33964_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33967_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33967_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33971_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33971_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33977_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33977_2026",
+   "itens": 1
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC33996_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC33996_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC34013_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC34013_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC34058_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC34058_2026",
+   "itens": 1
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC34103_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC34103_2026",
+   "itens": 1
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC34109_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC34109_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC34112_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC34112_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC34118_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC34118_2026",
+   "itens": 1
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC34133_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC34133_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC34137_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC34137_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC34147_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC34147_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC34151_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC34151_2026",
+   "itens": 0
+  },
+  {
+   "url": "https://legislacao.fazenda.sp.gov.br/Paginas/RC34163_2026.aspx",
+   "tipo": "resposta_consulta_uf",
+   "orgao": "SEFAZ-SP",
+   "ref": "RC34163_2026",
+   "itens": 0
+  }
+ ],
+ "rodada": {
+  "inicio": "2026-12-11T01:44:34Z",
+  "resumo": "Rodada inicial, feita na sessão de criação do agente. Leitura de 7 soluções de consulta da Receita (PIS/Cofins, DU-E, NCM) e de 40 respostas à consulta da SEFAZ-SP de novembro e dezembro de 2026. Aprendizados: a mera inscrição estadual não torna o destinatário contribuinte para o DIFAL em SP (RC 33977 e 34118); alíquota de 12% em SP depende de NCM e descrição cumulativamente (laje treliçada, ônibus elétrico); BP-e obrigatório no transporte metropolitano desde 1º/7/2026; ICMS-ST sai da base do PIS/Cofins do substituído (Tema 1125). Inconsistência para revisar: o validador não diferencia contribuinte com IE apenas para obrigações acessórias ao sugerir indIEDest."
+ }
+}

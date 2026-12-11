@@ -38,7 +38,7 @@ export interface Material {
   /** Frase-resumo do exemplo de cálculo, quando houver. */
   calculo?: string | null;
   /** Respostas das dúvidas fiscais aprovadas que casam com a pergunta. */
-  duvidas?: string[];
+  duvidas?: (string | DuvidaAprovada)[];
 }
 
 export interface CampoAfetado {
@@ -263,6 +263,35 @@ function semelhantes(a: string, b: string): boolean {
  * síntese do cálculo, depois as frases das regras e normas que mais cobrem os
  * termos da pergunta.
  */
+/** Dúvida publicada pelo analista tributário, com o rank da busca. */
+export interface DuvidaAprovada {
+  pergunta: string;
+  resposta: string;
+  rank?: number;
+}
+
+const textoDuvida = (d: string | DuvidaAprovada) => (typeof d === 'string' ? d : d.resposta || '');
+
+/**
+ * A dúvida publicada que responde a mesma pergunta: rank alto na busca, ou
+ * pergunta gravada com metade ou mais dos termos da pergunta do usuário.
+ */
+export function duvidaQueResponde(pergunta: string, duvidas: (string | DuvidaAprovada)[] = []): DuvidaAprovada | null {
+  const termos = termosDaPergunta(pergunta);
+  let melhor: { d: DuvidaAprovada; nota: number } | null = null;
+  duvidas.forEach((d) => {
+    if (typeof d === 'string' || !d.resposta) return;
+    const n = normalizar(d.pergunta || '');
+    const hits = termos.filter((t) => contemTermo(n, t)).length;
+    const cobertura = termos.length ? hits / termos.length : 0;
+    const nota = (d.rank || 0) + cobertura;
+    if ((cobertura >= 0.5 && hits >= Math.min(2, termos.length)) || (d.rank || 0) >= 0.3) {
+      if (!melhor || nota > melhor.nota) melhor = { d, nota };
+    }
+  });
+  return melhor ? (melhor as { d: DuvidaAprovada }).d : null;
+}
+
 export function montarResumo(m: Material, max = 6): string[] {
   const termos = termosDaPergunta(m.pergunta);
   const saida: string[] = [];
@@ -286,6 +315,10 @@ export function montarResumo(m: Material, max = 6): string[] {
     });
   });
 
+  // A resposta publicada para a mesma dúvida vem antes do resto, inteira.
+  const resposta = duvidaQueResponde(m.pergunta, m.duvidas);
+  if (resposta) frases(resposta.resposta).slice(0, 4).forEach(add);
+
   if (m.calculo) add(m.calculo);
 
   // 2. Frases das regras por termo e dos trechos, pela cobertura dos termos.
@@ -303,7 +336,7 @@ export function montarResumo(m: Material, max = 6): string[] {
       candidatas.push({ f, nota: cobertura * 10 + peso - ordem * 0.001, ordem });
     });
   };
-  (m.duvidas || []).slice(0, 3).forEach((d) => avaliar(d, 2, true));
+  (m.duvidas || []).filter((d) => d !== resposta).slice(0, 3).forEach((d) => avaliar(textoDuvida(d), 2, true));
   m.regrasPorTermo.slice(0, 12).forEach((r) => avaliar(`${r.descricao_regra || ''}`, 1.5, true));
   m.trechos.slice(0, 8).forEach((t, i) => avaliar(t, 1 - i * 0.1, false));
   candidatas.sort((a, b) => b.nota - a.nota).forEach((c) => { if (saida.length < max) add(c.f); });
@@ -336,7 +369,7 @@ export function camposAfetados(m: Material, maxAfetados = 6, maxPossiveis = 4): 
   const perguntaNorm = normalizar(pergunta);
   const textosFortes = m.regrasDoCodigo.map((r) => `${r.mensagem_oficial || ''} ${r.descricao_regra || ''}`);
   const textosApoio = [
-    ...(m.duvidas || []).slice(0, 3),
+    ...(m.duvidas || []).slice(0, 3).map(textoDuvida),
     ...m.regrasPorTermo.slice(0, 12).map((r) => `${r.mensagem_oficial || ''} ${r.descricao_regra || ''}`),
     ...m.trechos.slice(0, 8),
   ];

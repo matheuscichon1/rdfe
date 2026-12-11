@@ -1302,7 +1302,7 @@
         url: 'https://www.sefaz.ba.gov.br/',
         screenKey: 'tabela2',
         fieldLabel: 'Redução BC (%)',
-        codigoRejeicao: 'RICMS-BA / Rej. 610',
+        codigoRejeicao: 'RICMS-BA',
         ruleDesc: 'Na Bahia (RICMS-BA Art. 266 e DOE-BA), operações internas e interestaduais com benefício de redução exigem percentual exato de redução na base de cálculo.',
         correctionSuggestion: 'Abra Parametrizações NFe (/cvk/contabil/tabela2/), selecione a regra de ICMS da Bahia e preencha Redução BC (%) conforme o Art. 266 do RICMS-BA.'
       },
@@ -1338,7 +1338,7 @@
         url: 'https://sefaz.es.gov.br/',
         screenKey: 'tabela2',
         fieldLabel: 'Situação Tributária',
-        codigoRejeicao: 'RICMS-ES / Rej. 531',
+        codigoRejeicao: 'RICMS-ES',
         ruleDesc: 'No Espírito Santo (RICMS-ES e DIO-ES), a Situação Tributária de ICMS deve refletir os regimes de competitividade estadual (COMPETE-ES) quando aplicáveis.',
         correctionSuggestion: 'Ajuste a Situação Tributária e a Alíquota (%) na parametrização de ICMS (/cvk/contabil/tabela2/) de acordo com o regime cadastrado para a Sede.'
       },
@@ -1374,7 +1374,7 @@
         url: 'https://www5.sefaz.mt.gov.br/',
         screenKey: 'cliente',
         fieldLabel: 'Contribuinte ICMS',
-        codigoRejeicao: 'RICMS-MT / Rej. 725',
+        codigoRejeicao: 'RICMS-MT',
         ruleDesc: 'Mato Grosso (RICMS-MT e IOMAT-MT) realiza validação rigorosa da Inscrição Estadual de produtores rurais e contribuintes destinatários.',
         correctionSuggestion: 'Verifique no cadastro do cliente (/cvk/clientes/cliente/) se Produtor Rural e Contribuinte ICMS estão alinhados com a Insc. Estadual / RG.'
       },
@@ -1410,7 +1410,7 @@
         url: 'https://www.sefa.pa.gov.br/',
         screenKey: 'tabela2',
         fieldLabel: 'CFOP',
-        codigoRejeicao: 'RICMS-PA / Rej. 508',
+        codigoRejeicao: 'RICMS-PA',
         ruleDesc: 'No Pará (RICMS-PA e IOEPA-PA), operações com produtos sujeitos à antecipação tributária exigem CFOP e CST compatíveis com a pauta estadual.',
         correctionSuggestion: 'Revise o CFOP e a Situação Tributária do item em Parametrizações NFe (/cvk/contabil/tabela2/) conforme a origem/destino da operação.'
       },
@@ -1446,7 +1446,7 @@
         url: 'https://www.sefaz.pe.gov.br/',
         screenKey: 'tabela2',
         fieldLabel: 'Modalidade BC',
-        codigoRejeicao: 'RICMS-PE / Rej. 531',
+        codigoRejeicao: 'RICMS-PE',
         ruleDesc: 'Em Pernambuco (RICMS-PE e DOE-PE), operações tributadas integralmente ou com redução exigem Modalidade BC e alíquota interna/interestadual compatível.',
         correctionSuggestion: 'Defina a Modalidade BC (ex.: Valor da Operação) e confirme a Alíquota (%) em Parametrizações NFe (/cvk/contabil/tabela2/).'
       },
@@ -1482,7 +1482,7 @@
         url: 'https://www.set.rn.gov.br/',
         screenKey: 'tabela2',
         fieldLabel: 'Redução BC (%)',
-        codigoRejeicao: 'RICMS-RN / Rej. 610',
+        codigoRejeicao: 'RICMS-RN',
         ruleDesc: 'No Rio Grande do Norte (RICMS-RN e DOE-RN), operações com CST 20 ou 70 exigem o percentual exato de redução da base de cálculo.',
         correctionSuggestion: 'Informe o percentual em Redução BC (%) na aba ICMS de Parametrizações NFe (/cvk/contabil/tabela2/) conforme o RICMS-RN.'
       },
@@ -1542,7 +1542,7 @@
         url: 'https://legislacao.fazenda.sp.gov.br/',
         screenKey: 'tabela2',
         fieldLabel: 'Redução BC (%)',
-        codigoRejeicao: 'RICMS-SP / Rej. 610',
+        codigoRejeicao: 'RICMS-SP',
         ruleDesc: 'Em São Paulo (RICMS-SP Anexo II e Portarias CAT/SRE no DOE-SP), operações com CST 20 ou 70 exigem percentual de redução de base de cálculo.',
         correctionSuggestion: 'Abra Parametrizações NFe (/cvk/contabil/tabela2/), selecione a UF SP e informe o percentual de Redução BC (%) previsto no Anexo II do RICMS-SP.'
       },
@@ -1566,7 +1566,7 @@
         url: 'https://www.to.gov.br/sefaz',
         screenKey: 'tabela2',
         fieldLabel: 'CFOP',
-        codigoRejeicao: 'RICMS-TO / Rej. 528',
+        codigoRejeicao: 'RICMS-TO / Rej. 732 / 733',
         ruleDesc: 'No Tocantins (RICMS-TO e DOE-TO), a validação de operações interestaduais verifica a coerência entre CFOP, UF de destino e partilha de ICMS.',
         correctionSuggestion: 'Confirme se o CFOP em Parametrizações NFe (/cvk/contabil/tabela2/) inicia com 6 para saídas interestaduais e verifique a aba ICMS Interestadual.'
       }
@@ -1673,7 +1673,7 @@
         codigoRejeicao: 'Rej. 882 / 883 / 884',
         docType: 'nfe',
         screenKey: 'tabela2',
-        fieldLabel: 'NCM',
+        fieldLabel: 'GTIN (código de barras)',
         ruleDesc: 'A NT 2021.003 valida a existência e o dígito verificador/prefixo do código GTIN (cEAN e cEANTrib) na base centralizada de cadastro de GTIN.',
         correctionSuggestion: 'Em Parametrizações NFe (/cvk/contabil/tabela2/), confira o NCM e os códigos de barras/GTIN dos itens para evitar rejeições de GTIN inexistente ou inválido.',
         sourceUrl: 'https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=04BIflQt1aY='
@@ -1700,7 +1700,7 @@
         fonteTipo: 'Notas Técnicas',
         fonte: 'NT 2025.001 (v1.02) · Portal MDF-e',
         documento: 'MDF-e · Informações de Pagamento (infPag), IDVPO e CNPJ Alfanumérico',
-        codigoRejeicao: 'Rej. 302 / 303 / 304',
+        codigoRejeicao: 'Rej. 303 / 746',
         docType: 'mdfe',
         screenKey: 'mdfe',
         fieldLabel: 'Valor Total da Carga',
@@ -1718,7 +1718,7 @@
         codigoRejeicao: 'Rej. 684',
         docType: 'mdfe',
         screenKey: 'mdfe',
-        fieldLabel: 'UF Início',
+        fieldLabel: 'CIOT',
         ruleDesc: 'A NT 2026.001 instituiu a Rejeição 684 para MDF-e rodoviário sem CIOT informado nos cenários exigidos (tpEmit 1, 3 ou carga própria com terceiro contratado).',
         correctionSuggestion: 'Antes de transmitir o MDF-e (/cvk/contabil/mdfe/), informe o número do CIOT e o CPF/CNPJ responsável compatíveis com o Tipo de Emitente e UF Início/UF Fim.',
         sourceUrl: 'https://www.cte.fazenda.gov.br/'
@@ -1730,7 +1730,7 @@
         fonteTipo: 'Legislações',
         fonte: 'DOU · LC 214/2025 & NT 2026.008',
         documento: 'Reforma Tributária IBS/CBS/IS (NF-e)',
-        codigoRejeicao: 'Rej. 1024 / 1025',
+        codigoRejeicao: 'NT 2026.008',
         docType: 'nfe',
         screenKey: 'nfe',
         fieldLabel: 'Tipo de Nota de Crédito',
@@ -1775,7 +1775,7 @@
         fonteTipo: 'Notas Técnicas',
         fonte: 'NT 2026.004 · Portal SVRS',
         documento: 'CT-e / CT-e OS 3.0 · Contingência Offline',
-        codigoRejeicao: 'Rej. 225 / 539',
+        codigoRejeicao: 'Rej. 225',
         docType: 'cteos',
         screenKey: 'cteos',
         fieldLabel: 'Tipo de Documento',
@@ -1805,7 +1805,7 @@
         fonteTipo: 'MOCs',
         fonte: 'MOC 3.00a · ConhecimentoTransporteXML',
         documento: 'Modal Aéreo · Códigos IATA/OACI',
-        codigoRejeicao: 'Rej. 693',
+        codigoRejeicao: 'MOC CT-e · modal aéreo',
         docType: 'cteaero',
         screenKey: 'cteaero',
         fieldLabel: 'Sigla da Aeroporto de origem',
@@ -1850,7 +1850,7 @@
         fonteTipo: 'Legislações',
         fonte: 'Ajuste SINIEF 07/05 & RICMS Estaduais',
         documento: 'Compatibilidade CFOP x UF Origem/Destino',
-        codigoRejeicao: 'Rej. 508 / 528',
+        codigoRejeicao: 'Rej. 731 / 732 / 733',
         docType: 'nfe',
         screenKey: 'tabela2',
         fieldLabel: 'CFOP',
@@ -1865,7 +1865,7 @@
         fonteTipo: 'RICMS',
         fonte: 'RICMS Estaduais & MOC 7.00',
         documento: 'Cadastro Estadual e Indicador de IE',
-        codigoRejeicao: 'Rej. 725',
+        codigoRejeicao: 'Rej. 300',
         docType: 'nfe',
         screenKey: 'cliente',
         fieldLabel: 'Contribuinte ICMS',
@@ -2784,60 +2784,68 @@
 
     const KNOWN_ERROR_DIAGNOSTICS = {
       '806': {
-        screenKey: 'tabela2',
-        fieldLabel: 'Código CEST',
-        title: 'Rejeição 806 · Operação com NCM exige Código CEST',
-        detail: 'A SEFAZ rejeitou o documento porque o NCM informado exige o preenchimento do Código Especificador da Substituição Tributária (CEST) de 7 dígitos.',
-        suggestion: 'Acesse Financeiro > Notas fiscais > Configurações > Parametrizações NFe (/cvk/contabil/tabela2/), localize o NCM do item e preencha o Código CEST com 7 dígitos numéricos.'
+        docType: "nfe",
+        screenKey: "tabela2",
+        fieldLabel: "Código CEST",
+        title: "Rejeição 806 · Operação com ICMS-ST sem CEST",
+        detail: "Item com CST de substituição tributária (10, 30, 60, 70, ou 90 com ICMS retido por ST) precisa do CEST (regra N23-10).",
+        suggestion: "Acesse Financeiro > Notas fiscais > Configurações > Parametrizações NFe (/cvk/contabil/tabela2/), localize o NCM do item e preencha o Código CEST com 7 dígitos."
       },
       '930': {
-        screenKey: 'tabela2',
-        fieldLabel: 'Código de Benefício Fiscal',
-        title: 'Rejeição 930 · Código de Benefício Fiscal (cBenef) obrigatório',
-        detail: 'A UF de origem exige o preenchimento do Código de Benefício Fiscal (cBenef) para a Situação Tributária / operação aplicada.',
-        suggestion: 'Acesse Parametrizações NFe (/cvk/contabil/tabela2/), abra a aba Código de Benefício Fiscal e informe o código cBenef vigente para a UF e CST utilizados.'
+        docType: "nfe",
+        screenKey: "tabela2",
+        fieldLabel: "Código de Benefício Fiscal",
+        title: "Rejeição 930 · CST com benefício fiscal sem o código de benefício",
+        detail: "O CST informado exige o Código de Benefício Fiscal (cBenef), conforme a tabela da UF publicada no portal da NF-e (regra N12-85). A exigência é definida por cada UF.",
+        suggestion: "Acesse Financeiro > Notas fiscais > Configurações > Parametrizações NFe (/cvk/contabil/tabela2/), abra a aba Código de Benefício Fiscal e informe o cBenef vigente para a UF e o CST usados."
       },
       '778': {
-        screenKey: 'tabela2',
-        fieldLabel: 'NCM',
-        title: 'Rejeição 778 · Código NCM inválido ou inexistente',
-        detail: 'O código NCM informado não consta na tabela vigente ou não possui 8 dígitos numéricos válidos.',
-        suggestion: 'Acesse Parametrizações NFe (/cvk/contabil/tabela2/) e atualize o campo NCM com um código de 8 dígitos válido na tabela TIPI/CAMEX.'
+        docType: "nfe",
+        screenKey: "tabela2",
+        fieldLabel: "NCM",
+        title: "Rejeição 778 · NCM inexistente",
+        detail: "O NCM de 8 dígitos informado não existe na tabela publicada pelo MDIC (regra I05).",
+        suggestion: "Acesse Financeiro > Notas fiscais > Configurações > Parametrizações NFe (/cvk/contabil/tabela2/) e atualize o NCM do item com um código vigente da TIPI."
       },
       '725': {
-        screenKey: 'cliente',
-        fieldLabel: 'Contribuinte ICMS',
-        title: 'Rejeição 725 · Indicador de Inscrição Estadual do destinatário inválido',
-        detail: 'Há divergência entre o indicador de Contribuinte ICMS do destinatário e a Inscrição Estadual informada na UF de destino.',
-        suggestion: 'Acesse Comercial > Clientes > Cadastro de clientes (/cvk/clientes/cliente/), ajuste Contribuinte ICMS e confira ou limpe Insc. Estadual / RG conforme o cadastro estadual.'
+        docType: "nfe",
+        screenKey: "tabela2",
+        fieldLabel: "CFOP",
+        title: "Rejeição 725 · NFC-e com CFOP inválido",
+        detail: "Na NFC-e (modelo 65) só são aceitos os CFOP 5.101, 5.102, 5.103, 5.104, 5.115, 5.401, 5.403, 5.405, 5.653, 5.656, 5.667 e 5.933 (regra I08-150).",
+        suggestion: "Acesse Financeiro > Notas fiscais > Configurações > Parametrizações NFe (/cvk/contabil/tabela2/) e troque o CFOP do item por um da lista. Se a operação precisa de outro CFOP, emita NF-e (modelo 55)."
       },
       '693': {
-        screenKey: 'cteaero',
-        fieldLabel: 'Sigla da Aeroporto de origem',
-        title: 'Rejeição 693 · Sigla de aeroporto de origem/destino inválida ou ausente',
-        detail: 'No CT-e modal aéreo, é obrigatório informar códigos IATA (3 letras) ou OACI válidos para os aeroportos de origem e destino.',
-        suggestion: 'Acesse Financeiro > Notas Fiscais > CTe Aéreo (/cvk/contabil/cteaero/) e preencha Sigla da Aeroporto de origem e Sigla da Aeroporto de destino com siglas válidas.'
+        docType: "nfe",
+        screenKey: "tabela2",
+        fieldLabel: "Alíquota (%)",
+        title: "Rejeição 693 · Alíquota de ICMS acima da definida para a operação interestadual",
+        detail: "Em saída interestadual normal (idDest=2, tpNF=1, finNFe=1) de mercadoria com origem diferente de 1, 2, 3 ou 8, a alíquota do ICMS não pode passar de 7% quando o emitente é do Sul ou Sudeste (exceto ES) e o destinatário do Norte, Nordeste, Centro-Oeste ou ES (regra N16-20).",
+        suggestion: "Acesse Financeiro > Notas fiscais > Configurações > Parametrizações NFe (/cvk/contabil/tabela2/) e confira a Alíquota (%) interestadual do item para a UF de destino e a Origem da mercadoria."
       },
       '610': {
-        screenKey: 'tabela2',
-        fieldLabel: 'Redução BC (%)',
-        title: 'Rejeição 610 · Total da NF-e / Base de Cálculo divergente',
-        detail: 'O valor total ou a base de cálculo (incluindo redução de BC ou desoneração) não confere com a soma dos itens.',
-        suggestion: 'Verifique Redução BC (%), Alíquota (%) e valores dos itens em Parametrizações NFe (/cvk/contabil/tabela2/) e na nota em /cvk/contabil/nfe/.'
+        docType: "nfe",
+        screenKey: "nfe",
+        fieldLabel: "Valor Total",
+        title: "Rejeição 610 · Total da NF difere do somatório dos valores",
+        detail: "O total da nota (vNF) tem de ser vProd − vDesc − vICMSDeson + vST + vFrete + vSeg + vOutro + vII + vIPI + vServ (regra W16-10). Há exceções, como o faturamento direto de veículos novos.",
+        suggestion: "Em Financeiro > Notas fiscais > NF-e (/cvk/contabil/nfe/), confira desconto, frete, seguro, outras despesas, IPI, ST e ICMS desonerado dos itens: o total precisa fechar com a soma acima."
       },
       '508': {
-        screenKey: 'tabela2',
-        fieldLabel: 'CFOP',
-        title: 'Rejeição 508 · CFOP incompatível com a operação',
-        detail: 'O código CFOP informado não é permitido para a natureza, tipo de documento ou origem/destino da operação.',
-        suggestion: 'Em Parametrizações NFe (/cvk/contabil/tabela2/), ajuste o CFOP (1/5 interna, 2/6 interestadual) de acordo com o Tipo de Operação.'
+        docType: "nfe",
+        screenKey: "tabela2",
+        fieldLabel: "Situação Tributária",
+        title: "Rejeição 508 · CST incompatível na operação com não contribuinte",
+        detail: "Na operação com destinatário não contribuinte do ICMS (indIEDest=9), a SEFAZ só aceita os CST 00, 20, 40, 41 e 60 (regra N12-70). A regra não se aplica à NF-e de entrada e tem outras exceções previstas na NT.",
+        suggestion: "Confira o Contribuinte ICMS do cliente em Comercial > Clientes > Cadastro de clientes (/cvk/clientes/cliente/). Se ele é mesmo não contribuinte, acesse Financeiro > Notas fiscais > Configurações > Parametrizações NFe (/cvk/contabil/tabela2/) e ajuste a Situação Tributária do item para um CST aceito."
       },
       '528': {
-        screenKey: 'tabela2',
-        fieldLabel: 'CFOP',
-        title: 'Rejeição 528 · Divergência entre UF e CFOP interestadual',
-        detail: 'Foi informado CFOP interestadual para operação na mesma UF ou vice-versa.',
-        suggestion: 'Revise o CFOP em Parametrizações NFe (/cvk/contabil/tabela2/) e valide se Tipo de Operação corresponde às UFs de origem e destino.'
+        docType: "nfe",
+        screenKey: "tabela2",
+        fieldLabel: "Alíquota (%)",
+        title: "Rejeição 528 · Valor do ICMS difere de base de cálculo × alíquota",
+        detail: "Com CST 00, 10, 20 ou 70 em NF-e normal (finNFe=1), o valor do ICMS do item tem de ser igual à base de cálculo vezes a alíquota (regra N17-20).",
+        suggestion: "Acesse Financeiro > Notas fiscais > Configurações > Parametrizações NFe (/cvk/contabil/tabela2/), confira Alíquota (%) e Redução BC (%) do item e refaça o cálculo: base × alíquota, arredondado em centavos."
       },
       'e0312': {
         screenKey: 'nfsenacional',
@@ -2854,39 +2862,36 @@
         suggestion: 'Acesse Configurações > Sede (/cvk/config/sede/) e ajuste Situação perante Simples Nacional conforme o cadastro ativo do CNPJ.'
       },
       '684': {
-        screenKey: 'mdfe',
-        fieldLabel: 'UF Início',
-        title: 'Rejeição 684 (NT 2026.001 MDF-e) · CIOT obrigatório não informado',
-        detail: 'O MDF-e rodoviário foi rejeitado por ausência do número do CIOT exigido para o tipo de emitente / contratação de transporte.',
-        suggestion: 'Acesse Financeiro > Notas fiscais > MDF-e (/cvk/contabil/mdfe/), informe o número do CIOT e os dados do responsável/pagamento e retransmita.'
-      },
-      '302': {
-        screenKey: 'mdfe',
-        fieldLabel: 'Valor Total da Carga',
-        title: 'Rejeição 302 (NT 2025.001 MDF-e) · Informações de pagamento (infPag) obrigatórias',
-        detail: 'É obrigatório informar os dados de pagamento do frete no MDF-e quando houver prestação de serviço ou CT-e globalizado.',
-        suggestion: 'Na tela de MDF-e (/cvk/contabil/mdfe/), preencha os dados de pagamento do frete (infPag) e confira o Valor Total da Carga.'
+        docType: "mdfe",
+        screenKey: "mdfe",
+        fieldLabel: "CIOT",
+        title: "Rejeição 684 (MDF-e) · CIOT deverá ser informado",
+        detail: "No MDF-e rodoviário com UF de carregamento e de descarregamento diferentes de Exterior e RNTRC informado, a SEFAZ verifica se o CIOT foi informado quando ele é obrigatório para o RNTRC (regra F113). Na NF-e, o código 684 é outra rejeição (duplicidade de cupom fiscal referenciado).",
+        suggestion: "Na tela de MDF-e (/cvk/contabil/mdfe/), informe o número do CIOT do transporte contratado e retransmita."
       },
       '1130': {
-        screenKey: 'nfe',
-        fieldLabel: 'Finalidade',
-        title: 'Rejeição 1130 (NT 2025.002-RTC) · Documento referenciado inválido ou divergente',
-        detail: 'As chaves ou itens referenciados no documento fiscal não atendem às regras de validação da NT 2025.002-RTC.',
-        suggestion: 'Acesse Financeiro > Notas fiscais > NF-e (/cvk/contabil/nfe/) e revise a Finalidade e os documentos/itens referenciados.'
+        docType: "nfe",
+        screenKey: "nfe",
+        fieldLabel: "Finalidade",
+        title: "Rejeição 1130 · Mais de um documento fiscal referenciado",
+        detail: "Num item com documento referenciado (grupo DFeReferenciado), foram informadas chaves de acesso diferentes (regra VC02-30). Não se aplica à nota de débito tipo 03 ou 07 nem à devolução (finNFe=4).",
+        suggestion: "Em Financeiro > Notas fiscais > NF-e (/cvk/contabil/nfe/), deixe uma única chave referenciada por item ou separe os itens em notas diferentes."
       },
       '882': {
-        screenKey: 'tabela2',
-        fieldLabel: 'NCM',
-        title: 'Rejeição 882 (NT 2021.003) · GTIN / Código de barras inválido',
-        detail: 'O código GTIN informado no item não possui dígito verificador válido ou estrutura numérica compatível.',
-        suggestion: 'Acesse Parametrizações NFe (/cvk/contabil/tabela2/) e confira o código GTIN e o NCM cadastrado para o item.'
+        docType: "nfe",
+        screenKey: "tabela2",
+        fieldLabel: "GTIN (código de barras)",
+        title: "Rejeição 882 · GTIN com prefixo inválido",
+        detail: "O GTIN (cEAN) informado tem prefixo GS1 que não está na tabela de prefixos publicada no Portal da NF-e (regra I03-20).",
+        suggestion: "Confira o código de barras do produto no cadastro. Se o produto não tem GTIN válido, informe \"SEM GTIN\"."
       },
       '883': {
-        screenKey: 'tabela2',
-        fieldLabel: 'NCM',
-        title: 'Rejeição 883 (NT 2021.003) · GTIN inexistente no Cadastro Centralizado',
-        detail: 'O GTIN informado não consta no Cadastro Centralizado de GTIN (CCG) da SEFAZ.',
-        suggestion: 'Verifique em Parametrizações NFe (/cvk/contabil/tabela2/) se o GTIN está correto ou utilize o tratamento previsto para o item/NCM.'
+        docType: "nfe",
+        screenKey: "tabela2",
+        fieldLabel: "GTIN (código de barras)",
+        title: "Rejeição 883 · GTIN sem informação",
+        detail: "O GTIN (cEAN) foi enviado em branco (regra I03-30). Produto sem código de barras deve ir com \"SEM GTIN\".",
+        suggestion: "Preencha o código de barras do produto no cadastro, ou informe \"SEM GTIN\" quando ele não tiver."
       }
     };
 
@@ -3042,7 +3047,9 @@
           reasons.push(`UF ${rule.uf.toUpperCase()}`);
         }
 
-        const matchedTokens = tokens.filter((tok) => tok.length >= 3 && isWholeWordIn(ruleBlobNorm, tok));
+        // Regra de outro documento não casa por termos, e o número da
+        // rejeição nunca conta como termo (já tem peso próprio acima).
+        const matchedTokens = outroDocumento ? [] : tokens.filter((tok) => tok.length >= 3 && !matchedCodes.includes(tok) && isWholeWordIn(ruleBlobNorm, tok));
         score += matchedTokens.length * 8;
         if (matchedTokens.length >= 2) strongSignals += 1;
         // Desempate: o termo aparece na descrição/sugestão da própria regra
@@ -3104,9 +3111,13 @@
         return matchedCodes.some((c) => isWholeWordIn(normalizeForMatch(ufRow.codigoRejeicao), c));
       }).slice(0, 3);
 
+      // O mesmo número é outra rejeição em outro documento (684 na NF-e é
+      // duplicidade de cupom; no MDF-e, CIOT): só vale o diagnóstico do
+      // documento citado no erro.
       const matchedKnownErrors = matchedCodes
         .map((code) => ({ code, info: KNOWN_ERROR_DIAGNOSTICS[code] }))
-        .filter((item) => Boolean(item.info));
+        .filter((item) => Boolean(item.info))
+        .filter((item) => !(familiaDoErro && item.info.docType && familiaDoc(item.info.docType) !== familiaDoErro));
 
       let primaryScreenKey = 'nfe';
       let primaryFieldLabel = 'Diagnóstico Cruzado com Planilhas';

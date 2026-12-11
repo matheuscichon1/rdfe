@@ -346,7 +346,11 @@
         "base do icms",
         "valor do icms",
         "icms próprio",
-        "base simples"
+        "base simples",
+        "alíquota de icms",
+        "alíquota icms",
+        "alíquota interna",
+        "alíquota interestadual"
       ]
     },
     {
