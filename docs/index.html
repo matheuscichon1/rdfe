@@ -28,7 +28,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400..600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     /* ==========================================================================
        Tokens. Vocabulário do papel fiscal: folha, tinta, caneta azul, carimbo.
@@ -73,7 +73,7 @@
       flex-direction: column;
       background: var(--papel);
       color: var(--tinta);
-      font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
       font-size: var(--fs-15);
       line-height: 1.55;
       font-variant-numeric: tabular-nums;
@@ -146,7 +146,7 @@
       border-bottom: 1px solid var(--linha); background: var(--papel);
     }
     .marca { display: flex; align-items: baseline; gap: 0.6rem; min-width: 0; }
-    .marca-nome { font-size: var(--fs-19); font-weight: 800; letter-spacing: 0.02em; font-stretch: 62%; font-variation-settings: 'wdth' 62; }
+    .marca-nome { font-size: var(--fs-19); font-weight: 800; letter-spacing: -0.01em; }
     .marca-produto { font-size: var(--fs-13); color: var(--grafite); white-space: nowrap; }
     .topo-acoes { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
     .usuario { font-size: var(--fs-12); color: var(--grafite); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 18rem; }
@@ -171,8 +171,8 @@
     }
     .abertura { max-width: 40rem; }
     .abertura h1 {
-      font-size: clamp(2rem, 6vw, var(--fs-44)); font-weight: 800; line-height: 1.02;
-      font-stretch: 62%; font-variation-settings: 'wdth' 62; letter-spacing: -0.005em;
+      font-size: clamp(1.9rem, 5vw, 2.5rem); font-weight: 750; line-height: 1.08;
+      letter-spacing: -0.022em;
     }
     .abertura p { margin-top: 0.75rem; font-size: var(--fs-15); color: var(--grafite); max-width: 36rem; }
     body.com-resultados .abertura { display: none; }
@@ -326,7 +326,34 @@
     .exemplos .question-btn { border: 0; background: none; padding: 0.2rem 0; color: var(--caneta); font-weight: 600; font-size: var(--fs-12); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(39, 66, 166, 0.35); }
 
     /* ---------- Resposta: diagnóstico e consulta às normas ---------- */
-    .resposta { border: 1px solid var(--linha); border-radius: var(--r-folha); background: var(--folha); }
+    .resposta { border: 1px solid var(--linha); border-radius: 10px; background: var(--folha); box-shadow: 0 1px 0 rgba(28, 39, 51, 0.04); overflow: hidden; }
+
+    /* Resposta do modo conversa: resumo + onde mexer no CAVOK */
+    .resumo { padding: 1.1rem 1.25rem 1.2rem; }
+    .resumo .resumo-lead { margin: 0; font-size: 1.0625rem; line-height: 1.6; color: var(--tinta); max-width: 66ch; }
+    .resumo .resumo-dica { margin-top: 0.5rem; font-size: var(--fs-13); color: var(--grafite); }
+    .resumo-pontos { list-style: none; margin: 0.85rem 0 0; padding: 0; display: grid; gap: 0.55rem; max-width: 68ch; }
+    .resumo-pontos li { position: relative; padding-left: 1.1rem; font-size: var(--fs-15); line-height: 1.55; color: #33413D; }
+    .resumo-pontos li::before { content: ''; position: absolute; left: 0.1rem; top: 0.62em; width: 0.4rem; height: 0.4rem; border-radius: 1px; background: var(--caneta); }
+    .onde-mexer { padding: 1rem 1.25rem 1.2rem; background: #FAFBFA; }
+    .onde-mexer .bloco-titulo small { font-size: var(--fs-13); }
+    .telas { display: grid; gap: 0.85rem; margin-top: 0.75rem; }
+    .tela-grupo { padding: 0.15rem 0 0.15rem 0.9rem; border-left: 3px solid var(--caneta); }
+    .tela-caminho { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.35rem; font-size: var(--fs-13); font-weight: 600; color: var(--tinta); }
+    .caminho-sep { color: #9AA39F; font-weight: 400; }
+    .tela-rota { margin-top: 0.1rem; font-size: var(--fs-12); color: var(--grafite); }
+    .tela-rota b { font-weight: 500; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+    .campos-lista { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
+    .campo-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'nome grau' 'tags tags'; align-items: center; gap: 0.25rem 0.75rem; padding: 0.55rem 0.75rem; border: 1px solid var(--linha-suave); border-radius: 6px; background: var(--folha); }
+    .campo-nome { grid-area: nome; font-weight: 600; font-size: var(--fs-15); }
+    .campo-tags { grid-area: tags; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .campo-tag { font-size: var(--fs-13); padding: 0.1rem 0.5rem; border-radius: 4px; background: var(--caneta-clara); color: var(--caneta-escura); }
+    .campo-tag code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: var(--fs-12); opacity: 0.8; }
+    .grau { grid-area: grau; font-size: var(--fs-12); font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+    .grau-afetado { border-color: #EBC9C5; }
+    .grau-afetado .grau { background: var(--carimbo-clara); color: var(--carimbo); }
+    .grau-possivel .grau { background: var(--linha-suave); color: var(--grafite); }
+    .grau-possivel .campo-nome { font-weight: 500; color: #33413D; }
     .resposta-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1rem 1rem 0.9rem; border-bottom: 1px solid var(--linha-suave); }
     .resposta-pergunta { font-size: var(--fs-12); color: var(--grafite); }
     .resposta-titulo { margin-top: 0.2rem; font-size: var(--fs-19); font-weight: 700; line-height: 1.3; max-width: 52ch; overflow-wrap: anywhere; }
@@ -1085,6 +1112,60 @@
         rota: '/cvk/config/sede/'
       }
     };
+
+    // Nome amigável de cada tag do XML (data/cavok-campos.json). Nas respostas
+    // nenhuma tag aparece sozinha: sempre "Nome no CAVOK (tag)".
+    const CAVOK_DIC = { rotulos: {}, re: null };
+    fetch('data/cavok-campos.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d || !d.rotulos) return;
+        const norm = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+        const tags = Object.keys(d.rotulos).filter((t) => norm(d.rotulos[t]) !== norm(t)).sort((a, b) => b.length - a.length);
+        CAVOK_DIC.rotulos = d.rotulos;
+        CAVOK_DIC.re = tags.length ? new RegExp(`(?:(?<![A-Za-zÀ-ú])([oaOA]|[Gg]rupo|[Cc]ampo|[Tt]ag|[Aa]o|[àÀ]|[DdNn][oa]|[Pp]el[oa])\\s+)?(?<![A-Za-z0-9_])(${tags.join('|')})(?![A-Za-z0-9_])`, 'g') : null;
+      })
+      .catch(() => {});
+
+    // "ao CST" vira "à Situação Tributária (CST)": a contração segue o gênero do nome.
+    const CONTRACOES_NOME = {
+      ao: ['ao', 'à'], 'à': ['ao', 'à'], do: ['do', 'da'], da: ['do', 'da'],
+      no: ['no', 'na'], na: ['no', 'na'], pelo: ['pelo', 'pela'], pela: ['pelo', 'pela'],
+    };
+    const FEMININOS_NOME = new Set(['base', 'chave', 'serie', 'uf', 'unidade', 'classe', 'forma', 'origem', 'finalidade',
+      'quantidade', 'modalidade', 'natureza', 'data', 'aliquota', 'situacao', 'classificacao', 'inscricao', 'reducao',
+      'descricao', 'identificacao', 'razao', 'operacao', 'presenca']);
+    function nomeFeminino(rotulo) {
+      const w = String(rotulo || '').split(/\s+/)[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+      if (FEMININOS_NOME.has(w)) return true;
+      return /(cao|dade|gem|ura|ncia|a)$/.test(w) && !/^(sistema|programa|tema|esquema|dia)$/.test(w);
+    }
+
+    function comNomesAmigaveis(texto) {
+      const src = String(texto ?? '');
+      if (!CAVOK_DIC.re) return src;
+      const vistas = new Set();
+      const uma = (tag, iTag, s) => {
+        if (s.slice(iTag - 1, iTag) === '(' && s.slice(iTag + tag.length, iTag + tag.length + 1) === ')') { vistas.add(tag); return tag; }
+        const rotulo = CAVOK_DIC.rotulos[tag].replace(/\s*\(%\)$/, '');
+        if (vistas.has(tag)) return rotulo;
+        vistas.add(tag);
+        return `${rotulo} (${tag})`;
+      };
+      // "o pCBS" perde o artigo; "grupo gIBSCBS" perde a palavra repetida no rótulo.
+      return src.replace(CAVOK_DIC.re, (todo, antes, tag, pos, s) => {
+        const iTag = pos + todo.length - tag.length;
+        const r = uma(tag, iTag, s);
+        if (r === tag) return todo;
+        if (antes && CONTRACOES_NOME[antes.toLowerCase()]) {
+          const [m, f] = CONTRACOES_NOME[antes.toLowerCase()];
+          const forma = nomeFeminino(CAVOK_DIC.rotulos[tag]) ? f : m;
+          return `${antes[0] === antes[0].toUpperCase() ? forma[0].toUpperCase() + forma.slice(1) : forma} ${r}`;
+        }
+        if (antes && !/^[oaOA]$/.test(antes) && !CAVOK_DIC.rotulos[tag].toLowerCase().startsWith(antes.toLowerCase())) return `${antes} ${r}`;
+        return r;
+      });
+    }
 
     // Campos intencionalmente desconsiderados na pré-validação
     const IGNORED_DATE_KEYS = new Set(['data_emissao', 'data', 'dhemi']);
@@ -3286,6 +3367,9 @@
 
       const groups = new Map();
       function addFinding(screenKey, status, fieldLabel, guidance, customNormative, customSuggestion) {
+        fieldLabel = comNomesAmigaveis(fieldLabel);
+        guidance = comNomesAmigaveis(guidance);
+        if (customSuggestion) customSuggestion = comNomesAmigaveis(customSuggestion);
         const scr = CAVOK_SCREENS[screenKey];
         if (!scr) return;
         if (!groups.has(scr.rota)) {
@@ -5298,7 +5382,7 @@
 
     function highlightPassage(text) {
       // O servidor marca os termos encontrados com ⟦ ⟧; o resto é escapado.
-      return escapeHtml(text).replace(/⟦/g, '<mark>').replace(/⟧/g, '</mark>');
+      return escapeHtml(comNomesAmigaveis(text)).replace(/⟦/g, '<mark>').replace(/⟧/g, '</mark>');
     }
 
     function sourceLabel(fonte) {
@@ -5348,8 +5432,8 @@
           ${campos.length ? `<div class="regra-campos">${campos.map(([k, v]) => `
             <div class="campo"><span class="campo-rotulo">${escapeHtml(k)}</span><span class="campo-valor">${escapeHtml(v)}</span></div>`).join('')}
           </div>` : ''}
-          <p class="regra-mensagem">${escapeHtml(r.mensagem_oficial)}</p>
-          ${r.descricao_regra ? `<p class="regra-descricao">${escapeHtml(r.descricao_regra.slice(0, 1200))}${r.descricao_regra.length > 1200 ? '…' : ''}</p>` : ''}
+          <p class="regra-mensagem">${escapeHtml(comNomesAmigaveis(r.mensagem_oficial))}</p>
+          ${r.descricao_regra ? `<p class="regra-descricao">${escapeHtml(comNomesAmigaveis(r.descricao_regra.slice(0, 1200)))}${r.descricao_regra.length > 1200 ? '…' : ''}</p>` : ''}
           <div class="regra-fonte">
             <span>Fonte: <b>${escapeHtml(fonteLabel)}</b>${fonte.data_publicacao ? `, publicada em ${escapeHtml(formatDateBr(fonte.data_publicacao))}` : ''}</span>
             ${fonte.arquivo ? pdfButtonHtml(fonte.id, fonte.titulo, 'Abrir PDF da NT') : ''}
@@ -5543,29 +5627,107 @@
     }
 
     // ---------- Modo "Perguntar às normas" ----------
-    function askSynthesisHtml(res) {
-      const comRegra = (res.codigos || []).filter((c) => c.regras.length > 0);
-      if (comRegra.length > 0) {
-        const c = comRegra[0];
-        const r = c.regras[0];
-        const outras = c.regras.length - 1;
-        return `A rejeição <b>${escapeHtml(c.codigo)}</b> vem da ${ruleReference(r)}: “${escapeHtml(r.mensagem_oficial)}”.` +
-          (outras > 0 ? ` ${outras === 1 ? 'Outra regra usa o mesmo código; ela está logo abaixo.' : `Outras ${outras} regras usam o mesmo código; estão logo abaixo.`}` : '');
+    // A resposta é o conteúdo, não a bibliografia: um resumo do que a base diz
+    // e os campos do CAVOK que a pergunta toca. As fontes ficam no servidor.
+
+    // Campos vindos do servidor, mais o que o cruzamento local (regras da base
+    // CAVOK e rejeições mapeadas) encontra na própria pergunta.
+    function camposDaPergunta(pergunta, res) {
+      const lista = (res && Array.isArray(res.campos) ? res.campos : []).map((c) => ({ ...c }));
+      let cross = null;
+      try { cross = crossReferenceErrorWithInternalSheets(pergunta, {}, {}); } catch (_) { cross = null; }
+      const add = (tela, campo, grau) => {
+        const scr = CAVOK_SCREENS[tela];
+        if (!scr || !campo) return;
+        const atual = lista.find((c) => c.tela === tela && normalizeForMatch(c.campo) === normalizeForMatch(campo));
+        if (atual) { if (grau === 'afetado') atual.grau = 'afetado'; return; }
+        lista.push({ tela, menu: scr.menu, rota: scr.rota, campo, grau, tags: [], confirmar: false });
+      };
+      if (cross) {
+        cross.knownErrors.forEach((k) => add(k.info.screenKey, k.info.fieldLabel, 'afetado'));
+        cross.topMatches.slice(0, 3).forEach((m, i) => add(m.rule.screenKey, m.rule.fieldLabel, i === 0 && m.strongSignals > 1 ? 'afetado' : 'possivel'));
       }
-      if (res.calculo) {
-        return escapeHtml(res.calculo.resumo) + ' A conta completa, com a base legal, está logo abaixo.';
+      const ordem = { afetado: 0, possivel: 1 };
+      lista.sort((a, b) => ordem[a.grau] - ordem[b.grau]);
+      return { lista, cross };
+    }
+
+    function resumoDaPergunta(res, cross) {
+      const linhas = [...((res && res.resumo) || [])];
+      if (cross) {
+        const temCodigo = linhas.some((l) => /^A rejeição \d/.test(l));
+        if (!temCodigo) cross.knownErrors.slice(0, 1).forEach((k) => k.info.detail && linhas.unshift(k.info.detail));
+        if (linhas.length < 3) {
+          cross.topMatches
+            .filter((m) => m.reasons.some((r) => /^código|^UF/.test(r)))
+            .slice(0, 2)
+            .forEach((m) => m.rule.ruleDesc && linhas.push(m.rule.ruleDesc));
+        }
       }
-      const semRegra = (res.codigos || []).map((c) => c.codigo);
-      const trechos = res.trechos || [];
-      if (trechos.length > 0) {
-        const t = trechos[0];
-        const onde = `<b>${escapeHtml(sourceLabel(t.fonte))}</b>${t.fonte && t.fonte.arquivo ? `, página ${escapeHtml(String(t.pagina))}` : ''}`;
-        return (semRegra.length ? `O código ${escapeHtml(semRegra.join(', '))} não está no catálogo de regras das NTs vigentes. ` : '') +
-          `O trecho que mais se aproxima da pergunta está na ${onde}. ` +
-          `${trechos.length === 1 ? 'Ele está abaixo' : `Abaixo estão os ${trechos.length} trechos encontrados`}, com o termo procurado marcado.`;
+      const vistos = new Set();
+      return linhas.map(comNomesAmigaveis).filter((l) => {
+        const k = normalizeForMatch(l).slice(0, 80);
+        if (!k || vistos.has(k)) return false;
+        vistos.add(k);
+        return true;
+      }).slice(0, 6);
+    }
+
+    function caminhoMenuHtml(menu) {
+      return String(menu || '').split('>').map((p) => `<span>${escapeHtml(p.trim())}</span>`).join('<span class="caminho-sep" aria-hidden="true">›</span>');
+    }
+
+    function itensDoCampo(c) {
+      if (Array.isArray(c.itens) && c.itens.length) return c.itens;
+      return (c.tags || []).map((t) => ({ tag: t, rotulo: CAVOK_DIC.rotulos[t] || t }));
+    }
+
+    function camposHtml(lista) {
+      if (!lista.length) return '';
+      const grupos = [];
+      lista.forEach((c) => {
+        let g = grupos.find((x) => x.tela === c.tela);
+        if (!g) { g = { tela: c.tela, menu: c.menu, rota: c.rota, campos: [] }; grupos.push(g); }
+        g.campos.push(c);
+      });
+      const afetados = lista.filter((c) => c.grau === 'afetado').length;
+      const possiveis = lista.length - afetados;
+      return `
+        <section class="bloco onde-mexer" data-campos-afetados="${afetados}" data-campos-possiveis="${possiveis}">
+          <h4 class="bloco-titulo"><span>Onde mexer no CAVOK</span>
+            <small>${afetados ? `${afetados} ${afetados === 1 ? 'campo afetado' : 'campos afetados'}` : 'nenhum campo afetado com certeza'}${possiveis ? `, ${possiveis} para conferir` : ''}</small></h4>
+          <div class="telas">
+            ${grupos.map((g) => `
+              <div class="tela-grupo">
+                <p class="tela-caminho">${caminhoMenuHtml(g.menu)}</p>
+                ${g.rota ? `<p class="tela-rota">${rotaHtml(g.rota)}</p>` : ''}
+                <ul class="campos-lista">
+                  ${g.campos.map((c) => `
+                    <li class="campo-item grau-${escapeHtml(c.grau)}" data-campo="${escapeHtml(c.campo)}">
+                      <span class="campo-nome"${c.confirmar ? ' title="Nome do grupo no XML; confira o rótulo exato na tela"' : ''}>${escapeHtml(c.campo)}</span>
+                      ${itensDoCampo(c).length ? `<span class="campo-tags">${itensDoCampo(c).map((i) => `<span class="campo-tag">${escapeHtml(i.rotulo.replace(/\s*\(%\)$/, ''))} <code>(${escapeHtml(i.tag)})</code></span>`).join('')}</span>` : ''}
+                      <span class="grau">${c.grau === 'afetado' ? 'Afetado' : 'Pode ser afetado'}</span>
+                    </li>`).join('')}
+                </ul>
+              </div>`).join('')}
+          </div>
+        </section>`;
+    }
+
+    function resumoHtml(linhas, err) {
+      if (!linhas.length) {
+        return `<section class="bloco resumo" data-resumo="0">
+          <p class="resumo-lead">${err
+            ? `A base normativa não respondeu agora (${escapeHtml(err.message)}). Tente de novo em instantes.`
+            : 'A base não tem nada sobre isso com essas palavras.'}</p>
+          ${err ? '' : '<p class="resumo-dica">Tente pelo número da rejeição, pelo nome da tag (cClassTrib, vICMSDeson) ou pelo assunto (DIFAL, crédito presumido).</p>'}
+        </section>`;
       }
-      return 'Nenhuma Nota Técnica ou norma da base trata disso com essas palavras. ' +
-        'Tente pelo nome da tag (ex.: cClassTrib), do grupo (ex.: gIBSCBS) ou pelo número da rejeição.';
+      const [lead, ...resto] = linhas;
+      return `<section class="bloco resumo" data-resumo="${linhas.length}">
+          <p class="resumo-lead">${escapeHtml(lead)}</p>
+          ${resto.length ? `<ul class="resumo-pontos">${resto.map((l) => `<li>${escapeHtml(l)}</li>`).join('')}</ul>` : ''}
+        </section>`;
     }
 
     function askCardHtml(pergunta, docType, res, err) {
@@ -5576,38 +5738,14 @@
           <div>
             <p class="resposta-pergunta">${escapeHtml(filtro)}</p>
             <h3 class="resposta-titulo">${escapeHtml(pergunta.length > 220 ? `${pergunta.slice(0, 220)}…` : pergunta)}</h3>
-            ${res ? `<p class="resposta-sintese">${askSynthesisHtml(res)}</p>` : ''}
-            ${err ? `<p class="resposta-sintese">A base normativa não respondeu (${escapeHtml(err.message)}). Tente de novo em instantes.</p>` : ''}
           </div>
           ${rejectionStampHtml(codes)}
         </div>`;
-      if (!res) return topo;
+      if (!res && !err) return topo;
 
-      const blocos = [];
-      (res.codigos || []).filter((c) => c.regras.length > 0).forEach((c) => {
-        blocos.push(`
-          <section class="bloco" data-official-nt-rules="${escapeHtml(c.codigo)}">
-            <h4 class="bloco-titulo"><span>Regra oficial da rejeição ${escapeHtml(c.codigo)}</span>${certezaHtml('oficial')}</h4>
-            ${c.regras.map(officialRuleHtml).join('')}
-          </section>`);
-      });
-      if (res.calculo) blocos.push(calcBlockHtml(res.calculo));
-      if ((res.trechos || []).length > 0 && res.calculo) {
-        // Com exemplo de cálculo, os trechos são apoio: ficam recolhidos.
-        blocos.push(`
-          <section class="bloco" data-passages="${res.trechos.length}">
-            <details class="recolhido">
-              <summary>Trechos das NTs com esses termos <small>(${res.trechos.length}, para conferir o leiaute)</small></summary>
-              ${passagesHtml(res.trechos)}
-            </details>
-          </section>`);
-      } else if ((res.trechos || []).length > 0) {
-        blocos.push(`
-          <section class="bloco" data-passages="${res.trechos.length}">
-            <h4 class="bloco-titulo"><span>O que as normas dizem</span><small>trechos das NTs vigentes, do mais ao menos relevante</small></h4>
-            ${passagesHtml(res.trechos)}
-          </section>`);
-      }
+      const { lista, cross } = camposDaPergunta(pergunta, res);
+      const blocos = [resumoHtml(resumoDaPergunta(res, cross), err), camposHtml(lista)];
+      if (res && res.calculo) blocos.push(calcBlockHtml(res.calculo));
       blocos.push(`<section class="bloco-web" data-web-slot aria-live="polite">${webPromptHtml()}</section>`);
       return topo + blocos.join('');
     }
@@ -5637,7 +5775,6 @@
       if (web && authState.session && card.querySelector('[data-web-search]')) runWebAnswer(card);
 
       if (save) {
-        const fontes = res ? Array.from(new Set((res.trechos || []).map((t) => sourceLabel(t.fonte)))).slice(0, 3) : [];
         saveHistoryEntry({
           modo: 'perguntar',
           entrada: pergunta,
@@ -5646,9 +5783,9 @@
           resumo: {
             cobertura: res ? res.cobertura : 'erro',
             codigos: res ? (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => c.codigo) : [],
-            trechos: res ? (res.trechos || []).length : 0,
-            calculo: res && res.calculo ? res.calculo.topico : null,
-            fontes
+            resumo: res ? (res.resumo || []).length : 0,
+            campos: res ? (res.campos || []).filter((c) => c.grau === 'afetado').map((c) => c.campo).slice(0, 6) : [],
+            calculo: res && res.calculo ? res.calculo.topico : null
           }
         });
       }
@@ -6574,8 +6711,10 @@
       const r = item.resumo || {};
       const codigos = (r.codigos || []).length ? `Rejeição ${r.codigos.join(', ')}` : '';
       if (item.modo === 'perguntar') {
-        if (r.cobertura === 'regra_oficial') return [codigos || 'Regra oficial encontrada', ...(r.fontes || []).slice(0, 1)].filter(Boolean).join(', ');
-        if (r.cobertura === 'trechos') return `${r.trechos} ${r.trechos === 1 ? 'trecho' : 'trechos'}${(r.fontes || []).length ? `, de ${r.fontes.join(', ')}` : ''}`;
+        const campos = (r.campos || []).length ? `mexer em ${r.campos.slice(0, 2).join(', ')}${r.campos.length > 2 ? '…' : ''}` : '';
+        if (r.cobertura === 'regra_oficial' || r.cobertura === 'trechos' || r.resumo) {
+          return [codigos, campos].filter(Boolean).join(', ') || 'Resumo da base';
+        }
         if (r.cobertura === 'nada') return 'Nada encontrado na base';
         return 'Sem resposta da base';
       }
