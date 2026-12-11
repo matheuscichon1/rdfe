@@ -21,3 +21,9 @@ Deno.test('núcleo carrega no Deno e audita', async () => {
   const m = F.modelFromFocus({ natureza_operacao: 'Venda', tipo_documento: 1, local_destino: 1, finalidade_emissao: 1, items: [{ cfop: '6102', quantidade_comercial: 2, valor_unitario_comercial: 10, valor_bruto: 20 }] });
   assertEquals(F.audit(m).map((f: { codigo: string }) => f.codigo), ['732']);
 });
+
+Deno.test('dicionário de campos do CAVOK: cópia da função igual à da página', async () => {
+  const pagina = await Deno.readTextFile(new URL('../../../docs/data/cavok-campos.json', import.meta.url));
+  const funcao = await Deno.readTextFile(new URL('./cavok_campos.json', import.meta.url));
+  if (pagina !== funcao) throw new Error('Rode: cp docs/data/cavok-campos.json supabase/functions/_shared/cavok_campos.json');
+});

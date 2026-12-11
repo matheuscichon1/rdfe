@@ -1,0 +1,1100 @@
+{
+  "versao": 1,
+  "observacao": "Dicionário de telas e campos do CAVOK usado no modo Perguntar. Cada campo liga as tags do XML (leiaute da NF-e/CT-e/MDF-e/NFS-e) e os termos das normas ao campo da tela. Entradas com confirmar=true usam o nome do grupo do XML porque o rótulo exato da tela ainda não foi conferido.",
+  "telas": {
+    "nfe": {
+      "menu": "Financeiro > Notas fiscais > NF-e",
+      "rota": "/cvk/contabil/nfe/"
+    },
+    "tabela2": {
+      "menu": "Financeiro > Notas fiscais > Configurações > Parametrizações NFe",
+      "rota": "/cvk/contabil/tabela2/"
+    },
+    "cliente": {
+      "menu": "Comercial > Clientes > Cadastro de clientes",
+      "rota": "/cvk/clientes/cliente/"
+    },
+    "sede": {
+      "menu": "Configurações > Sede",
+      "rota": "/cvk/config/sede/"
+    },
+    "servico": {
+      "menu": "Suprimentos > Cadastros > Serviços",
+      "rota": "/cvk/stock/servico/"
+    },
+    "documentoimportacao": {
+      "menu": "Financeiro > Notas fiscais > Configurações > Documento de importação",
+      "rota": "/cvk/contabil/documentoimportacao/"
+    },
+    "nfse": {
+      "menu": "Financeiro > Notas fiscais > NFS-e",
+      "rota": "/cvk/contabil/nfs/"
+    },
+    "nfsenacional": {
+      "menu": "Financeiro > Notas fiscais > NFS-e Nacional",
+      "rota": "/cvk/contabil/nfsenacional/"
+    },
+    "cteos": {
+      "menu": "Financeiro > Notas fiscais > CTe - OS",
+      "rota": "/cvk/contabil/cteos/"
+    },
+    "cte": {
+      "menu": "Financeiro > Notas fiscais > CTe",
+      "rota": "/cvk/contabil/cte/"
+    },
+    "cteaero": {
+      "menu": "Financeiro > Notas fiscais > CTe Aéreo",
+      "rota": "/cvk/contabil/cteaero/"
+    },
+    "mdfe": {
+      "menu": "Financeiro > Notas fiscais > MDF-e",
+      "rota": "/cvk/contabil/mdfe/"
+    },
+    "pedido": {
+      "menu": "Financeiro > Faturamento > Pedidos",
+      "rota": "/cvk/contabil/pedido/"
+    }
+  },
+  "campos": [
+    {
+      "tela": "nfe",
+      "campo": "Natureza",
+      "tags": [
+        "natOp"
+      ],
+      "termos": [
+        "natureza da operação",
+        "natureza de operação"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Tipo de Documento",
+      "tags": [
+        "tpNF"
+      ],
+      "termos": [
+        "nota de entrada",
+        "nota de saída",
+        "tipo de documento"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Finalidade",
+      "tags": [
+        "finNFe",
+        "refNFe",
+        "NFref",
+        "gCred",
+        "gDeb"
+      ],
+      "termos": [
+        "finalidade",
+        "devolução",
+        "nota complementar",
+        "complementar",
+        "nota de ajuste",
+        "documento referenciado",
+        "chave referenciada",
+        "nota de crédito",
+        "nota de débito"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Tipo de Nota de Crédito",
+      "tags": [
+        "tpNFCredito"
+      ],
+      "termos": [
+        "nota de crédito"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Tipo de Nota de Débito",
+      "tags": [
+        "tpNFDebito"
+      ],
+      "termos": [
+        "nota de débito"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Consumidor Final",
+      "tags": [
+        "indFinal"
+      ],
+      "termos": [
+        "consumidor final",
+        "não contribuinte"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Presença do Comprador",
+      "tags": [
+        "indPres",
+        "indIntermed"
+      ],
+      "termos": [
+        "presença do comprador",
+        "venda presencial",
+        "intermediador",
+        "marketplace"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Tipo de Operação",
+      "tags": [
+        "idDest"
+      ],
+      "termos": [
+        "operação interestadual",
+        "interestadual",
+        "operação interna",
+        "operação com exterior",
+        "exportação"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Valor Total",
+      "tags": [
+        "vNF",
+        "vProd",
+        "vDesc",
+        "vFrete",
+        "vSeg",
+        "vOutro",
+        "vICMSMonoReten"
+      ],
+      "termos": [
+        "valor total da nota",
+        "total da nota",
+        "total da nf",
+        "valor do produto",
+        "desconto",
+        "frete",
+        "seguro",
+        "outras despesas"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Valor Total Tributos",
+      "tags": [
+        "vTotTrib"
+      ],
+      "termos": [
+        "total de tributos",
+        "lei da transparência",
+        "transparência fiscal",
+        "ibpt"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Forma de pagamento",
+      "tags": [
+        "detPag",
+        "tPag",
+        "vPag",
+        "card",
+        "tBand"
+      ],
+      "termos": [
+        "forma de pagamento",
+        "meio de pagamento",
+        "pagamento",
+        "troco",
+        "cartão",
+        "pix"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "nfe",
+      "campo": "Transportador e volumes",
+      "tags": [
+        "transp",
+        "modFrete",
+        "transporta",
+        "vol"
+      ],
+      "termos": [
+        "modalidade do frete",
+        "transportador",
+        "transportadora",
+        "volumes",
+        "peso"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "tabela2",
+      "campo": "CFOP",
+      "tags": [
+        "CFOP"
+      ],
+      "termos": [
+        "cfop",
+        "código fiscal de operações"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "NCM",
+      "tags": [
+        "NCM",
+        "EXTIPI"
+      ],
+      "termos": [
+        "ncm",
+        "nomenclatura comum",
+        "tipi",
+        "ex tipi"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Código CEST",
+      "tags": [
+        "CEST",
+        "indEscala",
+        "CNPJFab"
+      ],
+      "termos": [
+        "cest",
+        "escala relevante"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "GTIN (código de barras)",
+      "tags": [
+        "cEAN",
+        "cEANTrib",
+        "GTIN"
+      ],
+      "termos": [
+        "gtin",
+        "código de barras",
+        "ean",
+        "cadastro centralizado de gtin"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Situação Tributária",
+      "tags": [
+        "CST",
+        "CSOSN",
+        "orig"
+      ],
+      "termos": [
+        "situação tributária",
+        "cst do icms",
+        "csosn",
+        "origem da mercadoria",
+        "simples nacional"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Modalidade BC",
+      "tags": [
+        "modBC"
+      ],
+      "termos": [
+        "modalidade da base",
+        "modalidade de determinação da base",
+        "pauta",
+        "preço tabelado"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Redução BC (%)",
+      "tags": [
+        "pRedBC",
+        "pRedBCEfet"
+      ],
+      "termos": [
+        "redução da base",
+        "redução de base",
+        "base reduzida",
+        "carga tributária efetiva"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Alíquota (%)",
+      "tags": [
+        "pICMS",
+        "vBC",
+        "vICMS",
+        "pICMSEfet"
+      ],
+      "termos": [
+        "alíquota do icms",
+        "base de cálculo do icms",
+        "base do icms",
+        "valor do icms",
+        "icms próprio",
+        "base simples"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Código de Benefício Fiscal",
+      "tags": [
+        "cBenef",
+        "gCred",
+        "cCredPresumido"
+      ],
+      "termos": [
+        "benefício fiscal",
+        "cbenef",
+        "crédito presumido",
+        "isenção",
+        "incentivo fiscal"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS/Motivo Desoneração",
+      "tags": [
+        "motDesICMS",
+        "vICMSDeson"
+      ],
+      "termos": [
+        "desoneração",
+        "desonerado",
+        "icms desonerado",
+        "motivo da desoneração"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS/Dedução Desoneração",
+      "tags": [
+        "indDeduzDeson"
+      ],
+      "termos": [
+        "deduz desoneração",
+        "dedução da desoneração",
+        "abater desoneração"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Situação Tributária ST",
+      "tags": [
+        "modBCST",
+        "pMVAST",
+        "pRedBCST",
+        "vBCST",
+        "pICMSST",
+        "vICMSST",
+        "vST",
+        "vBCSTRet",
+        "vICMSSTRet",
+        "pST"
+      ],
+      "termos": [
+        "substituição tributária",
+        "icms-st",
+        "icms st",
+        "mva",
+        "margem de valor agregado",
+        "st retido",
+        "retido anteriormente",
+        "base da st"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS/Total FCP",
+      "tags": [
+        "pFCP",
+        "vFCP",
+        "vBCFCP",
+        "pFCPST",
+        "vFCPST",
+        "vFCPSTRet"
+      ],
+      "termos": [
+        "fcp",
+        "fundo de combate à pobreza",
+        "fecoep",
+        "fumacop",
+        "fecp"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS/Total UF Destino",
+      "tags": [
+        "ICMSUFDest",
+        "vBCUFDest",
+        "pICMSUFDest",
+        "pICMSInter",
+        "vICMSUFDest",
+        "vICMSUFRemet",
+        "pFCPUFDest",
+        "vFCPUFDest"
+      ],
+      "termos": [
+        "difal",
+        "diferencial de alíquota",
+        "partilha",
+        "uf de destino",
+        "alíquota interestadual",
+        "ec 87"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS monofásico (combustíveis)",
+      "tags": [
+        "qBCMono",
+        "adRemICMS",
+        "vICMSMono",
+        "vICMSMonoReten",
+        "vICMSMonoRet"
+      ],
+      "termos": [
+        "monofásico",
+        "monofasia",
+        "combustível",
+        "combustíveis",
+        "ad rem"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "tabela2",
+      "campo": "IPI (CST, enquadramento e alíquota)",
+      "tags": [
+        "IPI",
+        "cEnq",
+        "pIPI",
+        "vIPI",
+        "IPITrib",
+        "IPINT",
+        "vIPIDevol"
+      ],
+      "termos": [
+        "ipi",
+        "enquadramento do ipi",
+        "imposto sobre produtos industrializados"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "tabela2",
+      "campo": "PIS e COFINS (CST e alíquotas)",
+      "tags": [
+        "PIS",
+        "COFINS",
+        "pPIS",
+        "pCOFINS",
+        "vPIS",
+        "vCOFINS",
+        "PISST",
+        "COFINSST",
+        "indSomaPISST",
+        "indSomaCOFINSST"
+      ],
+      "termos": [
+        "pis",
+        "cofins",
+        "pis/cofins",
+        "contribuição"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "tabela2",
+      "campo": "IBS/CBS: Situação Tributária e cClassTrib",
+      "tags": [
+        "cClassTrib",
+        "gIBSCBS",
+        "IBSCBS",
+        "CSTIBSCBS"
+      ],
+      "termos": [
+        "cclasstrib",
+        "classificação tributária",
+        "ibs",
+        "cbs",
+        "reforma tributária",
+        "imposto seletivo"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "tabela2",
+      "campo": "IBS/CBS: alíquotas e redução",
+      "tags": [
+        "pIBSUF",
+        "pIBSMun",
+        "pCBS",
+        "pRedAliq",
+        "pAliqEfet",
+        "vIBS",
+        "vCBS",
+        "gRed"
+      ],
+      "termos": [
+        "alíquota da cbs",
+        "alíquota do ibs",
+        "alíquota de teste",
+        "redução de alíquota",
+        "alíquota efetiva"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "cliente",
+      "campo": "CNPJ/CPF",
+      "tags": [
+        "dest/CNPJ",
+        "dest/CPF",
+        "idEstrangeiro"
+      ],
+      "termos": [
+        "cnpj do destinatário",
+        "cpf do destinatário",
+        "destinatário estrangeiro"
+      ]
+    },
+    {
+      "tela": "cliente",
+      "campo": "Insc. Estadual / RG",
+      "tags": [
+        "dest/IE"
+      ],
+      "termos": [
+        "inscrição estadual do destinatário",
+        "ie do destinatário"
+      ]
+    },
+    {
+      "tela": "cliente",
+      "campo": "Contribuinte ICMS",
+      "tags": [
+        "indIEDest"
+      ],
+      "termos": [
+        "contribuinte do icms",
+        "contribuinte icms",
+        "indicador da ie",
+        "isento de inscrição"
+      ]
+    },
+    {
+      "tela": "cliente",
+      "campo": "Insc. Suframa",
+      "tags": [
+        "ISUF"
+      ],
+      "termos": [
+        "suframa",
+        "zona franca",
+        "área de livre comércio"
+      ]
+    },
+    {
+      "tela": "cliente",
+      "campo": "UF",
+      "tags": [
+        "enderDest/UF",
+        "dest/UF"
+      ],
+      "termos": [
+        "uf do destinatário",
+        "uf de destino"
+      ]
+    },
+    {
+      "tela": "cliente",
+      "campo": "Cidade",
+      "tags": [
+        "enderDest/cMun",
+        "cMun"
+      ],
+      "termos": [
+        "código do município",
+        "município do destinatário"
+      ]
+    },
+    {
+      "tela": "cliente",
+      "campo": "Endereço",
+      "tags": [
+        "enderDest",
+        "xLgr",
+        "nro",
+        "xBairro",
+        "CEP"
+      ],
+      "termos": [
+        "endereço do destinatário",
+        "logradouro",
+        "cep"
+      ]
+    },
+    {
+      "tela": "sede",
+      "campo": "CNPJ/CPF",
+      "tags": [
+        "emit/CNPJ",
+        "emit/CPF"
+      ],
+      "termos": [
+        "cnpj do emitente",
+        "emitente"
+      ]
+    },
+    {
+      "tela": "sede",
+      "campo": "Insc. Estadual",
+      "tags": [
+        "emit/IE"
+      ],
+      "termos": [
+        "inscrição estadual do emitente",
+        "ie do emitente",
+        "irregularidade fiscal do emitente",
+        "uso denegado"
+      ]
+    },
+    {
+      "tela": "sede",
+      "campo": "Insc. Estadual ST",
+      "tags": [
+        "IEST"
+      ],
+      "termos": [
+        "ie do substituto",
+        "inscrição estadual do substituto"
+      ]
+    },
+    {
+      "tela": "sede",
+      "campo": "Situação perante Simples Nacional",
+      "tags": [
+        "CRT",
+        "regApTribSN",
+        "opSimpNac"
+      ],
+      "termos": [
+        "regime tributário",
+        "simples nacional",
+        "crt",
+        "mei"
+      ]
+    },
+    {
+      "tela": "sede",
+      "campo": "Tipos de Regimes Especiais de Tributação Municipal",
+      "tags": [
+        "regEspTrib"
+      ],
+      "termos": [
+        "regime especial de tributação",
+        "regime especial municipal"
+      ]
+    },
+    {
+      "tela": "documentoimportacao",
+      "campo": "Declaração de Importação (DI/DUIMP)",
+      "tags": [
+        "DI",
+        "nDI",
+        "nDPI",
+        "tpViaTransp",
+        "tpIntermedio",
+        "adi",
+        "vII",
+        "II"
+      ],
+      "termos": [
+        "importação",
+        "declaração de importação",
+        "duimp",
+        "imposto de importação",
+        "drawback",
+        "adição"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "servico",
+      "campo": "Código NBS",
+      "tags": [
+        "cNBS"
+      ],
+      "termos": [
+        "nbs",
+        "nomenclatura brasileira de serviços"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Código de tributação nacional do ISSQN.",
+      "tags": [
+        "cTribNac"
+      ],
+      "termos": [
+        "tributação nacional",
+        "código de tributação nacional",
+        "lista de serviços",
+        "lc 116"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Descrição completa do serviço prestado.",
+      "tags": [
+        "xDescServ"
+      ],
+      "termos": [
+        "descrição do serviço",
+        "discriminação do serviço"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "Código Tributário Município (NFSe)",
+      "tags": [
+        "cTribMun"
+      ],
+      "termos": [
+        "código tributário do município",
+        "tributação municipal"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "Insc. Municipal",
+      "tags": [
+        "IM"
+      ],
+      "termos": [
+        "inscrição municipal"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "Tipo de retencao do ISSQN",
+      "tags": [
+        "tpRetISSQN",
+        "vISSRet"
+      ],
+      "termos": [
+        "retenção do iss",
+        "iss retido",
+        "issqn retido",
+        "retenção do issqn"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Data de competência.",
+      "tags": [
+        "dCompet"
+      ],
+      "termos": [
+        "competência",
+        "data de competência"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Emitente da DPS",
+      "tags": [
+        "tpEmit",
+        "prest"
+      ],
+      "termos": [
+        "emitente da dps",
+        "prestador",
+        "dps"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Município emissor da NFS-e",
+      "tags": [
+        "cLocEmi",
+        "cLocIncid",
+        "cLocPrestacao"
+      ],
+      "termos": [
+        "município de incidência",
+        "local da prestação",
+        "município emissor"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Tipo de Documento",
+      "tags": [
+        "tpEmis",
+        "tpCTe"
+      ],
+      "termos": [
+        "forma de emissão",
+        "contingência",
+        "epec",
+        "fs-da"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Sigla da Aeroporto de origem",
+      "tags": [
+        "xOrig",
+        "aereo"
+      ],
+      "termos": [
+        "aeroporto de origem",
+        "iata",
+        "modal aéreo"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Sigla da Aeroporto de destino",
+      "tags": [
+        "xDest"
+      ],
+      "termos": [
+        "aeroporto de destino"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "UF Início",
+      "tags": [
+        "UFIni",
+        "infMunCarrega"
+      ],
+      "termos": [
+        "uf de início",
+        "uf de carregamento",
+        "município de carregamento"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "UF Fim",
+      "tags": [
+        "UFFim",
+        "infMunDescarga",
+        "infPercurso"
+      ],
+      "termos": [
+        "uf de fim",
+        "uf de descarregamento",
+        "percurso"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "Valor Total da Carga",
+      "tags": [
+        "vCarga",
+        "qCarga",
+        "infPag",
+        "infANTT",
+        "CIOT"
+      ],
+      "termos": [
+        "valor da carga",
+        "pagamento do frete",
+        "ciot",
+        "antt",
+        "rntrc"
+      ]
+    }
+  ],
+  "rotulos": {
+    "natOp": "Natureza da operação",
+    "tpNF": "Tipo de documento (entrada/saída)",
+    "finNFe": "Finalidade da nota",
+    "refNFe": "Chave da nota referenciada",
+    "NFref": "Documentos referenciados",
+    "gCred": "Crédito presumido",
+    "gDeb": "Nota de débito",
+    "tpNFCredito": "Tipo de nota de crédito",
+    "tpNFDebito": "Tipo de nota de débito",
+    "indFinal": "Consumidor final",
+    "indPres": "Presença do comprador",
+    "indIntermed": "Intermediador da operação",
+    "idDest": "Tipo de operação (interna/interestadual/exterior)",
+    "vNF": "Valor total da nota",
+    "vProd": "Valor dos produtos",
+    "vDesc": "Desconto",
+    "vFrete": "Frete",
+    "vSeg": "Seguro",
+    "vOutro": "Outras despesas",
+    "vICMSMonoReten": "ICMS monofásico retido",
+    "vTotTrib": "Valor total dos tributos",
+    "detPag": "Detalhes do pagamento",
+    "tPag": "Forma de pagamento",
+    "vPag": "Valor pago",
+    "card": "Dados do cartão",
+    "tBand": "Bandeira do cartão",
+    "transp": "Transporte",
+    "modFrete": "Modalidade do frete",
+    "transporta": "Transportador",
+    "vol": "Volumes",
+    "CFOP": "CFOP",
+    "NCM": "NCM",
+    "EXTIPI": "Exceção da TIPI",
+    "CEST": "Código CEST",
+    "indEscala": "Produzido em escala relevante",
+    "CNPJFab": "CNPJ do fabricante",
+    "cEAN": "GTIN do produto",
+    "cEANTrib": "GTIN da unidade tributável",
+    "GTIN": "GTIN",
+    "CST": "Situação Tributária",
+    "CSOSN": "Situação Tributária do Simples (CSOSN)",
+    "orig": "Origem da mercadoria",
+    "modBC": "Modalidade da base do ICMS",
+    "pRedBC": "Redução da base do ICMS (%)",
+    "pRedBCEfet": "Redução da base efetiva (%)",
+    "pICMS": "Alíquota do ICMS (%)",
+    "vBC": "Base de cálculo do ICMS",
+    "vICMS": "Valor do ICMS",
+    "pICMSEfet": "Alíquota efetiva do ICMS (%)",
+    "cBenef": "Código de Benefício Fiscal",
+    "cCredPresumido": "Código do crédito presumido",
+    "motDesICMS": "Motivo da desoneração",
+    "vICMSDeson": "ICMS desonerado",
+    "indDeduzDeson": "Dedução da desoneração",
+    "modBCST": "Modalidade da base da ST",
+    "pMVAST": "MVA da ST (%)",
+    "pRedBCST": "Redução da base da ST (%)",
+    "vBCST": "Base de cálculo da ST",
+    "pICMSST": "Alíquota do ICMS-ST (%)",
+    "vICMSST": "Valor do ICMS-ST",
+    "vST": "Total do ICMS-ST",
+    "vBCSTRet": "Base da ST retida anteriormente",
+    "vICMSSTRet": "ICMS-ST retido anteriormente",
+    "pST": "Alíquota suportada pelo consumidor final (%)",
+    "pFCP": "Alíquota do FCP (%)",
+    "vFCP": "Valor do FCP",
+    "vBCFCP": "Base do FCP",
+    "pFCPST": "Alíquota do FCP-ST (%)",
+    "vFCPST": "Valor do FCP-ST",
+    "vFCPSTRet": "FCP-ST retido anteriormente",
+    "ICMSUFDest": "ICMS da UF de destino (DIFAL)",
+    "vBCUFDest": "Base do ICMS na UF de destino",
+    "pICMSUFDest": "Alíquota interna da UF de destino (%)",
+    "pICMSInter": "Alíquota interestadual (%)",
+    "vICMSUFDest": "DIFAL da UF de destino",
+    "vICMSUFRemet": "DIFAL da UF de origem",
+    "pFCPUFDest": "Alíquota do FCP na UF de destino (%)",
+    "vFCPUFDest": "FCP da UF de destino",
+    "qBCMono": "Quantidade tributada no monofásico",
+    "adRemICMS": "Alíquota ad rem do ICMS",
+    "vICMSMono": "ICMS monofásico próprio",
+    "vICMSMonoRet": "ICMS monofásico retido anteriormente",
+    "IPI": "IPI",
+    "cEnq": "Código de enquadramento do IPI",
+    "pIPI": "Alíquota do IPI (%)",
+    "vIPI": "Valor do IPI",
+    "IPITrib": "IPI tributado",
+    "IPINT": "IPI não tributado",
+    "vIPIDevol": "IPI devolvido",
+    "PIS": "PIS",
+    "COFINS": "COFINS",
+    "pPIS": "Alíquota do PIS (%)",
+    "pCOFINS": "Alíquota da COFINS (%)",
+    "vPIS": "Valor do PIS",
+    "vCOFINS": "Valor da COFINS",
+    "PISST": "PIS-ST",
+    "COFINSST": "COFINS-ST",
+    "indSomaPISST": "PIS-ST soma no total",
+    "indSomaCOFINSST": "COFINS-ST soma no total",
+    "cClassTrib": "Classificação Tributária do IBS/CBS",
+    "gIBSCBS": "Grupo do IBS/CBS",
+    "IBSCBS": "IBS/CBS",
+    "CSTIBSCBS": "Situação Tributária do IBS/CBS",
+    "pIBSUF": "Alíquota do IBS estadual (%)",
+    "pIBSMun": "Alíquota do IBS municipal (%)",
+    "pCBS": "Alíquota da CBS (%)",
+    "pRedAliq": "Redução de alíquota (%)",
+    "pAliqEfet": "Alíquota efetiva (%)",
+    "vIBS": "Valor do IBS",
+    "vCBS": "Valor da CBS",
+    "gRed": "Redução de alíquota do IBS/CBS",
+    "idEstrangeiro": "Documento do estrangeiro",
+    "indIEDest": "Contribuinte ICMS",
+    "ISUF": "Insc. Suframa",
+    "cMun": "Código do município",
+    "enderDest": "Endereço do destinatário",
+    "xLgr": "Logradouro",
+    "nro": "Número",
+    "xBairro": "Bairro",
+    "CEP": "CEP",
+    "IEST": "Insc. Estadual ST",
+    "CRT": "Regime tributário (CRT)",
+    "regApTribSN": "Regime de apuração do Simples",
+    "opSimpNac": "Optante pelo Simples Nacional",
+    "regEspTrib": "Regime especial de tributação",
+    "DI": "Declaração de Importação",
+    "nDI": "Número da DI/DUIMP",
+    "nDPI": "Número da DPI (internação)",
+    "tpViaTransp": "Via de transporte da importação",
+    "tpIntermedio": "Forma de importação",
+    "adi": "Adições da DI",
+    "vII": "Valor do Imposto de Importação",
+    "II": "Imposto de Importação",
+    "cNBS": "Código NBS",
+    "cTribNac": "Código de tributação nacional do ISSQN",
+    "xDescServ": "Descrição do serviço",
+    "cTribMun": "Código tributário do município",
+    "IM": "Insc. Municipal",
+    "tpRetISSQN": "Tipo de retenção do ISSQN",
+    "vISSRet": "ISSQN retido",
+    "dCompet": "Data de competência",
+    "tpEmit": "Emitente da DPS",
+    "prest": "Prestador",
+    "cLocEmi": "Município emissor",
+    "cLocIncid": "Município de incidência",
+    "cLocPrestacao": "Local da prestação",
+    "tpEmis": "Forma de emissão",
+    "tpCTe": "Tipo do CT-e",
+    "xOrig": "Aeroporto de origem",
+    "aereo": "Modal aéreo",
+    "xDest": "Aeroporto de destino",
+    "UFIni": "UF de início",
+    "infMunCarrega": "Município de carregamento",
+    "UFFim": "UF de fim",
+    "infMunDescarga": "Município de descarregamento",
+    "infPercurso": "UFs de percurso",
+    "vCarga": "Valor total da carga",
+    "qCarga": "Quantidade da carga",
+    "infPag": "Dados de pagamento do frete",
+    "infANTT": "Dados da ANTT",
+    "CIOT": "CIOT",
+    "vIBSUF": "Valor do IBS estadual",
+    "vIBSMun": "Valor do IBS municipal",
+    "vBCIBSCBS": "Base de cálculo do IBS/CBS",
+    "vBCIS": "Base do Imposto Seletivo",
+    "vIS": "Valor do Imposto Seletivo",
+    "vServ": "Valor dos serviços",
+    "tpOp": "Tipo de operação do veículo",
+    "veicProd": "Dados do veículo novo"
+  }
+}

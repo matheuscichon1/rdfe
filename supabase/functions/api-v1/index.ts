@@ -35,6 +35,7 @@ import tabelaCClassTrib from '../_shared/cclasstrib.json' with { type: 'json' };
 import { montarCalendario } from '../_shared/vigencias.ts';
 import { diffRegras, escolherAnterior, type FonteNt, type RegraNt } from '../_shared/nt_diff.ts';
 import { BuscadorError, buscarNoBuscador } from '../_shared/buscador.ts';
+import { camposAfetados, montarResumo, termosParaBusca } from '../_shared/resumo_base.ts';
 // deno-lint-ignore no-explicit-any
 const FiscalCore = (globalThis as any).FiscalCore;
 FiscalCore.setTabelaCClassTrib(tabelaCClassTrib);
@@ -957,13 +958,79 @@ Deno.serve(async (req) => {
 
       const calculo = buildCalcExample(pergunta);
 
+      // Cruza com o resto da base: regras oficiais e regras do catálogo CAVOK
+      // que usam os termos mais específicos da pergunta.
+      const termos = termosParaBusca(pergunta);
+      let regrasPorTermo: any[] = [];
+      let regrasCavok: any[] = [];
+      if (termos.length) {
+        const filtro = (col: string) => termos.map((t) => `${col}.ilike.%${t}%`).join(',');
+        let q = adminClient
+          .from('rejection_code_catalog')
+          .select('codigo_rejeicao, mensagem_oficial, descricao_regra, doc_type, source:legal_sources(pii_review_status)')
+          .eq('vigente', true)
+          .or(filtro('descricao_regra'))
+          .limit(80);
+        if (docType) q = q.eq('doc_type', docType);
+        const { data: rr, error: rrError } = await q;
+        if (rrError) return jsonResponse({ error: rrError.message }, 500);
+        const termosNorm = termos.map((t) => t.toLowerCase());
+        const vistos = new Set<string>();
+        regrasPorTermo = ((rr || []) as any[])
+          .filter((r) => isReviewer || !r.source || ['clean', 'anonymized'].includes(r.source.pii_review_status))
+          .filter((r) => { const k = r.descricao_regra || ''; if (vistos.has(k)) return false; vistos.add(k); return true; })
+          .map((r) => ({ r, n: termosNorm.filter((t) => String(r.descricao_regra || '').toLowerCase().includes(t)).length }))
+          .sort((a, b) => b.n - a.n)
+          .filter((x) => x.n >= Math.min(2, termos.length))
+          .slice(0, 12)
+          .map((x) => x.r);
+
+        const codigosPergunta = codigos.map((c) => c.codigo);
+        let qc = adminClient
+          .from('normative_rules')
+          .select('screen_key, field_label, rule_desc, correction_suggestion, codigo_rejeicao')
+          .eq('status', 'approved')
+          .eq('vigente', true)
+          .or([filtro('rule_desc'), ...codigosPergunta.map((c) => `codigo_rejeicao.ilike.%${c}%`)].join(','))
+          .limit(30);
+        if (docType) qc = qc.eq('doc_type', docType);
+        const { data: rc, error: rcError } = await qc;
+        if (rcError) return jsonResponse({ error: rcError.message }, 500);
+        regrasCavok = ((rc || []) as any[]).map((r) => {
+          const desc = String(r.rule_desc || '').toLowerCase();
+          const porCodigo = codigosPergunta.some((c) => String(r.codigo_rejeicao || '').includes(c));
+          const termosNaRegra = termosNorm.filter((t) => desc.includes(t)).length;
+          return { ...r, forte: porCodigo || termosNaRegra >= Math.min(2, termos.length) };
+        });
+      }
+
+      // Dúvidas fiscais pesquisadas na web e aprovadas por um revisor. Se a
+      // tabela ainda não existe (migration 014 não aplicada), segue sem elas.
+      let duvidas: string[] = [];
+      {
+        const { data: dv, error: dvError } = await adminClient.rpc('buscar_duvidas', { p_q: pergunta, p_limit: 3 });
+        if (!dvError) duvidas = ((dv || []) as any[]).filter((d) => Number(d.rank) >= 0.05).map((d) => String(d.resposta || ''));
+      }
+
+      const material = {
+        pergunta,
+        duvidas,
+        regrasDoCodigo: codigos.flatMap((c) => c.regras.map((r: any) => ({ ...r, codigo_rejeicao: c.codigo }))),
+        regrasPorTermo,
+        regrasCavok,
+        trechos: trechos.map((t) => t.texto || t.trecho || ''),
+        calculo: calculo ? calculo.resumo : null,
+      };
+
       return jsonResponse({
         pergunta,
         doc_type: docType || null,
+        resumo: montarResumo(material),
+        campos: camposAfetados(material),
         codigos,
         trechos,
         calculo,
-        cobertura: coverageLevel(codigos.filter((c) => c.regras.length > 0).length, trechos.length),
+        cobertura: coverageLevel(codigos.filter((c) => c.regras.length > 0).length, trechos.length + regrasPorTermo.length),
       });
     }
 
