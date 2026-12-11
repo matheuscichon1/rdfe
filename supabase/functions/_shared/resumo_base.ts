@@ -27,6 +27,8 @@ export interface MaterialRegraCavok {
 
 export interface Material {
   pergunta: string;
+  /** Documento em foco (escolhido, citado ou deduzido do código); sem ele vale o da pergunta. */
+  docType?: string | null;
   /** Regras oficiais dos códigos de rejeição citados na pergunta. */
   regrasDoCodigo: MaterialRegra[];
   /** Regras oficiais achadas pelos termos da pergunta (sem código). */
@@ -133,7 +135,8 @@ function contracao(original: string, rotulo: string): string {
 function comNomesAmigaveisUma(tag: string, vistas: Set<string>, iTag: number, src: string): string {
   const antes = src.slice(Math.max(0, iTag - 1), iTag);
   const depois = src.slice(iTag + tag.length, iTag + tag.length + 1);
-  if (antes === '(' && depois === ')') { vistas.add(tag); return tag; }
+  // Já está entre parênteses ("Finalidade (finNFe)", "(finNFe, )"): fica como está.
+  if (antes === '(' && /[),]/.test(depois)) { vistas.add(tag); return tag; }
   const rotulo = ROTULOS[tag].replace(/\s*\(%\)$/, '');
   if (vistas.has(tag)) return rotulo;
   vistas.add(tag);
@@ -161,7 +164,9 @@ export function normalizar(t: string): string {
 
 /** Termos significativos da pergunta (sem palavras vazias). */
 export function termosDaPergunta(pergunta: string): string[] {
-  return Array.from(new Set(normalizar(pergunta).split(' ').filter((t) => t.length >= 3 && !STOP.has(t))));
+  // "base simples" (sem ST) não é o regime Simples Nacional.
+  const n = normalizar(pergunta).replace(/\b(base|calculo)\s+simples\b/g, '$1');
+  return Array.from(new Set(n.split(' ').filter((t) => t.length >= 3 && !STOP.has(t))));
 }
 
 const contemTermo = (textoNorm: string, termoNorm: string) =>
@@ -212,11 +217,57 @@ export function frases(texto: string): string[] {
   const corrido = String(texto || '')
     .replace(/-\n(?=[a-zà-ú])/g, '')
     .replace(/\s*\n\s*/g, ' ')
-    .replace(/\s{2,}/g, ' ');
+    .replace(/\s{2,}/g, ' ')
+    // "… VÁLIDA PARA 2026: a alíquota…" vira frase própria.
+    .replace(/\s+V[ÁA]LIDA PARA (\d{4}):\s*/g, '. Para $1: ')
+    // Código da rejeição da tabela antes da condição ("… calculado 015 Se informado…").
+    .replace(/\s+\d{3}\s+(?=Se\s)/g, '. ')
+    // Colunas da tabela coladas sem pontuação ("… inválida Se informado…",
+    // "… no CCG Exceção: a RV…"): cada uma vira frase.
+    .replace(/(?<=[A-Za-zà-ú)])\s+(Se\s+(?=[A-ZÀ-Úa-z(])|(?:Exce[çc](?:ão|ões)|Observa[çc](?:ão|ões)|Nota|Função)(?:\s+\d)?:)/g, '. $1')
+    // Artigo citado no começo da frase sai (a resposta não lista fontes).
+    .replace(/(^|[.;]\s+)\(Art\.[^)]{1,60}\)\s*/g, '$1');
   return corrido
-    .split(/(?<=[.;!?])\s+(?=[A-ZÀ-Ú(\-–•])|\s+(?=[-–•]\s)/)
-    .map((f) => f.replace(/^[-–•]\s*/, '').trim())
+    .split(/(?<=[.;!?])\s+(?=[A-ZÀ-Ú(\-–•])|\s+(?=[-–•]\s)|(?<=\.)\s+(?=\d+(?:[.,]\d+)?\s?%\s)/)
+    .map((f) => cortarCauda(limparPrefixoTabela(f.replace(/^[-–•]\s*/, '').trim())))
     .filter(Boolean);
+}
+
+/**
+ * Corta o pedaço de tabela que a extração do PDF grudou no fim da frase:
+ * "… de acordo com a tabela abaixo: 01=Transferência…", "… valor. 103 I04
+ * xProd Descrição…", "… RNTRC Facult 684 Rej…", "… preenchido F139 Se…".
+ * Só corta se sobrar uma frase com pelo menos 40 caracteres.
+ */
+export function cortarCauda(f: string): string {
+  const sinais = [
+    /,?\s+(?:de acordo com|conforme)\s+(?:a\s+)?tabela abaixo\b.*$/i,
+    /\s+[A-Z]{1,3}\d{2,3}[a-z]?(?:-\d{1,3})?\s+Se\b.*$/,
+    /\s+\d{1,3}\s+[A-Z]{1,2}\d{2}[a-z]?\s+[a-z]\w*\s+[A-ZÀ-Ú].*$/,
+    /\s+(?:Obrig|Facult)\s+\d{3}\b.*$/,
+    /\s+Valida[çc][õo]es\s+de\s+[A-ZÀ-Ú].*$/,
+    /\s+\d\s+(?:Total|Grupo|Identifica[çc][ãa]o|Informa[çc][õo]es)\b.*$/,
+  ];
+  let out = f;
+  for (const re of sinais) {
+    const m = out.match(re);
+    if (m && m.index !== undefined && m.index >= 20) out = out.slice(0, m.index).replace(/[\s.,:;–-]+$/, '') + '.';
+  }
+  return out
+    .replace(/\s+[A-Z]{1,2}\d{1,3}[a-z]?\.$/, '.') // id de campo no fim ("… incompatível GN17.")
+    .replace(/\s+\d{3}\s+[a-z]\.?$/, '.') // código e alínea da tabela no fim ("… do CBS 024 a")
+    .replace(/\(\s*,\s*/g, '(').replace(/,\s*\)/g, ')').replace(/\(\s*\)/g, '')
+    .replace(/\s{2,}/g, ' ');
+}
+
+/**
+ * Tira o começo de linha de tabela do leiaute colado na frase: id da regra
+ * (I05.20, 9I03-10, 2B08-10, F65, HP17), modelos (55/65) e código de 3
+ * dígitos, quando o que sobra é a condição ("Se informado...").
+ */
+export function limparPrefixoTabela(f: string): string {
+  const m = f.match(/^(?:(?:[A-Z]{0,3}\d{0,2}[A-Z]{0,2}\d{1,3}[a-z]?(?:[.-]\d{1,3})?|\d{3}[a-z]?)\s+)?(?:\d{2}(?:\/\d{2})*\s+)?(?:[a-z]\s+)?(?=(?:Se|Rejeitar|Validar|Verificar|Informado|Obrigatório|Exceção|Observação)\b)/);
+  return m && m[0] ? f.slice(m[0].length) : f;
 }
 
 /** Linha de tabela do leiaute colada pela extração do PDF. */
@@ -224,7 +275,18 @@ function linhaDeTabela(f: string): boolean {
   return /\b[A-Z]{1,3}\d{1,3}[a-z]?-\d{1,3}\b/.test(f) // id de regra (E16a-35)
     || /\S\s+Rejeitar\b/.test(f) // "Rejeitar" no meio: colunas coladas (G014 Rejeitar)
     || /\b\d{3}\s+Se\b/.test(f) // código da rejeição antes da condição
-    || /^Msg\b|\bDescrição Erro\b/.test(f); // cabeçalho da tabela
+    || /\s\/\s\d{1,3}\s/.test(f) // célula de tabela ("Transporte Aéreo / 83")
+    || /^\d{3}:/.test(f) // lista de outras rejeições ("516: Rejeição…")
+    || /^Msg\b|\bDescrição Erro\b|\bEfeito Descrição\b|\bFunção:/.test(f) // cabeçalho da tabela
+    || /\b\d{2}\/\d{2}\b/.test(f) // coluna de modelos (55/65)
+    || (f.match(/\b[A-Z]{1,2}\d[A-Z]?\d{1,3}[a-z]?\b/g) || []).length >= 2 // vários ids de campo (P23, G1B08)
+    || /(?:^|\s)\d\.\d\s+[A-ZÀ-Ú]/.test(f) // numeração de seção (5.3 Eliminação)
+    || (f.match(/Rejeição:/g) || []).length >= 2 // lista de rejeições
+    || /\b\d{3}\s+[a-z]?\s*(?:Se|VÁLIDA|Validar|Verificar)\b/.test(f) // número da regra antes da condição
+    || /^(?:Projeto\b|Esta (?:NT|Nota Técnica|versão)\b|Sistemática de Cálculo\b)/.test(f) // cabeçalho ou texto sobre a própria NT
+    || /\b(?:e|ou|de|da|do|ser|será|deverá ser|conforme)\.$/.test(f) // frase cortada
+    || /^[a-zà-ú]/.test(f) // começa no meio de outra frase
+    || /^\d+\s+\d+\s/.test(f); // colunas numéricas no começo
 }
 
 /** Frase curta sem verbo: descrição de campo do leiaute, não explicação. */
@@ -253,7 +315,11 @@ export function fraseBoa(f: string): boolean {
 }
 
 function finalizar(f: string): string {
-  let t = f.trim().replace(/^[,;:\s]+/, '');
+  let t = f.trim().replace(/^[,;:\s]+/, '')
+    .replace(/\(\s*,\s*/g, '(').replace(/,\s*\)/g, ')').replace(/\(\s*\)/g, '')
+    .replace(/\((\w+)\)\s*\(\1\)/g, '($1)')
+    .replace(/\.{2}(?!\.)/g, '.')
+    .replace(/\s{2,}/g, ' ');
   if (!t) return t;
   t = t[0].toUpperCase() + t.slice(1);
   if (!/[.!?]$/.test(t)) t = t.replace(/[,;:]$/, '') + '.';
@@ -356,6 +422,83 @@ function duvidaRelacionada(pergunta: string, d: string | DuvidaAprovada): boolea
   return ida >= 0.5 && hits >= 2;
 }
 
+// ---------------------------------------------------------------------------
+// Contexto: documento, estado e regime citados na pergunta
+// ---------------------------------------------------------------------------
+
+const DOCS: [string, RegExp][] = [
+  ['cteos', /\bCT-?e\s*OS\b/i],
+  ['cte', /\bCT-?e\b(?!\s*OS)|\bconhecimento de transporte\b|\bDACTE\b|\btomador\b/i],
+  ['mdfe', /\bMDF-?e\b|\bmanifesto\b|\bCIOT\b|\bRNTRC\b|\bpercurso\b|\bcondutor\b/i],
+  ['bpe', /\bBP-?e\b|\bbilhete de passagem\b/i],
+  ['nfse', /\bNFS-?e\b|\bnota fiscal de servi[cç]o\b|\bDPS\b/i],
+  ['nf3e', /\bNF3-?e\b/i],
+  ['nfcom', /\bNFCom\b/i],
+  ['nfce', /\bNFC-?e\b|\bcupom\b/i],
+  ['nfe', /\bNF-?e\b|\bnota fiscal eletr[oô]nica\b|\bDANFE\b/i],
+];
+
+/**
+ * Estados citados numa frase das normas: por nome, ou sigla em contexto de
+ * estado ("em SP", "UF de SP", lista "AL, AM, BA"). Sigla solta não conta:
+ * SE, PE e ES aparecem em maiúsculas no meio das regras.
+ */
+function ufsNaFrase(f: string): Set<string> {
+  const ufs = new Set<string>();
+  const n = normalizar(f);
+  Object.keys(UF_NOMES).forEach((nome) => {
+    if (nome === 'para') { if (/\b(?:no|do|estado do) para\b/.test(n)) ufs.add('PA'); return; }
+    if (new RegExp(`\\b${nome}\\b`).test(n)) ufs.add(UF_NOMES[nome]);
+  });
+  const sg = [...UF_SIGLAS].join('|');
+  for (const m of f.matchAll(new RegExp(`\\b(?:em|na|no|UF(?: de)?|[Ee]stado de|para)\\s+(${sg})\\b`, 'g'))) ufs.add(m[1]);
+  for (const m of f.matchAll(new RegExp(`\\b(${sg})(?=,\\s*(?:${sg})\\b)`, 'g'))) ufs.add(m[1]);
+  return ufs;
+}
+
+/** Documentos citados num texto. */
+export function documentosCitados(texto: string): Set<string> {
+  const out = new Set<string>();
+  DOCS.forEach(([d, re]) => { if (re.test(texto)) out.add(d); });
+  return out;
+}
+
+/**
+ * Documento da pergunta quando a pessoa não escolheu: o citado, ou NF-e (o
+ * caso mais comum na ferramenta). CT-e OS e NFC-e entram junto com o irmão.
+ */
+export function inferirDocType(pergunta: string): string {
+  return docCitado(pergunta) || 'nfe';
+}
+
+/** O documento que a pergunta cita, ou '' quando não cita nenhum. */
+export function docCitado(pergunta: string): string {
+  const d = documentosCitados(pergunta);
+  for (const k of ['cteos', 'cte', 'mdfe', 'bpe', 'nfse', 'nf3e', 'nfcom', 'nfce', 'nfe']) if (d.has(k)) return k;
+  return '';
+}
+
+const FAMILIA: Record<string, string[]> = { nfe: ['nfe', 'nfce'], nfce: ['nfe', 'nfce'], cte: ['cte', 'cteos'], cteos: ['cte', 'cteos'] };
+
+/**
+ * Filtro de frases que falam de outro documento, outro estado ou do Simples
+ * Nacional quando a pergunta não fala disso.
+ */
+export function contextoForaDaPergunta(pergunta: string, docType?: string | null): (frase: string) => boolean {
+  const doc = docType || inferirDocType(pergunta);
+  const aceitos = new Set(FAMILIA[doc] || [doc]);
+  const ufsPergunta = ufsDoTexto(pergunta).ufs;
+  const simples = /simples nacional|optante|csosn|cgsn|\bmei\b|microempresa/i.test(pergunta);
+  return (f: string) => {
+    const docs = documentosCitados(f);
+    if (docs.size && ![...docs].some((d) => aceitos.has(d))) return true;
+    const ufs = ufsNaFrase(f);
+    if (ufs.size && (!ufsPergunta.size || ![...ufs].some((u) => ufsPergunta.has(u)))) return true;
+    if (!simples && /\bSimples Nacional\b|\bCSOSN\b|\bgTribSN\b|\bCGSN\b/.test(f)) return true;
+    return false;
+  };
+}
+
 export function montarResumo(m: Material, max = 6): string[] {
   const termos = termosDaPergunta(m.pergunta);
   const saida: string[] = [];
@@ -365,6 +508,7 @@ export function montarResumo(m: Material, max = 6): string[] {
     saida.push(t.length > 360 ? `${t.slice(0, 357).replace(/\s+\S*$/, '')}…` : t);
   };
 
+  const foraDoCodigo = contextoForaDaPergunta(m.pergunta, m.docType);
   // 1. Regras oficiais do código citado: a mensagem e a primeira frase da regra.
   const porCodigo = new Map<string, MaterialRegra[]>();
   m.regrasDoCodigo.forEach((r) => {
@@ -372,10 +516,14 @@ export function montarResumo(m: Material, max = 6): string[] {
     porCodigo.set(c, [...(porCodigo.get(c) || []), r]);
   });
   porCodigo.forEach((regras, codigo) => {
-    const msg = semReferencias(regras[0].mensagem_oficial || '').replace(/\.$/, '');
-    if (msg) add(`A rejeição ${codigo} (${msg}) ocorre quando: ${primeiraFrase(regras[0].descricao_regra) || msg}`);
-    regras.slice(0, 3).forEach((r) => {
-      frases(r.descricao_regra || '').slice(1, 3).filter(fraseBoaApoio).forEach(add);
+    // Sem os marcadores do leiaute ([chNFe: 999…], [nItem: nnn]).
+    const msg = semReferencias(regras[0].mensagem_oficial || '').replace(/\s*\[[^\]]*\]/g, '').replace(/^Rejeição:\s*/i, '').replace(/\.$/, '').trim();
+    const fs0 = frases(regras[0].descricao_regra || '');
+    const i0 = fs0.findIndex((f) => f.length >= 20 && !linhaDeTabela(f));
+    if (msg) add(i0 >= 0 ? `A rejeição ${codigo} (${msg}) ocorre quando: ${fs0[i0]}` : `A rejeição ${codigo}: ${msg}.`);
+    regras.slice(0, 3).forEach((r, k) => {
+      const fs = k === 0 ? fs0.slice(i0 + 1) : frases(r.descricao_regra || '').slice(1);
+      fs.slice(0, 2).filter((f) => fraseBoaApoio(f) && !foraDoCodigo(f)).forEach(add);
     });
   });
 
@@ -388,10 +536,12 @@ export function montarResumo(m: Material, max = 6): string[] {
   // 2. Frases das regras por termo e dos trechos, pela cobertura dos termos.
   const candidatas: { f: string; nota: number; ordem: number }[] = [];
   let ordem = 0;
+  const fora = contextoForaDaPergunta(m.pergunta, m.docType);
   const avaliar = (texto: string, peso: number, regra: boolean) => {
     frases(texto).forEach((f) => {
       ordem += 1;
       if (!(regra ? fraseBoaApoio(f) : fraseBoa(f))) return;
+      if (fora(f)) return;
       const n = normalizar(f);
       const hits = termos.filter((t) => contemTermo(n, t)).length;
       if (!hits || (termos.length >= 2 && hits < 2)) return;
@@ -468,14 +618,18 @@ export function camposAfetados(m: Material, maxAfetados = 6, maxPossiveis = 4): 
     const termosNorm = c.termos.map(normalizar);
     // Pergunta
     c.tags.forEach((t) => { if (contemTag(pergunta, t)) somar(i, 3, t); });
-    if (termosNorm.some((t) => contemTermo(perguntaNorm, t))) somar(i, 3);
+    // Termo da pergunta ("exportação") aponta o campo; a tag principal vai junto,
+    // para a resposta mostrar o nome técnico entre parênteses.
+    if (termosNorm.some((t) => contemTermo(perguntaNorm, t))) somar(i, 3, c.tags.find((t) => !t.includes('/')));
     // Regra oficial do código citado: a condição principal (mensagem e
     // primeira frase) aponta o campo; as exceções só o tornam possível.
     textosFortes.forEach((tx, k) => {
       const principal = principais[k];
       const tagP = c.tags.find((t) => contemTagComoTag(principal, t));
       if (tagP) { somar(i, 3, tagP); return; }
-      if (termosNorm.some((t) => t.split(' ').length >= 2 && contemTermo(normalizar(principal), t))) { somar(i, 3); return; }
+      // Só o termo (sem a tag) na condição principal deixa o campo "possível":
+      // "com redução de base de cálculo" numa lista de CSTs não é o campo da redução.
+      if (termosNorm.some((t) => t.split(' ').length >= 2 && contemTermo(normalizar(principal), t))) { somar(i, 2); return; }
       const tag = c.tags.find((t) => contemTagComoTag(tx, t));
       if (tag) somar(i, 2, tag);
       else if (termosNorm.some((t) => t.split(' ').length >= 2 && contemTermo(fortesNorm[k], t))) somar(i, 2);

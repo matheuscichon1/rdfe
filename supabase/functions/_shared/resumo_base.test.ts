@@ -1,5 +1,5 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { camposAfetados, comNomesAmigaveis, fraseBoa, montarResumo, semReferencias, termosParaBusca, fraseBoaApoio, duvidaQueResponde } from './resumo_base.ts';
+import { camposAfetados, comNomesAmigaveis, fraseBoa, montarResumo, semReferencias, termosParaBusca, fraseBoaApoio, duvidaQueResponde, frases, cortarCauda, inferirDocType, docCitado, contextoForaDaPergunta } from './resumo_base.ts';
 
 const regra1037 = {
   codigo_rejeicao: '1037',
@@ -133,4 +133,53 @@ Deno.test('dúvida só abre o resumo quando trata da mesma pergunta', () => {
   assertEquals(duvidaQueResponde('Qual alíquota de ICMS para laje treliçada em São Paulo?', [laje]), laje);
   // Outro estado: recusa.
   assertEquals(duvidaQueResponde('Qual alíquota de ICMS para laje treliçada em Minas Gerais?', [laje]), null);
+});
+
+// Casos achados nas 30 perguntas feitas à produção (11/12/2026).
+Deno.test('frases: colunas da tabela coladas viram frases próprias', () => {
+  const fs = frases('Alíquota do IBS da UF inválida Se informado grupo IBS de competência dos Municípios (gIBSMun): A alíquota de IBS Municipal deverá ser: 0% para documento com data de emissão no ano de 2026. 0.05% para documento com data de emissão no ano de 2027.');
+  assert(fs.some((f) => f.startsWith('Se informado grupo IBS') && f.endsWith('2026.')), fs.join(' | '));
+  const g = frases('Rejeição: Valor do IBS UF difere do calculado 015 Se informado grupo IBS.');
+  assert(g.some((f) => f.startsWith('Se informado grupo IBS')), g.join(' | '));
+  const v = frases('Se tpEnteGov = 4 VÁLIDA PARA 2026: Se informado grupo CBS (gCBS), a alíquota de CBS deverá ser de 0,90 %.');
+  assert(v.some((f) => f.startsWith('Para 2026: Se informado grupo CBS')), v.join(' | '));
+});
+
+Deno.test('cortarCauda tira o pedaço de tabela grudado no fim', () => {
+  assertEquals(cortarCauda('Informar o valor “SEM GTIN” 103 I04 xProd Descrição do produto ou serviço Conforme o caso, informar o valor.'), 'Informar o valor “SEM GTIN”.');
+  assertEquals(cortarCauda('Verificar se foi informado CIOT quando este for obrigatório para o RNTRC Facult 684 Rej Rejeição: CIOT obrigatório'), 'Verificar se foi informado CIOT quando este for obrigatório para o RNTRC.');
+  assertEquals(cortarCauda('Validar se o tipo de nota de débito é compatível com a classificação tributária, de acordo com a tabela abaixo: 01=Transferência'), 'Validar se o tipo de nota de débito é compatível com a classificação tributária.');
+  assertEquals(cortarCauda('Operação de Exportação com informação de ICMS incompatível GN17.'), 'Operação de Exportação com informação de ICMS incompatível.');
+});
+
+Deno.test('documento da pergunta: citado, deduzido ou NF-e por padrão', () => {
+  assertEquals(inferirDocType('O que é o cClassTrib?'), 'nfe');
+  assertEquals(docCitado('O que é o cClassTrib?'), '');
+  assertEquals(inferirDocType('MDF-e: quando é obrigatório o CIOT?'), 'mdfe');
+  assertEquals(inferirDocType('Quando o CIOT é obrigatório?'), 'mdfe');
+  assertEquals(inferirDocType('CT-e: quem é o tomador do serviço?'), 'cte');
+  assertEquals(inferirDocType('Rejeição no cupom NFC-e'), 'nfce');
+});
+
+Deno.test('frases de outro documento, outro estado ou do Simples ficam fora', () => {
+  const fora = contextoForaDaPergunta('O que é o cClassTrib?');
+  assert(fora('Verificar Duplicidade de CTe com diferença na Chave de Acesso.'));
+  assert(fora('Namespace diverso do padrão do projeto do BP-e.'));
+  assert(!fora('A NF-e e a NFC-e devem informar o cClassTrib no grupo IBS/CBS.'));
+  assert(fora('Para permitir a emissão de NFC-e em SP com CST 40, para registro de gorjeta.'));
+  // "base simples" não é Simples Nacional.
+  assert(fora('Optante pelo Simples Nacional informa o CSOSN.'));
+  assert(!contextoForaDaPergunta('Qual a diferença entre CST e CSOSN?')('Optante pelo Simples Nacional informa o CSOSN.'));
+  // Sigla solta de UF no meio da regra não conta como estado.
+  assert(!fora('Se informado o grupo, o campo SE deve ser preenchido conforme a tabela.'));
+});
+
+Deno.test('resumo: base simples do ICMS não traz Simples Nacional', () => {
+  const r = montarResumo({
+    pergunta: 'Como funciona o cálculo da base simples do ICMS?', regrasDoCodigo: [], regrasPorTermo: [], regrasCavok: [],
+    trechos: ['§ 2° A utilização dos documentos fiscais fica condicionada à inutilização dos campos destinados à base de cálculo e ao imposto destacado, nos termos da Resolução CGSN do Simples Nacional.'],
+    calculo: 'A base é o valor da operação; sobre ela aplica-se a alíquota: 1.050,00 × 18% = 189,00.',
+  });
+  assertEquals(r.length, 1);
+  assert(r[0].includes('189,00'));
 });

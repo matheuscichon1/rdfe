@@ -35,7 +35,7 @@ import tabelaCClassTrib from '../_shared/cclasstrib.json' with { type: 'json' };
 import { montarCalendario } from '../_shared/vigencias.ts';
 import { diffRegras, escolherAnterior, type FonteNt, type RegraNt } from '../_shared/nt_diff.ts';
 import { BuscadorError, buscarNoBuscador } from '../_shared/buscador.ts';
-import { camposAfetados, montarResumo, termosParaBusca } from '../_shared/resumo_base.ts';
+import { camposAfetados, docCitado, montarResumo, termosParaBusca } from '../_shared/resumo_base.ts';
 // deno-lint-ignore no-explicit-any
 const FiscalCore = (globalThis as any).FiscalCore;
 FiscalCore.setTabelaCClassTrib(tabelaCClassTrib);
@@ -917,6 +917,10 @@ Deno.serve(async (req) => {
       if (docType && !DOC_TYPES.has(docType)) {
         return jsonResponse({ error: `doc_type inválido (use: ${[...DOC_TYPES].join(', ')}).` }, 400);
       }
+      // Sem doc_type escolhido, o tipo vem da pergunta. Se ela não cita
+      // documento, vale NF-e, salvo quando o código citado só existe em outro
+      // (ex.: 684 é de MDF-e). Evita regras de BP-e/CT-e numa dúvida de NF-e.
+      let docBusca = docType || docCitado(pergunta);
       const limite = Math.min(10, Math.max(1, Number(body.limite) || 6));
 
       const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
@@ -924,14 +928,25 @@ Deno.serve(async (req) => {
 
       const codigos = [];
       for (const codigo of extractRejectionCodes(pergunta)) {
-        const { regras, error } = await lookupRejectionRules(adminClient, codigo, docType, isReviewer);
+        const { regras: todas, error } = await lookupRejectionRules(adminClient, codigo, docBusca, isReviewer);
         if (error) return jsonResponse({ error }, 500);
+        let regras = todas;
+        if (!docBusca) {
+          const tipos = (r: any): string[] => r.doc_types || [];
+          const nfe = todas.filter((r: any) => tipos(r).some((t) => t === 'nfe' || t === 'nfce'));
+          const primeiro = tipos(todas[0] || {})[0];
+          regras = nfe.length ? nfe : todas.filter((r: any) => tipos(r).includes(primeiro));
+        }
         codigos.push({ codigo, regras: regras.slice(0, 4) });
+      }
+      if (!docBusca) {
+        const tiposDosCodigos = codigos.flatMap((c) => c.regras.flatMap((r: any) => r.doc_types || []));
+        docBusca = !tiposDosCodigos.length || tiposDosCodigos.includes('nfe') ? 'nfe' : tiposDosCodigos[0];
       }
 
       const { data: rows, error: searchError } = await adminClient.rpc('search_passages', {
         p_q: pergunta,
-        p_doc_type: docType || null,
+        p_doc_type: docBusca,
         p_include_pending: isReviewer,
         p_limit: 20,
       });
@@ -971,7 +986,7 @@ Deno.serve(async (req) => {
           .eq('vigente', true)
           .or(filtro('descricao_regra'))
           .limit(80);
-        if (docType) q = q.eq('doc_type', docType);
+        q = q.eq('doc_type', docBusca);
         const { data: rr, error: rrError } = await q;
         if (rrError) return jsonResponse({ error: rrError.message }, 500);
         const termosNorm = termos.map((t) => t.toLowerCase());
@@ -993,7 +1008,7 @@ Deno.serve(async (req) => {
           .eq('vigente', true)
           .or([filtro('rule_desc'), ...codigosPergunta.map((c) => `codigo_rejeicao.ilike.%${c}%`)].join(','))
           .limit(30);
-        if (docType) qc = qc.eq('doc_type', docType);
+        qc = qc.eq('doc_type', docBusca);
         const { data: rc, error: rcError } = await qc;
         if (rcError) return jsonResponse({ error: rcError.message }, 500);
         regrasCavok = ((rc || []) as any[]).map((r) => {
@@ -1015,6 +1030,7 @@ Deno.serve(async (req) => {
 
       const material = {
         pergunta,
+        docType: docBusca,
         duvidas,
         regrasDoCodigo: codigos.flatMap((c) => c.regras.map((r: any) => ({ ...r, codigo_rejeicao: c.codigo }))),
         regrasPorTermo,
@@ -1025,7 +1041,7 @@ Deno.serve(async (req) => {
 
       return jsonResponse({
         pergunta,
-        doc_type: docType || null,
+        doc_type: docBusca,
         resumo: montarResumo(material),
         campos: camposAfetados(material),
         codigos,
