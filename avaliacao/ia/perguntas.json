@@ -133,7 +133,9 @@
             "ja cadastrad",
             "ja autorizad",
             "mesmo numero",
-            "mesma numeracao"
+            "mesma numeracao",
+            "esta cadastrad",
+            "ja existe"
           ]
         ]
       }
