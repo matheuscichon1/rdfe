@@ -49,6 +49,11 @@ sql() { python3 -c 'import json,sys;print(json.dumps({"query":sys.argv[1]}))' "$
    `sql "select chave, pergunta, doc_type, codigo_rejeicao, sem_base, nao_resolveu, peso from public.fila_lacunas(15)"`.
    Se vier erro de função inexistente, a migration 016 ainda não está em
    produção: siga só com os temas abaixo.
+6. Leia a pauta fixa e as respostas antigas a reconferir (migration 018):
+   `sql "select tema, minimo, itens, faltam from public.pauta_analista()"` e
+   `sql "select id, pergunta, tema, fontes from public.duvidas_para_revisar(60, 5)"`.
+   Se vier erro de função inexistente, a migration 018 ainda não está em
+   produção: siga com a fila e os temas.
 
 ## Primeiro a fila, depois os temas
 
@@ -70,7 +75,20 @@ alguém marcou como "Não ajudou", das mais frequentes para as menos.
 - Pergunta fora do escopo fiscal ou sem sentido: ponha em
   `lacunas_sem_fonte` com a nota "fora do escopo"; um revisor descarta.
 
-Depois da fila, siga com os temas.
+Depois da fila, reconfira as respostas antigas e siga com a pauta.
+
+## Reconferir respostas antigas
+
+`duvidas_para_revisar` traz respostas de orientação oficial (páginas de
+cronograma, notícias) com mais de 60 dias. Para cada uma, até 5 por rodada:
+abra de novo a primeira fonte e confira se o trecho citado ainda está lá e
+diz o mesmo.
+
+- Ainda vale: `{"id": "...", "ainda_vale": true}` em `"reconferidas"` no lote.
+- Mudou, sumiu ou a página não abre mais: `{"id": "...", "ainda_vale": false}`.
+  A resposta sai do Perguntar e volta para revisão no Painel. Se a fonte nova
+  trouxer a informação atualizada, grave um item novo com ela.
+- Nunca marque `true` sem ter aberto a fonte nesta rodada.
 
 ## Onde ler
 
@@ -111,7 +129,16 @@ que o catálogo não diz: vigência, quem está obrigado, o que mudou entre
 versões, como preencher um grupo. Para a fonte, use a URL do PDF da NT
 (coluna `url` de `legal_sources`); o verificador relê o PDF.
 
-## Temas (alterne entre rodadas, depois da fila)
+## Pauta fixa (depois da fila e da reconferência)
+
+`pauta_analista()` lista os temas que toda base fiscal precisa cobrir, com o
+mínimo de respostas publicadas por tema (`faltam`). **Enquanto algum tema
+tiver `faltam > 0`, pesquise só esses**, começando pelo que falta mais: ICMS-ST
+e MVA, FCP, CFOP, cancelamento de NF-e, carta de correção, DIFAL, alíquota
+interna do ICMS e reforma tributária. Grave o `tema` do item com o nome
+exato da pauta, para a contagem subir.
+
+## Temas (quando a pauta estiver completa)
 
 Comece pelo tema que tiver menos itens na base e não repita o mesmo tema
 de uma rodada para a seguinte:

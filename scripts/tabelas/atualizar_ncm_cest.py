@@ -99,10 +99,20 @@ def main() -> int:
     paginas = [baixar(URL_MG.format(n=n)).decode('latin-1', errors='ignore') for n in PAGINAS_MG]
     cest = tabela_cest(paginas)
     destino = RAIZ / 'docs' / 'data'
-    (destino / 'ncm.json').write_text(json.dumps(ncm, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
-    (destino / 'cest.json').write_text(json.dumps(cest, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+    mudou = [nome for nome, novo in (('ncm.json', ncm), ('cest.json', cest)) if gravar_se_mudou(destino / nome, novo)]
     print(f"NCM: {len(ncm['codigos'])} códigos ({ncm['versao']}); CEST: {len(cest['cest'])} itens, segmentos {', '.join(cest['segmentos'])}")
+    print('Mudaram: ' + (', '.join(mudou) if mudou else 'nada (arquivos mantidos)'))
     return 0
+
+
+def gravar_se_mudou(caminho: Path, novo: dict) -> bool:
+    """Grava só se o conteúdo mudou; a data do download sozinha não conta."""
+    if caminho.exists():
+        antigo = json.loads(caminho.read_text(encoding='utf-8'))
+        if {k: v for k, v in antigo.items() if k != 'baixada_em'} == {k: v for k, v in novo.items() if k != 'baixada_em'}:
+            return False
+    caminho.write_text(json.dumps(novo, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+    return True
 
 
 if __name__ == '__main__':

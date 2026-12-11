@@ -662,6 +662,11 @@
   }
   const pct = (base, aliq) => round2(base * aliq / 100);
 
+  // Alíquota interna geral do ICMS por UF (docs/data/uf.json), lida do RICMS
+  // oficial. Sem a tabela, ou para UF fora dela, nada é conferido.
+  let tabelaUf = null;
+  function setTabelaUf(t) { tabelaUf = t && t.ufs ? t : null; }
+
   function checkCalculo(m) {
     const out = [];
     const audit = (f) => out.push(finding({ tela: 'nfe', ...f }));
@@ -684,6 +689,12 @@
           if (differs(esperado, ic.vICMS)) {
             audit({ severidade: 'conferir', item: n, campo: 'ICMS do item', fonte: 'Auditoria de cálculo (LC 87/1996, art. 13)', mensagem: `Item ${n}: ICMS de ${brl(ic.vICMS)}, mas base ${brl(ic.vBC)} × ${ic.pICMS}% = ${brl(esperado)}.`, esperado, informado: ic.vICMS, como_corrigir: 'Confira a alíquota e a base do item na parametrização (Tabela 2).' });
           }
+        }
+        // Operação interna, CST 00: a alíquota foge da geral da UF? Pode ser
+        // produto com alíquota própria; por isso só "conferir".
+        const ufInfo = tabelaUf && m.emit && m.emit.uf && tabelaUf.ufs[str(m.emit.uf).toUpperCase()];
+        if (ufInfo && cst === '00' && m.ide.idDest === '1' && has(ic.pICMS) && Math.abs(ic.pICMS - ufInfo.aliquota_interna) > 0.001) {
+          audit({ severidade: 'conferir', item: n, campo: 'Alíquota do ICMS', fonte: `${ufInfo.ato}`, mensagem: `Item ${n}: alíquota do ICMS de ${String(ic.pICMS).replace('.', ',')}% numa operação interna de ${str(m.emit.uf).toUpperCase()}, cuja alíquota geral é ${ufInfo.aliquota_interna}%.`, esperado: ufInfo.aliquota_interna, informado: ic.pICMS, como_corrigir: `Confira se o produto tem alíquota própria no regulamento de ${str(m.emit.uf).toUpperCase()} (cesta básica, combustíveis, energia, supérfluos). Se não tiver, use ${ufInfo.aliquota_interna}% na parametrização (Tabela 2).` });
         }
         // Na importação a base inclui II, IPI, PIS/COFINS, despesas aduaneiras e o
         // próprio ICMS: não dá para conferir só com os valores do item.
@@ -1225,7 +1236,7 @@
     TOL, num, round2, brl,
     validCpf, validCnpj, validChave, chaveDv, parseChave, validIe, UF_CODES,
     parseXml, looksLikeNFeXml, modelFromXml, modelFromFocus, modelToFocus, isFocusNfe,
-    checkCadastro, checkOperacao, checkCalculo, audit, auditDetalhado, RULES,
+    checkCadastro, checkOperacao, checkCalculo, audit, auditDetalhado, RULES, setTabelaUf,
     setTabelaCClassTrib, tabela, buscarCClassTrib, simularTransicao, checkReforma,
     looksLikeRetorno, parseRetorno, STATUS_SUCESSO, EVENTOS, prazos, cceInfo, readZip, toCsv
   };

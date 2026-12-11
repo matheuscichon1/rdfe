@@ -32,6 +32,9 @@ import { askClaudeWithWeb, WebAnswerError } from '../_shared/web_client.ts';
 // fiscal_core_sync.test.ts garante que as duas cópias são iguais).
 import '../_shared/fiscal_core.js';
 import tabelaCClassTrib from '../_shared/cclasstrib.json' with { type: 'json' };
+import tabelaUf from '../_shared/uf.json' with { type: 'json' };
+// deno-lint-ignore no-explicit-any
+(globalThis as any).FiscalCore.setTabelaUf(tabelaUf);
 import { montarCalendario } from '../_shared/vigencias.ts';
 import { diffRegras, escolherAnterior, type FonteNt, type RegraNt } from '../_shared/nt_diff.ts';
 import { BuscadorError, buscarNoBuscador } from '../_shared/buscador.ts';
@@ -1237,6 +1240,8 @@ Deno.serve(async (req) => {
     // (com a rota da tela) e, com o XML, os valores informados e esperados.
     // Contrato completo em docs/integracao-cavok.md.
     if (req.method === 'POST' && path === '/v1/conserto') {
+      // Conta o uso (só o tipo, nunca o conteúdo) para o Painel.
+      adminClient.rpc('contar_uso', { p_tipo: 'conserto' }).then(() => {}, () => {});
       const LIMITE = 5 * 1024 * 1024;
       if (Number(req.headers.get('content-length') || 0) > LIMITE) return jsonResponse({ error: 'Conteúdo maior que 5 MB.' }, 413);
       const bruto = await lerAteLimite(req, LIMITE);
@@ -1507,6 +1512,82 @@ Deno.serve(async (req) => {
         last_run: lastLog?.finished_at || lastLog?.started_at || null,
         active_targets: activeTargets || 0,
       });
+    }
+
+    // Equipe (admin): lista quem tem conta, convida por e-mail e muda o papel.
+    // O convite usa o e-mail do Supabase Auth; o link leva de volta ao site.
+    if (path === '/v1/admin/equipe' || path === '/v1/admin/equipe/convite' || path === '/v1/admin/equipe/papel') {
+      const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
+      if (!user || role !== 'admin') return jsonResponse({ error: 'Só admin gerencia a equipe.' }, 403);
+      const PAPEIS = ['leitor', 'revisor', 'admin'];
+
+      if (req.method === 'GET' && path === '/v1/admin/equipe') {
+        const { data: lista, error } = await adminClient.auth.admin.listUsers({ page: 1, perPage: 500 });
+        if (error) return jsonResponse({ error: error.message }, 500);
+        const { data: papeis } = await adminClient.from('user_roles').select('user_id, role');
+        const porId = new Map((papeis || []).map((r: { user_id: string; role: string }) => [r.user_id, r.role]));
+        const pessoas = (lista?.users || []).map((u) => ({
+          id: u.id,
+          email: u.email,
+          papel: porId.get(u.id) || 'leitor',
+          confirmado: !!u.email_confirmed_at,
+          convidado_em: u.invited_at || null,
+          criado_em: u.created_at,
+          ultimo_acesso: u.last_sign_in_at || null,
+        })).sort((a, b) => String(a.email).localeCompare(String(b.email)));
+        return jsonResponse({ pessoas });
+      }
+
+      if (req.method === 'POST' && path === '/v1/admin/equipe/convite') {
+        const body = await readJsonObject(req);
+        const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+        const papel = typeof body?.papel === 'string' ? body.papel : 'leitor';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) {
+          return jsonResponse({ error: 'Informe um e-mail válido.' }, 400);
+        }
+        if (!PAPEIS.includes(papel)) return jsonResponse({ error: 'Papel inválido (use leitor, revisor ou admin).' }, 400);
+        const voltar = typeof body?.redirect_to === 'string' && /^https:\/\/[^\s"'<>]+$/.test(body.redirect_to)
+          ? body.redirect_to : undefined;
+        let id: string | null = null;
+        let jaExistia = false;
+        const { data: convite, error } = await adminClient.auth.admin.inviteUserByEmail(email, voltar ? { redirectTo: voltar } : {});
+        if (error) {
+          if (!/already|registered|exists/i.test(error.message)) {
+            const limite = /rate|limit/i.test(error.message);
+            return jsonResponse({ error: limite
+              ? 'O envio de e-mails do Supabase atingiu o limite por hora. Tente de novo mais tarde ou configure um SMTP próprio no Supabase.'
+              : /sending|smtp|mail/i.test(error.message)
+                ? 'O e-mail do convite não saiu: o servidor de e-mail do Supabase recusou o envio. Confira o SMTP em Authentication > Emails, ou peça para a pessoa criar a conta pelo botão Entrar e mude o papel dela aqui.'
+                : `Não foi possível enviar o convite: ${error.message}` }, limite ? 429 : 502);
+          }
+          const { data: lista } = await adminClient.auth.admin.listUsers({ page: 1, perPage: 500 });
+          id = (lista?.users || []).find((u) => (u.email || '').toLowerCase() === email)?.id || null;
+          jaExistia = true;
+        } else {
+          id = convite?.user?.id || null;
+        }
+        if (!id) return jsonResponse({ error: 'Conta não encontrada depois do convite.' }, 500);
+        const { error: papelErro } = await adminClient.from('user_roles')
+          .upsert({ user_id: id, role: papel, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+        if (papelErro) return jsonResponse({ error: papelErro.message }, 500);
+        return jsonResponse({ ok: true, id, email, papel, ja_existia: jaExistia });
+      }
+
+      if (req.method === 'POST' && path === '/v1/admin/equipe/papel') {
+        const body = await readJsonObject(req);
+        const id = typeof body?.id === 'string' ? body.id : '';
+        const papel = typeof body?.papel === 'string' ? body.papel : '';
+        if (!/^[0-9a-f-]{36}$/i.test(id)) return jsonResponse({ error: 'Informe o id da pessoa.' }, 400);
+        if (!PAPEIS.includes(papel)) return jsonResponse({ error: 'Papel inválido (use leitor, revisor ou admin).' }, 400);
+        if (id === user.id && papel !== 'admin') {
+          return jsonResponse({ error: 'Você não pode tirar o seu próprio papel de admin.' }, 400);
+        }
+        const { error } = await adminClient.from('user_roles')
+          .upsert({ user_id: id, role: papel, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+        if (error) return jsonResponse({ error: error.message }, 500);
+        return jsonResponse({ ok: true, id, papel });
+      }
+      return jsonResponse({ error: 'Método não permitido.' }, 405);
     }
 
     // 10. GET /v1/admin/metrics

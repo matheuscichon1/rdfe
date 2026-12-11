@@ -34,7 +34,8 @@ Formato de candidatos.json:
                       "titulo": "...", "publicado_em": "2026-09-23",
                       "itens": 1, "observacao": "..."}],
     "rodada": {"inicio": "2026-12-11T10:00:00Z", "resumo": "..."},
-    "lacunas_sem_fonte": [{"chave": "...", "nota": "o que foi procurado e onde"}]
+    "lacunas_sem_fonte": [{"chave": "...", "nota": "o que foi procurado e onde"}],
+    "reconferidas": [{"id": "<uuid de duvidas_para_revisar>", "ainda_vale": true}]
   }
 Um item pode ter "lacuna": "<chave da fila_lacunas>" quando responde uma
 pergunta da fila. Publicado, a lacuna é marcada como respondida.
@@ -302,6 +303,14 @@ def main(argv: list[str]) -> int:
                 '(select d.id from public.duvidas_fiscais d where x.pergunta is not null '
                 'and public.duvida_chave(d.pergunta) = public.duvida_chave(x.pergunta) limit 1))) as marcadas '
                 f'from jsonb_to_recordset({sql_json(marcas)}) as x(chave text, status text, pergunta text, nota text);')
+        # Reconferência de dúvidas antigas (duvidas_para_revisar): só com id
+        # válido e um booleano; quem não vale mais volta para revisão.
+        recon = [{'id': r['id'], 'vale': bool(r['ainda_vale'])} for r in (lote.get('reconferidas') or [])
+                 if isinstance(r, dict) and re.fullmatch(r'[0-9a-f-]{36}', str(r.get('id', ''))) and isinstance(r.get('ainda_vale'), bool)]
+        if recon:
+            rel['reconferidas'] = executar_sql(
+                'select count(*) filter (where public.reconferir_duvida(x.id, x.vale)) as atualizadas '
+                f'from jsonb_to_recordset({sql_json(recon)}) as x(id uuid, vale boolean);')
         rodada = lote.get('rodada') or {}
         executar_sql(
             'insert into public.analista_rodadas (inicio, fim, fontes_lidas, itens_novos, itens_recusados, resumo) '

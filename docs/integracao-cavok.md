@@ -106,6 +106,40 @@ Erros: `400` (corpo inválido, `cStat` ausente), `413` (mais de 5 MB),
 A chamada é pública, como o Perguntar. A IA tem cota diária; acabada a
 cota, a resposta vem com `origem: base`.
 
+## 3. Atalho sem integração: abrir o validador já preenchido
+
+Enquanto o componente não está na tela de emissão, um botão ou link no CAVOK
+pode abrir o validador com a rejeição pronta. Não precisa de login nem de API:
+
+```
+https://matheuscichon1.github.io/rdfe/#validar=<texto com encodeURIComponent>
+https://matheuscichon1.github.io/rdfe/#perguntar=<pergunta com encodeURIComponent>
+```
+
+- `#validar=` aceita a mensagem de rejeição, o JSON ou o XML da nota e roda a
+  validação na hora.
+- `#perguntar=` abre o modo Perguntar e faz a pergunta (até 2.000 caracteres).
+- O texto sai do endereço assim que a página abre e não fica no histórico do
+  navegador.
+
+Exemplo em JavaScript:
+
+```js
+const url = 'https://matheuscichon1.github.io/rdfe/#validar=' +
+  encodeURIComponent(`Rejeição ${cStat}: ${xMotivo}`);
+window.open(url, '_blank', 'noopener');
+```
+
+## 4. Equipe e uso
+
+- **Convites:** no Painel (admin), seção Equipe. O convite usa o e-mail
+  padrão do Supabase, que tem limite baixo por hora; para convidar muita gente
+  de uma vez, configure um SMTP próprio em Authentication > Emails. Se o
+  e-mail não sair, a pessoa pode criar a conta pelo botão Entrar e o admin
+  muda o papel dela na mesma seção.
+- **Uso:** o site conta, por dia, quantas vezes cada recurso foi usado (sem o
+  texto consultado). Os números aparecem no Painel, em Saúde da base.
+
 ## Para o time do CAVOK
 
 1. Carregar `cavok-conserto.js` na tela de emissão (NF-e, NFC-e, CT-e,
