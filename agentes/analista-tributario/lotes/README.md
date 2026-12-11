@@ -7,10 +7,10 @@ ficam só os que foram montados à mão e conferidos antes de existir a tabela
 
 | Arquivo | Itens | Fontes | Situação |
 |---|---|---|---|
-| `2026-12-11-inicial.json` | 16 (soluções de consulta da Receita e respostas da SEFAZ-SP) | 47 lidas | Importado no ambiente local; falta produção (depende da migration 014) |
+| `2026-12-11-inicial.json` | 16 (soluções de consulta da Receita e respostas da SEFAZ-SP) | 47 lidas | Importado em produção em 11/12/2026 (16 novas, todas publicadas) |
 
-Para importar depois que a migration 014 estiver em produção (o verificador
-baixa as fontes de novo e só grava o que continuar batendo):
+Para importar um lote (o verificador baixa as fontes de novo e só grava o que
+continuar batendo):
 
 ```bash
 python3 -I agentes/analista-tributario/verificar.py agentes/analista-tributario/lotes/2026-12-11-inicial.json --importar

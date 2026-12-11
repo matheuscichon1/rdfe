@@ -327,7 +327,7 @@ export function montarResumo(m: Material, max = 6): string[] {
   const avaliar = (texto: string, peso: number, regra: boolean) => {
     frases(texto).forEach((f) => {
       ordem += 1;
-      if (!(regra ? fraseBoaRegra(f) : fraseBoa(f))) return;
+      if (!(regra ? fraseBoaApoio(f) : fraseBoa(f))) return;
       const n = normalizar(f);
       const hits = termos.filter((t) => contemTermo(n, t)).length;
       if (!hits || (termos.length >= 2 && hits < 2)) return;
@@ -347,6 +347,19 @@ export function montarResumo(m: Material, max = 6): string[] {
 // Regras oficiais já são prosa curta; aceita frases menores que as dos PDFs.
 function fraseBoaRegra(f: string): boolean {
   return f.length >= 25 && f.length <= 420 && f.split(/\s+/).length >= 5 && !/\.{4,}|_{3,}/.test(f) && !/^\d+\s*[-–.)]/.test(f);
+}
+
+/**
+ * Frase de regra relacionada (não do código citado): além do básico, recusa
+ * linhas de tabela coladas pela extração do PDF e fragmentos sem prosa.
+ */
+export function fraseBoaApoio(f: string): boolean {
+  if (!fraseBoaRegra(f) || f.length < 50) return false;
+  if (/\b[A-Z]{1,3}\d{1,3}[a-z]?-\d{1,3}\b/.test(f)) return false; // id de regra do leiaute (E16a-35)
+  if (/\b[A-Z]{1,2}\d{1,3}[a-z]?\s+Rejeitar\b/.test(f)) return false; // id do campo + regra (I15 Rejeitar)
+  if (/\S\s+Rejeitar\b/.test(f)) return false; // "Rejeitar" no meio: duas colunas coladas
+  if (/\b\d{3}\s+Se\b/.test(f)) return false; // código da rejeição antes da condição
+  return /[a-zà-ú]{3,}\s+(?:[a-zà-ú]{2,}\s+){2,}/.test(f);
 }
 
 function primeiraFrase(t?: string | null): string {
