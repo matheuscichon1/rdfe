@@ -47,3 +47,8 @@ Deno.test('lista de modelos: motivo de cada falha e erro dentro de 200', async (
     'html:free: saída inválida (o provedor não devolveu JSON: <html>gateway</html>)');
   assertEquals(ok.resposta?.resposta, 'Resposta depois de linhas de espera.');
 });
+
+Deno.test('IA_API_URL sem endereço: chave de outro provedor recebe aviso claro', async () => {
+  const r = await perguntarIACompativel('IA_API_URL', 'gsk-123', 'modelo-x', 'P');
+  assertEquals(r.motivo, 'endereço do provedor inválido (IA_API_URL precisa começar com https://)');
+});
