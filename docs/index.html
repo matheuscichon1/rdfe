@@ -5665,6 +5665,15 @@
 
     function resumoDaPergunta(res, cross) {
       const linhas = [...((res && res.resumo) || [])];
+      // API antiga (sem "resumo"): monta a partir das regras oficiais dos códigos.
+      if (res && !res.resumo && Array.isArray(res.codigos)) {
+        res.codigos.forEach((c) => (c.regras || []).slice(0, 2).forEach((r, i) => {
+          const regra = String(r.descricao_regra || '').replace(/\s+/g, ' ').trim();
+          if (!regra) return;
+          linhas.push(i === 0 && r.mensagem_oficial ? `A rejeição ${c.codigo} (${r.mensagem_oficial}) ocorre quando: ${regra}` : regra);
+        }));
+        if (res.calculo && res.calculo.resumo) linhas.push(res.calculo.resumo);
+      }
       if (cross) {
         const temCodigo = linhas.some((l) => /^A rejeição \d/.test(l));
         if (!temCodigo) cross.knownErrors.slice(0, 1).forEach((k) => k.info.detail && linhas.unshift(k.info.detail));
