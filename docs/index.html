@@ -2902,6 +2902,25 @@
       const ncmMatches = labeledValues('ncm', '\\d{8}');
       const isWholeWordIn = (haystackNorm, word) => (' ' + haystackNorm + ' ').includes(' ' + word + ' ');
 
+      // O mesmo número de rejeição tem significados diferentes em NF-e, CT-e,
+      // MDF-e e NFS-e (539 é duplicidade na NF-e). Se o erro cita um só tipo
+      // de documento, o código não casa com regra de outro tipo.
+      const familiaDoc = (t) => {
+        const v = String(t || '').toLowerCase();
+        if (/^(nfe|nfce)$/.test(v)) return 'nfe';
+        if (/^cte/.test(v)) return 'cte';
+        if (v === 'mdfe') return 'mdfe';
+        if (/^nfse/.test(v)) return 'nfse';
+        return '';
+      };
+      const familiasCitadas = new Set();
+      const textoDoc = String(rawErrorText || '');
+      if (/\bnf-?e\b|\bnfc-?e\b/i.test(textoDoc)) familiasCitadas.add('nfe');
+      if (/\bct-?e\b/i.test(textoDoc)) familiasCitadas.add('cte');
+      if (/\bmdf-?e\b/i.test(textoDoc)) familiasCitadas.add('mdfe');
+      if (/\bnfs-?e\b/i.test(textoDoc)) familiasCitadas.add('nfse');
+      const familiaDoErro = familiasCitadas.size === 1 ? Array.from(familiasCitadas)[0] : '';
+
       const activeRulesPool = (Array.isArray(ntMocCatalog) && ntMocCatalog.length > 0)
         ? ntMocCatalog
         : SEED_NT_MOC_RULES;
@@ -2915,7 +2934,9 @@
         );
 
         let strongSignals = 0;
-        matchedCodes.forEach((code) => {
+        const familiaRegra = familiaDoc(rule.docType);
+        const outroDocumento = Boolean(familiaDoErro && familiaRegra && familiaRegra !== familiaDoErro);
+        if (!outroDocumento) matchedCodes.forEach((code) => {
           if (isWholeWordIn(normalizeForMatch(ruleCodeLower), code) || isWholeWordIn(ruleBlobNorm, code)) {
             score += 60;
             strongSignals += 1;
