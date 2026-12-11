@@ -109,6 +109,28 @@ function auditResponse(model: any) {
   };
 }
 
+/** Lê o corpo como texto, parando (null) se passar de `limite` bytes. */
+async function lerAteLimite(req: Request, limite: number): Promise<string | null> {
+  if (!req.body) return '';
+  const reader = req.body.getReader();
+  const partes: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > limite) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    partes.push(value);
+  }
+  const tudo = new Uint8Array(total);
+  let o = 0;
+  for (const p of partes) { tudo.set(p, o); o += p.byteLength; }
+  return new TextDecoder().decode(tudo);
+}
+
 async function readJsonObject(req: Request): Promise<Record<string, any> | null> {
   try {
     const body = await req.json();
@@ -840,9 +862,17 @@ Deno.serve(async (req) => {
     // Recebe { xml } (NF-e/NFC-e ou retorno da SEFAZ) ou { json } (Focus NFe v2).
     // Só cálculo local: não grava nada e não exige login.
     if (req.method === 'POST' && path === '/v1/audit') {
+      const LIMITE = 5 * 1024 * 1024;
       const len = Number(req.headers.get('content-length') || 0);
-      if (len > 5 * 1024 * 1024) return jsonResponse({ error: 'Conteúdo maior que 5 MB.' }, 413);
-      const body = await readJsonObject(req);
+      if (len > LIMITE) return jsonResponse({ error: 'Conteúdo maior que 5 MB.' }, 413);
+      // Sem Content-Length (envio em partes), mede o que chegou de fato.
+      const bruto = await lerAteLimite(req, LIMITE);
+      if (bruto === null) return jsonResponse({ error: 'Conteúdo maior que 5 MB.' }, 413);
+      let body: Record<string, any> | null = null;
+      try {
+        const v = JSON.parse(bruto);
+        body = v && typeof v === 'object' && !Array.isArray(v) ? v : null;
+      } catch { body = null; }
       if (!body) return jsonResponse({ error: 'Envie um JSON com o campo "xml" (texto do XML) ou "json" (objeto Focus NFe v2).' }, 400);
       const resultado = auditPayload(body);
       return jsonResponse(resultado.body, resultado.status);

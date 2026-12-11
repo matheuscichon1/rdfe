@@ -273,3 +273,50 @@ test('Simulador da transição', () => {
   assert.equal(s[3].vICMS, 162); assert.equal(s[3].vIBS, 17.7);
   assert.equal(s[7].vICMS, 0); assert.equal(s[7].total, 265);
 });
+
+test('robustez: entidade fora do Unicode, CSV com fórmula, simulador com negativos, -0', () => {
+  assert.equal(F.parseXml('<a>&#x110000;&#65;</a>').children[0].text, '&#x110000;A');
+  const csv = F.toCsv([['=HYPERLINK("http://x")', '+1', '-2', '@SUM(1)', '-3,5', 'normal']]);
+  assert.equal(csv, '\uFEFF"\'=HYPERLINK(""http://x"")";\'+1;-2;\'@SUM(1);-3,5;normal');
+  const s = F.simularTransicao({ valor: -100, icms: -5 });
+  assert.ok(s.every((a) => a.total >= 0 && a.vICMS >= 0));
+  assert.equal(F.simularTransicao({ valor: 1000, icms: 0 })[0].vICMS, 0);
+  assert.equal(F.brl(-0.004), '0,00');
+});
+
+test('vNF (W16-10): exceções oficiais não geram falso 610', () => {
+  const base = { cfop: '5102', qCom: '1', vUnCom: '1000', vProd: '1000.00', cst: '00', icms: '<vBC>1000.00</vBC><pICMS>18.00</pICMS><vICMS>180.00</vICMS>' };
+  const tot = { vBC: '1000.00', vICMS: '180.00', vProd: '1000.00' };
+  const auditar = (total) => F.audit(F.modelFromXml(xmlNota({ itens: [base], total: { ...tot, ...total } }))).map((f) => f.codigo);
+  // ICMS monofásico retido entra no total
+  assert.ok(!auditar({ vICMSMonoReten: '50.00', vNF: '1050.00' }).includes('610'));
+  // desoneração não subtraída (indDeduzDeson = 0) e subtraída
+  assert.ok(!auditar({ vICMSDeson: '30.00', vNF: '1000.00' }).includes('610'));
+  assert.ok(!auditar({ vICMSDeson: '30.00', vNF: '970.00' }).includes('610'));
+  // total errado de verdade continua acusando
+  assert.ok(auditar({ vNF: '1100.00' }).includes('610'));
+  assert.ok(auditar({ vICMSDeson: '30.00', vNF: '940.00' }).includes('610'));
+});
+
+test('Importação: sem falso alerta de base do ICMS nem de vNF', () => {
+  // Base da importação = (valor aduaneiro + II + IPI + PIS + COFINS + despesas) / (1 − alíquota)
+  const imp = xmlNota({ ide: { tpNF: '0', idDest: '3' }, dest: { uf: 'EX' }, itens: [{ cfop: '3102', qCom: '1', vUnCom: '1000', vProd: '1000.00', cst: '00', icms: '<vBC>1560.98</vBC><pICMS>18.00</pICMS><vICMS>280.98</vICMS>' }], total: { vBC: '1560.98', vICMS: '280.98', vProd: '1000.00', vII: '140.00', vNF: '9999.00' } });
+  const fs = F.audit(F.modelFromXml(imp));
+  assert.ok(!fs.some((f) => f.campo === 'Base do ICMS'), JSON.stringify(fs.map((f) => f.campo)));
+  assert.ok(!fs.some((f) => f.codigo === '610'));
+});
+
+test('ZIP: tamanho declarado falso não estoura o limite; diretório truncado dá erro legível', async () => {
+  const zip = makeZip([{ nome: 'grande.xml', conteudo: 'a'.repeat(5 * 1024 * 1024), deflate: true }]);
+  // Mente o tamanho descomprimido no diretório central (offset 24 de cada entrada).
+  const cd = zip.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]));
+  zip.writeUInt32LE(10, cd + 24);
+  await assert.rejects(F.readZip(zip, { maxBytes: 1024 * 1024 }), /passa de 1 MB/);
+  const ok = makeZip([{ nome: 'a.xml', conteudo: '<x/>' }]);
+  ok.writeUInt32LE(999999, ok.length - 6);
+  await assert.rejects(F.readZip(ok), /corrompido/);
+});
+
+test('XML aninhado demais dá erro legível', () => {
+  assert.throws(() => F.modelFromXml('<a>'.repeat(5000) + '</a>'.repeat(5000)), /aninhamento profundo/);
+});

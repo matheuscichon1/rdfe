@@ -44,7 +44,7 @@
   const alnum = (v) => str(v).toUpperCase().replace(/[^0-9A-Z]/g, '');
   function brl(n) {
     if (!has(n)) return '—';
-    return round2(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (round2(n) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
   // ---------------------------------------------------------------------------
@@ -178,7 +178,8 @@
   const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => {
     if (e[0] === '#') {
       const code = e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-      return Number.isFinite(code) ? String.fromCodePoint(code) : m;
+      // Código fora do Unicode (> 0x10FFFF) fica como veio, em vez de derrubar a leitura.
+      return Number.isFinite(code) && code >= 0 && code <= 0x10FFFF ? String.fromCodePoint(code) : m;
     }
     return ENT[e.toLowerCase()] ?? m;
   });
@@ -202,7 +203,11 @@
           node.attrs[a[1].replace(/^.*:/, '')] = decode(a[3] ?? a[4] ?? '');
         }
         top.children.push(node);
-        if (!m[5]) stack.push(node);
+        if (!m[5]) {
+          // NF-e real não passa de ~10 níveis; limita para a busca recursiva não estourar a pilha.
+          if (stack.length > 256) throw new Error('XML malformado: aninhamento profundo demais');
+          stack.push(node);
+        }
       } else if (m[6] !== undefined) {
         top.text += decode(m[6]);
       }
@@ -272,6 +277,10 @@
         temDI: children(prod, 'DI').length > 0,
         temIPI: !!child(imp, 'IPI'),
         temII: !!ii,
+        veiculoFatDireto: txt(find(prod, 'veicProd'), 'tpOp') === '2',
+        temDPI: !!find(prod, 'nDPI'),
+        vPISST: num(txt(child(imp, 'PISST'), 'vPIS')),
+        vCOFINSST: num(txt(child(imp, 'COFINSST'), 'vCOFINS')),
         icms: icmsG ? {
           grupo: icmsG.name,
           cst: txt(icmsG, 'CST') || txt(icmsG, 'CSOSN'),
@@ -371,7 +380,8 @@
         vBC: T('vBC'), vICMS: T('vICMS'), vICMSDeson: T('vICMSDeson'), vFCPST: T('vFCPST'),
         vBCST: T('vBCST'), vST: T('vST'), vProd: T('vProd'), vFrete: T('vFrete'), vSeg: T('vSeg'),
         vDesc: T('vDesc'), vII: T('vII'), vIPI: T('vIPI'), vIPIDevol: T('vIPIDevol'), vPIS: T('vPIS'),
-        vCOFINS: T('vCOFINS'), vOutro: T('vOutro'), vNF: T('vNF')
+        vCOFINS: T('vCOFINS'), vOutro: T('vOutro'), vNF: T('vNF'), vICMSMonoReten: T('vICMSMonoReten'),
+        vServ: num(txt(find(child(inf, 'total'), 'ISSQNtot'), 'vServ'))
       } : undefined
     };
   }
@@ -675,7 +685,10 @@
             audit({ severidade: 'conferir', item: n, campo: 'ICMS do item', fonte: 'Auditoria de cálculo (LC 87/1996, art. 13)', mensagem: `Item ${n}: ICMS de ${brl(ic.vICMS)}, mas base ${brl(ic.vBC)} × ${ic.pICMS}% = ${brl(esperado)}.`, esperado, informado: ic.vICMS, como_corrigir: 'Confira a alíquota e a base do item na parametrização (Tabela 2).' });
           }
         }
-        if (['00', '10', '20', '70'].includes(cst) && has(ic.vBC) && has(it.vProd)) {
+        // Na importação a base inclui II, IPI, PIS/COFINS, despesas aduaneiras e o
+        // próprio ICMS: não dá para conferir só com os valores do item.
+        const importacao = it.temDI || /^3/.test(onlyDigits(it.cfop));
+        if (!importacao && ['00', '10', '20', '70'].includes(cst) && has(ic.vBC) && has(it.vProd)) {
           const red = ['20', '70'].includes(cst) && has(ic.pRedBC) ? ic.pRedBC : 0;
           const semIpi = round2(gross(it) * (1 - red / 100));
           const comIpi = round2((gross(it) + ((it.ipi && it.ipi.valor) || 0)) * (1 - red / 100));
@@ -756,11 +769,32 @@
         audit({ ...regra(cod, id), campo: nome, mensagem: `${nome} da nota: ${brl(informado)}; a soma dos itens dá ${brl(calc)}.`, esperado: calc, informado, como_corrigir: 'Os totais da nota são a soma dos itens: recalcule os totais (ou deixe o emissor calcular).' });
       }
     });
-    if (has(t.vNF) && has(t.vProd)) {
+    // W16-10 não se aplica à importação (exceção 2).
+    const importacao = m.itens.some((it) => it.temDI || /^3/.test(onlyDigits(it.cfop)));
+    if (!importacao && has(t.vNF) && has(t.vProd)) {
       const z = (v) => (has(v) ? v : 0);
-      const esperado = round2(z(t.vProd) - z(t.vDesc) - z(t.vICMSDeson) + z(t.vST) + z(t.vFCPST) + z(t.vFrete) + z(t.vSeg) + z(t.vOutro) + z(t.vII) + z(t.vIPI) + z(t.vIPIDevol));
-      if (differs(esperado, t.vNF)) {
-        audit({ ...regra('610', 'W16-10'), campo: 'Valor total da nota', mensagem: `Valor total ${brl(t.vNF)}; pela fórmula oficial (produtos − desconto − ICMS desonerado + ST + FCP-ST + frete + seguro + outras + II + IPI + IPI devolvido) o total é ${brl(esperado)}.`, esperado, informado: t.vNF, como_corrigir: 'Confira desconto, frete, seguro, outras despesas e impostos somados ao total. A fórmula também soma serviços (nota conjugada) e PIS/COFINS-ST quando indicados.' });
+      const fixo = z(t.vProd) - z(t.vDesc) + z(t.vFCPST) + z(t.vICMSMonoReten) + z(t.vFrete) + z(t.vSeg) + z(t.vOutro) + z(t.vIPI) + z(t.vIPIDevol) + z(t.vServ);
+      const pisSt = soma(m.itens, (it) => it.vPISST);
+      const cofSt = soma(m.itens, (it) => it.vCOFINSST);
+      // Parcelas que a regra soma ou deixa de somar conforme o caso: desonerado
+      // (exceção 3: só sai do total com indDeduzDeson = 1), ST (exceção 1:
+      // faturamento direto de veículos), II (exceção 4: internação com nDPI) e
+      // PIS/COFINS-ST (só com indSomaPISST/indSomaCOFINSST = 1).
+      const opcionais = [
+        -z(t.vICMSDeson),
+        m.itens.some((it) => it.veiculoFatDireto) ? z(t.vST) : 0,
+        m.itens.some((it) => it.temDPI) ? z(t.vII) : 0,
+        z(pisSt),
+        z(cofSt)
+      ].filter((v) => v !== 0);
+      const sempre = fixo + (m.itens.some((it) => it.veiculoFatDireto) ? 0 : z(t.vST)) + (m.itens.some((it) => it.temDPI) ? 0 : z(t.vII));
+      const candidatos = [];
+      for (let mask = 0; mask < (1 << opcionais.length); mask += 1) {
+        candidatos.push(round2(opcionais.reduce((acc, v, i) => acc + ((mask >> i) & 1 ? v : 0), sempre)));
+      }
+      const esperado = round2(sempre + (t.vICMSDeson ? -t.vICMSDeson : 0));
+      if (candidatos.every((c) => differs(c, t.vNF))) {
+        audit({ ...regra('610', 'W16-10'), campo: 'Valor total da nota', mensagem: `Valor total ${brl(t.vNF)}; pela fórmula oficial (produtos − desconto − ICMS desonerado + ST + FCP-ST + ICMS monofásico retido + frete + seguro + outras + II + IPI + IPI devolvido + serviços) o total é ${brl(esperado)}.`, esperado, informado: t.vNF, como_corrigir: 'Confira desconto, frete, seguro, outras despesas e impostos somados ao total. PIS/COFINS-ST entram quando indSomaPISST/indSomaCOFINSST = 1; o ICMS desonerado só sai do total quando indDeduzDeson = 1.' });
       }
     }
     return out;
@@ -864,8 +898,15 @@
    *  sem PIS/COFINS; 2029–2032 ICMS/ISS a 90%, 80%, 70%, 60% e IBS a 10%–40%;
    *  2033 só IBS e CBS.
    */
-  function simularTransicao({ valor = 1000, icms = 18, iss = 0, pisCofins = 9.25, refCBS = 8.8, refIBS = 17.7 } = {}) {
-    const V = Number(valor) || 0;
+  function simularTransicao(premissas = {}) {
+    // Valores e alíquotas negativos não fazem sentido aqui: viram zero.
+    const pos = (v, padrao) => Math.max(0, v === undefined ? padrao : (Number(v) || 0));
+    const V = pos(premissas.valor, 1000);
+    const icms = pos(premissas.icms, 18);
+    const iss = pos(premissas.iss, 0);
+    const pisCofins = pos(premissas.pisCofins, 9.25);
+    const refCBS = pos(premissas.refCBS, 8.8);
+    const refIBS = pos(premissas.refIBS, 17.7);
     const anos = [];
     for (let ano = 2026; ano <= 2033; ano += 1) {
       let fICMS = 1; let fIBS = 0; let pCBS; let pIBS; let pPisCofins = pisCofins; let nota = '';
@@ -1087,10 +1128,26 @@
   // ---------------------------------------------------------------------------
   // ZIP (lote): leitor mínimo com DecompressionStream (navegador e Node 18+)
   // ---------------------------------------------------------------------------
-  async function inflateRaw(bytes) {
+  /** Descomprime parando em `limite` bytes: o tamanho declarado no ZIP pode mentir. */
+  async function inflateRaw(bytes, limite = Infinity) {
     const ds = new DecompressionStream('deflate-raw');
-    const stream = new Blob([bytes]).stream().pipeThrough(ds);
-    return new Uint8Array(await new Response(stream).arrayBuffer());
+    const reader = new Blob([bytes]).stream().pipeThrough(ds).getReader();
+    const partes = [];
+    let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.length;
+      if (total > limite) {
+        await reader.cancel().catch(() => {});
+        throw new Error('LIMITE');
+      }
+      partes.push(value);
+    }
+    const out = new Uint8Array(total);
+    let o = 0;
+    for (const pt of partes) { out.set(pt, o); o += pt.length; }
+    return out;
   }
   /** Devolve [{ nome, bytes }] dos arquivos do ZIP (pastas ignoradas). */
   async function readZip(buffer, { maxArquivos = 1000, maxBytes = 200 * 1024 * 1024 } = {}) {
@@ -1108,7 +1165,7 @@
     let soma = 0;
     const dec = new TextDecoder();
     for (let k = 0; k < total; k += 1) {
-      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('Diretório do ZIP corrompido');
+      if (p + 46 > u8.length || dv.getUint32(p, true) !== 0x02014b50) throw new Error('Diretório do ZIP corrompido');
       const metodo = dv.getUint16(p + 10, true);
       const flags = dv.getUint16(p + 8, true);
       const tamComp = dv.getUint32(p + 20, true);
@@ -1121,16 +1178,27 @@
       p += 46 + nLen + xLen + cLen;
       if (nome.endsWith('/')) continue;
       if (flags & 1) throw new Error(`"${nome}" está protegido por senha`);
-      soma += tam;
-      if (soma > maxBytes) throw new Error('O conteúdo do ZIP passa de 200 MB');
+      if (tam === 0xFFFFFFFF || tamComp === 0xFFFFFFFF) throw new Error(`"${nome}" está num ZIP64, que não é suportado; gere o ZIP sem a opção ZIP64`);
+      const excede = () => new Error(`O conteúdo do ZIP passa de ${Math.round(maxBytes / 1048576)} MB`);
+      if (soma + tam > maxBytes) throw excede();
+      if (local + 30 > u8.length) throw new Error('Arquivo ZIP inválido ou corrompido');
       const lnLen = dv.getUint16(local + 26, true);
       const lxLen = dv.getUint16(local + 28, true);
       const ini = local + 30 + lnLen + lxLen;
+      if (ini + tamComp > u8.length) throw new Error(`"${nome}" está truncado no ZIP`);
       const dados = u8.subarray(ini, ini + tamComp);
       let bytes;
       if (metodo === 0) bytes = dados.slice();
-      else if (metodo === 8) bytes = await inflateRaw(dados);
-      else throw new Error(`"${nome}" usa compressão não suportada (método ${metodo})`);
+      else if (metodo === 8) {
+        try {
+          bytes = await inflateRaw(dados, maxBytes - soma);
+        } catch (e) {
+          if (e && e.message === 'LIMITE') throw excede();
+          throw new Error(`"${nome}" está corrompido no ZIP`);
+        }
+      } else throw new Error(`"${nome}" usa compressão não suportada (método ${metodo})`);
+      soma += bytes.length;
+      if (soma > maxBytes) throw excede();
       out.push({ nome, bytes });
     }
     return out;
@@ -1139,7 +1207,10 @@
   /** Texto CSV (separador ;) para abrir no Excel em português. */
   function toCsv(linhas) {
     const esc = (v) => {
-      const t = v === undefined || v === null ? '' : String(v);
+      let t = v === undefined || v === null ? '' : String(v);
+      // Texto que começa com = + - @ vira fórmula no Excel (nome de arquivo do
+      // ZIP, por exemplo). Prefixa com apóstrofo; números negativos ficam.
+      if (/^[=+\-@\t\r]/.test(t) && !/^-?\d+(?:[.,]\d+)?$/.test(t)) t = `'${t}`;
       return /[;"\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
     };
     return '\uFEFF' + linhas.map((l) => l.map(esc).join(';')).join('\r\n');
