@@ -51,7 +51,19 @@ export async function perguntarIA(apiKey: string, prompt: string): Promise<Resul
  * Nem todo modelo gratuito aceita JSON Schema: se o pedido com schema voltar
  * 400, repete pedindo só "json_object" (o formato vai descrito no prompt).
  */
-export async function perguntarIACompativel(baseUrl: string, apiKey: string, modelo: string, prompt: string): Promise<ResultadoIA> {
+export async function perguntarIACompativel(baseUrl: string, apiKey: string, modelos: string, prompt: string): Promise<ResultadoIA> {
+  // IA_MODELO pode ser uma lista separada por vírgula: se um modelo gratuito
+  // estiver no limite (429), fora do ar ou não existir, tenta o próximo.
+  const lista = modelos.split(/[,;\n]/).map((m) => m.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+  let ultimo: ResultadoIA = { resposta: null, modelo: null, motivo: 'nenhum modelo configurado' };
+  for (const modelo of lista) {
+    ultimo = await perguntarUmModelo(baseUrl, apiKey, modelo, prompt);
+    if (ultimo.resposta || /chave da API inválida/.test(ultimo.motivo || '')) return ultimo;
+  }
+  return ultimo;
+}
+
+async function perguntarUmModelo(baseUrl: string, apiKey: string, modelo: string, prompt: string): Promise<ResultadoIA> {
   // Valor colado com espaço, aspas, "Bearer " ou o caminho completo também vale.
   const base = baseUrl.trim().replace(/^["']|["']$/g, '').replace(/\/chat\/completions\/?$/, '').replace(/\/+$/, '');
   const url = `${base}/chat/completions`;
