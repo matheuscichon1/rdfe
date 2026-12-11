@@ -52,7 +52,11 @@ export async function perguntarIA(apiKey: string, prompt: string): Promise<Resul
  * 400, repete pedindo só "json_object" (o formato vai descrito no prompt).
  */
 export async function perguntarIACompativel(baseUrl: string, apiKey: string, modelo: string, prompt: string): Promise<ResultadoIA> {
-  const url = `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
+  // Valor colado com espaço, aspas, "Bearer " ou o caminho completo também vale.
+  const base = baseUrl.trim().replace(/^["']|["']$/g, '').replace(/\/chat\/completions\/?$/, '').replace(/\/+$/, '');
+  const url = `${base}/chat/completions`;
+  apiKey = apiKey.trim().replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '');
+  modelo = modelo.trim().replace(/^["']|["']$/g, '');
   const formatoNoPrompt = `\n\nResponda só com um objeto JSON, sem texto antes ou depois, no formato:\n` +
     `{"resposta": "...", "passos": ["..."], "campos": [1], "cobertura": "completa" | "parcial" | "sem_base"}`;
   const pedido = (formato: unknown) => ({
@@ -79,11 +83,18 @@ export async function perguntarIACompativel(baseUrl: string, apiKey: string, mod
   try {
     let resp = await chamar({ type: 'json_schema', json_schema: { name: 'resposta_tributaria', strict: true, schema: IA_SCHEMA } });
     if (resp.status === 400 || resp.status === 422) resp = await chamar({ type: 'json_object' });
-    if (resp.status === 401 || resp.status === 403) return { resposta: null, modelo: modelo, motivo: 'chave da API inválida' };
-    if (resp.status === 429) return { resposta: null, modelo: modelo, motivo: 'cota do provedor esgotada' };
     if (!resp.ok) {
-      console.error(`ask/ia: provedor respondeu ${resp.status}: ${(await resp.text()).slice(0, 300)}`);
-      return { resposta: null, modelo: modelo, motivo: 'API indisponível' };
+      // A mensagem do provedor diz o que corrigir ("User not found", "No
+      // endpoints found", "Rate limit exceeded"); a chave nunca vem nela.
+      const corpo = await resp.text();
+      let msg = corpo;
+      try { const e = JSON.parse(corpo); msg = e?.error?.message || e?.message || corpo; } catch { /* texto puro */ }
+      msg = String(msg).replace(/\s+/g, ' ').slice(0, 160);
+      console.error(`ask/ia: provedor respondeu ${resp.status}: ${msg}`);
+      const tipo = resp.status === 401 || resp.status === 403 ? 'chave da API inválida'
+        : resp.status === 429 ? 'cota do provedor esgotada'
+        : resp.status === 404 ? 'modelo não encontrado' : 'API indisponível';
+      return { resposta: null, modelo, motivo: `${tipo} (provedor ${resp.status}: ${msg})` };
     }
     const j = await resp.json();
     const conteudo = String(j?.choices?.[0]?.message?.content || '')
