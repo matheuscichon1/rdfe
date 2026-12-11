@@ -42,3 +42,60 @@ export async function perguntarIA(apiKey: string, prompt: string): Promise<Resul
     return { resposta: null, modelo: null, motivo: 'API indisponível' };
   }
 }
+
+/**
+ * Provedor no formato da OpenAI (POST {base}/chat/completions): OpenRouter
+ * (modelos ":free"), Google Gemini (endpoint compatível), Groq e outros.
+ * Configuração: IA_API_URL, IA_API_KEY e IA_MODELO.
+ *
+ * Nem todo modelo gratuito aceita JSON Schema: se o pedido com schema voltar
+ * 400, repete pedindo só "json_object" (o formato vai descrito no prompt).
+ */
+export async function perguntarIACompativel(baseUrl: string, apiKey: string, modelo: string, prompt: string): Promise<ResultadoIA> {
+  const url = `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
+  const formatoNoPrompt = `\n\nResponda só com um objeto JSON, sem texto antes ou depois, no formato:\n` +
+    `{"resposta": "...", "passos": ["..."], "campos": [1], "cobertura": "completa" | "parcial" | "sem_base"}`;
+  const pedido = (formato: unknown) => ({
+    model: modelo,
+    max_tokens: 1500,
+    temperature: 0.1,
+    messages: [{ role: 'system', content: IA_SYSTEM }, { role: 'user', content: prompt + formatoNoPrompt }],
+    response_format: formato,
+  });
+  const chamar = async (formato: unknown) => {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 60_000);
+    try {
+      return await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}`, 'x-title': 'CAVOK Validador Fiscal' },
+        body: JSON.stringify(pedido(formato)),
+        signal: ctrl.signal,
+      });
+    } finally {
+      clearTimeout(t);
+    }
+  };
+  try {
+    let resp = await chamar({ type: 'json_schema', json_schema: { name: 'resposta_tributaria', strict: true, schema: IA_SCHEMA } });
+    if (resp.status === 400 || resp.status === 422) resp = await chamar({ type: 'json_object' });
+    if (resp.status === 401 || resp.status === 403) return { resposta: null, modelo: modelo, motivo: 'chave da API inválida' };
+    if (resp.status === 429) return { resposta: null, modelo: modelo, motivo: 'cota do provedor esgotada' };
+    if (!resp.ok) {
+      console.error(`ask/ia: provedor respondeu ${resp.status}: ${(await resp.text()).slice(0, 300)}`);
+      return { resposta: null, modelo: modelo, motivo: 'API indisponível' };
+    }
+    const j = await resp.json();
+    const conteudo = String(j?.choices?.[0]?.message?.content || '')
+      .replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
+    // Alguns modelos escrevem algo antes do JSON: pega o primeiro objeto.
+    const ini = conteudo.indexOf('{');
+    const fim = conteudo.lastIndexOf('}');
+    const r = ini >= 0 && fim > ini ? lerRespostaIA(conteudo.slice(ini, fim + 1)) : null;
+    const usado = String(j?.model || modelo);
+    return r ? { resposta: r, modelo: usado } : { resposta: null, modelo: usado, motivo: 'saída inválida' };
+  } catch (err) {
+    console.error('ask/ia: falha no provedor:', err instanceof Error ? `${err.name}: ${err.message}` : String(err));
+    return { resposta: null, modelo: modelo, motivo: 'API indisponível' };
+  }
+}

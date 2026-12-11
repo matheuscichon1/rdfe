@@ -37,7 +37,7 @@ import { diffRegras, escolherAnterior, type FonteNt, type RegraNt } from '../_sh
 import { BuscadorError, buscarNoBuscador } from '../_shared/buscador.ts';
 import { camposAfetados, docCitado, montarResumo, termosParaBusca, type CampoAfetado, type Material } from '../_shared/resumo_base.ts';
 import { IA_MODEL, montarPromptIA, verificarResposta } from '../_shared/ia_tributaria.ts';
-import { perguntarIA } from '../_shared/ia_client.ts';
+import { perguntarIA, perguntarIACompativel } from '../_shared/ia_client.ts';
 // deno-lint-ignore no-explicit-any
 const FiscalCore = (globalThis as any).FiscalCore;
 FiscalCore.setTabelaCClassTrib(tabelaCClassTrib);
@@ -62,11 +62,19 @@ async function respostaDaIA(
   resumo: string[],
   userId: string | null,
 ): Promise<{ ia: Record<string, unknown> | null; ia_motivo?: string }> {
+  // Provedor: um compatível com a OpenAI (IA_API_URL + IA_API_KEY + IA_MODELO;
+  // ex.: OpenRouter com modelo gratuito, Gemini, Groq) ou a Anthropic direta
+  // (ANTHROPIC_API_KEY). O compatível tem prioridade quando configurado.
+  const urlCompat = Deno.env.get('IA_API_URL');
+  const keyCompat = Deno.env.get('IA_API_KEY');
+  const modeloCompat = Deno.env.get('IA_MODELO');
   const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
-  if (!apiKey) return { ia: null, ia_motivo: 'sem_chave' };
+  const compativel = !!(urlCompat && keyCompat && modeloCompat);
+  if (!compativel && !apiKey) return { ia: null, ia_motivo: 'sem_chave' };
+  const modeloUsado = compativel ? modeloCompat! : IA_MODEL;
 
   const prompt = montarPromptIA(material, campos, resumo);
-  const chave = await sha256Hex(`${IA_MODEL}|${material.docType || ''}|${prompt}`);
+  const chave = await sha256Hex(`${modeloUsado}|${material.docType || ''}|${prompt}`);
   const montar = (r: any, modelo: string | null, cache: boolean) => ({
     resposta: r.resposta,
     passos: r.passos,
@@ -90,7 +98,9 @@ async function respostaDaIA(
   if (cotaErro) return { ia: null, ia_motivo: 'indisponivel' };
   if (restante === -1 || restante === -2) return { ia: null, ia_motivo: 'cota' };
 
-  const r = await perguntarIA(apiKey, prompt);
+  const r = compativel
+    ? await perguntarIACompativel(urlCompat!, keyCompat!, modeloCompat!, prompt)
+    : await perguntarIA(apiKey!, prompt);
   if (!r.resposta) {
     await adminClient.rpc('devolver_cota_ia', { p_chave: chaveUso });
     return { ia: null, ia_motivo: r.motivo || 'falha' };
