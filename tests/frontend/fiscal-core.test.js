@@ -320,3 +320,47 @@ test('ZIP: tamanho declarado falso não estoura o limite; diretório truncado d�
 test('XML aninhado demais dá erro legível', () => {
   assert.throws(() => F.modelFromXml('<a>'.repeat(5000) + '</a>'.repeat(5000)), /aninhamento profundo/);
 });
+
+test('Alíquota interna por UF: pede conferência só em operação interna, CST 00, UF da tabela', () => {
+  const tabela = JSON.parse(require('node:fs').readFileSync(__dirname + '/../../docs/data/uf.json', 'utf8'));
+  const nota = (uf, aliq, extra = {}) => ({
+    natureza_operacao: 'Venda', tipo_documento: 1, local_destino: 1, finalidade_emissao: 1, consumidor_final: 0, presenca_comprador: 1,
+    cnpj_emitente: '11222333000181', uf_emitente: uf, cnpj_destinatario: '11444777000161', uf_destinatario: uf,
+    indicador_inscricao_estadual_destinatario: 1, valor_produtos: 100, valor_total: 100,
+    items: [{ cfop: '5102', codigo_ncm: '84713012', quantidade_comercial: 1, valor_unitario_comercial: 100, valor_bruto: 100,
+      icms_situacao_tributaria: '00', icms_base_calculo: 100, icms_aliquota: aliq, icms_valor: aliq, ...extra }],
+  });
+  const aliqAchados = (n) => F.audit(F.modelFromFocus(n)).filter((f) => f.campo === 'Alíquota do ICMS');
+  F.setTabelaUf(null);
+  assert.equal(aliqAchados(nota('MG', 12)).length, 0, 'sem tabela não confere');
+  F.setTabelaUf(tabela);
+  try {
+    const mg = aliqAchados(nota('MG', 12));
+    assert.equal(mg.length, 1);
+    assert.equal(mg[0].severidade, 'conferir');
+    assert.equal(mg[0].esperado, tabela.ufs.MG.aliquota_interna);
+    assert.match(mg[0].mensagem, /alíquota geral é 18%/);
+    assert.equal(aliqAchados(nota('MG', 18)).length, 0);
+    assert.equal(aliqAchados(nota('SC', 17)).length, 0);
+    assert.equal(aliqAchados(nota('SC', 18)).length, 1);
+    assert.equal(aliqAchados(nota('XX', 12)).length, 0, 'UF fora da tabela não é conferida');
+    const inter = { ...nota('MG', 12), local_destino: 2, uf_destinatario: 'SP' };
+    inter.items[0].cfop = '6102';
+    assert.equal(aliqAchados(inter).length, 0, 'interestadual não usa a alíquota interna');
+    assert.equal(aliqAchados(nota('MG', 12, { icms_situacao_tributaria: '20', icms_reducao_base_calculo: 33.33 })).length, 0, 'CST 20 não é conferido');
+  } finally {
+    F.setTabelaUf(null);
+  }
+});
+
+test('Tabela por UF: cada alíquota tem trecho oficial que a contém', () => {
+  const tabela = JSON.parse(require('node:fs').readFileSync(__dirname + '/../../docs/data/uf.json', 'utf8'));
+  assert.ok(Object.keys(tabela.ufs).length >= 1);
+  for (const [uf, u] of Object.entries(tabela.ufs)) {
+    assert.match(uf, /^[A-Z]{2}$/);
+    assert.match(u.url, /^https:\/\/[^/]+\.gov\.br\//, uf);
+    assert.ok(u.trecho.includes(`${u.aliquota_interna}%`), `${uf}: o trecho precisa conter a alíquota`);
+  }
+  assert.equal(tabela.prazo_cancelamento_nfe.horas, 24);
+  assert.match(tabela.prazo_cancelamento_nfe.trecho, /24 horas/);
+});

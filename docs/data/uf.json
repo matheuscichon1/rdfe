@@ -1,0 +1,27 @@
+{
+  "fonte": "Regulamentos do ICMS das UFs, lidos nas páginas oficiais das secretarias de Fazenda",
+  "observacao": "Alíquota interna geral (a das operações não especificadas). Produtos com alíquota própria (cesta básica, combustíveis, energia, supérfluos) têm outra; por isso a validação só pede para conferir. UFs fora da lista não são conferidas.",
+  "prazo_cancelamento_nfe": {
+    "horas": 24,
+    "regra": "2P12-14",
+    "rejeicao": "501",
+    "trecho": "Se tpEvento=110111 (Cancelamento Normal): verificar se NF-e autorizada há mais de 1 dia (24 horas). Nota: Considera a exceção de prazo definida em legislação estadual.",
+    "fonte": "Regras de validação do evento de cancelamento das Notas Técnicas da NF-e/NFC-e (rejeição 501)"
+  },
+  "ufs": {
+    "MG": {
+      "aliquota_interna": 18,
+      "ato": "RICMS/2002 (Decreto 43.080/2002), art. 42, I, \"e\"",
+      "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+      "trecho": "e ) 18% (dezoito por cento), nas operações e nas prestações não especificadas nas alíneas anteriores;",
+      "conferida_em": "2026-12-11"
+    },
+    "SC": {
+      "aliquota_interna": 17,
+      "ato": "RICMS/SC (Decreto 2.870/2001), art. 26, I",
+      "url": "https://legislacao.sef.sc.gov.br/html/regulamentos/icms/ricms_01_00.htm",
+      "trecho": "I - 17% (dezessete por cento), salvo quanto às mercadorias e serviços relacionados nos incisos II, III e IV;",
+      "conferida_em": "2026-12-11"
+    }
+  }
+}

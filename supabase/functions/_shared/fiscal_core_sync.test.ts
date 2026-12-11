@@ -13,6 +13,12 @@ Deno.test('cópia da tabela de cClassTrib é igual à da página', async () => {
   assertEquals(funcao, pagina, 'rode: cp docs/data/cclasstrib.json supabase/functions/_shared/cclasstrib.json');
 });
 
+Deno.test('cópia da tabela por UF é igual à da página', async () => {
+  const pagina = await Deno.readTextFile(new URL('../../../docs/data/uf.json', import.meta.url));
+  const funcao = await Deno.readTextFile(new URL('./uf.json', import.meta.url));
+  assertEquals(funcao, pagina, 'rode: cp docs/data/uf.json supabase/functions/_shared/uf.json');
+});
+
 Deno.test('núcleo carrega no Deno e audita', async () => {
   await import('./fiscal_core.js');
   // deno-lint-ignore no-explicit-any

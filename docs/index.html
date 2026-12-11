@@ -578,6 +578,24 @@
     .cadastro-achados .achado-corrigir b { color: var(--carimbo); }
     .cadastro-achados .achado-conferir b { color: var(--atencao); }
     .lacuna-falha { display: block; margin-top: 0.25rem; color: var(--grafite); }
+    .saude-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.25rem 2rem; margin-top: 1rem; }
+    .saude-grade h4 { font-size: var(--fs-15); margin: 0 0 0.35rem; }
+    .saude-grade h4:not(:first-child) { margin-top: 1rem; }
+    .saude-pauta, .saude-lista { list-style: none; margin: 0; padding: 0; }
+    .saude-pauta li { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 0.75rem; padding: 0.4rem 0; border-bottom: 1px solid var(--linha-suave); font-size: var(--fs-13); }
+    .saude-pauta meter { grid-column: 1 / -1; width: 100%; height: 0.4rem; }
+    .saude-pauta small { color: var(--grafite); grid-row: 1; grid-column: 2; }
+    .saude-pauta li.falta span { font-weight: 600; }
+    .saude-pauta li.falta small { color: var(--atencao); }
+    .saude-lista li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.75rem; padding: 0.35rem 0; border-bottom: 1px solid var(--linha-suave); font-size: var(--fs-13); }
+    .saude-lista li small { flex-basis: 100%; color: var(--grafite); }
+    .saude-dias { display: flex; align-items: flex-end; gap: 2px; height: 3.5rem; margin-top: 0.75rem; border-bottom: 1px solid var(--linha); }
+    .saude-dias span { flex: 1; min-width: 3px; max-width: 0.75rem; background: var(--caneta); border-radius: 2px 2px 0 0; }
+    .equipe-convite { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 0.75rem; margin: 0.75rem 0 0.25rem; }
+    .equipe-convite label { display: flex; flex-direction: column; gap: 0.2rem; font-size: var(--fs-13); color: var(--grafite); }
+    .equipe-convite input { min-width: 16rem; }
+    .equipe-convite input, .equipe-convite select, [data-equipe-papel] { font: inherit; font-size: var(--fs-15); padding: 0.4rem 0.55rem; border: 1px solid var(--linha); border-radius: 6px; background: var(--folha); color: var(--tinta); }
+    @media (max-width: 560px) { .equipe-convite input { min-width: 0; width: 100%; } .equipe-convite label { flex: 1 1 100%; } }
     .ajudou .ajudou-refazer { margin-left: auto; }
     .painel-tabela td.lacuna-pergunta { text-align: left; max-width: 34ch; }
     .painel-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0; }
@@ -2374,6 +2392,14 @@
     let pendingReviewRules = [];
     let approvedApiRulesCount = 0;
 
+    // Contagem anônima de uso (migration 018): só o tipo do recurso e o dia; nenhum texto sai da página.
+    function contarUso(tipo) {
+      if (!sbClient) return;
+      try { sbClient.rpc('contar_uso', { p_tipo: tipo }).then(() => {}, () => {}); } catch (_) { /* sem rede */ }
+    }
+    function isAdmin() {
+      return !!authState.session && authState.role === 'admin';
+    }
     function isReviewer() {
       return !!authState.session && ['revisor', 'admin'].includes(authState.role);
     }
@@ -5063,7 +5089,7 @@
         document.getElementById('tabPanelRules').classList.toggle('hidden', tab !== 'rules');
         document.getElementById('tabPanelIngest').classList.toggle('hidden', tab !== 'ingest');
         document.getElementById('tabPanelNts').classList.toggle('hidden', tab !== 'nts');
-        if (tab === 'nts' && !ntState.loadedOnce) loadNotasTecnicas(true);
+        if (tab === 'nts' && !ntState.loadedOnce) { contarUso('notas_tecnicas'); loadNotasTecnicas(true); }
         document.getElementById('tabPanelLogs').classList.toggle('hidden', tab !== 'logs');
         document.getElementById('tabPanelReforma').classList.toggle('hidden', tab !== 'reforma');
         document.getElementById('tabPanelPainel').classList.toggle('hidden', tab !== 'painel');
@@ -5941,6 +5967,7 @@
     }
 
     async function runWebAnswer(card) {
+      contarUso('buscar_web');
       const slot = card.querySelector('[data-web-slot]');
       if (!slot || slot.getAttribute('aria-busy') === 'true') return;
       slot.setAttribute('aria-busy', 'true');
@@ -6188,6 +6215,7 @@
     });
 
     async function runAsk(pergunta, docType, { save = true, web = false } = {}) {
+      contarUso('perguntar');
       appendUserSubmissionBubble('', pergunta, 'pergunta');
       const card = document.createElement('article');
       card.className = 'resposta entra';
@@ -6467,13 +6495,22 @@
 
     // Abrir o validador já preenchido, a partir do CAVOK ou do ERP:
     //   https://.../#validar=<texto da rejeição, JSON ou XML, com encodeURIComponent>
+    //   https://.../#perguntar=<pergunta, com encodeURIComponent>
     function validarDoEndereco() {
-      const m = /^#validar=([\s\S]+)$/.exec(window.location.hash || '');
+      const m = /^#(validar|perguntar)=([\s\S]+)$/.exec(window.location.hash || '');
       if (!m) return;
       let texto = '';
-      try { texto = decodeURIComponent(m[1]); } catch (_) { return; }
+      try { texto = decodeURIComponent(m[2]); } catch (_) { return; }
       history.replaceState(null, '', window.location.pathname + window.location.search);
       if (!texto.trim() || texto.length > 2000000) return;
+      if (m[1] === 'perguntar') {
+        if (texto.length > 2000) return;
+        setAppMode('perguntar');
+        jsonPayloadInput.value = texto;
+        handleValidationSubmit();
+        return;
+      }
+      setAppMode('validar');
       jsonPayloadInput.value = texto;
       handleValidationSubmit();
     }
@@ -6692,12 +6729,165 @@
         <p class="laudo-nota">Período: últimos ${p.dias} dias. Os números vêm do histórico de quem usa o validador com login; consultas feitas sem login não entram.</p>
         <section class="reforma-secao" id="painelLacunas" aria-live="polite"><h3>Fila do que a base não sabe</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelAvaliacao" aria-live="polite"><h3>Prova de qualidade da IA</h3><p class="solucoes-nota">Carregando…</p></section>
-        <section class="reforma-secao" id="painelAnalista" aria-live="polite"><h3>Base de conhecimento do analista tributário</h3><p class="solucoes-nota">Carregando…</p></section>`;
+        <section class="reforma-secao" id="painelAnalista" aria-live="polite"><h3>Base de conhecimento do analista tributário</h3><p class="solucoes-nota">Carregando…</p></section>
+        <section class="reforma-secao" id="painelSaude" aria-live="polite"><h3>Saúde da base</h3><p class="solucoes-nota">Carregando…</p></section>
+        ${isAdmin() ? '<section class="reforma-secao" id="painelEquipe" aria-live="polite"><h3>Equipe</h3><p class="solucoes-nota">Carregando…</p></section>' : ''}`;
+      carregarSaude(seq);
+      if (isAdmin()) carregarEquipe(seq);
       carregarLacunas(seq);
       carregarAvaliacao(seq);
       carregarAnalista(seq);
     }
     document.getElementById('painelDias').addEventListener('change', carregarPainel);
+
+    // ---------- Painel: saúde da base (migration 018) ----------
+    const NOMES_USO = {
+      validar_rejeicao: 'Rejeições coladas', validar_documento: 'JSON validados', validar_xml: 'XML validados',
+      retorno_sefaz: 'Retornos da SEFAZ', lote: 'Lotes', perguntar: 'Perguntas', buscar_web: 'Buscas na web',
+      cadastro: 'Cadastros auditados', conserto: 'Consertos pelo CAVOK', notas_tecnicas: 'Notas Técnicas abertas',
+      reforma: 'Reforma tributária',
+    };
+    async function versaoTabela(arquivo) {
+      try {
+        const r = await fetch(arquivo, { cache: 'no-cache' });
+        if (!r.ok) return null;
+        const d = await r.json();
+        if (d.ufs) {
+          const ufs = Object.entries(d.ufs);
+          const datas = ufs.map(([, u]) => u.conferida_em).filter(Boolean).sort();
+          return { versao: ufs.map(([k, u]) => `${k} ${u.aliquota_interna}%`).join(', ') || 'nenhuma UF', data: datas[0] || '', fonte: d.fonte || '' };
+        }
+        return { versao: d.versao || d.ato || '', data: d.baixada_em || d.publicada || '', fonte: d.fonte || '' };
+      } catch (_) { return null; }
+    }
+    function dataBr(v) {
+      if (!v) return '–';
+      const d = new Date(String(v).length === 10 ? `${v}T12:00:00` : v);
+      return Number.isNaN(d.getTime()) ? escapeHtml(String(v)) : d.toLocaleDateString('pt-BR');
+    }
+    async function carregarSaude(seq) {
+      const alvo = document.getElementById('painelSaude');
+      if (!alvo || !sbClient) return;
+      const titulo = '<h3>Saúde da base</h3>';
+      const [{ data, error }, ncm, cest, cct, uf] = await Promise.all([
+        sbClient.rpc('saude_base'),
+        versaoTabela('data/ncm.json'), versaoTabela('data/cest.json'), versaoTabela('data/cclasstrib.json'), versaoTabela('data/uf.json'),
+      ]);
+      if (seq !== painelState.seq) return;
+      if (error || !data) {
+        alvo.innerHTML = `${titulo}<p class="solucoes-nota">A saúde da base não carregou${error ? `: ${escapeHtml(error.message)}` : ''}. Ela depende da migration 018 em produção.</p>`;
+        return;
+      }
+      const n = data.normas || {};
+      const regras = Object.entries(data.regras_por_documento || {}).sort((a, b) => b[1] - a[1]);
+      const pauta = data.pauta || [];
+      const uso = Object.entries(data.uso_30_dias || {}).sort((a, b) => b[1] - a[1]);
+      const totalUso = uso.reduce((t, [, v]) => t + Number(v), 0);
+      const dias = data.uso_por_dia || [];
+      const maxDia = Math.max(1, ...dias.map((d) => Number(d.n)));
+      const prova = data.prova || null;
+      const an = data.analista || {};
+      const tabelas = [
+        ['NCM', ncm], ['CEST', cest], ['Classificação tributária (cClassTrib)', cct], ['Alíquota interna por UF', uf],
+      ];
+      alvo.innerHTML = `${titulo}
+        <p class="painel-intro">O tamanho de cada parte da base, onde ela ainda está fraca e de quando são as tabelas usadas na validação.</p>
+        <dl class="painel-numeros">
+          <div><dt>Normas vigentes</dt><dd>${n.vigentes ?? 0}<small>${n.notas_tecnicas ?? 0} Notas Técnicas, ${n.outras ?? 0} outras; última coleta ${dataBr(n.ultima_coleta)}</small></dd></div>
+          <div><dt>Respostas do analista</dt><dd>${data.duvidas?.aprovadas ?? 0}<small>${data.duvidas?.pendentes ?? 0} esperando revisão</small></dd></div>
+          <div><dt>Para reconferir</dt><dd>${data.para_revisar ?? 0}<small>respostas de cronograma com mais de 60 dias</small></dd></div>
+          <div><dt>Perguntas na fila</dt><dd>${data.lacunas_abertas ?? 0}<small>sem resposta ou reprovadas</small></dd></div>
+          <div><dt>Última prova da IA</dt><dd>${prova && prova.nota != null ? String(Number(prova.nota).toFixed(1)).replace('.', ',') : '–'}<small>${prova ? dataBr(prova.quando) : 'a rodada noturna ainda não gravou'}</small></dd></div>
+          <div><dt>Rodadas do analista</dt><dd>${an.rodadas_7_dias ?? 0}<small>nos últimos 7 dias; última ${dataBr(an.ultima)}</small></dd></div>
+        </dl>
+        <div class="saude-grade">
+          <section data-saude-pauta>
+            <h4>Pauta do analista</h4>
+            <p class="painel-intro">Temas que toda base fiscal precisa cobrir. O analista pesquisa primeiro os que estão abaixo do mínimo.</p>
+            <ul class="saude-pauta">${pauta.map((t) => `<li class="${t.faltam > 0 ? 'falta' : 'ok'}">
+              <span>${escapeHtml(t.tema)}</span>
+              <meter min="0" max="${t.minimo}" value="${Math.min(t.itens, t.minimo)}" aria-label="${escapeHtml(t.tema)}: ${t.itens} de ${t.minimo}"></meter>
+              <small>${t.itens} de ${t.minimo}${t.faltam > 0 ? `, faltam ${t.faltam}` : ''}</small></li>`).join('')}</ul>
+          </section>
+          <section>
+            <h4>Regras oficiais por documento</h4>
+            <ul class="saude-lista">${regras.map(([doc, v]) => `<li><span>${escapeHtml(String(doc).toUpperCase().replace('NFCE', 'NFC-e').replace('NFE', 'NF-e').replace('CTE', 'CT-e').replace('MDFE', 'MDF-e').replace('BPE', 'BP-e'))}</span><b>${Number(v).toLocaleString('pt-BR')}</b></li>`).join('') || '<li>Nenhuma regra carregada.</li>'}</ul>
+            <h4>Tabelas da validação</h4>
+            <ul class="saude-lista" data-saude-tabelas>${tabelas.map(([nome, t]) => `<li><span>${escapeHtml(nome)}</span><b>${t ? escapeHtml(t.versao || dataBr(t.data)) : 'não carregou'}</b>${t && t.data ? `<small>atualizada em ${dataBr(t.data)}</small>` : ''}</li>`).join('')}</ul>
+          </section>
+          <section data-saude-uso>
+            <h4>Uso nos últimos 30 dias</h4>
+            <p class="painel-intro">Contagem anônima: só o recurso e o dia, sem o texto consultado. Conta também quem usa sem login.</p>
+            ${totalUso ? `<ul class="saude-lista">${uso.map(([tipo, v]) => `<li><span>${escapeHtml(NOMES_USO[tipo] || tipo)}</span><b>${Number(v).toLocaleString('pt-BR')}</b></li>`).join('')}</ul>
+            <div class="saude-dias" role="img" aria-label="Uso por dia nos últimos 30 dias, total ${totalUso}">${dias.map((d) => `<span style="height:${Math.max(4, Math.round((100 * Number(d.n)) / maxDia))}%" title="${dataBr(d.dia)}: ${d.n}"></span>`).join('')}</div>`
+              : '<p class="solucoes-nota">Nenhum uso registrado ainda. A contagem começa assim que alguém usar o validador nesta versão.</p>'}
+          </section>
+        </div>`;
+    }
+
+    // ---------- Painel: equipe (só admin) ----------
+    const PAPEIS = { leitor: 'Leitor', revisor: 'Revisor', admin: 'Admin' };
+    async function carregarEquipe(seq, aviso = '') {
+      const alvo = document.getElementById('painelEquipe');
+      if (!alvo) return;
+      const titulo = '<h3>Equipe</h3>';
+      let res;
+      try { res = await apiFetch('/admin/equipe'); } catch (e) { res = { error: e.message }; }
+      if (seq !== painelState.seq) return;
+      const pessoas = (res && res.pessoas) || [];
+      const opcoes = (atual) => Object.entries(PAPEIS).map(([v, rot]) => `<option value="${v}"${v === atual ? ' selected' : ''}>${rot}</option>`).join('');
+      alvo.innerHTML = `${titulo}
+        <p class="painel-intro">Convide quem vai usar o validador. Leitor consulta e registra histórico; revisor também aprova regras, refaz respostas e vê este Painel; admin gerencia a equipe.</p>
+        <form class="equipe-convite" data-equipe-convite>
+          <label>E-mail<input type="email" name="email" required autocomplete="off" placeholder="pessoa@empresa.com.br"></label>
+          <label>Papel<select name="papel">${opcoes('leitor')}</select></label>
+          <button type="submit" class="btn btn-primario">Enviar convite</button>
+        </form>
+        <p class="solucoes-nota" data-equipe-aviso role="status">${escapeHtml(aviso)}</p>
+        ${res && res.error ? `<p class="solucoes-nota">A lista não carregou: ${escapeHtml(res.error)}</p>` : `
+        <div class="lote-tabela-wrap"><table class="conferencia lote-tabela painel-tabela">
+          <thead><tr><th>Pessoa</th><th>Papel</th><th>Situação</th><th>Último acesso</th></tr></thead>
+          <tbody>${pessoas.map((u) => `<tr data-equipe-id="${escapeHtml(u.id)}">
+            <td class="lacuna-pergunta">${escapeHtml(u.email || '')}</td>
+            <td><select data-equipe-papel aria-label="Papel de ${escapeHtml(u.email || '')}"${u.email === authState.email ? ' disabled title="Você não pode mudar o próprio papel"' : ''}>${opcoes(u.papel)}</select></td>
+            <td>${u.confirmado ? 'Ativo' : 'Convite enviado'}</td>
+            <td>${u.ultimo_acesso ? dataBr(u.ultimo_acesso) : '–'}</td></tr>`).join('')}</tbody></table></div>`}`;
+    }
+    document.addEventListener('submit', async (ev) => {
+      const form = ev.target.closest && ev.target.closest('[data-equipe-convite]');
+      if (!form) return;
+      ev.preventDefault();
+      const aviso = document.querySelector('[data-equipe-aviso]');
+      const botao = form.querySelector('button');
+      const email = form.email.value.trim();
+      botao.disabled = true;
+      if (aviso) aviso.textContent = 'Enviando convite…';
+      let res;
+      try {
+        res = await apiFetch('/admin/equipe/convite', {
+          method: 'POST',
+          body: JSON.stringify({ email, papel: form.papel.value, redirect_to: window.location.origin + window.location.pathname }),
+        });
+      } catch (e) { res = { error: e.message }; }
+      botao.disabled = false;
+      if (res && res.error) { if (aviso) aviso.textContent = res.error; return; }
+      carregarEquipe(painelState.seq, res && res.ja_existia
+        ? `${email} já tinha conta: o papel foi atualizado para ${PAPEIS[res.papel] || res.papel}.`
+        : `Convite enviado para ${email}. A pessoa recebe um e-mail para criar a senha.`);
+    });
+    document.addEventListener('change', async (ev) => {
+      const sel = ev.target.closest && ev.target.closest('[data-equipe-papel]');
+      if (!sel) return;
+      const tr = sel.closest('tr');
+      const aviso = document.querySelector('[data-equipe-aviso]');
+      sel.disabled = true;
+      let res;
+      try {
+        res = await apiFetch('/admin/equipe/papel', { method: 'POST', body: JSON.stringify({ id: tr.getAttribute('data-equipe-id'), papel: sel.value }) });
+      } catch (e) { res = { error: e.message }; }
+      sel.disabled = false;
+      if (aviso) aviso.textContent = res && res.error ? res.error : `Papel alterado para ${PAPEIS[sel.value]}.`;
+    });
 
     // ---------- Painel: fila do que a base não sabe ----------
     async function carregarLacunas(seq) {
@@ -6871,6 +7061,7 @@
     }
 
     async function abrirReforma() {
+      contarUso('reforma');
       renderSimulador();
       try {
         const data = await carregarTabelaCClassTrib();
@@ -7051,6 +7242,7 @@
     }
 
     function runLote(entradas, { ignorados = 0, cortados = 0 } = {}) {
+      contarUso('lote');
       activateConversationLayout();
       const dec = new TextDecoder();
       const linhas = entradas.map((e) => {
@@ -7151,6 +7343,11 @@
     // Planilha exportada do CAVOK (CSV ou JSON): NCM vigente, CEST × NCM,
     // unidades e cClassTrib × CST. Tudo no navegador; nada sai daqui.
     const cadastroState = { tabelas: null };
+    // Alíquota interna geral por UF (scripts/tabelas/atualizar_uf.py): a
+    // auditoria de cálculo usa para pedir conferência em operação interna.
+    if (window.FiscalCore && FiscalCore.setTabelaUf) {
+      fetch('data/uf.json').then((r) => (r.ok ? r.json() : null)).then((t) => FiscalCore.setTabelaUf(t)).catch(() => {});
+    }
     function carregarTabelasCadastro() {
       if (cadastroState.tabelas) return cadastroState.tabelas;
       const json = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
@@ -7233,6 +7430,7 @@
 
     function runValidation(rawText, { save = true, nomeArquivo = '' } = {}) {
       if (window.CadastroCore && CadastroCore.pareceCadastro(rawText)) {
+        contarUso('cadastro');
         runCadastro(rawText, nomeArquivo);
         return;
       }
@@ -7242,9 +7440,11 @@
         return;
       }
       if (parsedResult.mode === 'retorno') {
+        contarUso('retorno_sefaz');
         runRetorno(rawText, parsedResult.retorno, { save });
         return;
       }
+      contarUso(parsedResult.mode === 'error-text' ? 'validar_rejeicao' : (parsedResult.mode === 'xml' ? 'validar_xml' : 'validar_documento'));
       const result = validateDocument(parsedResult.data, parsedResult.model);
       appendUserSubmissionBubble(result.docTitle, rawText, parsedResult.mode);
 
