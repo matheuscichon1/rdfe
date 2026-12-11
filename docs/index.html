@@ -549,6 +549,17 @@
     .nt-diff del { color: var(--carimbo); }
     .nt-diff ins { color: var(--aprovado); text-decoration: none; }
     .nt-diff-acao { margin-top: 0.5rem; }
+    .analista-rodadas { margin: 0 0 0.75rem; padding-left: 1.1rem; font-size: var(--fs-13); }
+    .analista-rodadas li { margin-bottom: 0.35rem; }
+    .analista-rodadas details p { white-space: pre-line; margin: 0.35rem 0 0; color: var(--grafite); }
+    .analista-lista { display: grid; gap: 0.6rem; margin-top: 0.6rem; }
+    .analista-item { border: 1px solid var(--linha); border-left: 3px solid var(--caneta); border-radius: var(--r-campo); background: var(--folha); padding: 0.7rem 0.85rem; }
+    .analista-item p { margin: 0 0 0.4rem; }
+    .analista-pergunta { font-weight: 650; }
+    .analista-trecho { margin: 0.4rem 0; padding: 0.4rem 0.7rem; border-left: 2px solid var(--linha); color: var(--grafite); font-size: var(--fs-13); }
+    .analista-trecho cite { display: block; font-style: normal; font-size: var(--fs-12); margin-top: 0.25rem; }
+    .analista-meta { font-size: var(--fs-12); color: var(--grafite); }
+    .analista-acoes { display: flex; gap: 0.4rem; }
     .painel-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0; }
     .painel-numeros div { border: 1px solid var(--linha); border-radius: var(--r-campo); background: var(--folha); padding: 0.6rem 0.75rem; }
     .painel-numeros dt { font-size: var(--fs-12); color: var(--grafite); }
@@ -6250,9 +6261,82 @@
         <section class="reforma-secao"><h3>Lacunas: rejeições sem regra na base</h3>
           <p class="painel-intro">Códigos que a equipe consultou e a base não explica. Cadastre a NT correspondente em "Ensinar norma".</p>
           ${tabela(p.lacunas, 'Nenhuma lacuna no período: todas as rejeições consultadas têm regra na base.')}</section>
-        <p class="laudo-nota">Período: últimos ${p.dias} dias. Os números vêm do histórico de quem usa o validador com login; consultas feitas sem login não entram.</p>`;
+        <p class="laudo-nota">Período: últimos ${p.dias} dias. Os números vêm do histórico de quem usa o validador com login; consultas feitas sem login não entram.</p>
+        <section class="reforma-secao" id="painelAnalista" aria-live="polite"><h3>Base de conhecimento do analista tributário</h3><p class="solucoes-nota">Carregando…</p></section>`;
+      carregarAnalista(seq);
     }
     document.getElementById('painelDias').addEventListener('change', carregarPainel);
+
+    // ---------- Painel: o que o analista tributário gravou ----------
+    const analistaState = { filtro: 'pendente' };
+    const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+    async function carregarAnalista(seq) {
+      const alvo = document.getElementById('painelAnalista');
+      if (!alvo || !sbClient) return;
+      const titulo = '<h3>Base de conhecimento do analista tributário</h3>';
+      const [rod, cont, itens] = await Promise.all([
+        sbClient.from('analista_rodadas').select('inicio, fim, fontes_lidas, itens_novos, itens_recusados, resumo').order('inicio', { ascending: false }).limit(3),
+        sbClient.from('duvidas_fiscais').select('status'),
+        sbClient.from('duvidas_fiscais').select('id, pergunta, resposta, tema, uf, base_legal, fontes, status, created_at')
+          .eq('status', analistaState.filtro).order('created_at', { ascending: false }).limit(20),
+      ]);
+      if (seq !== painelState.seq) return;
+      const erro = rod.error || cont.error || itens.error;
+      if (erro) {
+        alvo.innerHTML = `${titulo}<p class="solucoes-nota">A base do analista não carregou: ${escapeHtml(erro.message)}. Ela depende da migration 014 em produção.</p>`;
+        return;
+      }
+      const n = { pendente: 0, aprovada: 0, rejeitada: 0 };
+      (cont.data || []).forEach((r) => { n[r.status] = (n[r.status] || 0) + 1; });
+      const quando = (d) => (d ? new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–');
+      const rodadas = (rod.data || []).length ? `<ul class="analista-rodadas">${rod.data.map((r) => `
+          <li><b>${quando(r.inicio)}</b>: ${plural(r.fontes_lidas, 'fonte lida', 'fontes lidas')}, ${plural(r.itens_novos, 'item gravado', 'itens gravados')}${r.itens_recusados ? `, ${plural(r.itens_recusados, 'recusado', 'recusados')} pelo verificador` : ''}.
+            ${r.resumo ? `<details><summary>O que aprendeu</summary><p>${escapeHtml(r.resumo)}</p></details>` : ''}</li>`).join('')}</ul>`
+        : '<p class="solucoes-nota">O agente ainda não rodou.</p>';
+      const filtros = [['pendente', 'Pendentes'], ['aprovada', 'Publicados'], ['rejeitada', 'Rejeitados']].map(([k, rot]) =>
+        `<button type="button" data-analista-filtro="${k}" aria-pressed="${analistaState.filtro === k}">${rot} (${n[k] || 0})</button>`).join('');
+      const lista = (itens.data || []).length ? (itens.data || []).map((d) => `
+          <article class="analista-item" data-duvida-id="${escapeHtml(d.id)}">
+            <p class="analista-pergunta">${escapeHtml(d.pergunta)}</p>
+            <p>${escapeHtml(comNomesAmigaveis(d.resposta))}</p>
+            ${(d.fontes || []).map((f) => `<blockquote class="analista-trecho">“${escapeHtml(f.trecho || '')}”
+              <cite>${/^https:\/\//.test(f.url || '') ? `<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.titulo || f.url)}</a>` : escapeHtml(f.titulo || '')}</cite></blockquote>`).join('')}
+            <p class="analista-meta">${escapeHtml([d.tema, d.uf, (d.base_legal || []).join('; ')].filter(Boolean).join(' · '))}</p>
+            <div class="analista-acoes">
+              ${d.status !== 'aprovada' ? `<button type="button" class="btn btn-pequeno btn-aprovar" data-duvida-acao="aprovada">Publicar</button>` : ''}
+              ${d.status !== 'rejeitada' ? `<button type="button" class="btn btn-pequeno btn-rejeitar" data-duvida-acao="rejeitada">Rejeitar</button>` : ''}
+            </div>
+          </article>`).join('')
+        : `<p class="solucoes-nota">${analistaState.filtro === 'pendente' ? 'Nada esperando revisão.' : 'Nenhum item aqui.'}</p>`;
+      alvo.innerHTML = `${titulo}
+        <p class="painel-intro">O agente lê soluções de consulta, respostas das SEFAZ, legislação e notas técnicas. Cada item traz o trecho da fonte; só o que vem de fonte oficial e passa no verificador é publicado direto. Publicados alimentam o modo Perguntar.</p>
+        ${rodadas}
+        <div class="segmentos" role="group" aria-label="Itens do analista">${filtros}</div>
+        <div class="analista-lista">${lista}</div>`;
+    }
+    document.getElementById('painelConteudo').addEventListener('click', async (ev) => {
+      const filtro = ev.target.closest('[data-analista-filtro]');
+      if (filtro) {
+        analistaState.filtro = filtro.getAttribute('data-analista-filtro');
+        carregarAnalista(painelState.seq);
+        return;
+      }
+      const botao = ev.target.closest('[data-duvida-acao]');
+      if (!botao || !sbClient) return;
+      const item = botao.closest('[data-duvida-id]');
+      const status = botao.getAttribute('data-duvida-acao');
+      botao.disabled = true;
+      const { data: u } = await sbClient.auth.getUser();
+      const { error } = await sbClient.from('duvidas_fiscais')
+        .update({ status, reviewed_by: u && u.user ? u.user.id : null, reviewed_at: new Date().toISOString() })
+        .eq('id', item.getAttribute('data-duvida-id'));
+      if (error) {
+        botao.disabled = false;
+        item.insertAdjacentHTML('beforeend', `<p class="solucoes-nota" role="alert">Não salvou: ${escapeHtml(error.message)}</p>`);
+        return;
+      }
+      carregarAnalista(painelState.seq);
+    });
 
     // ---------- Reforma tributária: cClassTrib, simulador e calendário ----------
     const reformaState = { tabela: null, carregando: null, calSeq: 0, calLoaded: false };
