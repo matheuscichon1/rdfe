@@ -82,7 +82,8 @@ async function perguntarUmModelo(baseUrl: string, apiKey: string, modelo: string
     `{"resposta": "...", "passos": ["..."], "campos": [1], "cobertura": "completa" | "parcial" | "sem_base"}`;
   const pedido = (formato: unknown) => ({
     model: modelo,
-    max_tokens: 1500,
+    // Modelos que raciocinam gastam parte do limite antes de responder.
+    max_tokens: 4000,
     temperature: 0.1,
     messages: [{ role: 'system', content: IA_SYSTEM }, { role: 'user', content: prompt + formatoNoPrompt }],
     response_format: formato,
@@ -132,7 +133,10 @@ async function perguntarUmModelo(baseUrl: string, apiKey: string, modelo: string
     const fim = conteudo.lastIndexOf('}');
     const r = ini >= 0 && fim > ini ? lerRespostaIA(conteudo.slice(ini, fim + 1)) : null;
     const usado = String(j?.model || modelo);
-    return r ? { resposta: r, modelo: usado } : { resposta: null, modelo: usado, motivo: 'saída inválida' };
+    if (r) return { resposta: r, modelo: usado };
+    const fim2 = j?.choices?.[0]?.finish_reason;
+    const det = conteudo ? `começa com: ${conteudo.replace(/\s+/g, ' ').slice(0, 80)}` : 'resposta vazia';
+    return { resposta: null, modelo: usado, motivo: `saída inválida (${fim2 ? `fim: ${fim2}; ` : ''}${det})` };
   } catch (err) {
     const det = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
     console.error('ask/ia: falha no provedor:', det);
