@@ -1006,10 +1006,11 @@ Deno.serve(async (req) => {
 
       // Dúvidas fiscais pesquisadas na web e aprovadas por um revisor. Se a
       // tabela ainda não existe (migration 014 não aplicada), segue sem elas.
-      let duvidas: string[] = [];
+      let duvidas: { pergunta: string; resposta: string; rank: number }[] = [];
       {
         const { data: dv, error: dvError } = await adminClient.rpc('buscar_duvidas', { p_q: pergunta, p_limit: 3 });
-        if (!dvError) duvidas = ((dv || []) as any[]).filter((d) => Number(d.rank) >= 0.05).map((d) => String(d.resposta || ''));
+        if (!dvError) duvidas = ((dv || []) as any[]).filter((d) => Number(d.rank) >= 0.05)
+          .map((d) => ({ pergunta: String(d.pergunta || ''), resposta: String(d.resposta || ''), rank: Number(d.rank) }));
       }
 
       const material = {

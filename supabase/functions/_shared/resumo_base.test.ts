@@ -69,3 +69,17 @@ Deno.test('nomes amigáveis: contração segue o gênero do nome', () => {
   assertEquals(t.includes('valor do Valor do ICMS (vICMS)'), true, t);
   assertEquals(t.includes('da Base de cálculo do ICMS (vBC)') || t.includes('da Base'), true, t);
 });
+
+Deno.test('dúvida publicada que responde a pergunta entra inteira no topo do resumo', () => {
+  const r = montarResumo({
+    pergunta: 'Qual alíquota de ICMS para laje treliçada em São Paulo?',
+    regrasDoCodigo: [], regrasPorTermo: [], regrasCavok: [], trechos: [],
+    duvidas: [
+      { pergunta: 'Laje treliçada tem alíquota de 12% de ICMS nas operações internas em SP?', resposta: 'Só se o produto atender, ao mesmo tempo, à descrição e ao NCM previstos. Se não atender aos dois, aplica-se em regra a alíquota interna geral de 18%.', rank: 0.41 },
+      { pergunta: 'Posto pode creditar ICMS por perdas?', resposta: 'Não. No regime monofásico do ICMS não se autoriza crédito por perdas físicas de combustíveis.', rank: 0.1 },
+    ],
+  });
+  assertEquals(r[0].startsWith('Só se o produto atender'), true, r.join(' | '));
+  assertEquals(r.some((l) => l.includes('18%')), true, r.join(' | '));
+  assertEquals(r.some((l) => /monofásico/.test(l)), false, r.join(' | '));
+});
