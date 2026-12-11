@@ -1,0 +1,101 @@
+import Anthropic from 'npm:@anthropic-ai/sdk@1.18.0';
+import { IA_MODEL, IA_SCHEMA, IA_SYSTEM, lerRespostaIA, RespostaIA } from './ia_tributaria.ts';
+
+export interface ResultadoIA {
+  resposta: RespostaIA | null;
+  modelo: string | null;
+  /** Por que não houve resposta (recusa, erro, saída inválida). */
+  motivo?: string;
+}
+
+/**
+ * Uma chamada ao Claude, sem ferramentas: lê o material e devolve JSON no
+ * formato de IA_SCHEMA. Recusa de segurança passa para o modelo de reserva do
+ * próprio servidor (fallbacks "default"). Qualquer falha devolve resposta
+ * null, e o Perguntar segue com o resumo extrativo.
+ */
+export async function perguntarIA(apiKey: string, prompt: string): Promise<ResultadoIA> {
+  const client = new Anthropic({ apiKey, timeout: 60_000, maxRetries: 1 });
+  try {
+    // deno-lint-ignore no-explicit-any
+    const response: any = await client.beta.messages.create({
+      model: IA_MODEL,
+      max_tokens: 4000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      system: IA_SYSTEM,
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: IA_SCHEMA } },
+      messages: [{ role: 'user', content: prompt }],
+      // deno-lint-ignore no-explicit-any
+    } as any);
+    if (response.stop_reason === 'refusal') return { resposta: null, modelo: response.model, motivo: 'recusa' };
+    if (response.stop_reason === 'max_tokens') return { resposta: null, modelo: response.model, motivo: 'resposta longa demais' };
+    const texto = (response.content || []).filter((b: { type: string }) => b.type === 'text').map((b: { text: string }) => b.text).join('');
+    const r = lerRespostaIA(texto);
+    return r ? { resposta: r, modelo: response.model } : { resposta: null, modelo: response.model, motivo: 'saída inválida' };
+  } catch (err) {
+    console.error('ask/ia: falha na API do Claude:', err instanceof Error ? `${err.name}: ${err.message}` : String(err));
+    if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
+      return { resposta: null, modelo: null, motivo: 'chave da API inválida' };
+    }
+    if (err instanceof Anthropic.RateLimitError) return { resposta: null, modelo: null, motivo: 'API sobrecarregada' };
+    return { resposta: null, modelo: null, motivo: 'API indisponível' };
+  }
+}
+
+/**
+ * Provedor no formato da OpenAI (POST {base}/chat/completions): OpenRouter
+ * (modelos ":free"), Google Gemini (endpoint compatível), Groq e outros.
+ * Configuração: IA_API_URL, IA_API_KEY e IA_MODELO.
+ *
+ * Nem todo modelo gratuito aceita JSON Schema: se o pedido com schema voltar
+ * 400, repete pedindo só "json_object" (o formato vai descrito no prompt).
+ */
+export async function perguntarIACompativel(baseUrl: string, apiKey: string, modelo: string, prompt: string): Promise<ResultadoIA> {
+  const url = `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
+  const formatoNoPrompt = `\n\nResponda só com um objeto JSON, sem texto antes ou depois, no formato:\n` +
+    `{"resposta": "...", "passos": ["..."], "campos": [1], "cobertura": "completa" | "parcial" | "sem_base"}`;
+  const pedido = (formato: unknown) => ({
+    model: modelo,
+    max_tokens: 1500,
+    temperature: 0.1,
+    messages: [{ role: 'system', content: IA_SYSTEM }, { role: 'user', content: prompt + formatoNoPrompt }],
+    response_format: formato,
+  });
+  const chamar = async (formato: unknown) => {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 60_000);
+    try {
+      return await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}`, 'x-title': 'CAVOK Validador Fiscal' },
+        body: JSON.stringify(pedido(formato)),
+        signal: ctrl.signal,
+      });
+    } finally {
+      clearTimeout(t);
+    }
+  };
+  try {
+    let resp = await chamar({ type: 'json_schema', json_schema: { name: 'resposta_tributaria', strict: true, schema: IA_SCHEMA } });
+    if (resp.status === 400 || resp.status === 422) resp = await chamar({ type: 'json_object' });
+    if (resp.status === 401 || resp.status === 403) return { resposta: null, modelo: modelo, motivo: 'chave da API inválida' };
+    if (resp.status === 429) return { resposta: null, modelo: modelo, motivo: 'cota do provedor esgotada' };
+    if (!resp.ok) {
+      console.error(`ask/ia: provedor respondeu ${resp.status}: ${(await resp.text()).slice(0, 300)}`);
+      return { resposta: null, modelo: modelo, motivo: 'API indisponível' };
+    }
+    const j = await resp.json();
+    const conteudo = String(j?.choices?.[0]?.message?.content || '')
+      .replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
+    // Alguns modelos escrevem algo antes do JSON: pega o primeiro objeto.
+    const ini = conteudo.indexOf('{');
+    const fim = conteudo.lastIndexOf('}');
+    const r = ini >= 0 && fim > ini ? lerRespostaIA(conteudo.slice(ini, fim + 1)) : null;
+    const usado = String(j?.model || modelo);
+    return r ? { resposta: r, modelo: usado } : { resposta: null, modelo: usado, motivo: 'saída inválida' };
+  } catch (err) {
+    console.error('ask/ia: falha no provedor:', err instanceof Error ? `${err.name}: ${err.message}` : String(err));
+    return { resposta: null, modelo: modelo, motivo: 'API indisponível' };
+  }
+}

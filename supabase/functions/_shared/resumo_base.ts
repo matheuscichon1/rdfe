@@ -196,6 +196,7 @@ function contemTagComoTag(texto: string, tag: string): boolean {
 export function semReferencias(t: string): string {
   return String(t || '')
     .replace(/\[\s*nItem\s*:\s*\d+\s*\]/gi, '')
+    .replace(/\s*\[[A-Za-z]+\s*:[^\]]*(?:\]|$)/g, '') // marcador do leiaute, mesmo cortado ("[nItem:999")
     .replace(/\(\s*id\s*:\s*[A-Z]{1,3}\d+[a-z]?(?:-\d+)?\s*\)/g, '')
     .replace(/\(\s*(?:id\s*:\s*[A-Z]{1,3}\d+[a-z]?\s*)?,?\s*grupo\s*:[^()]*\)/gi, '')
     .replace(/\bid\s*:\s*[A-Z]{1,3}\d+[a-z]?\b/g, '')
@@ -284,7 +285,7 @@ function linhaDeTabela(f: string): boolean {
     || (f.match(/Rejeição:/g) || []).length >= 2 // lista de rejeições
     || /\b\d{3}\s+[a-z]?\s*(?:Se|VÁLIDA|Validar|Verificar)\b/.test(f) // número da regra antes da condição
     || /^(?:Projeto\b|Esta (?:NT|Nota Técnica|versão)\b|Sistemática de Cálculo\b)/.test(f) // cabeçalho ou texto sobre a própria NT
-    || /\b(?:e|ou|de|da|do|ser|será|deverá ser|conforme)\.$/.test(f) // frase cortada
+    || /\b(?:e|ou|de|da|do|ser|será|deverá ser|conforme|com|para|que)\.?$/.test(f) // frase cortada
     || /^[a-zà-ú]/.test(f) // começa no meio de outra frase
     || /^\d+\s+\d+\s/.test(f); // colunas numéricas no começo
 }
@@ -489,12 +490,18 @@ export function contextoForaDaPergunta(pergunta: string, docType?: string | null
   const aceitos = new Set(FAMILIA[doc] || [doc]);
   const ufsPergunta = ufsDoTexto(pergunta).ufs;
   const simples = /simples nacional|optante|csosn|cgsn|\bmei\b|microempresa/i.test(pergunta);
+  const tribPergunta = tributos(pergunta);
   return (f: string) => {
     const docs = documentosCitados(f);
     if (docs.size && ![...docs].some((d) => aceitos.has(d))) return true;
     const ufs = ufsNaFrase(f);
     if (ufs.size && (!ufsPergunta.size || ![...ufs].some((u) => ufsPergunta.has(u)))) return true;
     if (!simples && /\bSimples Nacional\b|\bCSOSN\b|\bgTribSN\b|\bCGSN\b/.test(f)) return true;
+    // Pergunta sobre um tributo, frase só sobre outro: fora.
+    if (tribPergunta.size) {
+      const t = tributos(f);
+      if (t.size && ![...t].some((x) => tribPergunta.has(x))) return true;
+    }
     return false;
   };
 }
@@ -531,7 +538,9 @@ export function montarResumo(m: Material, max = 6): string[] {
   const resposta = duvidaQueResponde(m.pergunta, m.duvidas);
   if (resposta) frases(resposta.resposta).slice(0, 4).forEach(add);
 
-  if (m.calculo) add(m.calculo);
+  // Pergunta de cálculo: o exemplo calculado é a resposta. Frases soltas de
+  // outras bases (IS, diferimento, PIS/Cofins) só confundem.
+  if (m.calculo) { add(m.calculo); return saida.slice(0, max); }
 
   // 2. Frases das regras por termo e dos trechos, pela cobertura dos termos.
   const candidatas: { f: string; nota: number; ordem: number }[] = [];
