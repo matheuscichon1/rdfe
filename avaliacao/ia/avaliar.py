@@ -186,6 +186,69 @@ def gravar(base: str, chave: str, r: dict, origem: str) -> None:
         pass
 
 
+NOTA_APROVACAO = 7.0
+CODIGO_REJEICAO = re.compile(r'(?:rejei[cç][aã]o|cstat)\D{0,5}(\d{3,4})', re.I)
+
+
+def motivo_da_falha(d: dict) -> str:
+    if d.get('erro'):
+        return f"erro: {d['erro']}"
+    partes = []
+    for f in d.get('falhas') or []:
+        if f['tipo'] == 'contem':
+            partes.append('faltou: ' + ' / '.join(f['espera']))
+        elif f['tipo'] == 'campo':
+            partes.append('faltou o campo: ' + ' / '.join(f['espera']))
+        elif f['tipo'] == 'nao_contem':
+            partes.append('trouxe o que não devia: ' + ', '.join(f.get('achou') or f['espera']))
+        else:
+            partes.append(f"{f['tipo']}: {', '.join(f.get('achou') or f['espera'])}")
+    return ('; '.join(partes) or 'nota baixa')[:1000]
+
+
+def acoes_na_fila(perguntas: list[dict], r: dict) -> list[tuple[str, dict]]:
+    """Para cada pergunta: ('reprovada', args) se tirou menos de 7 e
+    ('aprovada', args) se passou. Erro de rede não conta como reprovação."""
+    por_id = {p['id']: p for p in perguntas}
+    acoes = []
+    for d in r['detalhes']:
+        p = por_id.get(d['id'])
+        if not p or d.get('origem') == 'erro':
+            continue
+        m = CODIGO_REJEICAO.search(p['pergunta'])
+        args = {'p_pergunta': p['pergunta'], 'p_doc_type': p.get('doc_type'), 'p_codigo': m.group(1) if m else None}
+        if d['nota'] < NOTA_APROVACAO:
+            acoes.append(('reprovada', {**args, 'p_falha': f"Prova de qualidade, nota {d['nota']:.1f}: {motivo_da_falha(d)}"}))
+        else:
+            acoes.append(('aprovada', args))
+    return acoes
+
+
+def chamar_rpc(base: str, chave: str, funcao: str, args: dict) -> None:
+    req = urllib.request.Request(
+        f'{base}/rest/v1/rpc/{funcao}', data=json.dumps(args).encode(), method='POST',
+        headers={'content-type': 'application/json', 'apikey': chave, 'authorization': f'Bearer {chave}'})
+    with urllib.request.urlopen(req, timeout=60):
+        pass
+
+
+def atualizar_fila(base: str, chave: str, perguntas: list[dict], r: dict) -> tuple[int, int]:
+    """Reprovada entra na fila do analista; aprovada de novo sai dela."""
+    entraram = sairam = 0
+    for acao, args in acoes_na_fila(perguntas, r):
+        try:
+            if acao == 'reprovada':
+                chamar_rpc(base, chave, 'registrar_reprovacao', args)
+                entraram += 1
+            else:
+                chamar_rpc(base, chave, 'limpar_reprovacao', args)
+                sairam += 1
+        except urllib.error.URLError as e:
+            print(f'   aviso: não foi possível atualizar a fila ({e})', file=sys.stderr)
+            return entraram, sairam
+    return entraram, sairam
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--perguntas', default=str(AQUI / 'perguntas.json'))
@@ -225,6 +288,11 @@ def main(argv: list[str]) -> int:
               f" | {r['segundos_medio']} s por pergunta")
         if a.gravar:
             gravar(base, chave, r, a.origem)
+            # Só a rodada com os modelos do servidor fala pela resposta que os
+            # usuários recebem; comparação de modelos não mexe na fila.
+            if not modelo:
+                entraram, _ = atualizar_fila(base, chave, perguntas, r)
+                print(f'   fila do analista: {entraram} reprovadas registradas')
         rodadas.append(r)
 
     saida = Path(a.saida)

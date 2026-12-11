@@ -1191,10 +1191,24 @@ Deno.serve(async (req) => {
       // Só a chave de serviço ou um admin podem pedir isso.
       const servico = ehChaveDeServico(req, serviceKey);
       const avaliacao = (servico || role === 'admin') ? lerOpcoesAvaliacao(body.avaliacao, servico) : null;
+      // "Refazer resposta" (revisor ou admin): apaga a resposta da IA guardada
+      // para esta pergunta e pede uma nova, em vez de esperar os 7 dias do cache.
+      if (body.refazer === true && !isReviewer) {
+        return jsonResponse({ error: 'Só revisor ou admin pode refazer uma resposta.' }, 403);
+      }
+      let refeitas = 0;
+      if (body.refazer === true) {
+        const { data: apagadas, error: apagarErro } = await adminClient.from('ia_respostas')
+          .delete().eq('pergunta', pergunta).select('chave');
+        if (apagarErro) return jsonResponse({ error: 'Não foi possível apagar a resposta guardada. Tente de novo.' }, 503);
+        refeitas = (apagadas || []).length;
+      }
+      const opcoesIA = avaliacao || (body.refazer === true ? { semCache: true, semCota: false } : null);
       const r = await responderPergunta(adminClient, {
-        pergunta, docType, limite, isReviewer, userId: user?.id || null, iaDesligada: body.ia === false, avaliacao,
+        pergunta, docType, limite, isReviewer, userId: user?.id || null, iaDesligada: body.ia === false, avaliacao: opcoesIA,
       });
       if (r.status === 200 && !avaliacao) await registrarSeSemBase(adminClient, r.body);
+      if (r.status === 200 && body.refazer === true) r.body.refeita = { apagadas: refeitas };
       return jsonResponse(r.body, r.status);
     }
 
