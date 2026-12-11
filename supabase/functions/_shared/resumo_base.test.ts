@@ -1,5 +1,5 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { camposAfetados, comNomesAmigaveis, fraseBoa, montarResumo, semReferencias, termosParaBusca, fraseBoaApoio } from './resumo_base.ts';
+import { camposAfetados, comNomesAmigaveis, fraseBoa, montarResumo, semReferencias, termosParaBusca, fraseBoaApoio, duvidaQueResponde } from './resumo_base.ts';
 
 const regra1037 = {
   codigo_rejeicao: '1037',
@@ -94,4 +94,43 @@ Deno.test('frase de apoio recusa linha de tabela colada do PDF', () => {
   ruins.forEach((f) => assertEquals(fraseBoaApoio(f), false, f));
   assertEquals(fraseBoaApoio('Rejeitar quando o destinatário for contribuinte isento em UF que não permite esta situação nas operações internas.'), true);
   assertEquals(fraseBoaApoio('A mera inscrição estadual não implica, por si só, a condição de contribuinte do imposto.'), true);
+});
+
+Deno.test('trechos e regras extras do código também recusam linha de tabela', () => {
+  const trechos = [
+    'IE do tomador isento deve ser preenchida com “ISENTO” G014 Rejeitar quando informado tomador como Contribuinte Isento de Inscrição Estadual (indIEToma=2) em UF que não permite esta situação, conforme abaixo.',
+    'Msg Descrição Erro E16a-30 55 Informado destinatário como Contribuinte Isento de Inscrição Estadual (indIEDest=2) em UF que não permite esta situação nas operações internas e interestaduais.',
+  ];
+  trechos.forEach((t) => assertEquals(fraseBoa(t), false, t));
+  const r = montarResumo({
+    pergunta: 'Rejeição 1037: Alíquota da CBS inválida',
+    regrasDoCodigo: [
+      { codigo_rejeicao: '1037', mensagem_oficial: 'Alíquota da CBS inválida', descricao_regra: 'Alíquota da CBS (pCBS) deve ser igual a 0,9% para documento com data de emissão em 2026. Exceção 1: Se cClassTrib possuir indicador de tributação regular, pCBS deve ser igual a zero.' },
+      { codigo_rejeicao: '1037', mensagem_oficial: 'Alíquota da CBS inválida', descricao_regra: 'Regra da CBS. Total de IBS difere do calculado 023 Se informado grupo CBS (gCBS): a alíquota de CBS deverá ser 0,90 % em 2026. Percentual de redução de alíquota da CBS.' },
+    ],
+    regrasPorTermo: [], regrasCavok: [], trechos: [],
+  } as any);
+  assertEquals(r.some((l) => /calculado 023|^Percentual de redução/.test(l)), false, r.join(' | '));
+  assertEquals(r.some((l) => /^Exceção 1/.test(l)), true, r.join(' | '));
+});
+
+Deno.test('descrição de campo sem verbo não entra no resumo', () => {
+  assertEquals(fraseBoa('Percentual de redução de alíquota da CBS do item tributado.'), false);
+  assertEquals(fraseBoa('A alíquota da CBS deve ser de 0,9% em 2026 para documentos emitidos.'), true);
+});
+
+Deno.test('dúvida só abre o resumo quando trata da mesma pergunta', () => {
+  const d = (pergunta: string) => ({ pergunta, resposta: 'Resposta gravada pelo analista com tamanho suficiente para o teste.', rank: 0.4 });
+  const st = d('O contribuinte substituído pode excluir o ICMS-ST da base de cálculo do PIS e da Cofins?');
+  const transf = d('Como emitir a NF-e na transferência, entre estabelecimentos do mesmo titular, de mercadoria destinada à exportação?');
+  const laje = d('Laje treliçada tem alíquota de 12% de ICMS nas operações internas em SP?');
+  // Nota alta na busca, assunto diferente: recusa.
+  assertEquals(duvidaQueResponde('Quando destacar o FCP na NF-e?', [transf]), null);
+  assertEquals(duvidaQueResponde('Rejeição 806: Operação com ICMS-ST sem CEST', [st]), null);
+  assertEquals(duvidaQueResponde('Como funciona o cálculo da base simples do ICMS?', [st]), null);
+  // Mesma pergunta com outras palavras e estado por extenso: aceita.
+  assertEquals(duvidaQueResponde('O ICMS-ST entra na base do PIS e da Cofins?', [st]), st);
+  assertEquals(duvidaQueResponde('Qual alíquota de ICMS para laje treliçada em São Paulo?', [laje]), laje);
+  // Outro estado: recusa.
+  assertEquals(duvidaQueResponde('Qual alíquota de ICMS para laje treliçada em Minas Gerais?', [laje]), null);
 });

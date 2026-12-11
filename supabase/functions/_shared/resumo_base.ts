@@ -219,9 +219,24 @@ export function frases(texto: string): string[] {
     .filter(Boolean);
 }
 
+/** Linha de tabela do leiaute colada pela extração do PDF. */
+function linhaDeTabela(f: string): boolean {
+  return /\b[A-Z]{1,3}\d{1,3}[a-z]?-\d{1,3}\b/.test(f) // id de regra (E16a-35)
+    || /\S\s+Rejeitar\b/.test(f) // "Rejeitar" no meio: colunas coladas (G014 Rejeitar)
+    || /\b\d{3}\s+Se\b/.test(f) // código da rejeição antes da condição
+    || /^Msg\b|\bDescrição Erro\b/.test(f); // cabeçalho da tabela
+}
+
+/** Frase curta sem verbo: descrição de campo do leiaute, não explicação. */
+function descricaoDeCampo(f: string): boolean {
+  if (f.length >= 70) return false;
+  return !/\b(?:é|são|está|estão|deve|devem|deverá|deverão|será|serão|pode|podem|poderá|ocorre|aplica|aplica-se|incide|incidem|informa|informar|informado|rejeita|rejeitar|não|há|tem|têm|fica|ficam|exige|exigem|permite|permitem|corresponde)\b/i.test(f);
+}
+
 /** Descarta pedaço de tabela, cabeçalho e frase sem conteúdo. */
 export function fraseBoa(f: string): boolean {
   if (f.length < 40 || f.length > 420) return false;
+  if (linhaDeTabela(f) || descricaoDeCampo(f)) return false;
   const palavras = f.split(/\s+/);
   if (palavras.length < 7) return false;
   const letras = (f.match(/[A-Za-zÀ-ú]/g) || []).length;
@@ -277,19 +292,68 @@ const textoDuvida = (d: string | DuvidaAprovada) => (typeof d === 'string' ? d :
  * pergunta gravada com metade ou mais dos termos da pergunta do usuário.
  */
 export function duvidaQueResponde(pergunta: string, duvidas: (string | DuvidaAprovada)[] = []): DuvidaAprovada | null {
-  const termos = termosDaPergunta(pergunta);
   let melhor: { d: DuvidaAprovada; nota: number } | null = null;
   duvidas.forEach((d) => {
     if (typeof d === 'string' || !d.resposta) return;
-    const n = normalizar(d.pergunta || '');
-    const hits = termos.filter((t) => contemTermo(n, t)).length;
-    const cobertura = termos.length ? hits / termos.length : 0;
-    const nota = (d.rank || 0) + cobertura;
-    if ((cobertura >= 0.5 && hits >= Math.min(2, termos.length)) || (d.rank || 0) >= 0.3) {
+    const uu = ufsDoTexto(pergunta).ufs;
+    const ug = ufsDoTexto(d.pergunta || '').ufs;
+    if (uu.size && ug.size && ![...uu].some((u) => ug.has(u))) return; // outro estado
+    const { ida, volta, hits } = coberturaDePerguntas(pergunta, d.pergunta || '');
+    // A nota da busca sozinha não basta: "ICMS-ST na base do PIS" tem nota
+    // alta para "base do ICMS" sem responder a pergunta.
+    if (ida >= 0.75 && volta >= 0.4 && hits >= 2) {
+      const nota = ida + volta + (d.rank || 0);
       if (!melhor || nota > melhor.nota) melhor = { d, nota };
     }
   });
   return melhor ? (melhor as { d: DuvidaAprovada }).d : null;
+}
+
+/**
+ * Quanto da pergunta do usuário aparece na pergunta gravada (ida) e quanto da
+ * pergunta gravada aparece na do usuário (volta).
+ */
+const UF_NOMES: Record<string, string> = {
+  'acre': 'AC', 'alagoas': 'AL', 'amapa': 'AP', 'amazonas': 'AM', 'bahia': 'BA', 'ceara': 'CE', 'distrito federal': 'DF',
+  'espirito santo': 'ES', 'goias': 'GO', 'maranhao': 'MA', 'mato grosso do sul': 'MS', 'mato grosso': 'MT',
+  'minas gerais': 'MG', 'para': 'PA', 'paraiba': 'PB', 'parana': 'PR', 'pernambuco': 'PE', 'piaui': 'PI',
+  'rio de janeiro': 'RJ', 'rio grande do norte': 'RN', 'rio grande do sul': 'RS', 'rondonia': 'RO', 'roraima': 'RR',
+  'santa catarina': 'SC', 'sao paulo': 'SP', 'sergipe': 'SE', 'tocantins': 'TO',
+};
+const UF_SIGLAS = new Set(Object.values(UF_NOMES));
+
+/** Estados citados por nome ou sigla, e o texto sem os nomes (para os termos). */
+export function ufsDoTexto(texto: string): { ufs: Set<string>; resto: string } {
+  let resto = normalizar(texto);
+  const ufs = new Set<string>();
+  Object.keys(UF_NOMES).sort((a, b) => b.length - a.length).forEach((nome) => {
+    const re = new RegExp(`\\b${nome}\\b`, 'g');
+    // "para" também é preposição: só conta como estado depois de "no/do/o".
+    if (nome === 'para') {
+      if (/\b(?:no|do|o|estado do) para\b/.test(resto)) { ufs.add('PA'); resto = resto.replace(/\b(no|do|o|estado do) para\b/g, '$1'); }
+      return;
+    }
+    if (re.test(resto)) { ufs.add(UF_NOMES[nome]); resto = resto.replace(re, ' '); }
+  });
+  (texto.match(/\b[A-Z]{2}\b/g) || []).forEach((sg) => { if (UF_SIGLAS.has(sg)) ufs.add(sg); });
+  return { ufs, resto };
+}
+
+export function coberturaDePerguntas(usuario: string, gravada: string): { ida: number; volta: number; hits: number } {
+  const tu = termosDaPergunta(ufsDoTexto(usuario).resto);
+  const tg = termosDaPergunta(ufsDoTexto(gravada).resto);
+  const nu = normalizar(usuario);
+  const ng = normalizar(gravada);
+  const hits = tu.filter((t) => contemTermo(ng, t)).length;
+  const volta = tg.length ? tg.filter((t) => contemTermo(nu, t)).length / tg.length : 0;
+  return { ida: tu.length ? hits / tu.length : 0, volta, hits };
+}
+
+/** Dúvida que trata do mesmo assunto, mesmo sem responder a pergunta inteira. */
+function duvidaRelacionada(pergunta: string, d: string | DuvidaAprovada): boolean {
+  if (typeof d === 'string') return true;
+  const { ida, hits } = coberturaDePerguntas(pergunta, d.pergunta || '');
+  return ida >= 0.5 && hits >= 2;
 }
 
 export function montarResumo(m: Material, max = 6): string[] {
@@ -311,7 +375,7 @@ export function montarResumo(m: Material, max = 6): string[] {
     const msg = semReferencias(regras[0].mensagem_oficial || '').replace(/\.$/, '');
     if (msg) add(`A rejeição ${codigo} (${msg}) ocorre quando: ${primeiraFrase(regras[0].descricao_regra) || msg}`);
     regras.slice(0, 3).forEach((r) => {
-      frases(r.descricao_regra || '').slice(1, 3).filter(fraseBoaRegra).forEach(add);
+      frases(r.descricao_regra || '').slice(1, 3).filter(fraseBoaApoio).forEach(add);
     });
   });
 
@@ -336,7 +400,8 @@ export function montarResumo(m: Material, max = 6): string[] {
       candidatas.push({ f, nota: cobertura * 10 + peso - ordem * 0.001, ordem });
     });
   };
-  (m.duvidas || []).filter((d) => d !== resposta).slice(0, 3).forEach((d) => avaliar(textoDuvida(d), 2, true));
+  (m.duvidas || []).filter((d) => d !== resposta && duvidaRelacionada(m.pergunta, d)).slice(0, 3)
+    .forEach((d) => avaliar(textoDuvida(d), 2, true));
   m.regrasPorTermo.slice(0, 12).forEach((r) => avaliar(`${r.descricao_regra || ''}`, 1.5, true));
   m.trechos.slice(0, 8).forEach((t, i) => avaliar(t, 1 - i * 0.1, false));
   candidatas.sort((a, b) => b.nota - a.nota).forEach((c) => { if (saida.length < max) add(c.f); });
@@ -354,11 +419,7 @@ function fraseBoaRegra(f: string): boolean {
  * linhas de tabela coladas pela extração do PDF e fragmentos sem prosa.
  */
 export function fraseBoaApoio(f: string): boolean {
-  if (!fraseBoaRegra(f) || f.length < 50) return false;
-  if (/\b[A-Z]{1,3}\d{1,3}[a-z]?-\d{1,3}\b/.test(f)) return false; // id de regra do leiaute (E16a-35)
-  if (/\b[A-Z]{1,2}\d{1,3}[a-z]?\s+Rejeitar\b/.test(f)) return false; // id do campo + regra (I15 Rejeitar)
-  if (/\S\s+Rejeitar\b/.test(f)) return false; // "Rejeitar" no meio: duas colunas coladas
-  if (/\b\d{3}\s+Se\b/.test(f)) return false; // código da rejeição antes da condição
+  if (!fraseBoaRegra(f) || f.length < 50 || linhaDeTabela(f) || descricaoDeCampo(f)) return false;
   return /[a-zà-ú]{3,}\s+(?:[a-zà-ú]{2,}\s+){2,}/.test(f);
 }
 
