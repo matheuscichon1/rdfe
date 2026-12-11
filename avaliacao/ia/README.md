@@ -53,3 +53,16 @@ SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... python3 avaliar.py \
 Com a chave de serviço, a prova escolhe o modelo, não usa o cache e não
 gasta a cota dos usuários. Sem ela, mede o que um visitante vê hoje (com
 cache e cota de visitante) e não pode gravar.
+
+## Ciclo de qualidade
+
+Com `--gravar` e sem `--modelos` (a rodada noturna), cada pergunta com nota
+abaixo de 7 entra na fila do que a base não sabe, com o motivo da reprovação
+("faltou o campo pCBS", "trouxe o que não devia: corrija a chave de acesso").
+O analista tributário pesquisa essa fila primeiro. Quando a pergunta volta a
+passar, o contador zera e, se a prova era o único motivo, a lacuna é fechada.
+Comparação de modelos (`--modelos`) não mexe na fila.
+
+No Painel, "Refazer resposta" apaga a resposta guardada da IA para aquela
+pergunta e pede uma nova, sem esperar os 7 dias do cache. O mesmo botão
+aparece para revisores no cartão de cada resposta do Perguntar.

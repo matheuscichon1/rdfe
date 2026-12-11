@@ -1,6 +1,6 @@
 import unittest
 
-from avaliar import corrigir
+from avaliar import acoes_na_fila, corrigir
 
 
 class Corrigir(unittest.TestCase):
@@ -35,3 +35,27 @@ class Corrigir(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Fila(unittest.TestCase):
+    PERGUNTAS = [
+        {'id': 'a', 'pergunta': 'Rejeição 539: Duplicidade de NF-e', 'doc_type': 'nfe'},
+        {'id': 'b', 'pergunta': 'Qual a alíquota da CBS em 2026?'},
+        {'id': 'c', 'pergunta': 'O que é GTIN?'},
+    ]
+
+    def test_reprovada_entra_aprovada_sai_erro_ignora(self):
+        r = {'detalhes': [
+            {'id': 'a', 'nota': 6.67, 'origem': 'ia',
+             'falhas': [{'tipo': 'nao_contem', 'espera': ['corrija a chave'], 'achou': ['corrija a chave'], 'ok': False}]},
+            {'id': 'b', 'nota': 10.0, 'origem': 'ia', 'falhas': []},
+            {'id': 'c', 'nota': 0.0, 'origem': 'erro', 'erro': 'timeout', 'falhas': []},
+        ]}
+        acoes = acoes_na_fila(self.PERGUNTAS, r)
+        self.assertEqual([a for a, _ in acoes], ['reprovada', 'aprovada'])
+        rep = acoes[0][1]
+        self.assertEqual(rep['p_codigo'], '539')
+        self.assertEqual(rep['p_doc_type'], 'nfe')
+        self.assertIn('trouxe o que não devia: corrija a chave', rep['p_falha'])
+        self.assertIsNone(acoes[1][1]['p_codigo'])
+        self.assertNotIn('p_falha', acoes[1][1])
