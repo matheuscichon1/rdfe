@@ -33,8 +33,11 @@ Formato de candidatos.json:
                       "orgao": "Cosit", "ref": "SC Cosit 177/2026",
                       "titulo": "...", "publicado_em": "2026-09-23",
                       "itens": 1, "observacao": "..."}],
-    "rodada": {"inicio": "2026-12-11T10:00:00Z", "resumo": "..."}
+    "rodada": {"inicio": "2026-12-11T10:00:00Z", "resumo": "..."},
+    "lacunas_sem_fonte": [{"chave": "...", "nota": "o que foi procurado e onde"}]
   }
+Um item pode ter "lacuna": "<chave da fila_lacunas>" quando responde uma
+pergunta da fila. Publicado, a lacuna é marcada como respondida.
 O campo "rfb" só é preciso para atos do portal de normas da Receita, cuja
 página é um aplicativo: o texto vem da API de pesquisa do próprio portal.
 """
@@ -279,6 +282,26 @@ def main(argv: list[str]) -> int:
                 f'from jsonb_to_recordset({sql_json(fontes)}) as x(url text, tipo text, orgao text, ref text, '
                 'titulo text, publicado_em date, itens int, observacao text) '
                 'on conflict (url) do update set itens = excluded.itens, observacao = excluded.observacao, lido_em = now();')
+        # Fila do que a base não sabe: item publicado responde a lacuna; item
+        # pendente só anota. Lacuna procurada sem fonte sai da fila por 14 dias.
+        marcas = []
+        for it in aprovados:
+            if not it.get('lacuna'):
+                continue
+            if it['publicar']:
+                marcas.append({'chave': it['lacuna'], 'status': 'respondida', 'pergunta': it['pergunta'], 'nota': None})
+            else:
+                marcas.append({'chave': it['lacuna'], 'status': 'aberta', 'pergunta': it['pergunta'],
+                               'nota': 'Item gravado aguardando revisão no Painel.'})
+        for l in lote.get('lacunas_sem_fonte') or []:
+            if l.get('chave'):
+                marcas.append({'chave': l['chave'], 'status': 'sem_fonte', 'pergunta': None, 'nota': (l.get('nota') or '')[:1000] or None})
+        if marcas:
+            rel['lacunas'] = executar_sql(
+                'select count(*) filter (where public.marcar_lacuna(x.chave, x.status, x.nota, '
+                '(select d.id from public.duvidas_fiscais d where x.pergunta is not null '
+                'and public.duvida_chave(d.pergunta) = public.duvida_chave(x.pergunta) limit 1))) as marcadas '
+                f'from jsonb_to_recordset({sql_json(marcas)}) as x(chave text, status text, pergunta text, nota text);')
         rodada = lote.get('rodada') or {}
         executar_sql(
             'insert into public.analista_rodadas (inicio, fim, fontes_lidas, itens_novos, itens_recusados, resumo) '

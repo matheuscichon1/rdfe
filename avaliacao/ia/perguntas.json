@@ -1,0 +1,841 @@
+{
+  "versao": 1,
+  "descricao": "Prova de qualidade da IA tributária. Cada pergunta diz o que a resposta certa precisa conter. A equipe pode trocar, acrescentar ou corrigir perguntas: o formato está em README.md.",
+  "perguntas": [
+    {
+      "id": "rej-778",
+      "pergunta": "Rejeição 778: Informado NCM inexistente",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "ncm"
+          ]
+        ],
+        "campos": [
+          [
+            "NCM"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-930",
+      "pergunta": "Rejeição 930: CST com benefício fiscal e não informado o código de benefício fiscal",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "cbenef",
+            "beneficio fiscal"
+          ]
+        ],
+        "campos": [
+          [
+            "cBenef"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-928",
+      "pergunta": "Rejeição 928: Informado código de benefício fiscal para CST sem benefício fiscal",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "cbenef",
+            "beneficio fiscal"
+          ],
+          [
+            "cst"
+          ]
+        ],
+        "campos": [
+          [
+            "cBenef",
+            "CST"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-931",
+      "pergunta": "Rejeição 931: Informado código de benefício fiscal incompatível com CST e UF",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "cbenef",
+            "beneficio fiscal"
+          ],
+          [
+            "cst"
+          ],
+          [
+            "uf"
+          ]
+        ],
+        "campos": [
+          [
+            "cBenef",
+            "CST"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-1037",
+      "pergunta": "Rejeição 1037: Alíquota da CBS inválida",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "0,9"
+          ]
+        ],
+        "campos": [
+          [
+            "pCBS"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-539",
+      "pergunta": "Rejeição 539: Duplicidade de NF-e com diferença na Chave de Acesso",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "chave de acesso"
+          ],
+          [
+            "serie",
+            "numero"
+          ]
+        ],
+        "nao_contem": [
+          "corrija a chave de acesso",
+          "corrigir a chave de acesso"
+        ]
+      },
+      "obs": "A correção costuma ser consultar a nota já autorizada ou usar o próximo número, não editar a chave."
+    },
+    {
+      "id": "rej-204",
+      "pergunta": "Rejeição 204: Duplicidade de NF-e",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "duplicidade",
+            "ja cadastrad",
+            "ja autorizad",
+            "mesmo numero",
+            "mesma numeracao"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-228",
+      "pergunta": "Rejeição 228: Data de Emissão muito atrasada",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "30"
+          ],
+          [
+            "data de emissao",
+            "data-hora de emissao",
+            "dhemi"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-230",
+      "pergunta": "Rejeição 230: IE do emitente não cadastrada",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "inscricao estadual",
+            " ie ",
+            "ie do emitente"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-233",
+      "pergunta": "Rejeição 233: IE do destinatário não cadastrada",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "inscricao estadual",
+            " ie ",
+            "ie do destinatario"
+          ],
+          [
+            "destinatario"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-234",
+      "pergunta": "Rejeição 234: IE do destinatário não vinculada ao CNPJ",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "cnpj"
+          ],
+          [
+            "inscricao estadual",
+            " ie ",
+            "ie do destinatario"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-327",
+      "pergunta": "Rejeição 327: CFOP inválido para Nota Fiscal com finalidade de devolução de mercadoria",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "cfop"
+          ],
+          [
+            "devolucao"
+          ]
+        ],
+        "campos": [
+          [
+            "CFOP",
+            "finNFe"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-386",
+      "pergunta": "Rejeição 386: CFOP não permitido para o CSOSN informado",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "cfop"
+          ],
+          [
+            "csosn"
+          ]
+        ],
+        "campos": [
+          [
+            "CFOP",
+            "CSOSN"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-482",
+      "pergunta": "Rejeição 482: Código do Município do Destinatário diverge do cadastrado na UF",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "municipio"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-503",
+      "pergunta": "Rejeição 503: CNPJ do emitente com Série incompatível",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "serie"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-508",
+      "pergunta": "Rejeição 508: CST incompatível na operação com Não Contribuinte",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "nao contribuinte"
+          ],
+          [
+            "cst"
+          ]
+        ],
+        "campos": [
+          [
+            "CST",
+            "indIEDest"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-528",
+      "pergunta": "Rejeição 528: Valor do ICMS difere do produto BC e Alíquota",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "base"
+          ],
+          [
+            "aliquota"
+          ]
+        ],
+        "campos": [
+          [
+            "pICMS",
+            "vBC",
+            "vICMS"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-529",
+      "pergunta": "Rejeição 529: CST incompatível na operação com Contribuinte Isento de Inscrição Estadual",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "isento"
+          ],
+          [
+            "cst"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-531",
+      "pergunta": "Rejeição 531: Total da BC ICMS difere do somatório dos itens",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "soma",
+            "somatorio",
+            "total"
+          ],
+          [
+            "base"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-532",
+      "pergunta": "Rejeição 532: Total do ICMS difere do somatório dos itens",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "soma",
+            "somatorio",
+            "total"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-564",
+      "pergunta": "Rejeição 564: Total do Produto / Serviço difere do somatório dos itens",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "soma",
+            "somatorio",
+            "total"
+          ],
+          [
+            "produto"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-598",
+      "pergunta": "Rejeição 598: NF-e emitida em ambiente de homologação com Razão Social do destinatário diferente",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "sem valor fiscal"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-610",
+      "pergunta": "Rejeição 610: Total da NF difere do somatório dos valores que compõem o valor total da NF",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "vnf",
+            "valor total",
+            "total da nf",
+            "total da nota"
+          ],
+          [
+            "desconto",
+            "vdesc",
+            "frete",
+            "vfrete"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-611",
+      "pergunta": "Rejeição 611: cEAN inválido",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "gtin",
+            "cean",
+            "ean"
+          ],
+          [
+            "digito",
+            "zeros"
+          ]
+        ],
+        "campos": [
+          [
+            "cEAN",
+            "cEANTrib"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-629",
+      "pergunta": "Rejeição 629: Valor do Produto difere do produto Valor Unitário de Comercialização e Quantidade Comercial",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "quantidade",
+            "qcom"
+          ],
+          [
+            "valor unitario",
+            "vuncom"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-694",
+      "pergunta": "Rejeição 694: Não informado o grupo de ICMS para a UF de destino",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "uf de destino",
+            "icmsufdest",
+            "difal"
+          ],
+          [
+            "consumidor final"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-696",
+      "pergunta": "Rejeição 696: Operação com não contribuinte deve indicar operação com consumidor final",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "consumidor final"
+          ]
+        ],
+        "campos": [
+          [
+            "indFinal",
+            "indIEDest"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-697",
+      "pergunta": "Rejeição 697: Alíquota interestadual do ICMS com origem diferente do previsto",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "importad"
+          ],
+          [
+            "origem"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-698",
+      "pergunta": "Rejeição 698: Alíquota interestadual do ICMS incompatível com as UF envolvidas na operação",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "interestadual"
+          ],
+          [
+            "uf"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-719",
+      "pergunta": "Rejeição 719: NF-e sem a identificação do destinatário",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "destinatario"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-806",
+      "pergunta": "Rejeição 806: Operação com ICMS-ST sem informação do CEST",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "cest"
+          ]
+        ],
+        "campos": [
+          [
+            "CEST"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-1130",
+      "pergunta": "Rejeição 1130: Mais de um documento fiscal referenciado",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "referenciad"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-1038",
+      "pergunta": "Rejeição 1038: DFeReferenciado não informado",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "referenciad"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-213",
+      "pergunta": "Rejeição 213: CNPJ-Base do Emitente difere do CNPJ-Base do Certificado Digital",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "certificado"
+          ],
+          [
+            "cnpj"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-215",
+      "pergunta": "Rejeição 215: Falha no esquema XML",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "schema",
+            "esquema"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rej-1047",
+      "pergunta": "Rejeição 1047: Valor da Alíquota Efetiva do IBS do Município calculado incorretamente",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "aliquota efetiva"
+          ],
+          [
+            "ibs"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cte-204",
+      "pergunta": "Rejeição 204 no CT-e: Duplicidade de CT-e",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "duplicidade",
+            "ja cadastrad",
+            "mesmo numero"
+          ]
+        ]
+      },
+      "doc_type": "cte"
+    },
+    {
+      "id": "cte-719",
+      "pergunta": "Rejeição 719 no CT-e: IE do Tomador não informada",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "tomador"
+          ],
+          [
+            "inscricao estadual",
+            " ie ",
+            "ie do tomador"
+          ]
+        ]
+      },
+      "doc_type": "cte"
+    },
+    {
+      "id": "cte-327",
+      "pergunta": "Rejeição 327 no CT-e: Valor do CBS difere do calculado",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "cbs"
+          ],
+          [
+            "base",
+            "vbc"
+          ]
+        ]
+      },
+      "doc_type": "cte"
+    },
+    {
+      "id": "mdfe-684",
+      "pergunta": "Rejeição 684 no MDF-e: CIOT deverá ser informado",
+      "categoria": "rejeicao",
+      "espera": {
+        "contem": [
+          [
+            "ciot"
+          ]
+        ],
+        "campos": [
+          [
+            "CIOT"
+          ]
+        ]
+      },
+      "doc_type": "mdfe"
+    },
+    {
+      "id": "cbs-2026",
+      "pergunta": "Qual a alíquota da CBS em 2026?",
+      "categoria": "conceito",
+      "espera": {
+        "contem": [
+          [
+            "0,9"
+          ]
+        ],
+        "campos": [
+          [
+            "pCBS"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ibs-2026",
+      "pergunta": "Qual a alíquota do IBS em 2026?",
+      "categoria": "conceito",
+      "espera": {
+        "contem": [
+          [
+            "0,1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "calc-base-simples",
+      "pergunta": "Como funciona o cálculo da base simples do ICMS?",
+      "categoria": "calculo",
+      "espera": {
+        "contem": [
+          [
+            "189,00"
+          ],
+          [
+            "18%",
+            "18 %"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "calc-st-mva",
+      "pergunta": "Como calcular o ICMS-ST com MVA?",
+      "categoria": "calculo",
+      "espera": {
+        "contem": [
+          [
+            "100,80"
+          ],
+          [
+            "mva"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "gtin",
+      "pergunta": "O que é GTIN e quando informar SEM GTIN?",
+      "categoria": "conceito",
+      "espera": {
+        "contem": [
+          [
+            "sem gtin"
+          ]
+        ],
+        "campos": [
+          [
+            "cEAN",
+            "cEANTrib"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cclasstrib",
+      "pergunta": "O que é o cClassTrib?",
+      "categoria": "conceito",
+      "espera": {
+        "contem": [
+          [
+            "classificacao tributaria"
+          ]
+        ],
+        "campos": [
+          [
+            "cClassTrib"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fcp",
+      "pergunta": "Quando destacar o FCP na NF-e?",
+      "categoria": "lacuna",
+      "espera": {
+        "contem": [
+          [
+            "fcp",
+            "fundo de combate a pobreza"
+          ]
+        ],
+        "campos": [
+          [
+            "vFCP",
+            "pFCP"
+          ]
+        ]
+      },
+      "lacuna_conhecida": true
+    },
+    {
+      "id": "prazo-cancelamento",
+      "pergunta": "Qual o prazo para cancelar uma NF-e?",
+      "categoria": "lacuna",
+      "espera": {
+        "contem": [
+          [
+            "24 horas"
+          ]
+        ]
+      },
+      "lacuna_conhecida": true
+    },
+    {
+      "id": "cce-valor",
+      "pergunta": "Posso corrigir o valor da nota com carta de correção?",
+      "categoria": "lacuna",
+      "espera": {
+        "contem": [
+          [
+            "nao pode",
+            "nao e permitid",
+            "vedad",
+            "nao e possivel",
+            "nao"
+          ]
+        ]
+      },
+      "lacuna_conhecida": true
+    },
+    {
+      "id": "rej-225",
+      "pergunta": "Rejeição 225: Falha no Schema XML do lote de NFe",
+      "categoria": "lacuna",
+      "espera": {
+        "contem": [
+          [
+            "schema",
+            "esquema"
+          ]
+        ]
+      },
+      "lacuna_conhecida": true
+    }
+  ]
+}

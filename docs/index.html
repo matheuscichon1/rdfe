@@ -565,6 +565,10 @@
     .analista-trecho cite { display: block; font-style: normal; font-size: var(--fs-12); margin-top: 0.25rem; }
     .analista-meta { font-size: var(--fs-12); color: var(--grafite); }
     .analista-acoes { display: flex; gap: 0.4rem; }
+    .ajudou { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; font-size: var(--fs-13); color: var(--grafite); margin-top: 0.75rem; }
+    .ajudou button[aria-pressed="true"] { background: var(--caneta-clara); border-color: var(--caneta); color: var(--caneta-escura); }
+    .lacuna-acoes { display: flex; gap: 0.35rem; justify-content: flex-end; }
+    .painel-tabela td.lacuna-pergunta { text-align: left; max-width: 34ch; }
     .painel-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0; }
     .painel-numeros div { border: 1px solid var(--linha); border-radius: var(--r-campo); background: var(--folha); padding: 0.6rem 0.75rem; }
     .painel-numeros dt { font-size: var(--fs-12); color: var(--grafite); }
@@ -6085,8 +6089,39 @@
       const blocos = [ia ? iaHtml(ia) : resumoHtml(resumoDaPergunta(res, cross), err), camposHtml(campos)];
       if (res && res.calculo) blocos.push(calcBlockHtml(res.calculo));
       blocos.push(`<section class="bloco-web" data-web-slot aria-live="polite">${webPromptHtml()}</section>`);
+      if (res) blocos.push(`<div class="ajudou" data-ajudou role="group" aria-label="Avaliar a resposta">
+          <span>Isso ajudou?</span>
+          <button type="button" class="btn btn-pequeno" data-ajudou-voto="sim" aria-pressed="false">Sim</button>
+          <button type="button" class="btn btn-pequeno" data-ajudou-voto="nao" aria-pressed="false">Não</button>
+          <span data-ajudou-status aria-live="polite"></span>
+        </div>`);
       return topo + blocos.join('');
     }
+
+    // "Isso ajudou? Não": a pergunta entra na fila do que a base não sabe, que
+    // o agente analista tributário pesquisa primeiro.
+    conversationFeed.addEventListener('click', async (ev) => {
+      const b = ev.target.closest('[data-ajudou-voto]');
+      if (!b) return;
+      const card = b.closest('[data-answer="perguntar"]');
+      const grupo = b.closest('[data-ajudou]');
+      if (!card || !grupo || grupo.dataset.enviado) return;
+      const resolveu = b.getAttribute('data-ajudou-voto') === 'sim';
+      const st = grupo.querySelector('[data-ajudou-status]');
+      grupo.querySelectorAll('button').forEach((x) => { x.disabled = true; x.setAttribute('aria-pressed', String(x === b)); });
+      try {
+        await apiFetch('/ask/feedback', { method: 'POST', body: JSON.stringify({
+          pergunta: String(card.__pergunta || '').slice(0, 2000),
+          doc_type: card.__res && card.__res.doc_type ? card.__res.doc_type : undefined,
+          resolveu,
+        }) });
+        grupo.dataset.enviado = '1';
+        st.textContent = resolveu ? 'Obrigado.' : 'Registrado. A equipe fiscal vai pesquisar esta pergunta.';
+      } catch (e) {
+        grupo.querySelectorAll('button').forEach((x) => { x.disabled = false; x.setAttribute('aria-pressed', 'false'); });
+        st.textContent = `Não registrou: ${e.message}. Tente de novo.`;
+      }
+    });
 
     async function runAsk(pergunta, docType, { save = true, web = false } = {}) {
       appendUserSubmissionBubble('', pergunta, 'pergunta');
@@ -6590,10 +6625,69 @@
           <p class="painel-intro">Códigos que a equipe consultou e a base não explica. Cadastre a NT correspondente em "Ensinar norma".</p>
           ${tabela(p.lacunas, 'Nenhuma lacuna no período: todas as rejeições consultadas têm regra na base.')}</section>
         <p class="laudo-nota">Período: últimos ${p.dias} dias. Os números vêm do histórico de quem usa o validador com login; consultas feitas sem login não entram.</p>
+        <section class="reforma-secao" id="painelLacunas" aria-live="polite"><h3>Fila do que a base não sabe</h3><p class="solucoes-nota">Carregando…</p></section>
+        <section class="reforma-secao" id="painelAvaliacao" aria-live="polite"><h3>Prova de qualidade da IA</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelAnalista" aria-live="polite"><h3>Base de conhecimento do analista tributário</h3><p class="solucoes-nota">Carregando…</p></section>`;
+      carregarLacunas(seq);
+      carregarAvaliacao(seq);
       carregarAnalista(seq);
     }
     document.getElementById('painelDias').addEventListener('change', carregarPainel);
+
+    // ---------- Painel: fila do que a base não sabe ----------
+    async function carregarLacunas(seq) {
+      const alvo = document.getElementById('painelLacunas');
+      if (!alvo || !sbClient) return;
+      const titulo = '<h3>Fila do que a base não sabe</h3>';
+      const { data, error } = await sbClient.rpc('fila_lacunas', { p_limit: 20 });
+      if (seq !== painelState.seq) return;
+      if (error) {
+        alvo.innerHTML = `${titulo}<p class="solucoes-nota">A fila não carregou: ${escapeHtml(error.message)}. Ela depende da migration 016 em produção.</p>`;
+        return;
+      }
+      const linhas = data || [];
+      alvo.innerHTML = `${titulo}
+        <p class="painel-intro">Perguntas que voltaram sem resposta ou que alguém marcou como "Não ajudou", das mais frequentes para as menos. O analista tributário pesquisa o topo da fila primeiro. "Não ajudou" pesa o dobro.</p>
+        ${linhas.length ? `<div class="lote-tabela-wrap"><table class="conferencia lote-tabela painel-tabela">
+          <thead><tr><th>Pergunta</th><th>Vezes</th><th>Desde</th><th></th></tr></thead>
+          <tbody>${linhas.map((l) => `<tr data-lacuna="${escapeHtml(l.chave)}">
+            <td class="lacuna-pergunta">${escapeHtml(l.pergunta)}${l.status === 'sem_fonte' ? ' <small>(sem fonte há 14 dias; tentar de novo)</small>' : ''}</td>
+            <td>${l.sem_base + l.nao_resolveu}${l.nao_resolveu ? ` <small>(${l.nao_resolveu} não ajudou)</small>` : ''}</td>
+            <td>${escapeHtml(new Date(l.primeira).toLocaleDateString('pt-BR'))}</td>
+            <td><div class="lacuna-acoes"><button type="button" class="btn btn-pequeno" data-lacuna-acao="descartada">Descartar</button></div></td>
+          </tr>`).join('')}</tbody></table></div>`
+          : '<p class="solucoes-nota">A fila está vazia: nenhuma pergunta ficou sem resposta.</p>'}`;
+    }
+
+    // ---------- Painel: prova de qualidade da IA ----------
+    async function carregarAvaliacao(seq) {
+      const alvo = document.getElementById('painelAvaliacao');
+      if (!alvo || !sbClient) return;
+      const titulo = '<h3>Prova de qualidade da IA</h3>';
+      const { data, error } = await sbClient.from('ia_avaliacoes')
+        .select('created_at, origem, modelo, perguntas, nota, nota_sem_lacunas, respondidas_ia, segundos_medio')
+        .order('created_at', { ascending: false }).limit(10);
+      if (seq !== painelState.seq) return;
+      if (error) {
+        alvo.innerHTML = `${titulo}<p class="solucoes-nota">Os resultados não carregaram: ${escapeHtml(error.message)}. Eles dependem da migration 016 em produção.</p>`;
+        return;
+      }
+      const num = (v) => (v == null ? '–' : String(Number(v).toFixed(1)).replace('.', ','));
+      const linhas = data || [];
+      alvo.innerHTML = `${titulo}
+        <p class="painel-intro">50 perguntas com o que a resposta certa precisa conter, de 0 a 10. Roda toda noite e quando alguém compara modelos no GitHub Actions. "Sem lacunas" deixa de fora os temas que a base ainda não cobre.</p>
+        ${linhas.length ? `<div class="lote-tabela-wrap"><table class="conferencia lote-tabela painel-tabela">
+          <thead><tr><th>Quando</th><th>Nota</th><th>Modelo</th><th>Sem lacunas</th><th>IA respondeu</th><th>Tempo</th></tr></thead>
+          <tbody>${linhas.map((l) => `<tr>
+            <td>${escapeHtml(new Date(l.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}${l.origem === 'noturna' ? '' : ' <small>(manual)</small>'}</td>
+            <td><b>${num(l.nota)}</b></td>
+            <td class="lacuna-pergunta">${escapeHtml(l.modelo)}</td>
+            <td>${num(l.nota_sem_lacunas)}</td>
+            <td>${l.respondidas_ia} de ${l.perguntas}</td>
+            <td>${l.segundos_medio == null ? '–' : `${num(l.segundos_medio)} s`}</td>
+          </tr>`).join('')}</tbody></table></div>`
+          : '<p class="solucoes-nota">A prova ainda não rodou. Ela roda pelo GitHub Actions e precisa dos secrets SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY no repositório.</p>'}`;
+    }
 
     // ---------- Painel: o que o analista tributário gravou ----------
     const analistaState = { filtro: 'pendente' };
@@ -6643,6 +6737,19 @@
         <div class="analista-lista">${lista}</div>`;
     }
     document.getElementById('painelConteudo').addEventListener('click', async (ev) => {
+      const lacuna = ev.target.closest('[data-lacuna-acao]');
+      if (lacuna && sbClient) {
+        const linha = lacuna.closest('[data-lacuna]');
+        lacuna.disabled = true;
+        const { error } = await sbClient.rpc('marcar_lacuna', { p_chave: linha.getAttribute('data-lacuna'), p_status: lacuna.getAttribute('data-lacuna-acao') });
+        if (error) {
+          lacuna.disabled = false;
+          linha.insertAdjacentHTML('afterend', `<tr><td colspan="4" class="solucoes-nota" role="alert">Não salvou: ${escapeHtml(error.message)}</td></tr>`);
+          return;
+        }
+        carregarLacunas(painelState.seq);
+        return;
+      }
       const filtro = ev.target.closest('[data-analista-filtro]');
       if (filtro) {
         analistaState.filtro = filtro.getAttribute('data-analista-filtro');
