@@ -45,6 +45,32 @@ sql() { python3 -c 'import json,sys;print(json.dumps({"query":sys.argv[1]}))' "$
    `sql "select url from analista_fontes where url = any(array['https://...'])"`.
    Fonte já lida só volta se for de legislação que pode ter mudado.
 4. Anote a hora de início (`date -u +%FT%TZ`) para o campo `rodada.inicio`.
+5. Leia a fila do que a base não sabe (migration 016):
+   `sql "select chave, pergunta, doc_type, codigo_rejeicao, sem_base, nao_resolveu, peso from public.fila_lacunas(15)"`.
+   Se vier erro de função inexistente, a migration 016 ainda não está em
+   produção: siga só com os temas abaixo.
+
+## Primeiro a fila, depois os temas
+
+A fila traz perguntas reais que voltaram sem resposta no Perguntar, ou que
+alguém marcou como "Não ajudou", das mais frequentes para as menos.
+**Gaste a primeira metade da rodada nela**, de cima para baixo:
+
+- Para cada lacuna, procure nas fontes abaixo um trecho oficial que
+  responda a pergunta. Achando, grave o item com o campo
+  `"lacuna": "<chave>"`: publicado, a lacuna sai da fila.
+- Lacuna de código de rejeição (`codigo_rejeicao` preenchido): procure o
+  código nos trechos das NTs já no banco e no portal do DF-e. Grave como
+  pergunta o que o catálogo não diz (como corrigir na prática, quando se
+  aplica).
+- Não achando fonte oficial que responda, ponha a lacuna em
+  `"lacunas_sem_fonte": [{"chave": "...", "nota": "o que procurou e onde"}]`
+  no lote. Ela sai da fila por 14 dias. Não grave item sem fonte para
+  esvaziar a fila.
+- Pergunta fora do escopo fiscal ou sem sentido: ponha em
+  `lacunas_sem_fonte` com a nota "fora do escopo"; um revisor descarta.
+
+Depois da fila, siga com os temas.
 
 ## Onde ler
 
@@ -85,7 +111,7 @@ que o catálogo não diz: vigência, quem está obrigado, o que mudou entre
 versões, como preencher um grupo. Para a fonte, use a URL do PDF da NT
 (coluna `url` de `legal_sources`); o verificador relê o PDF.
 
-## Temas (alterne entre rodadas)
+## Temas (alterne entre rodadas, depois da fila)
 
 Comece pelo tema que tiver menos itens na base e não repita o mesmo tema
 de uma rodada para a seguinte:
@@ -136,6 +162,7 @@ os lotes num arquivo só.
 Pare depois de cerca de 50 minutos de leitura. No `resumo` da rodada
 (até 4000 caracteres) escreva, em português:
 
+- lacunas da fila respondidas e as que ficaram sem fonte (com o porquê);
 - fontes lidas e itens gravados por tema;
 - o que você aprendeu que muda a forma de emitir ou validar documentos
   (ex.: uma regra nova de crédito, um prazo que começou a valer);

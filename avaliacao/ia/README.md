@@ -1,0 +1,55 @@
+# Prova de qualidade da IA tributária
+
+50 perguntas com o que a resposta certa precisa conter. Roda todo dia às
+02:37 (horário de Brasília) pelo GitHub Actions ("Prova de qualidade da IA"),
+e quando alguém troca o modelo: em Actions, "Run workflow" com as listas de
+modelos a comparar. O resultado aparece no Painel do validador, em
+"Prova de qualidade da IA", e no resumo da execução no GitHub.
+
+## Formato de `perguntas.json`
+
+```json
+{
+  "id": "rej-1037",
+  "pergunta": "Rejeição 1037: Alíquota da CBS inválida",
+  "categoria": "rejeicao",
+  "doc_type": "nfe",
+  "espera": {
+    "contem": [["0,9"]],
+    "campos": [["pCBS"]],
+    "nao_contem": ["corrija a chave de acesso"]
+  },
+  "lacuna_conhecida": false
+}
+```
+
+- `contem`: cada grupo é uma lista de alternativas; basta uma aparecer na
+  resposta. Comparação sem acento e sem caixa. Para uma palavra curta solta,
+  use espaços: `" ie "` não casa com "série".
+- `campos`: cada grupo é uma lista de tags ou nomes de campo do CAVOK; basta
+  um aparecer nos campos indicados.
+- `nao_contem`: frases que a resposta não pode ter (um conselho errado já
+  visto, por exemplo).
+- `lacuna_conhecida`: a base ainda não cobre o tema. Entra na nota geral,
+  mas a nota "sem lacunas" a deixa de fora.
+
+Nota da pergunta: checagens certas ÷ total × 10. Resposta vazia vale 0.
+Sem a IA (cota, falha, recusa do verificador), vale o resumo da base, que é
+o que o usuário vê nesse caso.
+
+As perguntas iniciais saíram do catálogo oficial de rejeições e de dúvidas
+já testadas. Troque e acrescente perguntas reais da equipe: quanto mais
+parecidas com o dia a dia, mais a nota diz.
+
+## Rodar à mão
+
+```bash
+python3 avaliar.py                                 # produção, como um visitante vê
+python3 avaliar.py --apenas rej-778,cbs-2026
+SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... python3 avaliar.py \
+  --modelos "google/gemma-4-31b-it:free" --modelos "deepseek/deepseek-v4.1-flash" --gravar
+```
+
+Com a chave de serviço, a prova escolhe o modelo, não usa o cache e não
+gasta a cota dos usuários. Sem ela, mede o que um visitante vê hoje (com
+cache e cota de visitante) e não pode gravar.

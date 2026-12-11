@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Conserto de rejeição: demonstração da tela de emissão</title>
+  <style>
+    body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; margin: 0; background: #EBEFF3; color: #1C2733; }
+    main { max-width: 64rem; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+    @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    .nota { background: #fff; border: 1px solid #CED6DE; border-radius: 6px; padding: 16px; }
+    .nota p { margin: 0 0 12px; color: #5B6672; font-size: 13px; }
+    label { display: block; font-size: 13px; margin: 10px 0 2px; color: #5B6672; }
+    input, select, textarea { font: inherit; font-size: 14px; width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #CED6DE; border-radius: 4px; }
+    input.destaque { outline: 3px solid #2F47C9; outline-offset: 1px; }
+    .retorno { background: #FCECEA; border: 1px solid #ECC0BB; border-radius: 4px; padding: 8px 10px; font-size: 13px; margin-top: 14px; }
+    button.transmitir { margin-top: 12px; font: inherit; padding: 6px 14px; border-radius: 4px; border: 1px solid #2F47C9; background: #2F47C9; color: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="nota" aria-labelledby="tituloNota">
+      <h1 id="tituloNota">NF-e 1231, série 1</h1>
+      <p>Tela de exemplo. No CAVOK real, o conserto aparece ao lado do retorno da SEFAZ.</p>
+      <label for="NCM">NCM (NCM)</label><input id="NCM" value="84713012" />
+      <label for="vBC">Base de cálculo do ICMS (vBC)</label><input id="vBC" value="1000.00" />
+      <label for="pICMS">Alíquota do ICMS (%) (pICMS)</label><input id="pICMS" value="18.00" />
+      <label for="vICMS">Valor do ICMS (vICMS)</label><input id="vICMS" value="190.00" />
+      <label for="cBenef">Código de Benefício Fiscal (cBenef)</label><input id="cBenef" value="" />
+      <label for="rejeicao">Retorno da SEFAZ</label>
+      <select id="rejeicao">
+        <option value="528|Rejeição: Valor do ICMS difere do produto BC e Alíquota">528: Valor do ICMS difere do produto BC e Alíquota</option>
+        <option value="778|Rejeição: Informado NCM inexistente">778: Informado NCM inexistente</option>
+        <option value="930|Rejeição: CST com benefício fiscal e não informado o código de benefício fiscal">930: CST com benefício fiscal sem cBenef</option>
+        <option value="1037|Rejeição: Alíquota da CBS inválida">1037: Alíquota da CBS inválida</option>
+      </select>
+      <button type="button" class="transmitir" id="transmitir">Transmitir</button>
+      <div class="retorno" id="retorno" hidden></div>
+    </section>
+    <section aria-label="Como resolver">
+      <div id="conserto"></div>
+    </section>
+  </main>
+  <script src="cavok-conserto.js"></script>
+  <script>
+    // ?api=http://127.0.0.1:54321/functions/v1/api-v1 aponta para outra API.
+    var api = new URLSearchParams(location.search).get('api') || undefined;
+
+    function xmlDaNota() {
+      var v = function (id) { return document.getElementById(id).value; };
+      return '<?xml version="1.0" encoding="UTF-8"?><nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00"><NFe><infNFe Id="NFe" versao="4.00"><ide><cUF>35</cUF><mod>55</mod><serie>1</serie><nNF>1231</nNF><tpNF>1</tpNF><idDest>1</idDest><finNFe>1</finNFe><indFinal>0</indFinal><indPres>1</indPres><natOp>VENDA</natOp></ide>' +
+        '<emit><CNPJ>11222333000181</CNPJ><xNome>EMITENTE</xNome><enderEmit><UF>SP</UF></enderEmit><IE>110042490114</IE><CRT>3</CRT></emit>' +
+        '<dest><CNPJ>11444777000161</CNPJ><xNome>CLIENTE</xNome><enderDest><UF>SP</UF></enderDest><indIEDest>1</indIEDest></dest>' +
+        '<det nItem="1"><prod><CFOP>5102</CFOP><NCM>' + v('NCM') + '</NCM><qCom>2.0000</qCom><vUnCom>500.00</vUnCom><vProd>1000.00</vProd><indTot>1</indTot></prod>' +
+        '<imposto><ICMS><ICMS00><orig>0</orig><CST>00</CST><vBC>' + v('vBC') + '</vBC><pICMS>' + v('pICMS') + '</pICMS><vICMS>' + v('vICMS') + '</vICMS></ICMS00></ICMS></imposto></det>' +
+        '<total><ICMSTot><vBC>' + v('vBC') + '</vBC><vICMS>' + v('vICMS') + '</vICMS><vProd>1000.00</vProd><vNF>1000.00</vNF></ICMSTot></total><transp><modFrete>0</modFrete></transp></infNFe></NFe></nfeProc>';
+    }
+
+    document.getElementById('transmitir').addEventListener('click', function () {
+      var partes = document.getElementById('rejeicao').value.split('|');
+      var ret = document.getElementById('retorno');
+      ret.hidden = false;
+      ret.textContent = partes[0] + ' - ' + partes[1];
+      CavokConserto.abrir('#conserto', {
+        apiUrl: api,
+        cStat: partes[0],
+        xMotivo: partes[1],
+        xml: xmlDaNota(),
+        // No CAVOK real: abrir a tela (campo.rota) e focar o campo da tag.
+        aoIrParaCampo: function (campo, tag) {
+          var alvo = (campo.tags || []).map(function (t) { return document.getElementById(t); }).filter(Boolean)[0];
+          document.querySelectorAll('input.destaque').forEach(function (i) { i.classList.remove('destaque'); });
+          if (alvo) { alvo.classList.add('destaque'); alvo.focus(); }
+          else alert('No CAVOK, abriria ' + campo.menu + ' (' + campo.rota + ') no campo ' + (tag || campo.campo) + '.');
+        },
+      });
+    });
+  </script>
+</body>
+</html>

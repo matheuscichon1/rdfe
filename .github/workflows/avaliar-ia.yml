@@ -1,0 +1,63 @@
+name: Prova de qualidade da IA
+
+on:
+  schedule:
+    - cron: '37 5 * * *' # todo dia, 02:37 (BRT)
+  workflow_dispatch:
+    inputs:
+      modelos:
+        description: 'Listas de modelos a comparar, separadas por "|" (vazio = os do IA_MODELO). Ex.: a:free, b:free | c'
+        required: false
+      apenas:
+        description: 'Só estas perguntas (ids separados por vírgula)'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: avaliar-ia
+  cancel-in-progress: false
+
+jobs:
+  avaliar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: avaliacao/ia
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testes do corretor
+        run: python3 -m unittest test_avaliar
+      - name: Rodar a prova
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          MODELOS: ${{ inputs.modelos }}
+          APENAS: ${{ inputs.apenas }}
+          ORIGEM: ${{ github.event_name == 'schedule' && 'noturna' || 'manual' }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::error::Faltam os secrets SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          args=(--gravar --origem "$ORIGEM" --saida saida)
+          [ -n "$APENAS" ] && args+=(--apenas "$APENAS")
+          if [ -n "$MODELOS" ]; then
+            IFS='|' read -ra listas <<< "$MODELOS"
+            for l in "${listas[@]}"; do args+=(--modelos "$(echo "$l" | xargs)"); done
+          fi
+          python3 avaliar.py "${args[@]}"
+      - name: Resumo
+        if: always()
+        run: '[ -f saida/relatorio.md ] && cat saida/relatorio.md >> "$GITHUB_STEP_SUMMARY" || true'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relatorio-avaliacao-ia
+          path: avaliacao/ia/saida/
+          if-no-files-found: ignore

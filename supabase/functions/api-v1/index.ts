@@ -61,13 +61,15 @@ async function respostaDaIA(
   campos: CampoAfetado[],
   resumo: string[],
   userId: string | null,
+  avaliacao: OpcoesAvaliacao | null = null,
 ): Promise<{ ia: Record<string, unknown> | null; ia_motivo?: string }> {
   // Provedor: um compatível com a OpenAI (IA_API_URL + IA_API_KEY + IA_MODELO;
   // ex.: OpenRouter com modelo gratuito, Gemini, Groq) ou a Anthropic direta
   // (ANTHROPIC_API_KEY). O compatível tem prioridade quando configurado.
   const urlCompat = Deno.env.get('IA_API_URL');
   const keyCompat = Deno.env.get('IA_API_KEY');
-  const modeloCompat = Deno.env.get('IA_MODELO');
+  // A prova de qualidade pode trocar a lista de modelos do provedor compatível.
+  const modeloCompat = avaliacao?.modelo || Deno.env.get('IA_MODELO');
   const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
   const compativel = !!(urlCompat && keyCompat && modeloCompat);
   if (!compativel && !apiKey) return { ia: null, ia_motivo: 'sem_chave' };
@@ -85,36 +87,223 @@ async function respostaDaIA(
   });
 
   const desde = new Date(Date.now() - IA_CACHE_DIAS * 86400_000).toISOString();
-  const { data: emCache } = await adminClient.from('ia_respostas').select('resposta, modelo')
-    .eq('chave', chave).gte('created_at', desde).maybeSingle();
-  if (emCache) return { ia: montar(emCache.resposta, emCache.modelo, true) };
+  if (!avaliacao?.semCache) {
+    const { data: emCache } = await adminClient.from('ia_respostas').select('resposta, modelo')
+      .eq('chave', chave).gte('created_at', desde).maybeSingle();
+    if (emCache) return { ia: montar(emCache.resposta, emCache.modelo, true) };
+  }
 
+  // A chave de serviço (prova noturna) não gasta a cota dos usuários.
   const chaveUso = userId ? `u:${userId}` : 'anon';
-  const { data: restante, error: cotaErro } = await adminClient.rpc('consumir_cota_ia', {
-    p_chave: chaveUso,
-    p_limite_chave: userId ? IA_LIMIT_USER : IA_LIMIT_ANON,
-    p_limite_total: IA_LIMIT_TOTAL,
-  });
-  if (cotaErro) return { ia: null, ia_motivo: 'indisponivel' };
-  if (restante === -1 || restante === -2) return { ia: null, ia_motivo: 'cota' };
+  if (!avaliacao?.semCota) {
+    const { data: restante, error: cotaErro } = await adminClient.rpc('consumir_cota_ia', {
+      p_chave: chaveUso,
+      p_limite_chave: userId ? IA_LIMIT_USER : IA_LIMIT_ANON,
+      p_limite_total: IA_LIMIT_TOTAL,
+    });
+    if (cotaErro) return { ia: null, ia_motivo: 'indisponivel' };
+    if (restante === -1 || restante === -2) return { ia: null, ia_motivo: 'cota' };
+  }
 
   const r = compativel
     ? await perguntarIACompativel(urlCompat!, keyCompat!, modeloCompat!, prompt)
     : await perguntarIA(apiKey!, prompt);
   if (!r.resposta) {
-    await adminClient.rpc('devolver_cota_ia', { p_chave: chaveUso });
+    if (!avaliacao?.semCota) await adminClient.rpc('devolver_cota_ia', { p_chave: chaveUso });
     return { ia: null, ia_motivo: r.motivo || 'falha' };
   }
   const recusa = verificarResposta(r.resposta, prompt);
   if (recusa) {
     console.warn(`ask/ia: resposta recusada (${recusa}) para: ${material.pergunta.slice(0, 120)}`);
-    return { ia: null, ia_motivo: 'verificacao' };
+    return { ia: null, ia_motivo: `verificacao (${recusa})` };
   }
   await adminClient.from('ia_respostas').upsert({
     chave, pergunta: material.pergunta, doc_type: material.docType || null, resposta: r.resposta, modelo: r.modelo,
     created_at: new Date().toISOString(),
   });
   return { ia: montar(r.resposta, r.modelo, false) };
+}
+
+interface OpcoesAvaliacao {
+  modelo?: string;
+  semCache: boolean;
+  semCota: boolean;
+}
+
+function ehChaveDeServico(req: Request, serviceKey: string): boolean {
+  const auth = req.headers.get('Authorization') || '';
+  return !!serviceKey && auth === `Bearer ${serviceKey}`;
+}
+
+// deno-lint-ignore no-explicit-any
+function lerOpcoesAvaliacao(v: any, servico: boolean): OpcoesAvaliacao | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const modelo = typeof v.modelo === 'string' && v.modelo.trim() ? v.modelo.trim().slice(0, 300) : undefined;
+  return { modelo, semCache: v.sem_cache === true, semCota: servico };
+}
+
+// Pergunta que voltou sem resposta entra na fila de lacunas (migration 016).
+// Se a tabela ainda não existe, segue sem registrar.
+// deno-lint-ignore no-explicit-any
+async function registrarSeSemBase(adminClient: SupabaseClient, r: any): Promise<void> {
+  const semBase = r?.ia ? r.ia.cobertura === 'sem_base' : !(r?.resumo || []).length;
+  if (!semBase) return;
+  const codigo = (r.codigos || [])[0]?.codigo || null;
+  const { error } = await adminClient.rpc('registrar_lacuna', {
+    p_pergunta: r.pergunta, p_doc_type: r.doc_type || null, p_codigo: codigo, p_tipo: 'sem_base',
+  });
+  if (error) console.warn('lacunas: não registrou:', error.message);
+}
+
+// Monta a resposta do Perguntar (regras, trechos, resumo, campos do CAVOK e
+// IA). Usada por POST /v1/ask e por POST /v1/conserto.
+interface OpcoesPergunta {
+  pergunta: string;
+  docType: string;
+  limite: number;
+  isReviewer: boolean;
+  userId: string | null;
+  iaDesligada: boolean;
+  avaliacao: OpcoesAvaliacao | null;
+  /** Conserto: a nota real já tem os valores; o exemplo genérico confunde. */
+  semExemploDeCalculo?: boolean;
+}
+
+async function responderPergunta(
+  adminClient: SupabaseClient,
+  o: OpcoesPergunta,
+): Promise<{ status: number; body: any }> {
+  const { pergunta, docType, limite, isReviewer } = o;
+  let docBusca = docType || docCitado(pergunta);
+  const codigos = [];
+  for (const codigo of extractRejectionCodes(pergunta)) {
+    const { regras: todas, error } = await lookupRejectionRules(adminClient, codigo, docBusca, isReviewer);
+    if (error) return { status: 500, body: { error } };
+    let regras = todas;
+    if (!docBusca) {
+      const tipos = (r: any): string[] => r.doc_types || [];
+      const nfe = todas.filter((r: any) => tipos(r).some((t) => t === 'nfe' || t === 'nfce'));
+      const primeiro = tipos(todas[0] || {})[0];
+      regras = nfe.length ? nfe : todas.filter((r: any) => tipos(r).includes(primeiro));
+    }
+    codigos.push({ codigo, regras: regras.slice(0, 4) });
+  }
+  if (!docBusca) {
+    const tiposDosCodigos = codigos.flatMap((c) => c.regras.flatMap((r: any) => r.doc_types || []));
+    docBusca = !tiposDosCodigos.length || tiposDosCodigos.includes('nfe') ? 'nfe' : tiposDosCodigos[0];
+  }
+
+  const { data: rows, error: searchError } = await adminClient.rpc('search_passages', {
+    p_q: pergunta,
+    p_doc_type: docBusca,
+    p_include_pending: isReviewer,
+    p_limit: 20,
+  });
+  if (searchError) return { status: 500, body: { error: searchError.message } };
+
+  const trechos = filterRelevantPassages((rows || []) as PassageRow[], limite, codigos.map((c) => c.codigo)).map((r) => ({
+    source_id: r.source_id,
+    pagina: r.pagina,
+    trecho: r.trecho,
+    texto: r.texto,
+    termos_encontrados: r.termos_encontrados,
+    termos_total: r.termos_total,
+    fonte: {
+      id: r.source_id,
+      titulo: r.titulo,
+      codigo_documento: r.codigo_documento,
+      versao_documento: r.versao_documento,
+      tipo_fonte: r.tipo_fonte,
+      doc_types: r.doc_types || [],
+      data_publicacao: r.data_publicacao,
+      arquivo: r.tem_arquivo ? `/v1/sources/${r.source_id}/file` : null,
+    },
+  }));
+
+  const calculo = o.semExemploDeCalculo ? null : buildCalcExample(pergunta);
+
+  // Cruza com o resto da base: regras oficiais e regras do catálogo CAVOK
+  // que usam os termos mais específicos da pergunta.
+  const termos = termosParaBusca(pergunta);
+  let regrasPorTermo: any[] = [];
+  let regrasCavok: any[] = [];
+  if (termos.length) {
+    const filtro = (col: string) => termos.map((t) => `${col}.ilike.%${t}%`).join(',');
+    let q = adminClient
+      .from('rejection_code_catalog')
+      .select('codigo_rejeicao, mensagem_oficial, descricao_regra, doc_type, source:legal_sources(pii_review_status)')
+      .eq('vigente', true)
+      .or(filtro('descricao_regra'))
+      .limit(80);
+    q = q.eq('doc_type', docBusca);
+    const { data: rr, error: rrError } = await q;
+    if (rrError) return { status: 500, body: { error: rrError.message } };
+    const termosNorm = termos.map((t) => t.toLowerCase());
+    const vistos = new Set<string>();
+    regrasPorTermo = ((rr || []) as any[])
+      .filter((r) => isReviewer || !r.source || ['clean', 'anonymized'].includes(r.source.pii_review_status))
+      .filter((r) => { const k = r.descricao_regra || ''; if (vistos.has(k)) return false; vistos.add(k); return true; })
+      .map((r) => ({ r, n: termosNorm.filter((t) => String(r.descricao_regra || '').toLowerCase().includes(t)).length }))
+      .sort((a, b) => b.n - a.n)
+      .filter((x) => x.n >= Math.min(2, termos.length))
+      .slice(0, 12)
+      .map((x) => x.r);
+
+    const codigosPergunta = codigos.map((c) => c.codigo);
+    let qc = adminClient
+      .from('normative_rules')
+      .select('screen_key, field_label, rule_desc, correction_suggestion, codigo_rejeicao')
+      .eq('status', 'approved')
+      .eq('vigente', true)
+      .or([filtro('rule_desc'), ...codigosPergunta.map((c) => `codigo_rejeicao.ilike.%${c}%`)].join(','))
+      .limit(30);
+    qc = qc.eq('doc_type', docBusca);
+    const { data: rc, error: rcError } = await qc;
+    if (rcError) return { status: 500, body: { error: rcError.message } };
+    regrasCavok = ((rc || []) as any[]).map((r) => {
+      const desc = String(r.rule_desc || '').toLowerCase();
+      const porCodigo = codigosPergunta.some((c) => String(r.codigo_rejeicao || '').includes(c));
+      const termosNaRegra = termosNorm.filter((t) => desc.includes(t)).length;
+      return { ...r, forte: porCodigo || termosNaRegra >= Math.min(2, termos.length) };
+    });
+  }
+
+  // Dúvidas fiscais pesquisadas na web e aprovadas por um revisor. Se a
+  // tabela ainda não existe (migration 014 não aplicada), segue sem elas.
+  let duvidas: { pergunta: string; resposta: string; rank: number }[] = [];
+  {
+    const { data: dv, error: dvError } = await adminClient.rpc('buscar_duvidas', { p_q: pergunta, p_limit: 3 });
+    if (!dvError) duvidas = ((dv || []) as any[]).filter((d) => Number(d.rank) >= 0.05)
+      .map((d) => ({ pergunta: String(d.pergunta || ''), resposta: String(d.resposta || ''), rank: Number(d.rank) }));
+  }
+
+  const material = {
+    pergunta,
+    docType: docBusca,
+    duvidas,
+    regrasDoCodigo: codigos.flatMap((c) => c.regras.map((r: any) => ({ ...r, codigo_rejeicao: c.codigo }))),
+    regrasPorTermo,
+    regrasCavok,
+    trechos: trechos.map((t) => t.texto || t.trecho || ''),
+    calculo: calculo ? calculo.resumo : null,
+  };
+
+  const resumo = montarResumo(material);
+  const campos = camposAfetados(material);
+  // { "ia": false } pede só o resumo extrativo (testes, comparação).
+  const ia = o.iaDesligada ? { ia: null, ia_motivo: 'desligada' } : await respostaDaIA(adminClient, material, campos, resumo, o.userId, o.avaliacao);
+
+  return { status: 200, body: {
+    pergunta,
+    doc_type: docBusca,
+    ...ia,
+    resumo,
+    campos,
+    codigos,
+    trechos,
+    calculo,
+    cobertura: coverageLevel(codigos.filter((c) => c.regras.length > 0).length, trechos.length + regrasPorTermo.length),
+  } };
 }
 
 function calcSummary(ex: CalcExample): string {
@@ -994,140 +1183,118 @@ Deno.serve(async (req) => {
       // Sem doc_type escolhido, o tipo vem da pergunta. Se ela não cita
       // documento, vale NF-e, salvo quando o código citado só existe em outro
       // (ex.: 684 é de MDF-e). Evita regras de BP-e/CT-e numa dúvida de NF-e.
-      let docBusca = docType || docCitado(pergunta);
       const limite = Math.min(10, Math.max(1, Number(body.limite) || 6));
 
       const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
       const isReviewer = !!user && ['revisor', 'admin'].includes(role);
-
-      const codigos = [];
-      for (const codigo of extractRejectionCodes(pergunta)) {
-        const { regras: todas, error } = await lookupRejectionRules(adminClient, codigo, docBusca, isReviewer);
-        if (error) return jsonResponse({ error }, 500);
-        let regras = todas;
-        if (!docBusca) {
-          const tipos = (r: any): string[] => r.doc_types || [];
-          const nfe = todas.filter((r: any) => tipos(r).some((t) => t === 'nfe' || t === 'nfce'));
-          const primeiro = tipos(todas[0] || {})[0];
-          regras = nfe.length ? nfe : todas.filter((r: any) => tipos(r).includes(primeiro));
-        }
-        codigos.push({ codigo, regras: regras.slice(0, 4) });
-      }
-      if (!docBusca) {
-        const tiposDosCodigos = codigos.flatMap((c) => c.regras.flatMap((r: any) => r.doc_types || []));
-        docBusca = !tiposDosCodigos.length || tiposDosCodigos.includes('nfe') ? 'nfe' : tiposDosCodigos[0];
-      }
-
-      const { data: rows, error: searchError } = await adminClient.rpc('search_passages', {
-        p_q: pergunta,
-        p_doc_type: docBusca,
-        p_include_pending: isReviewer,
-        p_limit: 20,
+      // A prova de qualidade (avaliacao/ia) escolhe o modelo e pula o cache.
+      // Só a chave de serviço ou um admin podem pedir isso.
+      const servico = ehChaveDeServico(req, serviceKey);
+      const avaliacao = (servico || role === 'admin') ? lerOpcoesAvaliacao(body.avaliacao, servico) : null;
+      const r = await responderPergunta(adminClient, {
+        pergunta, docType, limite, isReviewer, userId: user?.id || null, iaDesligada: body.ia === false, avaliacao,
       });
-      if (searchError) return jsonResponse({ error: searchError.message }, 500);
+      if (r.status === 200 && !avaliacao) await registrarSeSemBase(adminClient, r.body);
+      return jsonResponse(r.body, r.status);
+    }
 
-      const trechos = filterRelevantPassages((rows || []) as PassageRow[], limite, codigos.map((c) => c.codigo)).map((r) => ({
-        source_id: r.source_id,
-        pagina: r.pagina,
-        trecho: r.trecho,
-        texto: r.texto,
-        termos_encontrados: r.termos_encontrados,
-        termos_total: r.termos_total,
-        fonte: {
-          id: r.source_id,
-          titulo: r.titulo,
-          codigo_documento: r.codigo_documento,
-          versao_documento: r.versao_documento,
-          tipo_fonte: r.tipo_fonte,
-          doc_types: r.doc_types || [],
-          data_publicacao: r.data_publicacao,
-          arquivo: r.tem_arquivo ? `/v1/sources/${r.source_id}/file` : null,
-        },
-      }));
+    // POST /v1/ask/feedback — "Não ajudou" numa resposta do Perguntar. A
+    // pergunta entra na fila do que a base não sabe (migration 016).
+    if (req.method === 'POST' && path === '/v1/ask/feedback') {
+      const body = await readJsonObject(req);
+      const pergunta = typeof body?.pergunta === 'string' ? body.pergunta.trim() : '';
+      if (pergunta.length < 2 || pergunta.length > 2000) {
+        return jsonResponse({ error: 'Envie "pergunta" (2 a 2.000 caracteres) e "resolveu" (true ou false).' }, 400);
+      }
+      if (typeof body?.resolveu !== 'boolean') return jsonResponse({ error: 'Informe "resolveu": true ou false.' }, 400);
+      const docType = typeof body.doc_type === 'string' && DOC_TYPES.has(body.doc_type) ? body.doc_type : null;
+      if (body.resolveu) return jsonResponse({ ok: true });
+      const codigo = extractRejectionCodes(pergunta)[0] || null;
+      const { error } = await adminClient.rpc('registrar_lacuna', {
+        p_pergunta: pergunta, p_doc_type: docType, p_codigo: codigo, p_tipo: 'nao_resolveu',
+      });
+      if (error) return jsonResponse({ error: 'Não foi possível registrar agora. Tente de novo em instantes.' }, 503);
+      return jsonResponse({ ok: true, registrado: true });
+    }
 
-      const calculo = buildCalcExample(pergunta);
+    // POST /v1/conserto — rejeição da SEFAZ vista de dentro do CAVOK. Recebe o
+    // código (cStat) e a mensagem (xMotivo) do retorno e, opcionalmente, o XML
+    // da nota. Devolve o que aconteceu, os passos, os campos do CAVOK a mexer
+    // (com a rota da tela) e, com o XML, os valores informados e esperados.
+    // Contrato completo em docs/integracao-cavok.md.
+    if (req.method === 'POST' && path === '/v1/conserto') {
+      const LIMITE = 5 * 1024 * 1024;
+      if (Number(req.headers.get('content-length') || 0) > LIMITE) return jsonResponse({ error: 'Conteúdo maior que 5 MB.' }, 413);
+      const bruto = await lerAteLimite(req, LIMITE);
+      if (bruto === null) return jsonResponse({ error: 'Conteúdo maior que 5 MB.' }, 413);
+      // deno-lint-ignore no-explicit-any
+      let body: any = null;
+      try { body = JSON.parse(bruto); } catch { body = null; }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return jsonResponse({ error: 'Envie um JSON com "cStat" (código da rejeição) e "xMotivo" (mensagem da SEFAZ).' }, 400);
+      }
+      const codigo = String(body.cStat ?? body.codigo ?? '').trim();
+      if (!/^[0-9]{3,4}$/.test(codigo)) return jsonResponse({ error: 'Informe "cStat" com o código da rejeição (3 ou 4 dígitos).' }, 400);
+      const xMotivo = typeof body.xMotivo === 'string' ? body.xMotivo.replace(/\s+/g, ' ').trim().slice(0, 500) : '';
+      const xml = typeof body.xml === 'string' ? body.xml.trim() : '';
+      let docType = typeof body.doc_type === 'string' ? body.doc_type.toLowerCase().trim() : '';
+      if (docType && !DOC_TYPES.has(docType)) return jsonResponse({ error: `doc_type inválido (use: ${[...DOC_TYPES].join(', ')}).` }, 400);
+      if (!docType && xml) docType = /<mod>\s*65\s*<\/mod>/.test(xml) ? 'nfce' : /<(?:CTe|cteProc)\b/.test(xml) ? 'cte' : /<(?:MDFe|mdfeProc)\b/.test(xml) ? 'mdfe' : 'nfe';
 
-      // Cruza com o resto da base: regras oficiais e regras do catálogo CAVOK
-      // que usam os termos mais específicos da pergunta.
-      const termos = termosParaBusca(pergunta);
-      let regrasPorTermo: any[] = [];
-      let regrasCavok: any[] = [];
-      if (termos.length) {
-        const filtro = (col: string) => termos.map((t) => `${col}.ilike.%${t}%`).join(',');
-        let q = adminClient
-          .from('rejection_code_catalog')
-          .select('codigo_rejeicao, mensagem_oficial, descricao_regra, doc_type, source:legal_sources(pii_review_status)')
-          .eq('vigente', true)
-          .or(filtro('descricao_regra'))
-          .limit(80);
-        q = q.eq('doc_type', docBusca);
-        const { data: rr, error: rrError } = await q;
-        if (rrError) return jsonResponse({ error: rrError.message }, 500);
-        const termosNorm = termos.map((t) => t.toLowerCase());
-        const vistos = new Set<string>();
-        regrasPorTermo = ((rr || []) as any[])
-          .filter((r) => isReviewer || !r.source || ['clean', 'anonymized'].includes(r.source.pii_review_status))
-          .filter((r) => { const k = r.descricao_regra || ''; if (vistos.has(k)) return false; vistos.add(k); return true; })
-          .map((r) => ({ r, n: termosNorm.filter((t) => String(r.descricao_regra || '').toLowerCase().includes(t)).length }))
-          .sort((a, b) => b.n - a.n)
-          .filter((x) => x.n >= Math.min(2, termos.length))
-          .slice(0, 12)
-          .map((x) => x.r);
+      const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
+      const isReviewer = !!user && ['revisor', 'admin'].includes(role);
+      const pergunta = `Rejeição ${codigo}${xMotivo ? `: ${xMotivo.replace(/^Rejei[cç][aã]o:?\s*/i, '')}` : ''}`;
+      const r = await responderPergunta(adminClient, {
+        pergunta, docType: docType || 'nfe', limite: 6, isReviewer, userId: user?.id || null,
+        iaDesligada: body.ia === false, avaliacao: null, semExemploDeCalculo: true,
+      });
+      if (r.status !== 200) return jsonResponse(r.body, r.status);
+      await registrarSeSemBase(adminClient, r.body);
 
-        const codigosPergunta = codigos.map((c) => c.codigo);
-        let qc = adminClient
-          .from('normative_rules')
-          .select('screen_key, field_label, rule_desc, correction_suggestion, codigo_rejeicao')
-          .eq('status', 'approved')
-          .eq('vigente', true)
-          .or([filtro('rule_desc'), ...codigosPergunta.map((c) => `codigo_rejeicao.ilike.%${c}%`)].join(','))
-          .limit(30);
-        qc = qc.eq('doc_type', docBusca);
-        const { data: rc, error: rcError } = await qc;
-        if (rcError) return jsonResponse({ error: rcError.message }, 500);
-        regrasCavok = ((rc || []) as any[]).map((r) => {
-          const desc = String(r.rule_desc || '').toLowerCase();
-          const porCodigo = codigosPergunta.some((c) => String(r.codigo_rejeicao || '').includes(c));
-          const termosNaRegra = termosNorm.filter((t) => desc.includes(t)).length;
-          return { ...r, forte: porCodigo || termosNaRegra >= Math.min(2, termos.length) };
-        });
+      // Com o XML, a auditoria de cálculo diz o valor informado e o esperado.
+      // deno-lint-ignore no-explicit-any
+      let valores: any[] = [];
+      let xmlErro: string | null = null;
+      if (xml && (docType === 'nfe' || docType === 'nfce')) {
+        const a = auditPayload({ xml });
+        // deno-lint-ignore no-explicit-any
+        const ab = a.body as any;
+        if (a.status === 200 && ab?.tipo === 'nota') {
+          valores = (ab.achados || []).filter((f: any) => f.severidade !== 'info').slice(0, 20).map((f: any) => ({
+            item: f.item ?? null,
+            campo: f.campo,
+            mensagem: f.mensagem,
+            informado: f.informado ?? null,
+            sugerido: f.esperado ?? null,
+            como_corrigir: f.como_corrigir || null,
+            severidade: f.severidade,
+          }));
+        } else {
+          xmlErro = ab?.error || 'O XML não pôde ser lido.';
+        }
       }
 
-      // Dúvidas fiscais pesquisadas na web e aprovadas por um revisor. Se a
-      // tabela ainda não existe (migration 014 não aplicada), segue sem elas.
-      let duvidas: { pergunta: string; resposta: string; rank: number }[] = [];
-      {
-        const { data: dv, error: dvError } = await adminClient.rpc('buscar_duvidas', { p_q: pergunta, p_limit: 3 });
-        if (!dvError) duvidas = ((dv || []) as any[]).filter((d) => Number(d.rank) >= 0.05)
-          .map((d) => ({ pergunta: String(d.pergunta || ''), resposta: String(d.resposta || ''), rank: Number(d.rank) }));
-      }
-
-      const material = {
-        pergunta,
-        docType: docBusca,
-        duvidas,
-        regrasDoCodigo: codigos.flatMap((c) => c.regras.map((r: any) => ({ ...r, codigo_rejeicao: c.codigo }))),
-        regrasPorTermo,
-        regrasCavok,
-        trechos: trechos.map((t) => t.texto || t.trecho || ''),
-        calculo: calculo ? calculo.resumo : null,
-      };
-
-      const resumo = montarResumo(material);
-      const campos = camposAfetados(material);
-      // { "ia": false } pede só o resumo extrativo (testes, comparação).
-      const ia = body.ia === false ? { ia: null, ia_motivo: 'desligada' } : await respostaDaIA(adminClient, material, campos, resumo, user?.id || null);
-
+      const b = r.body;
+      const regra = (b.codigos || []).find((c: any) => c.codigo === codigo)?.regras?.[0] || null;
+      // deno-lint-ignore no-explicit-any
+      let camposFonte: any[] = b.ia?.campos?.length ? b.ia.campos : (b.campos || []);
+      // Na tela de emissão, campo só "possível" atrapalha quando já há campo certo.
+      if (camposFonte.some((c) => c.grau === 'afetado')) camposFonte = camposFonte.filter((c) => c.grau === 'afetado');
       return jsonResponse({
-        pergunta,
-        doc_type: docBusca,
-        ...ia,
-        resumo,
-        campos,
-        codigos,
-        trechos,
-        calculo,
-        cobertura: coverageLevel(codigos.filter((c) => c.regras.length > 0).length, trechos.length + regrasPorTermo.length),
+        codigo,
+        doc_type: b.doc_type,
+        mensagem: xMotivo || regra?.mensagem_oficial || null,
+        o_que_aconteceu: b.ia?.resposta || (b.resumo || [])[0] || regra?.descricao_regra || null,
+        passos: b.ia?.passos?.length ? b.ia.passos : (b.resumo || []).slice(1, 4),
+        campos: camposFonte.slice(0, 6).map((c) => ({
+          campo: c.campo, tela: c.tela, menu: c.menu, rota: c.rota, grau: c.grau, tags: c.tags, itens: c.itens,
+          confirmar: !!c.confirmar,
+        })),
+        valores,
+        xml_erro: xmlErro,
+        regra_oficial: regra ? { mensagem: regra.mensagem_oficial, regra: regra.descricao_regra } : null,
+        origem: b.ia ? 'ia' : ((b.resumo || []).length ? 'base' : 'sem_base'),
+        ia_motivo: b.ia ? undefined : b.ia_motivo,
       });
     }
 

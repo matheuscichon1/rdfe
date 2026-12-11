@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""
+Prova de qualidade da IA tributária.
+
+Faz cada pergunta de perguntas.json ao Perguntar (POST /v1/ask) e confere a
+resposta contra o que ela precisa conter: trechos de texto, campos do CAVOK
+e frases proibidas. Dá uma nota de 0 a 10 por pergunta e no geral.
+
+Uso:
+  python3 avaliar.py                       # API de produção, modelos configurados
+  python3 avaliar.py --modelos "a:free" --modelos "b:free"   # compara modelos
+  python3 avaliar.py --apenas rej-778,cbs-2026
+  python3 avaliar.py --gravar --origem noturna
+
+Variáveis de ambiente:
+  SUPABASE_URL                 projeto (padrão: produção)
+  SUPABASE_SERVICE_ROLE_KEY    opcional. Com ela, a prova escolhe o modelo
+                               (--modelos), pula o cache e não gasta a cota
+                               dos usuários; e --gravar salva o resultado.
+                               Sem ela, mede o que um visitante vê hoje
+                               (com cache e cota de visitante).
+
+Saída: resumo na tela, relatorio.json e relatorio.md na pasta --saida.
+O código de saída é 1 se a nota ficar abaixo de --minimo.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import time
+import unicodedata
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+PADRAO_URL = 'https://okgkebsridvnkyhewijk.supabase.co'
+AQUI = Path(__file__).resolve().parent
+
+
+def normalizar(t: str) -> str:
+    t = unicodedata.normalize('NFD', str(t or '').lower())
+    t = ''.join(c for c in t if unicodedata.category(c) != 'Mn')
+    t = re.sub(r'[^a-z0-9%,.\-]+', ' ', t)
+    t = re.sub(r'(?<!\d)[.,]|[.,](?!\d)', ' ', t)  # vírgula e ponto só dentro de número
+    t = re.sub(r'\s+', ' ', t)
+    return f' {t.strip()} '
+
+
+def texto_da_resposta(r: dict) -> tuple[str, list[dict], str]:
+    """Texto que o usuário lê, campos mostrados e de onde veio (ia ou resumo)."""
+    ia = r.get('ia') or None
+    if ia and ia.get('resposta'):
+        texto = ' '.join([ia['resposta'], *(ia.get('passos') or [])])
+        return texto, ia.get('campos') or [], 'ia'
+    return ' '.join(r.get('resumo') or []), r.get('campos') or [], 'resumo'
+
+
+def campo_bate(campos: list[dict], alternativas: list[str]) -> bool:
+    alvo = [a.lower() for a in alternativas]
+    for c in campos:
+        nomes = [str(c.get('campo') or '').lower(), *[str(t).lower() for t in c.get('tags') or []]]
+        nomes += [str(i.get('tag') or '').lower() for i in c.get('itens') or []]
+        if any(a == n or (len(a) > 4 and a in n) for a in alvo for n in nomes):
+            return True
+    return False
+
+
+def corrigir(pergunta: dict, r: dict) -> dict:
+    esp = pergunta.get('espera') or {}
+    texto, campos, origem = texto_da_resposta(r)
+    norm = normalizar(texto)
+    checagens = []
+    for grupo in esp.get('contem') or []:
+        ok = any(normalizar(a).strip() in norm if not a.startswith(' ') else normalizar(a) in norm for a in grupo)
+        checagens.append({'tipo': 'contem', 'espera': grupo, 'ok': ok})
+    for grupo in esp.get('campos') or []:
+        checagens.append({'tipo': 'campo', 'espera': grupo, 'ok': campo_bate(campos, grupo)})
+    proibidas = [p for p in esp.get('nao_contem') or [] if normalizar(p).strip() in norm]
+    if esp.get('nao_contem'):
+        checagens.append({'tipo': 'nao_contem', 'espera': esp['nao_contem'], 'ok': not proibidas, 'achou': proibidas})
+    if not texto.strip():
+        nota = 0.0
+    else:
+        nota = 10.0 * sum(1 for c in checagens if c['ok']) / max(1, len(checagens))
+    return {
+        'id': pergunta['id'],
+        'categoria': pergunta.get('categoria'),
+        'lacuna_conhecida': bool(pergunta.get('lacuna_conhecida')),
+        'nota': round(nota, 2),
+        'origem': origem,
+        'modelo': (r.get('ia') or {}).get('modelo'),
+        'cache': (r.get('ia') or {}).get('cache'),
+        'ia_motivo': r.get('ia_motivo'),
+        'falhas': [c for c in checagens if not c['ok']],
+        'texto': texto[:600],
+    }
+
+
+def perguntar(api: str, chave: str | None, p: dict, modelo: str | None, tentativas: int = 2) -> tuple[dict, float]:
+    corpo: dict = {'pergunta': p['pergunta']}
+    if p.get('doc_type'):
+        corpo['doc_type'] = p['doc_type']
+    if chave:
+        corpo['avaliacao'] = {'sem_cache': True, **({'modelo': modelo} if modelo else {})}
+    cab = {'content-type': 'application/json', 'user-agent': 'cavok-avaliacao-ia/1.0'}
+    if chave:
+        cab['authorization'] = f'Bearer {chave}'
+    ultimo_erro = None
+    for n in range(tentativas):
+        ini = time.time()
+        req = urllib.request.Request(f'{api}/v1/ask', data=json.dumps(corpo).encode(), headers=cab, method='POST')
+        try:
+            with urllib.request.urlopen(req, timeout=240) as resp:
+                return json.load(resp), time.time() - ini
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
+            ultimo_erro = e
+            time.sleep(3 * (n + 1))
+    return {'error': f'falha ao chamar a API: {ultimo_erro}'}, 0.0
+
+
+def media(xs: list[float]) -> float | None:
+    return round(sum(xs) / len(xs), 2) if xs else None
+
+
+def rodar(api: str, chave: str | None, perguntas: list[dict], modelo: str | None, pausa: float) -> dict:
+    resultados, tempos = [], []
+    for i, p in enumerate(perguntas, 1):
+        r, seg = perguntar(api, chave, p, modelo)
+        if r.get('error'):
+            res = {'id': p['id'], 'categoria': p.get('categoria'), 'lacuna_conhecida': bool(p.get('lacuna_conhecida')),
+                   'nota': 0.0, 'origem': 'erro', 'erro': r['error'], 'falhas': [], 'texto': ''}
+        else:
+            res = corrigir(p, r)
+            tempos.append(seg)
+        res['segundos'] = round(seg, 1)
+        resultados.append(res)
+        print(f"  [{i:>2}/{len(perguntas)}] {res['nota']:>5.1f}  {res['origem']:<6} {p['id']}", flush=True)
+        if pausa:
+            time.sleep(pausa)
+    notas = [r['nota'] for r in resultados]
+    sem_lacunas = [r['nota'] for r in resultados if not r['lacuna_conhecida']]
+    return {
+        'modelo': modelo or 'configurado no servidor',
+        'perguntas': len(resultados),
+        'nota': media(notas) or 0.0,
+        'nota_sem_lacunas': media(sem_lacunas),
+        'respondidas_ia': sum(1 for r in resultados if r['origem'] == 'ia'),
+        'segundos_medio': round(sum(tempos) / len(tempos), 1) if tempos else None,
+        'por_categoria': {c: media([r['nota'] for r in resultados if r['categoria'] == c])
+                          for c in sorted({r['categoria'] for r in resultados})},
+        'detalhes': resultados,
+    }
+
+
+def markdown(rodadas: list[dict]) -> str:
+    l = ['# Prova de qualidade da IA tributária', '',
+         '| Modelo | Nota | Sem lacunas conhecidas | Respondidas pela IA | Tempo médio |',
+         '|---|---|---|---|---|']
+    for r in rodadas:
+        l.append(f"| {r['modelo']} | {r['nota']:.1f} | {r['nota_sem_lacunas'] if r['nota_sem_lacunas'] is not None else '-'} | "
+                 f"{r['respondidas_ia']} de {r['perguntas']} | {r['segundos_medio'] or '-'} s |")
+    for r in rodadas:
+        ruins = [d for d in r['detalhes'] if d['nota'] < 10]
+        l += ['', f"## {r['modelo']}: {len(ruins)} perguntas com falha", '']
+        for d in sorted(ruins, key=lambda d: d['nota']):
+            motivo = d.get('erro') or '; '.join(
+                f"{f['tipo']}: {', '.join(f.get('achou') or f['espera'])}" for f in d['falhas']) or '-'
+            extra = f" (IA: {d['ia_motivo']})" if d.get('ia_motivo') and d['origem'] != 'ia' else ''
+            l.append(f"- **{d['id']}** ({d['nota']:.1f}, {d['origem']}{extra}): {motivo}")
+    return '\n'.join(l) + '\n'
+
+
+def gravar(base: str, chave: str, r: dict, origem: str) -> None:
+    linha = {k: r[k] for k in ('modelo', 'perguntas', 'nota', 'nota_sem_lacunas', 'respondidas_ia', 'segundos_medio')}
+    linha['origem'] = origem
+    linha['detalhes'] = [{k: d.get(k) for k in ('id', 'nota', 'origem', 'modelo', 'ia_motivo', 'falhas', 'segundos')}
+                         for d in r['detalhes']]
+    req = urllib.request.Request(
+        f'{base}/rest/v1/ia_avaliacoes', data=json.dumps(linha).encode(), method='POST',
+        headers={'content-type': 'application/json', 'apikey': chave, 'authorization': f'Bearer {chave}',
+                 'prefer': 'return=minimal'})
+    with urllib.request.urlopen(req, timeout=60):
+        pass
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--perguntas', default=str(AQUI / 'perguntas.json'))
+    ap.add_argument('--modelos', action='append', default=[],
+                    help='lista de modelos (como no IA_MODELO) a testar; repita para comparar. Exige a chave de serviço.')
+    ap.add_argument('--apenas', default='', help='ids separados por vírgula')
+    ap.add_argument('--pausa', type=float, default=1.0, help='segundos entre perguntas')
+    ap.add_argument('--saida', default='avaliacao-saida')
+    ap.add_argument('--gravar', action='store_true', help='salva cada rodada na tabela ia_avaliacoes')
+    ap.add_argument('--origem', default='manual', choices=['manual', 'noturna'])
+    ap.add_argument('--minimo', type=float, default=0.0, help='nota mínima; abaixo dela sai com código 1')
+    a = ap.parse_args(argv)
+
+    base = os.environ.get('SUPABASE_URL', PADRAO_URL).rstrip('/')
+    api = f'{base}/functions/v1/api-v1'
+    chave = os.environ.get('SUPABASE_SERVICE_ROLE_KEY') or None
+    if a.modelos and not chave:
+        print('--modelos exige SUPABASE_SERVICE_ROLE_KEY (só a chave de serviço escolhe o modelo).', file=sys.stderr)
+        return 2
+    if a.gravar and not chave:
+        print('--gravar exige SUPABASE_SERVICE_ROLE_KEY.', file=sys.stderr)
+        return 2
+
+    perguntas = json.loads(Path(a.perguntas).read_text(encoding='utf-8'))['perguntas']
+    if a.apenas:
+        ids = {x.strip() for x in a.apenas.split(',') if x.strip()}
+        perguntas = [p for p in perguntas if p['id'] in ids]
+    if not perguntas:
+        print('Nenhuma pergunta para rodar.', file=sys.stderr)
+        return 2
+
+    rodadas = []
+    for modelo in (a.modelos or [None]):
+        print(f"\n== {modelo or 'modelos configurados no servidor'} ({len(perguntas)} perguntas)", flush=True)
+        r = rodar(api, chave, perguntas, modelo, a.pausa)
+        print(f"   nota {r['nota']:.1f} | sem lacunas {r['nota_sem_lacunas']} | IA respondeu {r['respondidas_ia']}/{r['perguntas']}"
+              f" | {r['segundos_medio']} s por pergunta")
+        if a.gravar:
+            gravar(base, chave, r, a.origem)
+        rodadas.append(r)
+
+    saida = Path(a.saida)
+    saida.mkdir(parents=True, exist_ok=True)
+    (saida / 'relatorio.json').write_text(json.dumps(rodadas, ensure_ascii=False, indent=2), encoding='utf-8')
+    (saida / 'relatorio.md').write_text(markdown(rodadas), encoding='utf-8')
+    print(f'\nRelatório em {saida / "relatorio.md"}')
+    return 1 if any(r['nota'] < a.minimo for r in rodadas) else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
