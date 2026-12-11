@@ -68,9 +68,15 @@ export async function perguntarIACompativel(baseUrl: string, apiKey: string, mod
 
 async function perguntarUmModelo(baseUrl: string, apiKey: string, modelo: string, prompt: string): Promise<ResultadoIA> {
   // Valor colado com espaço, aspas, "Bearer " ou o caminho completo também vale.
-  const base = baseUrl.trim().replace(/^["']|["']$/g, '').replace(/\/chat\/completions\/?$/, '').replace(/\/+$/, '');
-  const url = `${base}/chat/completions`;
+  let base = baseUrl.trim().replace(/^["']|["']$/g, '').replace(/\/chat\/completions\/?$/, '').replace(/\/+$/, '');
   apiKey = apiKey.trim().replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '');
+  if (!/^https?:\/\/[^\s,]+$/i.test(base)) {
+    // IA_API_URL sem endereço (o nome do secret ou a lista de modelos colados
+    // no lugar): chave do OpenRouter usa o endereço dele; outra chave, avisa.
+    if (/^sk-or-/i.test(apiKey)) base = 'https://openrouter.ai/api/v1';
+    else return { resposta: null, modelo, motivo: 'endereço do provedor inválido (IA_API_URL precisa começar com https://)' };
+  }
+  const url = `${base}/chat/completions`;
   modelo = modelo.trim().replace(/^["']|["']$/g, '');
   const formatoNoPrompt = `\n\nResponda só com um objeto JSON, sem texto antes ou depois, no formato:\n` +
     `{"resposta": "...", "passos": ["..."], "campos": [1], "cobertura": "completa" | "parcial" | "sem_base"}`;
