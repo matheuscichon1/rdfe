@@ -30,7 +30,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wdth,wght@0,75..100,400..700;1,75..100,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     /* ==========================================================================
        Tokens. Vocabulário do papel fiscal: folha, tinta, caneta azul, carimbo.
@@ -75,7 +75,7 @@
       flex-direction: column;
       background: var(--papel);
       color: var(--tinta);
-      font-family: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-family: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
       font-size: var(--fs-15);
       line-height: 1.55;
       font-variant-numeric: tabular-nums;
@@ -349,13 +349,13 @@
     .tela-caminho { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.35rem; font-size: var(--fs-13); font-weight: 600; color: var(--tinta); }
     .caminho-sep { color: var(--apagado); font-weight: 400; }
     .tela-rota { margin-top: 0.1rem; font-size: var(--fs-12); color: var(--grafite); }
-    .tela-rota b { font-weight: 500; font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+    .tela-rota b { font-weight: 500; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
     .campos-lista { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
     .campo-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'nome grau' 'tags tags'; align-items: center; gap: 0.25rem 0.75rem; padding: 0.55rem 0.75rem; border: 1px solid var(--linha-suave); border-radius: 6px; background: var(--folha); }
     .campo-nome { grid-area: nome; font-weight: 600; font-size: var(--fs-15); }
     .campo-tags { grid-area: tags; display: flex; flex-wrap: wrap; gap: 0.3rem; }
     .campo-tag { font-size: var(--fs-13); padding: 0.1rem 0.5rem; border-radius: 4px; background: var(--caneta-clara); color: var(--caneta-escura); }
-    .campo-tag code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: var(--fs-12); opacity: 0.8; }
+    .campo-tag code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: var(--fs-12); opacity: 0.8; }
     .grau { grid-area: grau; font-size: var(--fs-12); font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 999px; white-space: nowrap; }
     .grau-afetado { border-color: var(--carimbo-borda); }
     .grau-afetado .grau { background: var(--carimbo-clara); color: var(--carimbo); }
@@ -844,7 +844,7 @@
     .trilho button svg { width: 1.25rem; height: 1.25rem; }
     .trilho button:hover { background: var(--folha-2); color: var(--tinta); }
     .trilho button[aria-current="true"] { background: var(--caneta-clara); color: var(--caneta); }
-    .trilho kbd { font: 500 0.625rem 'IBM Plex Mono', ui-monospace, monospace; color: var(--apagado); }
+    .trilho kbd { font: 500 0.625rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: var(--apagado); }
     @media (min-width: 900px) {
       body.com-trilho { padding-left: var(--trilho); }
       body.com-trilho .topo { padding-left: 1.5rem; }
@@ -883,7 +883,7 @@
     .deteccao button { padding: 0.15rem 0.55rem; border: 1px solid var(--caneta-borda); border-radius: 999px; background: var(--caneta-clara); color: var(--caneta); font-size: 0.8125rem; font-weight: 600; }
     .deteccao kbd, .atalhos kbd, .paleta kbd {
       display: inline-block; min-width: 1.35rem; padding: 0 0.3rem; border: 1px solid var(--linha); border-bottom-width: 2px; border-radius: 4px;
-      background: var(--folha-2); color: var(--tinta-2); font: 500 0.6875rem/1.5 'IBM Plex Mono', ui-monospace, monospace; text-align: center;
+      background: var(--folha-2); color: var(--tinta-2); font: 500 0.6875rem/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; text-align: center;
     }
 
     /* ---------- Começo rápido ---------- */
@@ -991,6 +991,86 @@
     @media (prefers-reduced-motion: reduce) {
       .paleta, .conferencia-barra, .achado-mais > summary::before { animation: none; transition: none; }
     }
+  </style>
+  <style id="estilo-revisao">
+    /* ==========================================================================
+       Revisão (2026-12). Interface neutra em grafite; a cor fica reservada
+       ao que importa: vermelho marca o erro, verde marca a correção.
+       ========================================================================== */
+    :root {
+      --papel: #F4F5F6; --folha: #FFFFFF; --folha-2: #F8F9FA;
+      --tinta: #161D24; --tinta-2: #3B444D; --grafite: #5E6871; --apagado: #8F98A1;
+      --linha: #DDE1E5; --linha-suave: #ECEEF0;
+      --caneta: #161D24; --caneta-escura: #000000; --caneta-clara: #EEF0F2; --caneta-borda: #C9CED4;
+      --carimbo: #CF3329; --carimbo-clara: #FEF0EF; --carimbo-borda: #F4C6C2;
+      --aprovado: #0C7A51; --aprovado-clara: #E8F6EF; --aprovado-borda: #B3DEC9;
+      --atencao: #A8620A; --atencao-clara: #FFF5E2; --atencao-borda: #EED6A9; --atencao-escura: #6E4106;
+      --r-campo: 8px; --r-folha: 12px; --r-mesa: 16px;
+      --foco: 0 0 0 3px rgba(22, 29, 36, .18);
+    }
+    :root[data-tema="escuro"] {
+      --papel: #0F1316; --folha: #171C21; --folha-2: #1C2228;
+      --tinta: #ECEFF2; --tinta-2: #C5CCD3; --grafite: #95A0AA; --apagado: #6B7681;
+      --linha: #2A3239; --linha-suave: #222A30;
+      --caneta: #ECEFF2; --caneta-escura: #FFFFFF; --caneta-clara: #232A31; --caneta-borda: #3A444D;
+      --carimbo: #FF7A6E; --carimbo-clara: #34191A; --carimbo-borda: #6A302C;
+      --aprovado: #4FD39A; --aprovado-clara: #0F2A20; --aprovado-borda: #1F5A40;
+      --atencao: #F0B65A; --atencao-clara: #2E2414; --atencao-borda: #5E4826;
+      --foco: 0 0 0 3px rgba(236, 239, 242, .22);
+    }
+    body { font-family: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: 0; }
+    h1, h2, h3 { letter-spacing: -0.02em; font-weight: 600; }
+    .marca-nome { font-stretch: normal; font-variation-settings: normal; font-weight: 700; letter-spacing: -0.03em; font-size: 1.2rem; }
+    .condensado, .codigos button b { font-stretch: normal; font-variation-settings: normal; }
+
+    a, .link, .link-botao { color: var(--tinta); text-decoration-color: var(--apagado); }
+    a:hover, .link:hover, .link-botao:hover { text-decoration-color: currentColor; }
+    .btn-primario { background: var(--tinta); border-color: var(--tinta); color: var(--folha); }
+    .btn-primario:hover:not(:disabled) { background: var(--caneta-escura); border-color: var(--caneta-escura); }
+    :root[data-tema="escuro"] .btn-primario { color: #0F1316; }
+
+    /* Status do laudo: rótulo plano, sem carimbo inclinado. */
+    .carimbo {
+      flex-direction: row; align-items: baseline; gap: 0.5rem;
+      padding: 0.45rem 0.85rem; border: 0; border-radius: 999px; box-shadow: none;
+      background: var(--carimbo-clara); transform: none; animation: none;
+      font-stretch: normal; font-variation-settings: normal; text-transform: none; mix-blend-mode: normal;
+    }
+    .carimbo-ok { background: var(--aprovado-clara); }
+    .carimbo-pendente { background: var(--atencao-clara); }
+    .carimbo-linha { font-size: var(--fs-13); font-weight: 500; letter-spacing: 0; }
+    .carimbo-codigo { font-size: var(--fs-24); font-weight: 700; letter-spacing: -0.02em; }
+    .carimbo-unico { font-size: var(--fs-13); font-weight: 600; letter-spacing: 0; padding: 0; }
+    .carimbo::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--cor); align-self: center; }
+    .resposta .carimbo-codigo { font-size: var(--fs-24); }
+
+    /* Erro em vermelho, correção em verde. */
+    .achado-ausente { background: linear-gradient(90deg, var(--carimbo-clara), transparent 40%); }
+    .achado-ausente .situacao { background: var(--carimbo-clara); border-radius: 999px; padding: 0.1rem 0.55rem; }
+    .achado.corrigido { background: none; }
+    .achado.corrigido .situacao { color: var(--aprovado); background: var(--aprovado-clara); }
+    .sugestao { border-left-color: var(--aprovado); background: var(--aprovado-clara); border-radius: 0 var(--r-campo) var(--r-campo) 0; }
+    .sugestao b { color: var(--aprovado); }
+    .contagem-pendencias .campo-valor { color: var(--carimbo); }
+
+    .correcao-diff td:nth-child(3) { color: var(--carimbo); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+    .correcao-diff td:nth-child(4) b, .correcao-diff td:nth-child(4) { color: var(--aprovado); font-weight: 700; }
+    .correcao-diff tbody tr:not(.efeito) td:nth-child(4) { background: var(--aprovado-clara); }
+    .correcao-diff tr.efeito td:nth-child(3) { color: var(--grafite); }
+    .simulacao { padding: 0.6rem 0.8rem; border-radius: var(--r-campo); font-weight: 600; }
+    .simulacao.ok { background: var(--aprovado-clara); }
+    .simulacao.erro { background: var(--carimbo-clara); }
+    .nt-diff ins { color: var(--aprovado); background: var(--aprovado-clara); text-decoration: none; }
+    .nt-diff del { background: var(--carimbo-clara); }
+
+    /* A tabela de antes e depois herdava o estilo da barra de conferência. */
+    table.correcao-diff { position: static; display: table; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none; }
+    table.correcao-diff th { text-align: left; font-weight: 500; color: var(--grafite); padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--linha); }
+    table.correcao-diff td { padding: 0.55rem 0.5rem; vertical-align: top; border-bottom: 1px solid var(--linha-suave); }
+    table.correcao-diff th:nth-child(n+2), table.correcao-diff td:nth-child(n+2) { text-align: right; white-space: nowrap; }
+    .conferencia-texto b { font-stretch: normal; font-variation-settings: normal; }
+    .contagem-validados .campo-valor { color: var(--tinta); }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
