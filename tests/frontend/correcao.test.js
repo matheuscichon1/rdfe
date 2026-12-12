@@ -88,3 +88,32 @@ test('origem no cadastro, lote agrupado e recorrência', () => {
   ];
   assert.equal(C.recorrencia(h, '539', { agora }), 2);
 });
+
+test('reforma: corrige CBS do item e os totais do grupo IBSCBSTot', () => {
+  const ibs = (vcbs) => `<IBSCBS><CST>000</CST><cClassTrib>000001</cClassTrib><gIBSCBS><vBC>459.00</vBC><gIBSUF><pIBSUF>0.10</pIBSUF><vIBSUF>0.46</vIBSUF></gIBSUF><gIBSMun><pIBSMun>0.00</pIBSMun><vIBSMun>0.00</vIBSMun></gIBSMun><vIBS>0.46</vIBS><gCBS><pCBS>0.90</pCBS><vCBS>${vcbs}</vCBS></gCBS></gIBSCBS></IBSCBS>`;
+  const tot = '<IBSCBSTot><vBCIBSCBS>459.00</vBCIBSCBS><gIBS><gIBSUF><vDif>0.00</vDif><vDevTrib>0.00</vDevTrib><vIBSUF>0.46</vIBSUF></gIBSUF><gIBSMun><vDif>0.00</vDif><vDevTrib>0.00</vDevTrib><vIBSMun>0.00</vIBSMun></gIBSMun><vIBS>0.46</vIBS><vCredPres>0.00</vCredPres><vCredPresCondSus>0.00</vCredPresCondSus></gIBS><gCBS><vDif>0.00</vDif><vDevTrib>0.00</vDevTrib><vCBS>4.00</vCBS><vCredPres>0.00</vCredPres><vCredPresCondSus>0.00</vCredPresCondSus></gCBS></IBSCBSTot>';
+  const xml = C.corrigirXml(XML).xml
+    .replace('</ICMS00></ICMS></imposto></det>', `</ICMS00></ICMS>${ibs('4.00')}</imposto></det>`)
+    .replace('</ICMSTot>', `</ICMSTot>${tot}`);
+  const antes = F.audit(F.modelFromXml(xml)).map((f) => f.campo);
+  assert.ok(antes.includes('CBS do item'));
+  const r = C.corrigirXml(xml);
+  assert.deepEqual(r.mudancas.map((m) => [m.campo, m.para]), [['CBS do item', '4.13'], ['Total da CBS', '4.13']]);
+  assert.match(r.xml, /<gCBS><vDif>0\.00<\/vDif><vDevTrib>0\.00<\/vDevTrib><vCBS>4\.13<\/vCBS>/);
+});
+
+test('CT-e: total da prestação × componentes e ICMS do frete', () => {
+  const cte = '<cteProc><CTe><infCte Id="CTe1"><vPrest><vTPrest>1000.00</vTPrest><vRec>1000.00</vRec><Comp><xNome>FRETE</xNome><vComp>900.00</vComp></Comp><Comp><xNome>PEDAGIO</xNome><vComp>50.00</vComp></Comp></vPrest><imp><ICMS><ICMS00><CST>00</CST><vBC>1000.00</vBC><pICMS>12.00</pICMS><vICMS>100.00</vICMS></ICMS00></ICMS></imp></infCte></CTe></cteProc>';
+  assert.equal(C.tipoOutroXml(cte), 'cte');
+  const r = C.auditarOutro(cte);
+  assert.deepEqual(r.achados.map((f) => [f.campo, f.esperado]), [['Valor total da prestação', 950], ['ICMS do frete', 120]]);
+});
+
+test('MDF-e: quantidade de documentos no total e roteiro de eventos', () => {
+  const mdfe = '<MDFe><infMDFe><infDoc><infMunDescarga><infNFe><chNFe>1</chNFe></infNFe><infNFe><chNFe>2</chNFe></infNFe></infMunDescarga></infDoc><tot><qNFe>3</qNFe><vCarga>0.00</vCarga><qCarga>100.0000</qCarga></tot></infMDFe></MDFe>';
+  const r = C.auditarOutro(mdfe);
+  assert.equal(r.tipo, 'mdfe');
+  assert.deepEqual(r.achados.map((f) => f.campo), ['Quantidade de NF-e', 'Valor da carga']);
+  assert.match(C.roteiroMdfe('encerrar').passos[0], /110112/);
+  assert.match(C.roteiroMdfe('condutor').passos[0], /110114/);
+});

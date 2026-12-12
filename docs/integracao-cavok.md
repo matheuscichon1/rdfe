@@ -106,6 +106,33 @@ Erros: `400` (corpo inválido, `cStat` ausente), `413` (mais de 5 MB),
 A chamada é pública, como o Perguntar. A IA tem cota diária; acabada a
 cota, a resposta vem com `origem: base`.
 
+## 2.1 Antes de transmitir: `POST /v1/pre-validar`
+
+O CAVOK chama antes de enviar a nota à SEFAZ. Assim a rejeição é evitada, em vez de tratada depois.
+
+```http
+POST /functions/v1/api-v1/v1/pre-validar
+Content-Type: application/json
+
+{ "xml": "<NFe ...>...</NFe>" }
+```
+
+O XML pode estar assinado ou não. Resposta:
+
+| Campo | O que é |
+|---|---|
+| `pode_transmitir` | `true` se passou em todas as regras conferidas |
+| `proxima_rejeicao` | a primeira pendência (código, campo, mensagem, como corrigir), ou `null` |
+| `pendencias` / `conferir` | o que impede a transmissão / o que vale conferir |
+| `correcoes` | valores que o validador sabe corrigir: `campo`, `item`, `tag`, `de`, `para`, `em_cascata` |
+| `passaria_depois_de_corrigir` | se, aplicando `correcoes`, a nota passaria |
+
+No componente: `CavokConserto.preValidar(xml, { alvo: '#painel' })` devolve a mesma resposta e, com `alvo`, mostra o resultado.
+
+Sugestão de fluxo: se `pode_transmitir` for `false`, mostrar as pendências e só liberar o envio depois da correção, ou com uma justificativa registrada pelo usuário.
+
+A pré-validação confere as regras de negócio que o validador conhece. Ela não confere o schema nem a assinatura, e não substitui a validação da SEFAZ. A estrutura do XML (schema oficial) pode ser conferida no site, no painel "Corrigir esta nota".
+
 ## 3. Atalho sem integração: abrir o validador já preenchido
 
 Enquanto o componente não está na tela de emissão, um botão ou link no CAVOK

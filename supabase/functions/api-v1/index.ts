@@ -43,6 +43,10 @@ import { IA_MODEL, montarPromptIA, verificarResposta } from '../_shared/ia_tribu
 import { perguntarIA, perguntarIACompativel } from '../_shared/ia_client.ts';
 // deno-lint-ignore no-explicit-any
 const FiscalCore = (globalThis as any).FiscalCore;
+// Correção de documentos (mesma cópia da página: docs/correcao-core.js).
+import '../_shared/correcao_core.js';
+// deno-lint-ignore no-explicit-any
+const CorrecaoCore = (globalThis as any).CorrecaoCore;
 FiscalCore.setTabelaCClassTrib(tabelaCClassTrib);
 
 const WEB_LIMIT_USER = Math.max(1, Number(Deno.env.get('WEB_ANSWER_DAILY_LIMIT_USER')) || 20);
@@ -330,6 +334,35 @@ function jsonResponse(body: unknown, status = 200): Response {
     status,
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
+}
+
+/** Pré-validação antes de transmitir (rota /v1/pre-validar). Devolve [corpo, status]. */
+export function preValidar(bruto: string): [unknown, number] {
+  // deno-lint-ignore no-explicit-any
+  let body: any = null;
+  try { body = JSON.parse(bruto); } catch { body = null; }
+  const xml = body && typeof body.xml === 'string' ? body.xml.trim() : '';
+  if (!xml) return [{ error: 'Envie um JSON com "xml" (o XML da NF-e/NFC-e, assinado ou não).' }, 400];
+  if (!FiscalCore.looksLikeNFeXml(xml)) return [{ error: 'O XML não é de NF-e/NFC-e.' }, 400];
+  try {
+    const sim = CorrecaoCore.simular(xml);
+    const cor = CorrecaoCore.corrigirXml(xml);
+    // deno-lint-ignore no-explicit-any
+    const achado = (f: any) => ({ codigo: f.codigo || null, regra: f.regra || null, item: f.item || null, campo: f.campo, mensagem: f.mensagem, como_corrigir: f.como_corrigir || null, informado: f.informado ?? null, esperado: f.esperado ?? null });
+    return [{
+      pode_transmitir: sim.passaria,
+      proxima_rejeicao: sim.proxima ? achado(sim.proxima) : null,
+      pendencias: sim.pendencias.map(achado),
+      conferir: sim.conferir.map(achado),
+      regras_conferidas: sim.regrasConferidas,
+      // deno-lint-ignore no-explicit-any
+      correcoes: cor.mudancas.map((m: any) => ({ item: m.item, campo: m.campo, tag: m.tag, de: m.de, para: m.para, em_cascata: m.efeito })),
+      passaria_depois_de_corrigir: cor.mudancas.length ? CorrecaoCore.simular(cor.xml).passaria : sim.passaria,
+      aviso: 'Confere as regras de negócio que o validador conhece; não substitui a validação da SEFAZ nem confere o schema e a assinatura.'
+    }, 200];
+  } catch (err) {
+    return [{ error: (err as Error).message }, 400];
+  }
 }
 
 /** Parse a JSON object body; null when the body is missing or not a JSON object. */
@@ -1239,6 +1272,18 @@ Deno.serve(async (req) => {
     // da nota. Devolve o que aconteceu, os passos, os campos do CAVOK a mexer
     // (com a rota da tela) e, com o XML, os valores informados e esperados.
     // Contrato completo em docs/integracao-cavok.md.
+    // POST /v1/pre-validar — o CAVOK chama antes de transmitir. Recebe o XML da
+    // NF-e/NFC-e (assinado ou não) e devolve se passaria nas regras conferidas,
+    // a próxima rejeição provável e as correções com valor certo conhecido.
+    if (req.method === 'POST' && path === '/v1/pre-validar') {
+      adminClient.rpc('contar_uso', { p_tipo: 'pre_validar' }).then(() => {}, () => {});
+      const LIMITE = 5 * 1024 * 1024;
+      if (Number(req.headers.get('content-length') || 0) > LIMITE) return jsonResponse({ error: 'Conteúdo maior que 5 MB.' }, 413);
+      const bruto = await lerAteLimite(req, LIMITE);
+      if (bruto === null) return jsonResponse({ error: 'Conteúdo maior que 5 MB.' }, 413);
+      return jsonResponse(...preValidar(bruto));
+    }
+
     if (req.method === 'POST' && path === '/v1/conserto') {
       // Conta o uso (só o tipo, nunca o conteúdo) para o Painel.
       adminClient.rpc('contar_uso', { p_tipo: 'conserto' }).then(() => {}, () => {});

@@ -734,9 +734,13 @@
     .simulacao.erro { color: var(--carimbo); }
     .link-botao { background: none; border: 0; padding: 0; color: var(--caneta); text-decoration: underline; cursor: pointer; font: inherit; }
     [data-sec="cce"] textarea { width: 100%; }
-    .correcao-secao table { display: block; max-width: 100%; overflow-x: auto; }
+    .tabela-rolagem { max-width: 100%; overflow-x: auto; }
+    .correcao-diff .conta { display: block; white-space: normal; color: var(--grafite); font-weight: 400; }
     .correcao-form label, .correcao-form select { max-width: 100%; min-width: 0; }
     .correcao-secao li, .correcao-secao p { overflow-wrap: anywhere; }
+    .fechamento li { margin: 0.35rem 0; }
+    .fechamento .fech-ok b { color: var(--aprovado); }
+    .fechamento .fech-pend b { color: var(--carimbo); }
   </style>
   <style id="estilo-mesa">
     /* ==========================================================================
@@ -4615,6 +4619,11 @@
         }
       }
 
+      // XML de CT-e ou MDF-e: conferências próprias (correcao-core.js).
+      if (window.CorrecaoCore && trimmed.startsWith('<') && CorrecaoCore.tipoOutroXml(trimmed)) {
+        return { ok: true, data: {}, mode: 'xml-outro' };
+      }
+
       // 0. XML da NF-e/NFC-e (nfeProc, NFe ou infNFe)
       if (window.FiscalCore && FiscalCore.looksLikeNFeXml(trimmed)) {
         try {
@@ -6767,9 +6776,12 @@
         <section class="reforma-secao" id="painelAvaliacao" aria-live="polite"><h3>Prova de qualidade da IA</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelAnalista" aria-live="polite"><h3>Base de conhecimento do analista tributário</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelSaude" aria-live="polite"><h3>Saúde da base</h3><p class="solucoes-nota">Carregando…</p></section>
+        <section class="reforma-secao" id="painelFechamento" aria-live="polite"><h3>Fechamento do mês</h3><p class="solucoes-nota">Carregando…</p></section>
+        ${isAdmin() ? '<section class="reforma-secao" id="painelCorrecoes" aria-live="polite"><h3>Correções de notas</h3><p class="solucoes-nota">Carregando…</p></section>' : ''}
         ${isAdmin() ? '<section class="reforma-secao" id="painelEquipe" aria-live="polite"><h3>Equipe</h3><p class="solucoes-nota">Carregando…</p></section>' : ''}`;
       carregarSaude(seq);
-      if (isAdmin()) carregarEquipe(seq);
+      carregarFechamento(seq);
+      if (isAdmin()) { carregarEquipe(seq); carregarCorrecoesPainel(seq); }
       carregarLacunas(seq);
       carregarAvaliacao(seq);
       carregarAnalista(seq);
@@ -6780,7 +6792,7 @@
     const NOMES_USO = {
       validar_rejeicao: 'Rejeições coladas', validar_documento: 'JSON validados', validar_xml: 'XML validados',
       retorno_sefaz: 'Retornos da SEFAZ', lote: 'Lotes', perguntar: 'Perguntas', buscar_web: 'Buscas na web',
-      cadastro: 'Cadastros auditados', conserto: 'Consertos pelo CAVOK', notas_tecnicas: 'Notas Técnicas abertas',
+      cadastro: 'Cadastros auditados', conserto: 'Consertos pelo CAVOK', pre_validar: 'Pré-validações pelo CAVOK', correcao: 'Painéis de correção abertos', notas_tecnicas: 'Notas Técnicas abertas',
       reforma: 'Reforma tributária',
     };
     async function versaoTabela(arquivo) {
@@ -6801,6 +6813,76 @@
       const d = new Date(String(v).length === 10 ? `${v}T12:00:00` : v);
       return Number.isNaN(d.getTime()) ? escapeHtml(String(v)) : d.toLocaleDateString('pt-BR');
     }
+    // Checklist do mês com base no que a pessoa validou e corrigiu aqui.
+    async function carregarFechamento(seq) {
+      const alvo = document.getElementById('painelFechamento');
+      if (!alvo || !sbClient || !authState.session) return;
+      const titulo = '<h3>Fechamento do mês</h3>';
+      const ini = new Date(); ini.setDate(1); ini.setHours(0, 0, 0, 0);
+      const [cons, cors] = await Promise.all([
+        sbClient.from('consultas').select('created_at, entrada, resumo').gte('created_at', ini.toISOString()).limit(1000),
+        sbClient.from('correcoes').select('chave').gte('created_at', ini.toISOString()).limit(5000)
+      ]);
+      if (seq !== painelState.seq) return;
+      if (cons.error) { alvo.innerHTML = `${titulo}<p class="solucoes-nota">O checklist não carregou: ${escapeHtml(cons.error.message)}</p>`; return; }
+      const corrigidas = new Set(((cors.data) || []).map((r) => r.chave).filter(Boolean));
+      lerRastro().forEach((r) => r.chave && corrigidas.add(r.chave));
+      const rejeicoes = new Map();
+      const pendentes = new Map();
+      const conferir = new Set();
+      const porSerie = new Map();
+      (cons.data || []).forEach((c) => {
+        const cods = (c.resumo && (c.resumo.codigos_todos || c.resumo.codigos)) || [];
+        cods.forEach((k) => rejeicoes.set(k, (rejeicoes.get(k) || 0) + 1));
+        if (!FiscalCore.looksLikeNFeXml(c.entrada || '')) return;
+        let m; try { m = FiscalCore.modelFromXml(c.entrada); } catch { return; }
+        const k = m.chave;
+        const counts = c.resumo && c.resumo.counts;
+        if (k && counts && counts.ausente && !corrigidas.has(k)) pendentes.set(k, m.ide.nNF);
+        if (k && counts && counts.alerta && ['100', '150'].includes(String(m.cStat || ''))) conferir.add(m.ide.nNF || k);
+        const serie = `${m.ide.mod || '55'}-${m.ide.serie || '1'}`;
+        if (m.ide.nNF) { if (!porSerie.has(serie)) porSerie.set(serie, new Set()); porSerie.get(serie).add(Number(m.ide.nNF)); }
+      });
+      const lacunas = [];
+      porSerie.forEach((nums, serie) => {
+        const v = [...nums].sort((a, b) => a - b);
+        for (let i = 1; i < v.length && lacunas.length < 20; i++) if (v[i] - v[i - 1] > 1 && v[i] - v[i - 1] <= 50) lacunas.push(`série ${serie.split('-')[1]} (mod. ${serie.split('-')[0]}): ${v[i - 1] + 1}${v[i] - v[i - 1] > 2 ? ` a ${v[i] - 1}` : ''}`);
+      });
+      const topRej = [...rejeicoes.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const item = (ok, texto, detalhe) => `<li class="${ok ? 'fech-ok' : 'fech-pend'}"><b>${ok ? 'Em dia' : 'Pendente'}</b>: ${texto}${detalhe ? `<br><small>${detalhe}</small>` : ''}</li>`;
+      alvo.innerHTML = `${titulo}
+        <p class="painel-intro">Com base no que você validou e corrigiu aqui neste mês. Não substitui a conferência da escrituração.</p>
+        <ul class="painel-lista fechamento" data-fechamento>
+          ${item(!pendentes.size, pendentes.size ? `${pendentes.size} nota(s) validadas com pendência e sem correção registrada` : 'nenhuma nota com pendência sem correção registrada', pendentes.size ? `Notas ${escapeHtml([...pendentes.values()].slice(0, 15).join(', '))}` : '')}
+          ${item(!lacunas.length, lacunas.length ? 'números faltando entre as notas validadas: confira se foram emitidos ou se precisam de inutilização' : 'nenhum número faltando entre as notas validadas', lacunas.length ? escapeHtml(lacunas.join('; ')) : '')}
+          ${item(!conferir.size, conferir.size ? `${conferir.size} nota(s) autorizadas com ponto de imposto a conferir` : 'nenhuma nota autorizada com imposto a conferir', conferir.size ? `Notas ${escapeHtml([...conferir].slice(0, 15).join(', '))}` : '')}
+        </ul>
+        ${topRej.length ? `<p class="solucoes-nota">Rejeições do mês: ${topRej.map(([c, n]) => `${escapeHtml(c)} (${n})`).join(', ')}. As que se repetem merecem correção no cadastro.</p>` : ''}`;
+    }
+
+    async function carregarCorrecoesPainel(seq) {
+      const alvo = document.getElementById('painelCorrecoes');
+      if (!alvo || !sbClient) return;
+      const titulo = '<h3>Correções de notas</h3>';
+      const { data, error } = await sbClient.rpc('painel_correcoes', { p_dias: 30 });
+      if (seq !== painelState.seq) return;
+      if (error || !data) {
+        alvo.innerHTML = `${titulo}<p class="solucoes-nota">O resumo das correções não carregou${error ? `: ${escapeHtml(error.message)}` : ''}.</p>`;
+        return;
+      }
+      const acoes = Object.entries(data.por_acao || {}).sort((a, b) => b[1] - a[1]);
+      const pessoas = data.por_analista || [];
+      alvo.innerHTML = `${titulo}
+        <p class="painel-intro">O que a equipe corrigiu nos últimos 30 dias pelo painel Corrigir esta nota.</p>
+        <dl class="painel-numeros">
+          <div><dt>Ações registradas</dt><dd>${data.total ?? 0}</dd></div>
+          <div><dt>Notas envolvidas</dt><dd>${data.notas ?? 0}</dd></div>
+          <div><dt>Tempo até corrigir</dt><dd>${data.minutos_ate_corrigir != null ? `${String(data.minutos_ate_corrigir).replace('.', ',')} min` : '—'}<small>da primeira ação ao XML corrigido baixado</small></dd></div>
+        </dl>
+        ${acoes.length ? `<ul class="painel-lista">${acoes.map(([a, n]) => `<li>${escapeHtml(a)}: <b>${n}</b></li>`).join('')}</ul>` : '<p class="solucoes-nota">Nenhuma correção registrada ainda.</p>'}
+        ${pessoas.length ? `<p class="solucoes-nota">Por analista: ${pessoas.map((p) => `${escapeHtml(p.email)} (${p.n})`).join(', ')}</p>` : ''}`;
+    }
+
     async function carregarSaude(seq) {
       const alvo = document.getElementById('painelSaude');
       if (!alvo || !sbClient) return;
@@ -7486,16 +7568,31 @@
     }
     function registrarRastro(reg) {
       try {
-        const quem = (document.getElementById('authUserLabel')?.textContent || '').split('·')[0].trim() || 'sem login';
+        const quem = authState.email || 'sem login';
         const lista = [...lerRastro(), { quando: new Date().toISOString(), quem, ...reg }].slice(-500);
         localStorage.setItem(RASTRO_KEY, JSON.stringify(lista));
       } catch { /* armazenamento indisponível */ }
+      // Com login, o registro vai também para o banco (cada um vê o seu; admin vê todos).
+      if (sbClient && authState.session) {
+        const chave = /^[0-9A-Z]{44}$/.test(String(reg.chave || '')) ? reg.chave : null;
+        sbClient.from('correcoes').insert({
+          acao: String(reg.acao).slice(0, 80),
+          detalhe: reg.detalhe ? String(reg.detalhe).slice(0, 4000) : null,
+          chave,
+          doc_numero: reg.nNF ? String(reg.nNF).slice(0, 20) : null
+        }).then(({ error }) => { if (error) console.warn('Registro de correção não foi salvo no banco:', error.message); });
+      }
     }
-    function baixarRastro() {
-      const csv = FiscalCore.toCsv([
-        ['Quando', 'Quem', 'Nota', 'Chave', 'Ação', 'Detalhe'],
-        ...lerRastro().map((r) => [formatDataHora(r.quando), r.quem, r.nNF || '', r.chave || '', r.acao, r.detalhe || ''])
-      ]);
+    async function baixarRastro() {
+      let linhas = lerRastro().map((r) => [formatDataHora(r.quando), r.quem, r.nNF || '', r.chave || '', r.acao, r.detalhe || '']);
+      if (sbClient && authState.session) {
+        const { data, error } = await sbClient.from('correcoes').select('created_at, user_id, doc_numero, chave, acao, detalhe').order('created_at', { ascending: false }).limit(2000);
+        if (!error && data) {
+          const eu = authState.session.user && authState.session.user.id;
+          linhas = data.map((r) => [formatDataHora(r.created_at), r.user_id === eu ? (authState.email || 'eu') : r.user_id, r.doc_numero || '', r.chave || '', r.acao, r.detalhe || '']);
+        }
+      }
+      const csv = FiscalCore.toCsv([['Quando', 'Quem', 'Nota', 'Chave', 'Ação', 'Detalhe'], ...linhas]);
       baixarArquivo(`registro-correcoes-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv;charset=utf-8');
     }
 
@@ -7515,6 +7612,7 @@
 
     function appendCorrecaoPanel(rawText, model, result) {
       if (!window.CorrecaoCore || !model) return;
+      contarUso('correcao');
       const ehXml = model.origem === 'xml';
       const achados = (result.auditoria && result.auditoria.achados) || FiscalCore.audit(model);
       const pend = achados.filter((f) => f.severidade === 'corrigir');
@@ -7547,6 +7645,13 @@
             <p class="laudo-nota">Corrige o que tem valor certo conhecido: valor do item, impostos do item e totais. O que muda em cascata aparece marcado.</p>
             <button type="button" class="btn btn-pequeno" data-cor-gerar>Gerar XML corrigido</button>
             <div data-cor-resultado></div>
+          </section>` : ''}
+          ${ehXml ? `
+          <section class="correcao-secao" data-sec="schema">
+            <h4>Estrutura do XML (schema oficial)</h4>
+            <p class="laudo-nota">Confere ordem, campos obrigatórios, tamanho e formato contra o leiaute oficial, como a SEFAZ faz antes das regras (rejeição 225).</p>
+            <button type="button" class="btn btn-pequeno" data-cor-schema>Conferir estrutura</button>
+            <div data-cor-schema-res aria-live="polite"></div>
           </section>` : ''}
           <section class="correcao-secao" data-sec="roteiro">
             <h4>O que fazer agora</h4>
@@ -7617,12 +7722,32 @@
         if (!ev.target.closest('[data-sec="devolucao"]') || box.innerHTML) return;
         const d = CorrecaoCore.devolucao(model);
         box.innerHTML = `<p>Finalidade 4, tipo entrada, referenciando a chave ${escapeHtml(d.campos.refNFe || 'da nota original')}.</p>
-          <table class="conferencia"><thead><tr><th>Item</th><th>CFOP da venda</th><th>CFOP da devolução</th></tr></thead>
-          <tbody>${d.itens.map((i) => `<tr><td>${i.item}</td><td>${escapeHtml(i.cfopOriginal)}</td><td>${escapeHtml(i.cfopDevolucao || 'confira com a contabilidade')}</td></tr>`).join('')}</tbody></table>
+          <div class="tabela-rolagem"><table class="conferencia"><thead><tr><th>Item</th><th>CFOP da venda</th><th>CFOP da devolução</th></tr></thead>
+          <tbody>${d.itens.map((i) => `<tr><td>${i.item}</td><td>${escapeHtml(i.cfopOriginal)}</td><td>${escapeHtml(i.cfopDevolucao || 'confira com a contabilidade')}</td></tr>`).join('')}</tbody></table></div>
           <p class="laudo-nota">${d.avisos.map(escapeHtml).join(' ')}</p>`;
       }, true);
       card.addEventListener('click', (ev) => {
         if (ev.target.closest('[data-cor-rastro]')) return baixarRastro();
+        const btSchema = ev.target.closest('[data-cor-schema]');
+        if (btSchema) {
+          const box = q('[data-cor-schema-res]');
+          btSchema.disabled = true;
+          box.innerHTML = '<p class="aguardando">Carregando o schema oficial…</p>';
+          import('./schema-check.mjs').then((m) => m.validarSchema(rawText)).then((r) => {
+            const MAX = 15;
+            box.innerHTML = r.valido
+              ? `<p class="simulacao ok" data-schema-ok>Estrutura de acordo com o schema ${escapeHtml(r.pacote)}.</p>`
+              : `<p class="simulacao erro" data-schema-erros="${r.erros.length}">${r.erros.length} ${r.erros.length === 1 ? 'problema' : 'problemas'} de estrutura: a SEFAZ rejeitaria com 225 (Falha no Schema XML).</p>
+                 <ol class="roteiro-passos">${r.erros.slice(0, MAX).map((e) => `<li>${e.linha ? `Linha ${e.linha}: ` : ''}${escapeHtml(e.texto)}</li>`).join('')}</ol>
+                 ${r.erros.length > MAX ? `<p class="laudo-nota">Mostrando ${MAX} de ${r.erros.length}. Corrija os primeiros: os seguintes costumam ser consequência.</p>` : ''}
+                 <p class="laudo-nota">Schema ${escapeHtml(r.pacote)}.</p>`;
+            if (!r.assinada) box.insertAdjacentHTML('beforeend', '<p class="laudo-nota">XML sem assinatura: a assinatura não foi conferida, só a estrutura.</p>');
+            reg('Estrutura conferida', r.valido ? 'sem problema' : `${r.erros.length} problema(s)`);
+          }).catch((err) => {
+            box.innerHTML = `<p class="roteiro-alerta">Não deu para conferir a estrutura: ${escapeHtml(err.message || String(err))}</p>`;
+          }).finally(() => { btSchema.disabled = false; });
+          return;
+        }
         if (ev.target.closest('[data-cor-cce-copiar]')) {
           const t = CorrecaoCore.textoCce([q('[data-cor-cce]').value]);
           copiar(t.texto);
@@ -7634,8 +7759,8 @@
           const sim = CorrecaoCore.simular(r.xml);
           const box = q('[data-cor-resultado]');
           box.innerHTML = r.mudancas.length ? `
-            <table class="conferencia correcao-diff"><thead><tr><th>Campo</th><th>Item</th><th>Antes</th><th>Depois</th></tr></thead>
-              <tbody>${r.mudancas.map((m) => `<tr${m.efeito ? ' class="efeito"' : ''}><td>${escapeHtml(m.campo)} (${escapeHtml(m.tag)})${m.efeito ? ' <small>em cascata</small>' : ''}</td><td>${m.item || 'Total'}</td><td>${escapeHtml(m.de)}</td><td><b>${escapeHtml(m.para)}</b></td></tr>`).join('')}</tbody></table>
+            <div class="tabela-rolagem"><table class="conferencia correcao-diff"><thead><tr><th>Campo</th><th>Item</th><th>Antes</th><th>Depois</th></tr></thead>
+              <tbody>${r.mudancas.map((m) => `<tr${m.efeito ? ' class="efeito"' : ''}><td>${escapeHtml(m.campo)} (${escapeHtml(m.tag)})${m.efeito ? ' <small>em cascata</small>' : ''}${m.conta ? `<br><small class="conta">${escapeHtml(m.conta)}</small>` : ''}</td><td>${m.item || 'Total'}</td><td>${escapeHtml(m.de)}</td><td><b>${escapeHtml(m.para)}</b></td></tr>`).join('')}</tbody></table></div>
             ${r.novosParaConferir.length ? `<p class="roteiro-alerta">Efeito da correção, confira: ${r.novosParaConferir.map((f) => escapeHtml(f.mensagem)).join(' ')}</p>` : ''}
             <p class="simulacao ${sim.passaria ? 'ok' : 'erro'}" data-simulacao>${sim.passaria
               ? `Simulação: passaria nas ${sim.regrasConferidas} regras oficiais conferidas.${sim.conferir.length ? (sim.conferir.length === 1 ? ' Fica 1 ponto para conferir.' : ` Ficam ${sim.conferir.length} pontos para conferir.`) : ''}`
@@ -7656,6 +7781,41 @@
       renderRoteiro();
     }
 
+    function runOutroXml(rawText) {
+      let r;
+      try { r = CorrecaoCore.auditarOutro(rawText); } catch (err) { appendSyntaxErrorBubble(err.message); return; }
+      const nome = r.tipo === 'cte' ? 'CT-e' : 'MDF-e';
+      appendUserSubmissionBubble(`XML do ${nome}`, rawText, 'xml');
+      const card = document.createElement('article');
+      card.className = 'laudo correcao entra';
+      card.setAttribute('data-outro-xml', r.tipo);
+      card.innerHTML = `
+        <div class="bloco">
+          <h3 class="correcao-titulo">Conferência do ${nome}</h3>
+          ${r.achados.length
+            ? `<ol class="roteiro-passos" data-outro-achados="${r.achados.length}">${r.achados.map((f) => `<li><b>${escapeHtml(f.campo)}</b>: ${escapeHtml(f.mensagem)} <span class="laudo-nota">${escapeHtml(f.como_corrigir || '')}</span></li>`).join('')}</ol>`
+            : '<p class="simulacao ok" data-outro-ok>Valores e totais conferidos batem.</p>'}
+          <p class="laudo-nota">Confere os totais e o cálculo do XML. As regras completas do ${nome} são as da SEFAZ autorizadora.</p>
+          ${r.tipo === 'mdfe' ? `
+          <section class="correcao-secao">
+            <h4>O que fazer com o manifesto</h4>
+            <div class="correcao-form"><label>Ação <select class="entrada" data-mdfe-acao>
+              <option value="">Escolha</option><option value="encerrar">Encerrar</option><option value="condutor">Incluir condutor</option>
+              <option value="dfe">Incluir NF-e/CT-e</option><option value="cancelar">Cancelar</option></select></label></div>
+            <div data-mdfe-roteiro aria-live="polite"></div>
+          </section>` : ''}
+        </div>`;
+      conversationFeed.appendChild(card);
+      revealInFeed(card);
+      const sel = card.querySelector('[data-mdfe-acao]');
+      if (sel) sel.addEventListener('change', () => {
+        const rt = CorrecaoCore.roteiroMdfe(sel.value);
+        card.querySelector('[data-mdfe-roteiro]').innerHTML = `<p class="roteiro-titulo">${escapeHtml(rt.titulo)}</p>
+          ${rt.passos.length ? `<ol class="roteiro-passos">${rt.passos.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ol>` : ''}
+          ${rt.alertas.map((a) => `<p class="roteiro-alerta">${escapeHtml(a)}</p>`).join('')}`;
+      });
+    }
+
     function runValidation(rawText, { save = true, nomeArquivo = '' } = {}) {
       pedeBaseLegal = PEDE_BASE.test(String(rawText).slice(0, 2000));
       if (window.CadastroCore && CadastroCore.pareceCadastro(rawText)) {
@@ -7666,6 +7826,11 @@
       const parsedResult = tryParseLooseOrStrictJson(rawText);
       if (!parsedResult.ok || !parsedResult.data) {
         appendSyntaxErrorBubble(parsedResult.error);
+        return;
+      }
+      if (parsedResult.mode === 'xml-outro') {
+        contarUso('validar_xml');
+        runOutroXml(rawText);
         return;
       }
       if (parsedResult.mode === 'retorno') {
