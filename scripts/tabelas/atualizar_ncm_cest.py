@@ -106,10 +106,16 @@ def main() -> int:
 
 
 def gravar_se_mudou(caminho: Path, novo: dict) -> bool:
-    """Grava só se o conteúdo mudou; a data do download sozinha não conta."""
+    """Grava só se o conteúdo mudou. A data do download e o "Vigente em <data>"
+    da versão mudam todo dia sem que nenhum código mude: não contam."""
+    def essencia(d: dict) -> dict:
+        e = {k: v for k, v in d.items() if k != 'baixada_em'}
+        if isinstance(e.get('versao'), str):
+            e['versao'] = re.sub(r'^Vigente em \d{2}/\d{2}/\d{4}$', 'Vigente', e['versao'])
+        return e
     if caminho.exists():
         antigo = json.loads(caminho.read_text(encoding='utf-8'))
-        if {k: v for k, v in antigo.items() if k != 'baixada_em'} == {k: v for k, v in novo.items() if k != 'baixada_em'}:
+        if essencia(antigo) == essencia(novo):
             return False
     caminho.write_text(json.dumps(novo, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
     return True
