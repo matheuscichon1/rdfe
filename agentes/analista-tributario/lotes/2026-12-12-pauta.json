@@ -1,0 +1,507 @@
+{
+ "itens": [
+  {
+   "pergunta": "Qual é o prazo para cancelar uma NF-e depois de autorizada?",
+   "resposta": "Em regra, 24 horas (1 dia) após a autorização. Passado esse prazo, o cancelamento normal é rejeitado com a rejeição 501, salvo exceção de prazo definida na legislação estadual.",
+   "tema": "Cancelamento de NF-e",
+   "tipo_fonte": "nota_tecnica",
+   "base_legal": [],
+   "codigos_rejeicao": [
+    "501"
+   ],
+   "fontes": [
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=hFtSfuCjY0A=",
+     "titulo": "Nota Técnica 2021.002",
+     "trecho": "Se tpEvento=110111 (Cancelamento Normal): verificar se NF-e autorizada Obrig. 501 Rej. Rejeição: Prazo de cancelamento superior ao previsto na Legislação"
+    },
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=hFtSfuCjY0A=",
+     "titulo": "Nota Técnica 2021.002",
+     "trecho": "há mais de 1 dia (24 horas). Nota: Considera a exceção de prazo definida em legislação estadual."
+    }
+   ],
+   "doc_type": "nfe"
+  },
+  {
+   "pergunta": "Qual é o prazo para cancelar um MDF-e?",
+   "resposta": "O MDF-e pode ser cancelado em até 24 horas da autorização. Depois disso, só com evento do fisco de liberação do prazo de cancelamento; a regra não se aplica ao MDF-e com carregamento posterior.",
+   "tema": "Cancelamento de NF-e",
+   "tipo_fonte": "nota_tecnica",
+   "base_legal": [],
+   "codigos_rejeicao": [],
+   "fontes": [
+    {
+     "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=JmpXlzvG79s=",
+     "titulo": "Nota Técnica MDF-e 2024",
+     "trecho": "Rejeição: MDFe autorizado há mais de 24 horas Observação: Exceto se existir evento de Manifestação do Fisco do tipo “Liberação do Prazo de Cancelamento”"
+    },
+    {
+     "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=JmpXlzvG79s=",
+     "titulo": "Nota Técnica MDF-e 2024",
+     "trecho": "Exceção: Não aplicar validação para MDFe emitido com a indicação de carregamento posterior (indCarregaPosterior=1)"
+    }
+   ],
+   "doc_type": "mdfe"
+  },
+  {
+   "pergunta": "Posso enviar mais de uma carta de correção para a mesma NF-e?",
+   "resposta": "Sim. A carta de correção é um dos eventos que podem se repetir; o emitente numera cada nova carta de forma sequencial no campo nSeqEvento.",
+   "tema": "Carta de correção (CC-e)",
+   "tipo_fonte": "nota_tecnica",
+   "base_legal": [],
+   "codigos_rejeicao": [],
+   "fontes": [
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=CGAKR5siRHM=",
+     "titulo": "Nota Técnica 2015.001",
+     "trecho": "Para maioria dos eventos será 1, porém, nos casos em que possa existir mais de um evento, como é o caso da Carta de Correção, Pedido de Prorrogação e Fisco, o autor do evento deve numerar de forma sequencial."
+    }
+   ],
+   "doc_type": "nfe"
+  },
+  {
+   "pergunta": "Quais campos do CT-e não podem ser corrigidos por carta de correção?",
+   "resposta": "Os campos da tabela de campos vedados da nota técnica do CT-e, entre eles os de identificação do documento (cUF, cCT, mod, serie, nCT). A vedação é a mesma em todos os ambientes autorizadores.",
+   "tema": "Carta de correção (CC-e)",
+   "tipo_fonte": "nota_tecnica",
+   "base_legal": [],
+   "codigos_rejeicao": [],
+   "fontes": [
+    {
+     "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=gjUmbOM3As8=",
+     "titulo": "Nota Técnica CT-e 2024.001",
+     "trecho": "Atualização da tabela de campos vedados para alteração por Carta de Correção"
+    },
+    {
+     "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=gjUmbOM3As8=",
+     "titulo": "Nota Técnica CT-e 2024.001",
+     "trecho": "a vedação deve ser igual em todos os ambientes"
+    }
+   ],
+   "doc_type": "cte"
+  },
+  {
+   "pergunta": "Qual o percentual máximo do FCP que pode ser informado na NF-e?",
+   "resposta": "Até 2%, conforme a legislação. O percentual vai no campo pFCP do item.",
+   "tema": "FCP (Fundo de Combate à Pobreza)",
+   "tipo_fonte": "nota_tecnica",
+   "base_legal": [],
+   "codigos_rejeicao": [],
+   "fontes": [
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=NpWPjigODyU=",
+     "titulo": "Nota Técnica 2022.002",
+     "trecho": "Pobreza (FCP) Nota: Percentual máximo de 2%, conforme a legislação."
+    },
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=NpWPjigODyU=",
+     "titulo": "Nota Técnica 2022.002",
+     "trecho": "N17b pFCP Percentual do ICMS relativo ao Fundo de Combate à"
+    }
+   ],
+   "doc_type": "nfe"
+  },
+  {
+   "pergunta": "Onde informo o FCP retido por substituição tributária na NF-e?",
+   "resposta": "No grupo do ICMS-ST do item: base de cálculo em vBCFCPST, percentual em pFCPST e valor em vFCPST.",
+   "tema": "FCP (Fundo de Combate à Pobreza)",
+   "tipo_fonte": "nota_tecnica",
+   "base_legal": [],
+   "codigos_rejeicao": [],
+   "fontes": [
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=NpWPjigODyU=",
+     "titulo": "Nota Técnica 2022.002",
+     "trecho": "vBCFCPST Valor da Base de Cálculo do FCP ST E N23.1"
+    },
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=NpWPjigODyU=",
+     "titulo": "Nota Técnica 2022.002",
+     "trecho": "pFCPST Percentual do FCP ST E N23.1 N 1-1 3v2-4"
+    },
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=NpWPjigODyU=",
+     "titulo": "Nota Técnica 2022.002",
+     "trecho": "vFCPST Valor do FCP ST E N23.1 N 1-1 13v2"
+    }
+   ],
+   "doc_type": "nfe"
+  },
+  {
+   "pergunta": "Onde informo o FCP que já foi retido anteriormente por substituição tributária?",
+   "resposta": "Nos campos vBCFCPSTRet (base de cálculo), pFCPSTRet (percentual) e vFCPSTRet (valor) do item.",
+   "tema": "FCP (Fundo de Combate à Pobreza)",
+   "tipo_fonte": "nota_tecnica",
+   "base_legal": [],
+   "codigos_rejeicao": [],
+   "fontes": [
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=vZguLua3oPM=",
+     "titulo": "Nota Técnica 2018.005",
+     "trecho": "N27a vBCFCPSTRet Valor da Base de Cálculo do"
+    },
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=vZguLua3oPM=",
+     "titulo": "Nota Técnica 2018.005",
+     "trecho": "N27b pFCPSTRet Percentual do FCP retido"
+    },
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=vZguLua3oPM=",
+     "titulo": "Nota Técnica 2018.005",
+     "trecho": "N27d vFCPSTRet Valor do FCP retido por"
+    }
+   ],
+   "doc_type": "nfe"
+  },
+  {
+   "pergunta": "O que é o campo vFCPEfet da NF-e?",
+   "resposta": "É o valor efetivo do FCP, ou seja, o valor do ICMS relativo ao Fundo de Combate à Pobreza realmente devido.",
+   "tema": "FCP (Fundo de Combate à Pobreza)",
+   "tipo_fonte": "nota_tecnica",
+   "base_legal": [],
+   "codigos_rejeicao": [],
+   "fontes": [
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=NpWPjigODyU=",
+     "titulo": "Nota Técnica 2022.002",
+     "trecho": "N17f vFCPEfet Valor efetivo do ICMS relativo ao Fundo de Combate à"
+    },
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=NpWPjigODyU=",
+     "titulo": "Nota Técnica 2022.002",
+     "trecho": "Valor do ICMS relativo ao Fundo de Combate à Pobreza Pobreza (FCP) (FCP) realmente devido."
+    }
+   ],
+   "doc_type": "nfe"
+  },
+  {
+   "pergunta": "Quais são as modalidades de base de cálculo do ICMS-ST (modBCST) na NF-e?",
+   "resposta": "0 = preço tabelado ou máximo sugerido; 1 = lista negativa; 2 = lista positiva; 3 = lista neutra; 4 = margem de valor agregado (MVA); 5 = pauta; 6 = valor da operação.",
+   "tema": "ICMS-ST e MVA",
+   "tipo_fonte": "nota_tecnica",
+   "base_legal": [],
+   "codigos_rejeicao": [],
+   "fontes": [
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=NpWPjigODyU=",
+     "titulo": "Nota Técnica 2022.002",
+     "trecho": "0=Preço tabelado ou máximo sugerido 1=Lista Negativa (valor) 2=Lista Positiva (valor) 3=Lista Neutra (valor) 4=Margem Valor Agregado (%) 5=Pauta (valor)"
+    },
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=vcqS7b0oTnU=",
+     "titulo": "Nota Técnica 2020.005",
+     "trecho": "5=Pauta (valor) 6=Valor da operação."
+    }
+   ],
+   "doc_type": "nfe"
+  },
+  {
+   "pergunta": "Se a base do ICMS-ST for por MVA, preciso informar o pMVAST?",
+   "resposta": "Sim. Com modBCST = 4 (margem de valor agregado) o pMVAST é obrigatório, sob pena da rejeição 932; com outra modalidade ele não deve ser informado (rejeição 933). As duas validações são opcionais, a critério da UF.",
+   "tema": "ICMS-ST e MVA",
+   "tipo_fonte": "nota_tecnica",
+   "base_legal": [],
+   "codigos_rejeicao": [
+    "932",
+    "933"
+   ],
+   "fontes": [
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=suszdTDFNOk=",
+     "titulo": "Nota Técnica 2019.001",
+     "trecho": "Se o campo modBCST = “4” Margem Valor Agregado, obrigatório o preenchimento do Facult. 932 Rej."
+    },
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=suszdTDFNOk=",
+     "titulo": "Nota Técnica 2019.001",
+     "trecho": "Se o campo modBCST <> “4” Margem Valor Agregado, não deverá ser preenchido o Facult. 933 Rej."
+    },
+    {
+     "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=suszdTDFNOk=",
+     "titulo": "Nota Técnica 2019.001",
+     "trecho": "Nota: Regra de Validação opcional a critério da UF."
+    }
+   ],
+   "doc_type": "nfe"
+  },
+  {
+   "pergunta": "Qual é a alíquota interna geral do ICMS em Minas Gerais?",
+   "resposta": "18%, para as operações e prestações internas não especificadas nas demais alíneas; produtos com alíquota própria seguem outra.",
+   "tema": "Alíquota interna do ICMS",
+   "tipo_fonte": "legislacao",
+   "base_legal": [],
+   "codigos_rejeicao": [],
+   "fontes": [
+    {
+     "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+     "titulo": "RICMS/2002 MG, art. 42",
+     "trecho": "e ) 18% (dezoito por cento), nas operações e nas prestações não especificadas nas alíneas anteriores;"
+    }
+   ],
+   "uf": "MG"
+  },
+  {
+   "pergunta": "Quais mercadorias têm alíquota interna de 25% do ICMS em Minas Gerais?",
+   "resposta": "Entre outras: cigarros e produtos de tabacaria, bebidas alcoólicas (exceto cervejas, chopes e aguardentes de cana ou de melaço), armas e munições, fogos de artifício e embarcações de esporte e recreação.",
+   "tema": "Alíquota interna do ICMS",
+   "tipo_fonte": "legislacao",
+   "base_legal": [],
+   "codigos_rejeicao": [],
+   "fontes": [
+    {
+     "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+     "titulo": "RICMS/2002 MG, art. 42",
+     "trecho": "a) 25% (vinte e cinco por cento), nas operações com as seguintes mercadorias:"
+    },
+    {
+     "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+     "titulo": "RICMS/2002 MG, art. 42",
+     "trecho": "a.1 ) cigarros e produtos de tabacaria; a.2 ) bebidas alcoólicas"
+    },
+    {
+     "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+     "titulo": "RICMS/2002 MG, art. 42",
+     "trecho": "a.2 ) bebidas alcoólicas, exceto cervejas, chopes e aguardentes de cana ou de melaço;"
+    },
+    {
+     "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+     "titulo": "RICMS/2002 MG, art. 42",
+     "trecho": "a.4 ) armas e munições; a.5) fogos de artifício;"
+    },
+    {
+     "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+     "titulo": "RICMS/2002 MG, art. 42",
+     "trecho": "a.6 ) embarcações de esporte e recreação"
+    }
+   ],
+   "uf": "MG"
+  },
+  {
+   "pergunta": "Qual a alíquota do ICMS de gasolina, álcool e energia residencial em Minas Gerais?",
+   "resposta": "Gasolina para fins carburantes: 31%; álcool para fins carburantes: 16%; energia elétrica para consumo residencial: 30%.",
+   "tema": "Alíquota interna do ICMS",
+   "tipo_fonte": "legislacao",
+   "base_legal": [],
+   "codigos_rejeicao": [],
+   "fontes": [
+    {
+     "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+     "titulo": "RICMS/2002 MG, art. 42",
+     "trecho": "f) 31% (trinta e um por cento), nas operações com gasolina para fins carburantes e com solvente;"
+    },
+    {
+     "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+     "titulo": "RICMS/2002 MG, art. 42",
+     "trecho": "g) 16% (dezesseis por cento), nas operações com álcool para fins carburantes;"
+    },
+    {
+     "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+     "titulo": "RICMS/2002 MG, art. 42",
+     "trecho": "c ) 30% (trinta por cento), nas operações de fornecimento de energia elétrica para consumo residencial"
+    }
+   ],
+   "uf": "MG"
+  },
+  {
+   "pergunta": "Qual é a alíquota interna geral do ICMS em Santa Catarina?",
+   "resposta": "17%, salvo as mercadorias e serviços com alíquota própria, relacionados nos incisos II, III e IV do mesmo artigo do RICMS/SC.",
+   "tema": "Alíquota interna do ICMS",
+   "tipo_fonte": "legislacao",
+   "base_legal": [],
+   "codigos_rejeicao": [],
+   "fontes": [
+    {
+     "url": "https://legislacao.sef.sc.gov.br/html/regulamentos/icms/ricms_01_00.htm",
+     "titulo": "RICMS/SC, art. 26",
+     "trecho": "I - 17% (dezessete por cento), salvo quanto às mercadorias e serviços relacionados nos incisos II, III e IV;"
+    }
+   ],
+   "uf": "SC"
+  },
+  {
+   "pergunta": "Qual alíquota interestadual Minas Gerais aplica na venda para contribuinte de outro estado?",
+   "resposta": "12% para contribuinte nas regiões Sul e Sudeste (exceto Espírito Santo); 7% para Espírito Santo e regiões Norte, Nordeste e Centro-Oeste; 4% para bens e mercadorias importados do exterior.",
+   "tema": "Alíquota interna do ICMS",
+   "tipo_fonte": "legislacao",
+   "base_legal": [],
+   "codigos_rejeicao": [],
+   "fontes": [
+    {
+     "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+     "titulo": "RICMS/2002 MG, art. 42, II",
+     "trecho": "c ) 12% (doze por cento), quando o destinatário for contribuinte do imposto e estiver localizado nas regiões Sul e Sudeste, exceto no Estado do Espírito Santo;"
+    },
+    {
+     "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+     "titulo": "RICMS/2002 MG, art. 42, II",
+     "trecho": "b ) 7% (sete por cento), quando o destinatário for contribuinte do imposto e estiver localizado no Estado do Espírito Santo ou nas regiões Norte, Nordeste e Centro-Oeste;"
+    },
+    {
+     "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+     "titulo": "RICMS/2002 MG, art. 42, II",
+     "trecho": "d.2) bens e mercadorias importados do exterior"
+    },
+    {
+     "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+     "titulo": "RICMS/2002 MG, art. 42, II",
+     "trecho": "d ) 4% (quatro por cento), quando se tratar de:"
+    }
+   ],
+   "uf": "MG"
+  },
+  {
+   "pergunta": "Qual alíquota interestadual Santa Catarina aplica nas vendas para outros estados?",
+   "resposta": "12% para destinatário em MG, PR, RJ, RS e SP; 7% para os demais estados e o Distrito Federal; 4% para importados do exterior sem industrialização ou com conteúdo de importação acima de 40%.",
+   "tema": "Alíquota interna do ICMS",
+   "tipo_fonte": "legislacao",
+   "base_legal": [],
+   "codigos_rejeicao": [],
+   "fontes": [
+    {
+     "url": "https://legislacao.sef.sc.gov.br/html/regulamentos/icms/ricms_01_00.htm",
+     "titulo": "RICMS/SC, art. 27",
+     "trecho": "destinarem mercadorias, bens ou serviços a pessoa localizada nos Estados de Minas Gerais, Paraná, Rio de Janeiro, Rio Grande do Sul e São Paulo;"
+    },
+    {
+     "url": "https://legislacao.sef.sc.gov.br/html/regulamentos/icms/ricms_01_00.htm",
+     "titulo": "RICMS/SC, art. 27",
+     "trecho": "I – 12 (doze por cento), nas operações ou prestações que"
+    },
+    {
+     "url": "https://legislacao.sef.sc.gov.br/html/regulamentos/icms/ricms_01_00.htm",
+     "titulo": "RICMS/SC, art. 27",
+     "trecho": "II – 7% (sete por cento), nas operações ou prestações que destinarem mercadorias, bens ou serviços a pessoa localizada nos demais Estados e no Distrito Federal;"
+    },
+    {
+     "url": "https://legislacao.sef.sc.gov.br/html/regulamentos/icms/ricms_01_00.htm",
+     "titulo": "RICMS/SC, art. 27",
+     "trecho": "importação superior a 40% (quarenta por cento)"
+    },
+    {
+     "url": "https://legislacao.sef.sc.gov.br/html/regulamentos/icms/ricms_01_00.htm",
+     "titulo": "RICMS/SC, art. 27",
+     "trecho": "IV – 4% (quatro por cento), nas operações que destinarem a"
+    }
+   ],
+   "uf": "SC"
+  },
+  {
+   "pergunta": "Como Minas Gerais calcula o DIFAL na venda interestadual a consumidor final não contribuinte?",
+   "resposta": "Base dupla: do valor da operação exclui-se o ICMS interestadual, inclui-se o ICMS pela alíquota interna de MG para consumidor final, aplica-se essa alíquota interna, e o devido é a diferença positiva entre esse valor e o ICMS da operação interestadual.",
+   "tema": "DIFAL",
+   "tipo_fonte": "legislacao",
+   "base_legal": [],
+   "codigos_rejeicao": [],
+   "fontes": [
+    {
+     "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+     "titulo": "RICMS/2002 MG, art. 43, § 8º",
+     "trecho": "a.1 ) do valor da operação será excluído o valor do imposto correspondente à operação interestadual;"
+    },
+    {
+     "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+     "titulo": "RICMS/2002 MG, art. 43, § 8º",
+     "trecho": "a.2 ) ao valor obtido na forma da subalínea “a.1” será incluído o valor do imposto considerando a alíquota interna a consumidor final estabelecida neste Estado para a mercadoria;"
+    },
+    {
+     "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+     "titulo": "RICMS/2002 MG, art. 43, § 8º",
+     "trecho": "b ) sobre o valor obtido na forma da subalínea “a.2” será aplicada a alíquota interna a consumidor final estabelecida neste Estado para a mercadoria;"
+    },
+    {
+     "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+     "titulo": "RICMS/2002 MG, art. 43, § 8º",
+     "trecho": "c) o imposto devido corresponderá à diferença positiva entre o valor obtido na forma da alínea “b” e o valor do imposto relativo à operação interestadual"
+    }
+   ],
+   "uf": "MG"
+  }
+ ],
+ "fontes_lidas": [
+  {
+   "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=hFtSfuCjY0A=",
+   "tipo": "nota_tecnica",
+   "orgao": "ENCAT",
+   "ref": "2021.002",
+   "titulo": "Nota Técnica 2021.002",
+   "itens": 1
+  },
+  {
+   "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=CGAKR5siRHM=",
+   "tipo": "nota_tecnica",
+   "orgao": "ENCAT",
+   "ref": "2015.001",
+   "titulo": "Nota Técnica 2015.001",
+   "itens": 1
+  },
+  {
+   "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=NpWPjigODyU=",
+   "tipo": "nota_tecnica",
+   "orgao": "ENCAT",
+   "ref": "2022.002",
+   "titulo": "Nota Técnica 2022.002",
+   "itens": 1
+  },
+  {
+   "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=vZguLua3oPM=",
+   "tipo": "nota_tecnica",
+   "orgao": "ENCAT",
+   "ref": "2018.005",
+   "titulo": "Nota Técnica 2018.005",
+   "itens": 1
+  },
+  {
+   "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=suszdTDFNOk=",
+   "tipo": "nota_tecnica",
+   "orgao": "ENCAT",
+   "ref": "2019.001",
+   "titulo": "Nota Técnica 2019.001",
+   "itens": 1
+  },
+  {
+   "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=vcqS7b0oTnU=",
+   "tipo": "nota_tecnica",
+   "orgao": "ENCAT",
+   "ref": "2020.005",
+   "titulo": "Nota Técnica 2020.005",
+   "itens": 1
+  },
+  {
+   "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=JmpXlzvG79s=",
+   "tipo": "nota_tecnica",
+   "orgao": "ENCAT",
+   "ref": "mdfe",
+   "titulo": "Nota Técnica mdfe",
+   "itens": 1
+  },
+  {
+   "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=gjUmbOM3As8=",
+   "tipo": "nota_tecnica",
+   "orgao": "ENCAT",
+   "ref": "cte2024",
+   "titulo": "Nota Técnica cte2024",
+   "itens": 1
+  },
+  {
+   "url": "https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/partegeral2002_2.html",
+   "tipo": "legislacao",
+   "orgao": "SEF/MG",
+   "ref": "RICMS/2002 MG",
+   "titulo": "RICMS/2002 MG - Parte Geral 2/8",
+   "itens": 7
+  },
+  {
+   "url": "https://legislacao.sef.sc.gov.br/html/regulamentos/icms/ricms_01_00.htm",
+   "tipo": "legislacao",
+   "orgao": "SEF/SC",
+   "ref": "RICMS/SC",
+   "titulo": "RICMS/SC 2001",
+   "itens": 2
+  }
+ ],
+ "rodada": {
+  "inicio": "2026-12-12T12:00:00Z",
+  "resumo": "Pesquisa dirigida: pauta (cancelamento, CC-e, FCP, ICMS-ST/MVA, alíquotas interna e interestadual de MG e SC, DIFAL MG), a partir das NTs e dos RICMS oficiais."
+ }
+}
