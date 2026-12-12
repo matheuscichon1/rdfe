@@ -975,7 +975,7 @@
     <button type="button" data-acao="validar" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="m10 14 2 2 4-4"/></svg>Validar</button>
     <button type="button" data-acao="perguntar" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.5a2 2 0 1 1 2.5 1.9c-.4.1-.5.4-.5.8v.3"/><path d="M12 14.5h.01"/></svg>Perguntar</button>
     <button type="button" data-acao="nts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg>Notas Técnicas</button>
-    <button type="button" data-acao="reforma" class="so-desktop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M6 15V9m4 6V6m4 9v-4m4 4V8"/></svg>Reforma</button>
+    <button type="button" data-acao="reforma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M6 15V9m4 6V6m4 9v-4m4 4V8"/></svg>Reforma</button>
     <button type="button" data-acao="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Histórico</button>
     <button type="button" data-acao="painel" class="hidden so-desktop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></svg>Painel</button>
     <span class="trilho-sep"></span>
@@ -989,7 +989,7 @@
       <span class="marca-produto">Validador fiscal</span>
     </div>
     <div class="topo-acoes">
-      <button id="historyBtn" type="button" class="btn" aria-controls="historyDrawer">Histórico</button>
+      <button id="historyBtn" type="button" class="btn hidden" aria-controls="historyDrawer" tabindex="-1">Histórico</button>
       <button id="openScraperBtn" type="button" class="base-status" aria-controls="scraperDrawer" title="Abrir a base normativa: regras, Notas Técnicas e legislação">
         <span id="scraperDot" class="sinal" aria-hidden="true"></span>
         <span id="scraperPing" class="hidden"></span>
@@ -4701,6 +4701,7 @@
         dot = 'sinal sinal-offline';
       } else {
         text = mode && mode.text ? mode.text : `Base normativa: ${ntMocCatalog.length} regras`;
+        if (mode && mode.conectando) dot = 'sinal sinal-sincronizando';
       }
       if (pillText) pillText.textContent = text;
       if (scraperDot) scraperDot.className = dot;
@@ -7674,7 +7675,9 @@
       historyList.innerHTML = html.join('');
     }
 
+    let historyOpener = null;
     function openHistoryDrawer() {
+      historyOpener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
       historyBackdrop.classList.remove('hidden');
       historyDrawer.classList.add('is-open');
       historyDrawer.setAttribute('aria-hidden', 'false');
@@ -7689,7 +7692,7 @@
       historyDrawer.setAttribute('aria-hidden', 'true');
       historyBtn.setAttribute('aria-expanded', 'false');
       historyBackdrop.classList.add('hidden');
-      if (restoreFocus) historyBtn.focus();
+      if (restoreFocus) (historyOpener && historyOpener.isConnected && historyOpener.offsetParent ? historyOpener : $('#trilho [data-acao="historico"]'))?.focus();
     }
 
     function reopenHistoryItem(id) {
@@ -7777,7 +7780,7 @@
 
     // Inicialização segura ao carregar a janela
     window.addEventListener('load', async () => {
-      setScraperVisualState({ text: 'Conectando à base normativa...' });
+      setScraperVisualState({ text: 'Conectando à base normativa…', conectando: true });
       if (sbClient) {
         sbClient.auth.onAuthStateChange((event, session) => {
           if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
@@ -8017,8 +8020,11 @@
       const achados = $$('.achado', laudo).filter((a) => !a.closest('.validados'));
       if (!achados.length) return;
       laudo.dataset.mesa = '1';
+      const salvos = lerCorrigidos();
       let primeiro = true;
       achados.forEach((a) => {
+        a.dataset.chave = chaveAchado(a);
+        if (salvos.includes(a.dataset.chave)) a.classList.add('corrigido');
         a.tabIndex = -1;
         const corpo = a.children[1];
         // A fonte (rejeição e regra) fica à vista; só o passo a passo recolhe.
@@ -8031,6 +8037,15 @@
           if (primeiro) det.open = true;
           corpo.appendChild(det);
         }
+        const origem = $('.achado-origem', a);
+        if (origem && corpo) {
+          const base = document.createElement('details');
+          base.className = 'achado-mais achado-base';
+          base.innerHTML = '<summary>Ver base legal</summary>';
+          origem.textContent = origem.textContent.replace(/^Fonte:\s*/, '');
+          base.appendChild(origem);
+          corpo.appendChild(base);
+        }
         primeiro = false;
         const titulo = $('.achado-titulo', a);
         if (titulo) {
@@ -8039,7 +8054,7 @@
           const badge = titulo.lastElementChild;
           if (badge && !badge.classList.contains('achado-campo')) acoes.appendChild(badge);
           const marcar = document.createElement('button');
-          marcar.type = 'button'; marcar.className = 'marcar'; marcar.setAttribute('aria-pressed', 'false'); marcar.textContent = 'Já corrigi';
+          marcar.type = 'button'; marcar.className = 'marcar'; marcar.setAttribute('aria-pressed', String(a.classList.contains('corrigido'))); marcar.textContent = 'Já corrigi';
           marcar.addEventListener('click', () => alternarCorrigido(a));
           acoes.appendChild(marcar);
           titulo.appendChild(acoes);
@@ -8078,9 +8093,23 @@
       if (!$('.achado-ausente', laudo)) $('[data-filtro="ausente"]', box).remove();
       atualizarConferencia(laudo);
     }
+    const CHAVE_CORRIGIDOS = 'cavok-corrigidos';
+    function lerCorrigidos() {
+      try { const v = JSON.parse(localStorage.getItem(CHAVE_CORRIGIDOS) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+    }
+    function chaveAchado(a) {
+      const t = (a.closest('.laudo')?.querySelector('.laudo-cabecalho, header')?.textContent || '') + '|' + a.textContent;
+      let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
+      return (h >>> 0).toString(36);
+    }
     function alternarCorrigido(a) {
       const v = !a.classList.contains('corrigido');
       a.classList.toggle('corrigido', v);
+      try {
+        const lista = lerCorrigidos().filter((k) => k !== a.dataset.chave);
+        if (v && a.dataset.chave) lista.push(a.dataset.chave);
+        localStorage.setItem(CHAVE_CORRIGIDOS, JSON.stringify(lista.slice(-300)));
+      } catch { /* armazenamento indisponível */ }
       const b = $('.marcar', a);
       if (b) b.setAttribute('aria-pressed', String(v));
       atualizarConferencia(a.closest('.laudo'));
