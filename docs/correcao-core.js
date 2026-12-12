@@ -51,6 +51,15 @@
     'Total do PIS': 'vPIS', 'Total da COFINS': 'vCOFINS', 'Valor total da nota': 'vNF'
   };
 
+  // Totais da reforma: caminho dentro de IBSCBSTot.
+  const CAMPOS_TOTAL_IBS = {
+    'Total da base do IBS/CBS': [[], 'vBCIBSCBS'],
+    'Total do IBS estadual': [['gIBS', 'gIBSUF'], 'vIBSUF'],
+    'Total do IBS municipal': [['gIBS', 'gIBSMun'], 'vIBSMun'],
+    'Total do IBS': [['gIBS'], 'vIBS'],
+    'Total da CBS': [['gCBS'], 'vCBS']
+  };
+
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // Bloco <grupo ...>...</grupo> (com ou sem prefixo de namespace) a partir de "desde".
   function bloco(xml, nome, desde = 0, ate = xml.length) {
@@ -93,6 +102,18 @@
       const g = bloco(xml, CAMPOS_ITEM[f.campo].grupo, det.ini, det.fim);
       return g ? { tag: CAMPOS_ITEM[f.campo].tag, ini: g.corpoIni, fim: g.corpoFim } : null;
     }
+    if (!f.item && CAMPOS_TOTAL_IBS[f.campo]) {
+      let g = bloco(xml, 'IBSCBSTot');
+      for (const sub of CAMPOS_TOTAL_IBS[f.campo][0]) g = g && bloco(xml, sub, g.corpoIni, g.corpoFim);
+      if (!g) return null;
+      // vIBS fica direto em gIBS, depois de gIBSUF e gIBSMun: procura a partir do fim deles.
+      let ini = g.corpoIni;
+      if (CAMPOS_TOTAL_IBS[f.campo][1] === 'vIBS') {
+        const sub = bloco(xml, 'gIBSMun', g.corpoIni, g.corpoFim) || bloco(xml, 'gIBSUF', g.corpoIni, g.corpoFim);
+        if (sub) ini = sub.fim;
+      }
+      return { tag: CAMPOS_TOTAL_IBS[f.campo][1], ini, fim: g.corpoFim };
+    }
     if (!f.item && CAMPOS_TOTAL[f.campo]) {
       const g = bloco(xml, 'ICMSTot');
       return g ? { tag: CAMPOS_TOTAL[f.campo], ini: g.corpoIni, fim: g.corpoFim } : null;
@@ -103,7 +124,7 @@
   /** Achados que a correção automática sabe resolver (valor certo conhecido). */
   function corrigivel(f) {
     return typeof f.esperado === 'number' && Number.isFinite(f.esperado) &&
-      (CAMPOS_ITEM[f.campo] && f.item ? true : (!f.item && !!CAMPOS_TOTAL[f.campo]));
+      (CAMPOS_ITEM[f.campo] && f.item ? true : (!f.item && !!(CAMPOS_TOTAL[f.campo] || CAMPOS_TOTAL_IBS[f.campo])));
   }
 
   /**
@@ -135,7 +156,7 @@
         if (!r || Number(r.antes) === Number(fmt(f.esperado))) return;
         xml = r.xml;
         mudou = true;
-        mudancas.push({ passo, item: f.item || null, campo: f.campo, tag: loc.tag, de: r.antes, para: fmt(f.esperado), codigo: f.codigo || null, efeito: !apontados.has(chave(f)) });
+        mudancas.push({ passo, item: f.item || null, campo: f.campo, tag: loc.tag, de: r.antes, para: fmt(f.esperado), codigo: f.codigo || null, conta: f.mensagem || null, efeito: !apontados.has(chave(f)) });
       });
       if (!mudou) break;
     }
@@ -378,5 +399,79 @@
     }).length;
   }
 
-  return { corrigirXml, simular, roteiro, textoCce, complementar, devolucao, origemCadastro, agruparLote, recorrencia, corrigivel, CFOP_DEVOLUCAO };
+  // ---------------------------------------------------------------------------
+  // CT-e e MDF-e: conferências aritméticas e roteiro de eventos
+  // ---------------------------------------------------------------------------
+  const n2 = (v) => (v === undefined || v === null || v === '' ? undefined : Number(v));
+  function textoDe(xml, tag, ini = 0, fim = xml.length) {
+    const re = new RegExp(`<(?:[\\w.-]+:)?${esc(tag)}>([^<]*)</`, 'g');
+    re.lastIndex = ini;
+    const m = re.exec(xml);
+    return m && m.index < fim ? m[1].trim() : undefined;
+  }
+  function tipoOutroXml(xml) {
+    const t = String(xml || '');
+    if (/<(?:[\w.-]+:)?(?:cteProc|CTe|infCte)\b/.test(t)) return 'cte';
+    if (/<(?:[\w.-]+:)?(?:mdfeProc|MDFe|infMDFe)\b/.test(t)) return 'mdfe';
+    return null;
+  }
+  /** Conferências de CT-e e MDF-e. Achados no mesmo formato do FiscalCore. */
+  function auditarOutro(xml) {
+    xml = String(xml || '');
+    const tipo = tipoOutroXml(xml);
+    const out = [];
+    const dif = (a, b) => Math.abs(a - b) > 0.01;
+    const add = (f) => out.push({ severidade: 'conferir', tela: tipo, ...f });
+    if (tipo === 'cte') {
+      const vp = bloco(xml, 'vPrest');
+      if (vp) {
+        const vT = n2(textoDe(xml, 'vTPrest', vp.corpoIni, vp.corpoFim));
+        const vRec = n2(textoDe(xml, 'vRec', vp.corpoIni, vp.corpoFim));
+        let somaComp = 0; let temComp = false; let pos = vp.corpoIni; let c;
+        while ((c = bloco(xml, 'Comp', pos, vp.corpoFim))) { somaComp += Number(textoDe(xml, 'vComp', c.corpoIni, c.corpoFim) || 0); temComp = true; pos = c.fim; }
+        somaComp = Math.round(somaComp * 100) / 100;
+        if (temComp && vT !== undefined && dif(somaComp, vT)) add({ campo: 'Valor total da prestação', mensagem: `Valor total da prestação ${vT.toFixed(2)}, mas a soma dos componentes dá ${somaComp.toFixed(2)}.`, esperado: somaComp, informado: vT, fonte: 'MOC do CT-e, grupo vPrest', como_corrigir: 'O total da prestação costuma ser a soma dos componentes do frete: confira os componentes ou o total.' });
+        if (vT !== undefined && vRec !== undefined && vRec > vT + 0.01) add({ campo: 'Valor a receber', mensagem: `Valor a receber ${vRec.toFixed(2)} maior que o total da prestação ${vT.toFixed(2)}.`, esperado: vT, informado: vRec, fonte: 'MOC do CT-e, grupo vPrest', como_corrigir: 'O valor a receber não passa do total da prestação.' });
+      }
+      const icms = bloco(xml, 'imp') && bloco(xml, 'ICMS', bloco(xml, 'imp').corpoIni, bloco(xml, 'imp').corpoFim);
+      if (icms) {
+        const vBC = n2(textoDe(xml, 'vBC', icms.corpoIni, icms.corpoFim));
+        const p = n2(textoDe(xml, 'pICMS', icms.corpoIni, icms.corpoFim));
+        const v = n2(textoDe(xml, 'vICMS', icms.corpoIni, icms.corpoFim));
+        if (vBC !== undefined && p !== undefined && v !== undefined) {
+          const esperado = Math.round(vBC * p) / 100;
+          if (dif(esperado, v)) add({ campo: 'ICMS do frete', mensagem: `ICMS de ${v.toFixed(2)}, mas base ${vBC.toFixed(2)} × ${p}% = ${esperado.toFixed(2)}.`, esperado, informado: v, fonte: 'Auditoria de cálculo (LC 87/1996, art. 13)', como_corrigir: 'Confira a alíquota e a base do ICMS do frete.' });
+        }
+      }
+    } else if (tipo === 'mdfe') {
+      const tot = bloco(xml, 'tot');
+      const conta = (tag) => (xml.match(new RegExp(`<(?:[\\w.-]+:)?${tag}[\\s>]`, 'g')) || []).length;
+      if (tot) {
+        [['qNFe', 'infNFe', 'Quantidade de NF-e'], ['qCTe', 'infCTe', 'Quantidade de CT-e'], ['qMDFe', 'infMDFeTransp', 'Quantidade de MDF-e']].forEach(([q, tag, nome]) => {
+          const inf = n2(textoDe(xml, q, tot.corpoIni, tot.corpoFim));
+          const real = conta(tag);
+          if (inf !== undefined && inf !== real) add({ campo: nome, mensagem: `${nome} informada no total: ${inf}; o manifesto lista ${real}.`, esperado: real, informado: inf, fonte: 'MOC do MDF-e, grupo tot', como_corrigir: 'O total precisa bater com os documentos vinculados no manifesto.' });
+        });
+        const vCarga = n2(textoDe(xml, 'vCarga', tot.corpoIni, tot.corpoFim));
+        const qCarga = n2(textoDe(xml, 'qCarga', tot.corpoIni, tot.corpoFim));
+        if (vCarga !== undefined && vCarga <= 0) add({ campo: 'Valor da carga', mensagem: 'Valor total da carga zerado.', esperado: null, informado: vCarga, fonte: 'MOC do MDF-e, grupo tot', como_corrigir: 'Informe o valor total da carga transportada.' });
+        if (qCarga !== undefined && qCarga <= 0) add({ campo: 'Peso da carga', mensagem: 'Peso bruto total da carga zerado.', esperado: null, informado: qCarga, fonte: 'MOC do MDF-e, grupo tot', como_corrigir: 'Informe o peso bruto total da carga.' });
+      }
+    }
+    return { tipo, achados: out };
+  }
+
+  /** O que fazer com um MDF-e já autorizado. */
+  function roteiroMdfe(acao) {
+    const R = {
+      encerrar: ['Encerrar o MDF-e', ['Registre o evento de encerramento (110112) pelo CAVOK ao fim do percurso.', 'Informe a UF e o município de encerramento e a data.', 'Enquanto houver MDF-e aberto para o mesmo veículo e UF de carregamento, um novo pode ser rejeitado.']],
+      condutor: ['Incluir condutor', ['Registre o evento de inclusão de condutor (110114) com nome e CPF do motorista.', 'Não há evento para retirar condutor: inclua o novo e mantenha o histórico.']],
+      dfe: ['Incluir documento (NF-e/CT-e)', ['Registre o evento de inclusão de DF-e (110115) com a chave do documento e o município de descarregamento.', 'O documento precisa estar autorizado antes da inclusão.']],
+      cancelar: ['Cancelar o MDF-e', ['O cancelamento (110111) só é aceito antes do início da viagem e dentro do prazo da SEFAZ autorizadora.', 'Depois de iniciada a viagem, encerre em vez de cancelar.']]
+    };
+    const r = R[acao];
+    return r ? { titulo: r[0], passos: r[1], alertas: ['Confira os prazos e códigos de evento na NT vigente do MDF-e.'] } : { titulo: 'Escolha o que fazer', passos: [], alertas: [] };
+  }
+
+  return { auditarOutro, tipoOutroXml, roteiroMdfe, corrigirXml, simular, roteiro, textoCce, complementar, devolucao, origemCadastro, agruparLote, recorrencia, corrigivel, CFOP_DEVOLUCAO };
 });

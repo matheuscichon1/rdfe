@@ -382,7 +382,19 @@
         vDesc: T('vDesc'), vII: T('vII'), vIPI: T('vIPI'), vIPIDevol: T('vIPIDevol'), vPIS: T('vPIS'),
         vCOFINS: T('vCOFINS'), vOutro: T('vOutro'), vNF: T('vNF'), vICMSMonoReten: T('vICMSMonoReten'),
         vServ: num(txt(find(child(inf, 'total'), 'ISSQNtot'), 'vServ'))
-      } : undefined
+      } : undefined,
+      totalIbsCbs: (() => {
+        const t = find(child(inf, 'total'), 'IBSCBSTot');
+        if (!t) return undefined;
+        const gIBS = child(t, 'gIBS');
+        return {
+          vBC: num(txt(t, 'vBCIBSCBS')),
+          vIBSUF: num(txt(child(gIBS, 'gIBSUF'), 'vIBSUF')),
+          vIBSMun: num(txt(child(gIBS, 'gIBSMun'), 'vIBSMun')),
+          vIBS: num(txt(gIBS, 'vIBS')),
+          vCBS: num(txt(child(t, 'gCBS'), 'vCBS'))
+        };
+      })()
     };
   }
 
@@ -780,6 +792,23 @@
         audit({ ...regra(cod, id), campo: nome, mensagem: `${nome} da nota: ${brl(informado)}; a soma dos itens dá ${brl(calc)}.`, esperado: calc, informado, como_corrigir: 'Os totais da nota são a soma dos itens: recalcule os totais (ou deixe o emissor calcular).' });
       }
     });
+    // Totais da reforma (grupo IBSCBSTot, NT 2025.002): soma dos itens.
+    const tib = m.totalIbsCbs;
+    if (tib) {
+      const comIbs = m.itens.filter((it) => it.ibscbs);
+      const sUF = soma(comIbs, (it) => it.ibscbs.vIBSUF);
+      const sMun = soma(comIbs, (it) => it.ibscbs.vIBSMun);
+      [
+        ['vBC', 'Total da base do IBS/CBS', soma(comIbs, (it) => it.ibscbs.vBC)],
+        ['vIBSUF', 'Total do IBS estadual', sUF],
+        ['vIBSMun', 'Total do IBS municipal', sMun],
+        ['vIBS', 'Total do IBS', has(sUF) || has(sMun) ? round2((sUF || 0) + (sMun || 0)) : undefined],
+        ['vCBS', 'Total da CBS', soma(comIbs, (it) => it.ibscbs.vCBS)]
+      ].forEach(([k, nome, esperado]) => {
+        if (!has(tib[k]) || !has(esperado) || !differs(esperado, tib[k])) return;
+        audit({ severidade: 'conferir', campo: nome, fonte: 'NT 2025.002, grupo IBSCBSTot (soma dos itens)', mensagem: `${nome} da nota: ${brl(tib[k])}; a soma dos itens dá ${brl(esperado)}.`, esperado, informado: tib[k], como_corrigir: 'Os totais do IBS e da CBS são a soma dos itens: recalcule os totais (ou deixe o emissor calcular).' });
+      });
+    }
     // W16-10 não se aplica à importação (exceção 2).
     const importacao = m.itens.some((it) => it.temDI || /^3/.test(onlyDigits(it.cfop)));
     if (!importacao && has(t.vNF) && has(t.vProd)) {

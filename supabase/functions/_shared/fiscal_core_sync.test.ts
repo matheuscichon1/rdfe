@@ -33,3 +33,9 @@ Deno.test('dicionário de campos do CAVOK: cópia da função igual à da págin
   const funcao = await Deno.readTextFile(new URL('./cavok_campos.json', import.meta.url));
   if (pagina !== funcao) throw new Error('Rode: cp docs/data/cavok-campos.json supabase/functions/_shared/cavok_campos.json');
 });
+
+Deno.test('cópia da correção de documentos é igual à da página', async () => {
+  const pagina = await Deno.readTextFile(new URL('../../../docs/correcao-core.js', import.meta.url));
+  const funcao = await Deno.readTextFile(new URL('./correcao_core.js', import.meta.url));
+  assertEquals(funcao, pagina, 'rode: cp docs/correcao-core.js supabase/functions/_shared/correcao_core.js');
+});

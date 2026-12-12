@@ -171,5 +171,45 @@
       });
   }
 
-  global.CavokConserto = { abrir: abrir, versao: '1.0.0' };
+  /**
+   * Antes de transmitir: confere o XML e devolve uma Promise com
+   * { pode_transmitir, proxima_rejeicao, pendencias, conferir, correcoes, ... }.
+   * Com opcoes.alvo, também mostra o resultado no elemento.
+   */
+  function preValidar(xml, opcoes) {
+    opcoes = opcoes || {};
+    var api = (opcoes.apiUrl || API_PADRAO).replace(/\/+$/, '');
+    var headers = { 'content-type': 'application/json' };
+    if (opcoes.token) headers.authorization = 'Bearer ' + opcoes.token;
+    return fetch(api + '/v1/pre-validar', { method: 'POST', headers: headers, body: JSON.stringify({ xml: String(xml || '') }) })
+      .then(function (resp) {
+        return resp.json().catch(function () { return {}; }).then(function (j) {
+          if (!resp.ok) throw new Error(j.error || ('HTTP ' + resp.status));
+          return j;
+        });
+      })
+      .then(function (r) {
+        var host = opcoes.alvo ? (typeof opcoes.alvo === 'string' ? document.querySelector(opcoes.alvo) : opcoes.alvo) : null;
+        if (host) {
+          var raiz = host.shadowRoot || host.attachShadow({ mode: 'open' });
+          var h = [];
+          if (r.pode_transmitir) {
+            h.push('<h3>Pode transmitir</h3><p>Passou nas ' + esc(r.regras_conferidas) + ' regras conferidas.</p>');
+          } else {
+            h.push('<h3>Corrija antes de transmitir</h3>');
+            h.push('<p>Rejeição provável: ' + esc(r.proxima_rejeicao.codigo || '') + ' – ' + esc(r.proxima_rejeicao.mensagem) + '</p>');
+            if (r.pendencias.length) h.push('<ol>' + r.pendencias.map(function (p) { return '<li>' + esc(p.mensagem) + (p.como_corrigir ? ' <small>' + esc(p.como_corrigir) + '</small>' : '') + '</li>'; }).join('') + '</ol>');
+          }
+          if (r.correcoes.length) {
+            h.push('<h3>Valores corrigidos</h3><ul>' + r.correcoes.map(function (c) {
+              return '<li>' + esc(c.campo) + (c.item ? ' (item ' + esc(c.item) + ')' : '') + ': ' + esc(c.de) + ' → <b>' + esc(c.para) + '</b></li>';
+            }).join('') + '</ul>');
+          }
+          raiz.innerHTML = '<style>' + CSS + '</style><div class="caixa" role="status">' + h.join('') + '</div>';
+        }
+        return r;
+      });
+  }
+
+  global.CavokConserto = { abrir: abrir, preValidar: preValidar, versao: '1.1.0' };
 })(typeof window !== 'undefined' ? window : this);
