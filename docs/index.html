@@ -5599,7 +5599,10 @@
       document.getElementById('authTitle').textContent = mode === 'signin' ? 'Entrar' : 'Criar conta';
       document.getElementById('authSubmitBtn').textContent = mode === 'signin' ? 'Entrar' : 'Criar conta';
       document.getElementById('authToggleModeBtn').textContent = mode === 'signin' ? 'Criar conta' : 'Já tenho conta';
-      document.getElementById('authPassword').autocomplete = mode === 'signin' ? 'current-password' : 'new-password';
+      const senha = document.getElementById('authPassword');
+      senha.autocomplete = mode === 'signin' ? 'current-password' : 'new-password';
+      senha.minLength = mode === 'signin' ? 6 : 10;
+      senha.placeholder = mode === 'signin' ? 'Senha' : 'Senha: 10+ caracteres, com maiúscula, minúscula e número';
     }
 
     function openAuthModal(message) {
@@ -5640,6 +5643,12 @@
       const fb = document.getElementById('authFeedback');
       const submitBtn = document.getElementById('authSubmitBtn');
       submitBtn.disabled = true;
+      if (authMode === 'signup' && !(password.length >= 10 && /[a-z]/.test(password) && /[A-Z]/.test(password) && /\d/.test(password))) {
+        fb.className = 'feedback is-erro';
+        fb.textContent = 'Use uma senha com pelo menos 10 caracteres, incluindo letra maiúscula, minúscula e número.';
+        submitBtn.disabled = false;
+        return;
+      }
       fb.className = 'feedback';
       fb.textContent = authMode === 'signin' ? 'Entrando...' : 'Criando conta...';
       try {
