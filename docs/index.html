@@ -578,6 +578,10 @@
     .cadastro-achados .achado-corrigir b { color: var(--carimbo); }
     .cadastro-achados .achado-conferir b { color: var(--atencao); }
     .lacuna-falha { display: block; margin-top: 0.25rem; color: var(--grafite); }
+    .base-detalhes { margin-top: 0.25rem; padding: 0.6rem 1rem 0.9rem; }
+    .base-detalhes .bloco { padding-left: 0; padding-right: 0; }
+    .base-detalhes > summary { font-size: var(--fs-13); color: var(--caneta); cursor: pointer; }
+    .base-detalhes[open] > summary { margin-bottom: 0.5rem; }
     .saude-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.25rem 2rem; margin-top: 1rem; }
     .saude-grade h4 { font-size: var(--fs-15); margin: 0 0 0.35rem; }
     .saude-grade h4:not(:first-child) { margin-top: 1rem; }
@@ -4571,8 +4575,6 @@
         ${prazosHtml}
         ${congratsHtml}
         ${groupsHtml}
-        ${validHtml}
-        ${conferidasHtml}
         ${result.ignoredFieldsNote ? `<p class="laudo-nota">${escapeHtml(result.ignoredFieldsNote)}</p>` : ''}
       `;
 
@@ -5855,10 +5857,9 @@
             </div>
           </div>
           ${(calc.observacoes || []).length ? `<ul class="relacionadas">${calc.observacoes.map((o) => `<li>${escapeHtml(o)}</li>`).join('')}</ul>` : ''}
-          <p class="memoria-grupo">Base legal</p>
-          <ul class="base-legal" data-calc-legal>${calc.base_legal.map((b) => `
+          ${baseLegalHtml(`<ul class="base-legal" data-calc-legal>${calc.base_legal.map((b) => `
             <li><b>${escapeHtml(b.norma)}</b>${b.dispositivo ? `, ${escapeHtml(b.dispositivo)}` : ''} <small>${escapeHtml(b.assunto)}</small></li>`).join('')}
-          </ul>
+          </ul>`)}
         </section>`;
     }
 
@@ -5911,13 +5912,12 @@
           <a class="link" href="${escapeHtml(t.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.titulo || t.href)}</a>
           <small>${escapeHtml(t.host)}</small>
           ${t.trecho ? `<p>${escapeHtml(t.trecho)}</p>` : ''}</li>`).join('')}</ol>` : ''}
-        <p class="memoria-grupo">Base legal</p>
-        ${legal.length
+        ${baseLegalHtml(legal.length
           ? `<ul class="base-legal" data-web-legal="${legal.length}">${legal.map((b) => {
               const href = b.fonte_url && safeUrl(b.fonte_url);
               return `<li><b>${escapeHtml(b.texto)}</b>${href ? ` <small>citada em <a class="link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(new URL(href).hostname)}</a></small>` : ''}</li>`;
             }).join('')}</ul>`
-          : `<p class="web-aviso" data-web-legal="0">${trechos.length ? 'Os trechos encontrados não citam lei, decreto, convênio ou NT. Use como orientação, não como fundamento legal.' : 'Sem páginas, sem base legal.'}</p>`}
+          : `<p class="web-aviso" data-web-legal="0">${trechos.length ? 'Os trechos encontrados não citam lei, decreto, convênio ou NT. Use como orientação, não como fundamento legal.' : 'Sem páginas, sem base legal.'}</p>`)}
         <p class="web-aviso">Trechos copiados das páginas que o buscador da CAVOK indexa, sem IA e sem revisão da equipe. A base legal lista só as normas que aparecem nos próprios trechos. Confira na norma antes de aplicar.</p>`;
     }
 
@@ -5938,11 +5938,10 @@
       return `
         <h4 class="bloco-titulo"><span>Na web</span>${certezaHtml('web')}</h4>
         <div class="web-texto">${webTextHtml(web.texto)}</div>
-        <p class="memoria-grupo">Base legal</p>
-        ${legalHtml}
+        ${baseLegalHtml(`${legalHtml}
         ${descartadas ? `<p class="web-aviso">${descartadas === 1 ? 'Uma norma mencionada na resposta não aparecia' : `${descartadas} normas mencionadas na resposta não apareciam`} nas páginas consultadas e ${descartadas === 1 ? 'foi retirada' : 'foram retiradas'}.</p>` : ''}
         ${fontes.length ? `<p class="memoria-grupo">Páginas consultadas</p>
-        <ol class="web-fontes">${fontes.map((f) => `<li><a class="link" href="${escapeHtml(f.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.titulo || f.href)}</a></li>`).join('')}</ol>` : ''}
+        <ol class="web-fontes">${fontes.map((f) => `<li><a class="link" href="${escapeHtml(f.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.titulo || f.href)}</a></li>`).join('')}</ol>` : ''}`, 'Ver base legal e fontes')}
         <p class="web-aviso">Resposta gerada por IA a partir de páginas da internet, sem revisão da equipe. Confira na norma antes de aplicar.${typeof web.cota_restante === 'number' ? ` Restam ${web.cota_restante} buscas na web hoje.` : ''}</p>`;
     }
 
@@ -6216,6 +6215,7 @@
 
     async function runAsk(pergunta, docType, { save = true, web = false } = {}) {
       contarUso('perguntar');
+      pedeBaseLegal = PEDE_BASE.test(pergunta);
       appendUserSubmissionBubble('', pergunta, 'pergunta');
       const card = document.createElement('article');
       card.className = 'resposta entra';
@@ -6304,12 +6304,12 @@
         return `
           <section class="bloco" data-cavok-location="none">
             <h4 class="bloco-titulo"><span>Onde corrigir no CAVOK</span></h4>
-            <p>Esta rejeição ainda não tem tela do CAVOK mapeada. A regra oficial (abaixo, quando houver) diz qual tag a SEFAZ verificou; com ela, um revisor pode cadastrar o mapeamento em Base normativa, Ensinar norma.</p>
+            <p>Esta rejeição ainda não tem tela do CAVOK mapeada. A regra oficial (em "Ver base legal", quando houver) diz qual tag a SEFAZ verificou; com ela, um revisor pode cadastrar o mapeamento em Base normativa, Ensinar norma.</p>
             ${rel.length ? `
               <p>Regras da base CAVOK com o mesmo assunto, para conferir antes de aplicar:</p>
               <ul class="relacionadas">${rel.map((m) => {
                 const scr = CAVOK_SCREENS[m.rule.screenKey] || CAVOK_SCREENS.nfe;
-                return `<li><b>${escapeHtml(m.rule.fieldLabel || 'Campo')}</b> em ${escapeHtml(scr.menu)} (${escapeHtml(scr.rota)}), de ${escapeHtml(m.rule.fonte)} ${certezaHtml('pista')}</li>`;
+                return `<li><b>${escapeHtml(m.rule.fieldLabel || 'Campo')}</b> em ${escapeHtml(scr.menu)} (${escapeHtml(scr.rota)}) ${certezaHtml('pista')}</li>`;
               }).join('')}</ul>` : ''}
           </section>`;
       }
@@ -6337,6 +6337,15 @@
 
     // Tabela "Como cruzamos": cada sinal tirado do erro, onde foi encontrado
     // e quanto pesou. É o cruzamento de dados à vista, não um parágrafo.
+    // Base legal só sob pedido: fica recolhida em "Ver base legal", e abre
+    // sozinha quando a pergunta pede o fundamento.
+    const PEDE_BASE = /base legal|fundamenta|fundamento|amparo|qual (a )?(lei|norma|artigo|regra)|legisla[cç][aã]o|dispositivo/i;
+    let pedeBaseLegal = false;
+    function baseLegalHtml(conteudo, rotulo = 'Ver base legal') {
+      if (!conteudo || !String(conteudo).trim()) return '';
+      return `<details class="recolhido base-detalhes" data-base-legal${pedeBaseLegal ? ' open' : ''}>
+        <summary>${escapeHtml(rotulo)}</summary>${conteudo}</details>`;
+    }
     function crossTableHtml(cross, res) {
       const rows = [];
       const officialByCode = new Map(((res && res.codigos) || []).map((c) => [c.codigo, c.regras]));
@@ -6429,25 +6438,22 @@
       if (loc || pending) blocos.push(cavokBlockHtml(loc, cross));
       if (pending) {
         blocos.push('<div class="bloco"><p class="aguardando">Consultando a regra oficial e o texto das Notas Técnicas…</p></div>');
-      } else if (res) {
-        (res.codigos || []).filter((c) => c.regras.length > 0).forEach((c) => {
-          blocos.push(`
+      }
+      if (!loc && !pending) blocos.push(cavokBlockHtml(loc, cross));
+      if (!pending && res) {
+        const base = (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => `
             <section class="bloco" data-official-nt-rules="${escapeHtml(c.codigo)}">
               <h4 class="bloco-titulo"><span>Regra oficial da rejeição ${escapeHtml(c.codigo)}</span>${certezaHtml('oficial')}</h4>
               ${c.regras.map(officialRuleHtml).join('')}
-            </section>`);
-        });
+            </section>`).join('');
         const trechos = (res.trechos || []).slice(0, 3);
-        if (trechos.length) {
-          blocos.push(`
+        const trechosHtml = trechos.length ? `
             <section class="bloco" data-passages="${trechos.length}">
-              <h4 class="bloco-titulo"><span>Trechos das normas</span><small>para entender o contexto da regra</small></h4>
+              <h4 class="bloco-titulo"><span>Trechos das normas</span></h4>
               ${passagesHtml(trechos)}
-            </section>`);
-        }
+            </section>` : '';
+        blocos.push(baseLegalHtml(base + trechosHtml));
       }
-      if (!loc && !pending) blocos.push(cavokBlockHtml(loc, cross));
-      if (!pending) blocos.push(crossTableHtml(cross, res));
       return `
         <div class="resposta-topo">
           <div>
@@ -7429,6 +7435,7 @@
     }
 
     function runValidation(rawText, { save = true, nomeArquivo = '' } = {}) {
+      pedeBaseLegal = PEDE_BASE.test(String(rawText).slice(0, 2000));
       if (window.CadastroCore && CadastroCore.pareceCadastro(rawText)) {
         contarUso('cadastro');
         runCadastro(rawText, nomeArquivo);

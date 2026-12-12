@@ -100,8 +100,13 @@ def baixar(url: str, dados: bytes | None = None, tipo: str | None = None) -> tup
     req = urllib.request.Request(url, data=dados, headers={'User-Agent': USER_AGENT})
     if tipo:
         req.add_header('Content-Type', tipo)
-    with urllib.request.urlopen(req, timeout=90) as r:
+    # Os portais da NF-e e do CT-e redirecionam até receber o cookie de sessão.
+    with _ABRIDOR.open(req, timeout=90) as r:
         return r.read(), r.headers.get('Content-Type', '')
+
+
+import http.cookiejar  # noqa: E402
+_ABRIDOR = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
 
 def texto_rfb(fonte: dict) -> str:
@@ -143,8 +148,15 @@ def texto_da_fonte(fonte: dict, cache: dict) -> str:
                 texto = subprocess.run(['pdftotext', '-layout', pdf, '-'], capture_output=True,
                                        text=True, timeout=180).stdout
         else:
-            m = re.search(r'charset=([\w-]+)', ctype or '')
-            texto = html_para_texto(bruto.decode(m.group(1) if m else 'utf-8', errors='replace'))
+            # Charset do cabeçalho, senão o da página (<meta>), senão UTF-8 com
+            # recuo para windows-1252 (páginas antigas das secretarias de Fazenda).
+            m = re.search(r'charset=([\w-]+)', ctype or '') or re.search(rb'charset=["\']?([\w-]+)', bruto[:4000])
+            enc = (m.group(1).decode() if isinstance(m.group(1), bytes) else m.group(1)) if m else None
+            try:
+                bruto_txt = bruto.decode(enc or 'utf-8')
+            except (UnicodeDecodeError, LookupError):
+                bruto_txt = bruto.decode('cp1252', errors='replace')
+            texto = html_para_texto(bruto_txt)
     cache[url] = texto
     return texto
 
