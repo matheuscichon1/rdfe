@@ -83,6 +83,10 @@ def corrigir(pergunta: dict, r: dict) -> dict:
         # Nem a base nem a web cobrem: o certo é o erro "não foi possível
         # encontrar soluções coerentes", sem inventar.
         ok = origem == 'sem_base' or ' nao sei ' in norm or 'nao foi possivel encontrar' in norm
+        # "ou_web": a base não cobre, mas uma resposta apoiada em página da
+        # web também vale.
+        if esp.get('ou_web') and origem == 'ia':
+            ok = ok or any((f or {}).get('tipo') == 'web' for f in r.get('fontes') or [])
         checagens.append({'tipo': 'nao_sei', 'espera': ['não sei'], 'ok': ok})
     for grupo in esp.get('contem') or []:
         ok = any(normalizar(a).strip() in norm if not a.startswith(' ') else normalizar(a) in norm for a in grupo)
