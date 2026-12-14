@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { parseFocusCamposHtml } from '../_shared/fontes_referencia.ts';
 import { looksLikeHasCpf } from '../_shared/nt_catalog.ts';
-import { extractTextFromHtml, sha256Hex } from '../_shared/pdf_extractor.ts';
+import { extrairTextoDeHtmlComLinhas, sha256Hex } from '../_shared/pdf_extractor.ts';
 import { dispatchReviewerNotification } from '../_shared/notifications.ts';
 import { rejectUnlessServiceRole } from '../_shared/internal_auth.ts';
 
@@ -168,7 +168,9 @@ Deno.serve(async (req) => {
       const resp = await fetch(target.url, { headers: { 'User-Agent': 'CAVOK-FocusDocs-Sync/1.0' } });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const raw = await resp.text();
-      const cleanText = target.kind === 'campos' ? extractTextFromHtml(raw) : raw;
+      // Uma linha por parágrafo: numa linha só a página virava um trecho gigante
+      // que dominava a busca da base.
+      const cleanText = target.kind === 'campos' ? extrairTextoDeHtmlComLinhas(raw) : raw;
       const hash = await sha256Hex(cleanText);
 
       const { data: prev } = await supabase
