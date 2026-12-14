@@ -8,8 +8,9 @@ import {
 import { extractTaxTablesFromText } from '../_shared/tax_calculator.ts';
 import {
   computeLayoutFingerprint,
-  extractTextFromHtml,
+  decodificarHtml,
   extractTextFromPdfBuffer,
+  extrairTextoDeHtmlComLinhas,
   sha256Hex,
 } from '../_shared/pdf_extractor.ts';
 import { dispatchReviewerNotification } from '../_shared/notifications.ts';
@@ -17,6 +18,12 @@ import { rejectUnlessServiceRole } from '../_shared/internal_auth.ts';
 
 const MAX_CONSECUTIVE_FAILURES = 5;
 const DOMAIN_COOLDOWN_MS = 3000;
+// O Edge Function tem limite de tempo: para de pegar alvos novos depois disto
+// e devolve "pendentes" para quem chamou rodar de novo.
+const ORCAMENTO_MS = 100_000;
+// Uma lei inteira vira centenas de linhas com "art."; acima disto as regras
+// derivadas só enchem a fila de revisão.
+const MAX_REGRAS_POR_FONTE = 20;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -34,12 +41,23 @@ Deno.serve(async (req) => {
   if (denied) return denied;
   const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-  const { data: targets, error: targetsErr } = await supabase
+  const params = new URL(req.url).searchParams;
+  const limite = Math.min(50, Math.max(1, Number(params.get('limite')) || 50));
+  // "antes": só alvos que não rodaram desde esse instante (o laço do workflow
+  // passa a hora em que começou, para não repetir o que já fez).
+  const antes = params.get('antes');
+  const inicio = Date.now();
+  let consulta = supabase
     .from('scrape_targets')
     .select('*')
     .eq('ativo', true)
-    .eq('kind', 'page') // PDFs de NT ('nt_pdf') são do sync-notas-tecnicas (Node)
-    .order('ultima_execucao', { ascending: true, nullsFirst: true });
+    .eq('kind', 'page'); // PDFs de NT ('nt_pdf') são do sync-notas-tecnicas (Node)
+  if (antes && !Number.isNaN(Date.parse(antes))) {
+    consulta = consulta.or(`ultima_execucao.is.null,ultima_execucao.lt.${new Date(antes).toISOString()}`);
+  }
+  const { data: targets, error: targetsErr } = await consulta
+    .order('ultima_execucao', { ascending: true, nullsFirst: true })
+    .limit(limite);
 
   if (targetsErr) {
     return new Response(JSON.stringify({ error: targetsErr.message }), {
@@ -56,9 +74,12 @@ Deno.serve(async (req) => {
     layout_changed: 0,
     failed: 0,
     dead_lettered: 0,
+    pendentes: 0,
+    regras_criadas: 0,
   };
 
   for (const target of targets || []) {
+    if (Date.now() - inicio > ORCAMENTO_MS) { summary.pendentes += 1; continue; }
     summary.processed += 1;
     const startedAt = new Date().toISOString();
     const attemptNumber = (target.consecutive_failures || 0) + 1;
@@ -76,7 +97,11 @@ Deno.serve(async (req) => {
       const timeoutId = setTimeout(() => controller.abort(), 25000);
       const resp = await fetch(target.url, {
         signal: controller.signal,
-        headers: { 'User-Agent': 'CAVOK-Fiscal-Scraper/1.0 (+https://cavok.app)' },
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; CAVOK-Fiscal-Scraper/1.1; +https://cavok.app)',
+          'Accept': 'text/html,application/xhtml+xml,application/pdf;q=0.9,*/*;q=0.8',
+          'Accept-Language': 'pt-BR,pt;q=0.9',
+        },
       });
       clearTimeout(timeoutId);
 
@@ -99,9 +124,9 @@ Deno.serve(async (req) => {
         extractedText = pdfRes.text;
         isNativeText = pdfRes.isNativeText;
       } else {
-        const html = new TextDecoder().decode(rawBytes);
+        const html = decodificarHtml(rawBytes, contentType);
         newFingerprint = await computeLayoutFingerprint(html);
-        extractedText = extractTextFromHtml(html);
+        extractedText = extrairTextoDeHtmlComLinhas(html);
 
         if (
           target.layout_fingerprint &&
@@ -193,8 +218,11 @@ Deno.serve(async (req) => {
           tipo_fonte: meta.fonteTipo,
           esfera: meta.esfera,
           uf: target.uf || meta.uf || null,
-          titulo: `${meta.fonteTipo} ${target.uf || 'BR'} (${new Date().toISOString().slice(0, 10)})`,
-          orgao_emissor: target.uf ? `SEFAZ-${target.uf}` : 'CONFAZ/RFB',
+          titulo: target.metadata?.titulo || `${meta.fonteTipo} ${target.uf || 'BR'} (${new Date().toISOString().slice(0, 10)})`,
+          codigo_documento: target.metadata?.codigo || null,
+          descricao: target.metadata?.descricao || null,
+          doc_types: Array.isArray(target.metadata?.doc_types) ? target.metadata.doc_types : null,
+          orgao_emissor: target.metadata?.orgao || (target.uf ? `SEFAZ-${target.uf}` : 'CONFAZ/RFB'),
           texto_extraido: extractedText,
           texto_hash: textoHash,
           data_coletada: new Date().toISOString(),
@@ -250,7 +278,9 @@ Deno.serve(async (req) => {
       });
 
       if (derivedRules.length > 0) {
-        await supabase.from('normative_rules').insert(derivedRules);
+        const { error: regrasErr } = await supabase.from('normative_rules').insert(derivedRules.slice(0, MAX_REGRAS_POR_FONTE));
+        if (regrasErr) console.warn(`normative_rules: não salvou as regras de ${target.url}: ${regrasErr.message}`);
+        else summary.regras_criadas += Math.min(derivedRules.length, MAX_REGRAS_POR_FONTE);
       }
 
       const extractedTaxParams = extractTaxTablesFromText({
@@ -260,7 +290,8 @@ Deno.serve(async (req) => {
         uf: target.uf || meta.uf || null,
       });
       if (extractedTaxParams.length > 0) {
-        await supabase.from('tax_parameters').insert(extractedTaxParams);
+        const { error: taxErr } = await supabase.from('tax_parameters').insert(extractedTaxParams);
+        if (taxErr) console.warn(`tax_parameters: não salvou: ${taxErr.message}`);
       }
 
       summary.created += 1;

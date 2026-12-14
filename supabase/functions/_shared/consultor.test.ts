@@ -114,3 +114,16 @@ Deno.test('campos do CAVOK saem da regra da rejeição e vão para o prompt', as
   assert(tags.some((t) => ['vICMS', 'vBC', 'pICMS'].includes(t)), JSON.stringify(tags));
   assert(prompt.includes('CAMPOS DO CAVOK:'));
 });
+
+Deno.test('forcarWeb: com base, a web entra já na primeira volta e o modelo vê as duas', async () => {
+  let buscou = 0;
+  let promptVisto = '';
+  const comWeb: DepsConsultor = { ...deps, buscarWeb: () => { buscou++; return Promise.resolve({ resultados: [pagina], error: null }); } };
+  const r = await consultar('O que é a rejeição 1037?', '', 'nfe', comWeb, (prompt) => {
+    promptVisto = prompt;
+    return Promise.resolve({ resposta: { resposta: 'A alíquota da CBS em 2026 deve ser 0,90%.', passos: [], fontes: ['F1'], cobertura: 'completa' }, modelo: 'teste:free' });
+  }, { forcarWeb: true });
+  assertEquals([buscou, r.origem, r.web], [1, 'ia', true]);
+  assert(promptVisto.includes('exemplo.gov.br'));
+  assert(promptVisto.includes('0,90%'));
+});

@@ -1,0 +1,35 @@
+name: Raspar legislação
+
+# Toda quarta o raspador (edge function scrape-normatives) relê as páginas de
+# legislação cadastradas em scrape_targets (kind = 'page'): leis complementares,
+# convênios e ajustes SINIEF. Página nova ou alterada vira uma versão nova em
+# legal_sources, e a base parte o texto em trechos que o Perguntar e o
+# consultor citam. Cada chamada processa poucos alvos (limite de tempo do
+# Edge Function); o laço chama de novo enquanto houver pendentes.
+on:
+  schedule:
+    - cron: '29 9 * * 3' # quartas, 06:29 (BRT)
+  workflow_dispatch:
+
+jobs:
+  raspar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Raspar páginas de legislação
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          falhou=0
+          antes=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          for rodada in $(seq 1 15); do
+            echo "▸ rodada $rodada"
+            resp=$(curl -sS -m 150 -X POST "$SUPABASE_URL/functions/v1/scrape-normatives?limite=6&antes=$antes" \
+              -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY") || { falhou=1; break; }
+            echo "$resp"
+            echo "$resp" | grep -q '"ok":true' || { falhou=1; break; }
+            # Quando todos os alvos já rodaram nesta execução, para.
+            echo "$resp" | grep -q '"processed":0' && break
+          done
+          exit $falhou
