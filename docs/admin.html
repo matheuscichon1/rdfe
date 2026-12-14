@@ -35,6 +35,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="estilo.css" />
   <script src="avisos.js"></script>
+  <script src="cookies.js"></script>
   <style>
     .admin-principal { flex: 1 1 auto; width: 100%; min-width: 0; box-sizing: border-box; max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
     .admin-principal h1 { font-size: var(--t-2); margin: 0 0 0.35rem; }
@@ -158,7 +159,7 @@
       const aplicar = () => raiz.setAttribute('data-tema', t);
       if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(aplicar);
       else aplicar();
-      try { localStorage.setItem('cavok.tema', t); } catch (_) {}
+      try { if (window.KMM && KMM.cookies && KMM.cookies.permitePreferencias()) localStorage.setItem('cavok.tema', t); } catch (_) {}
     });
 
     const CAVOK_CFG = window.CAVOK_CONFIG || {};

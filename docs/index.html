@@ -50,6 +50,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="estilo.css" />
   <script src="avisos.js"></script>
+  <script src="cookies.js"></script>
 </head>
 <body>
 
@@ -219,6 +220,7 @@
     </div>
     <div class="historico-rodape">
       <button id="historyClearBtn" type="button" class="btn-texto">Apagar tudo</button>
+      <span class="historico-legal"><a href="termos.html" target="_blank" rel="noopener">Termos</a> · <a href="cookies.html" target="_blank" rel="noopener">Cookies</a></span>
     </div>
   </aside>
 
@@ -7414,7 +7416,7 @@
       } else {
         aplicarTema(t);
       }
-      try { localStorage.setItem(TEMA_KEY, t); } catch (_) {}
+      try { if (window.KMM && KMM.cookies && KMM.cookies.permitePreferencias()) localStorage.setItem(TEMA_KEY, t); } catch (_) {}
       aviso(t === 'escuro' ? 'Tema escuro' : 'Tema claro');
     }
     (function () {
