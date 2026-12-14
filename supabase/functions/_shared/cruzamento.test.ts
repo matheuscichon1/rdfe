@@ -114,3 +114,40 @@ Deno.test('cruzamento: campo da Reforma sem tag no dicionário cai no grupo IBS/
   assertEquals(l.cavok_rota, '/cvk/contabil/tabela2/');
   assertEquals(l.cavok_confirmar, true);
 });
+
+Deno.test('cruzamento: dicionário de dados do CAVOK com grupo do XML (UF x município, item x total)', () => {
+  const lay = new Map([['nfe', new Map(parseLayoutRows([
+    'UB12 IBSCBS Grupo IBS/CBS G UB01  0-1',
+    'UB15 gIBSCBS Grupo de informações do IBS e CBS G UB12  0-1',
+    'UB17 gIBSUF Grupo IBS UF G UB15  1-1',
+    'UB18 pIBSUF Alíquota do IBS UF E UB17 N 1-1 3v2-4',
+    'UB36 gIBSMun Grupo IBS Município G UB15  1-1',
+    'UB37 pIBSMun Alíquota do IBS Município E UB36 N 1-1 3v2-4',
+    'W34 IBSCBSTot Totais do IBS e CBS G W01  0-1',
+    'W37 gIBS Grupo total do IBS G W34  1-1',
+    'W38 gIBSUF Grupo total do IBS UF G W37  1-1',
+    'W39 vDif Total do diferimento E W38 N 1-1 13v2',
+  ].join('\n')).map((r) => [r.id_campo, r]))]]);
+  const cavok: DicionarioCavok = {
+    telas: { tabela2: { menu: 'Parametrizações NFe', rota: '/cvk/contabil/tabela2/' }, nfe: { menu: 'NF-e', rota: '/cvk/contabil/nfe/' } },
+    campos: [],
+    campos_dicionario: [
+      { tela: 'tabela2', campo: 'IBS CBS: Alíquota IBS uf (%)', tags: ['gIBSUF/pIBSUF'] },
+      { tela: 'tabela2', campo: 'IBS CBS: Alíquota IBS municipal (%)', tags: ['gIBSMun/pIBSMun'] },
+      { tela: 'nfe', campo: 'Total IBS do diferimento UF', tags: ['IBSCBSTot/gIBSUF/vDif'] },
+    ],
+  };
+  const linhas = montarCruzamento({
+    regras: [
+      { codigo_rejeicao: '1101', doc_type: 'nfe', regra_validacao: 'UB18-10', descricao_regra: '', mensagem_oficial: 'x' },
+      { codigo_rejeicao: '1102', doc_type: 'nfe', regra_validacao: 'UB37-10', descricao_regra: '', mensagem_oficial: 'x' },
+      { codigo_rejeicao: '1103', doc_type: 'nfe', regra_validacao: 'W39-10', descricao_regra: '', mensagem_oficial: 'x' },
+    ],
+    leiaute: lay, focus: [], cavok,
+  });
+  const por = new Map(linhas.map((l) => [l.codigo_rejeicao, l]));
+  assertEquals(por.get('1101')?.cavok_campo, 'IBS CBS: Alíquota IBS uf (%)');
+  assertEquals(por.get('1102')?.cavok_campo, 'IBS CBS: Alíquota IBS municipal (%)');
+  assertEquals(por.get('1103')?.cavok_campo, 'Total IBS do diferimento UF');
+  assertEquals(por.get('1103')?.cavok_confirmar, false);
+});

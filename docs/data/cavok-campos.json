@@ -1129,5 +1129,3909 @@
     "toma3": "Tomador do serviço",
     "toma4": "Tomador do serviço (outros)",
     "toma": "Tomador do serviço"
-  }
+  },
+  "campos_dicionario": [
+    {
+      "tela": "servico",
+      "campo": "Descrição completa do serviço prestado.",
+      "tags": [
+        "xDescServ"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Código NBS",
+      "tags": [
+        "cNBS"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Tributação do ISSQN sobre o serviço prestado",
+      "tags": [
+        "tribISSQN"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Código de tributação nacional do ISSQN.",
+      "tags": [
+        "cTribNac"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Código de tributação municipal do ISSQN.",
+      "tags": [
+        "cTribMun"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Tipos de Imunidades",
+      "tags": [
+        "tpImunidade"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Tipo de retencao do ISSQN",
+      "tags": [
+        "tpRetISSQN"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Código de Situação Tributária do PIS/COFINS (CST)",
+      "tags": [
+        "CST"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Tipo de retencao do Pis/Cofins",
+      "tags": [
+        "tpRetPisCofins"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Valor percentual redução BC do ISSQN Municipal (%).",
+      "tags": [
+        "pRedBCBM"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Tipo de Operação com Entes Governanementais",
+      "tags": [
+        "tpOper"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Tipo de ente governamental",
+      "tags": [
+        "tpEnteGov"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Destinatário dos serviços",
+      "tags": [
+        "dest/indDest"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Indicador de consumidor final",
+      "tags": [
+        "indFinal"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Indicador da finalidade da emissão de NFS-e",
+      "tags": [
+        "finNFSe"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Valor monetário total aproximado dos tributos federais (R$).",
+      "tags": [
+        "vTotTribFed"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Valor monetário total aproximado dos tributos estaduais (R$).",
+      "tags": [
+        "vTotTribEst"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Valor monetário total aproximado dos tributos municipais (R$).",
+      "tags": [
+        "vTotTribMun"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Valor percentual total aproximado dos tributos federais (%).",
+      "tags": [
+        "pTotTribFed"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Valor percentual total aproximado dos tributos estaduais (%).",
+      "tags": [
+        "pTotTribEst"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Valor percentual total aproximado dos tributos municipais (%).",
+      "tags": [
+        "pTotTribMun"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Indicador de informação de valor total de tributos.",
+      "tags": [
+        "indTotTrib"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Valor percentual aproximado do total do Simples Nacional (%).",
+      "tags": [
+        "pTotTribSN"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Código indicador da operação",
+      "tags": [
+        "cIndOp"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "IBS CBS situação tributária",
+      "tags": [
+        "IBSCBS/CST"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "IBS CBS classificação tributária",
+      "tags": [
+        "IBSCBS/cClassTrib"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "Código de Classificação do Crédito Presumido.",
+      "tags": [
+        "IBSCBS/cCredPres"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "IBS CBS situação tributária regular",
+      "tags": [
+        "IBSCBS/CSTReg"
+      ]
+    },
+    {
+      "tela": "servico",
+      "campo": "IBS CBS classificação tributária regular",
+      "tags": [
+        "IBSCBS/cClassTribReg"
+      ]
+    },
+    {
+      "tela": "cliente",
+      "campo": "Nome / Razão Social",
+      "tags": [
+        "xNome"
+      ]
+    },
+    {
+      "tela": "cliente",
+      "campo": "CNPJ/CPF",
+      "tags": [
+        "CNPJ"
+      ]
+    },
+    {
+      "tela": "cliente",
+      "campo": "Município IBGE",
+      "tags": [
+        "cMunFG"
+      ]
+    },
+    {
+      "tela": "cliente",
+      "campo": "Número",
+      "tags": [
+        "nAdicao",
+        "nCT",
+        "nDI",
+        "nDoc",
+        "nDup",
+        "nLacre",
+        "nNF",
+        "nVol"
+      ]
+    },
+    {
+      "tela": "cliente",
+      "campo": "UF",
+      "tags": [
+        "UF",
+        "cUF"
+      ]
+    },
+    {
+      "tela": "cliente",
+      "campo": "Tipo",
+      "tags": [
+        "tpUnidCarga",
+        "tpUnidTransp"
+      ]
+    },
+    {
+      "tela": "cliente",
+      "campo": "Forma de Pagamento",
+      "tags": [
+        "tPag"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Série",
+      "tags": [
+        "serie"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Número",
+      "tags": [
+        "nAdicao",
+        "nDI",
+        "nDup",
+        "nLacre",
+        "nNF",
+        "nVol"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Natureza",
+      "tags": [
+        "natOp"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Tipo de Operação",
+      "tags": [
+        "idDest"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Data de Emissão",
+      "tags": [
+        "dhEmi"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Data de Entrada/Saída",
+      "tags": [
+        "dhSaiEnt"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Tipo de Documento",
+      "tags": [
+        "tpNF"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Finalidade",
+      "tags": [
+        "finNFe"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Tipo de Nota de Débito",
+      "tags": [
+        "tpNFDebito"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Tipo de Nota de Crédito",
+      "tags": [
+        "tpNFCredito"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Forma de Pagamento (NFe)",
+      "tags": [
+        "tPag"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Consumidor Final",
+      "tags": [
+        "indFinal"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Presença do Comprador",
+      "tags": [
+        "indPres"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "CFOP",
+      "tags": [
+        "CFOP"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Modalidade do Frete",
+      "tags": [
+        "modFrete"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Valor do Serviço",
+      "tags": [
+        "vServ"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "ICMS/BC",
+      "tags": [
+        "vBCRet"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "ICMS/Alíquota",
+      "tags": [
+        "pICMSRet"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "ICMS/Valor",
+      "tags": [
+        "vICMSRet"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Código do Município",
+      "tags": [
+        "cMunFG"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Placa",
+      "tags": [
+        "veicProd/placa"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "UF",
+      "tags": [
+        "veicProd/UF"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "RNTC",
+      "tags": [
+        "veicProd/RNTC"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Vagão",
+      "tags": [
+        "veicProd/vagao"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Balsa",
+      "tags": [
+        "veicProd/balsa"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "UF Embarque (Saída do País)",
+      "tags": [
+        "UFSaidaPais"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Local de Embarque (Saída do País)",
+      "tags": [
+        "xLocExporta"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Local de Despacho",
+      "tags": [
+        "xLocDespacho"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "ICMS/Total",
+      "tags": [
+        "ICMS/vICMS"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "ICMS/BC/ST",
+      "tags": [
+        "ICMS/vBCST"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "ICMS/Total/ST",
+      "tags": [
+        "ICMS/vST"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Valor IPI",
+      "tags": [
+        "vIPI"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Valor PIS",
+      "tags": [
+        "vPIS"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Valor COFINS",
+      "tags": [
+        "vCOFINS"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "ICMS/Total Desonerado",
+      "tags": [
+        "ICMS/vICMSDeson"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "ICMS/Total UF Destino",
+      "tags": [
+        "ICMS/vICMSUFDest"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "ICMS/Total UF Remetente",
+      "tags": [
+        "rem/vICMSUFRemet"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "II/Total",
+      "tags": [
+        "vII"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "PIS/Valor Retido",
+      "tags": [
+        "PIS/vRetPIS"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "COFINS/Valor Retido",
+      "tags": [
+        "COFINS/vRetCOFINS"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "CSLL/Valor Retido",
+      "tags": [
+        "vRetCSLL"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "IRRF/BC",
+      "tags": [
+        "vBCIRRF"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "IRRF/Valor Retido",
+      "tags": [
+        "vIRRF"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "INSS/BC",
+      "tags": [
+        "vBCRetPrev"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "BC do IBS e da CBS",
+      "tags": [
+        "IBSCBS/vBC",
+        "IBSCBS/vBCIBSCBS"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total IBS do diferimento UF",
+      "tags": [
+        "IBSCBSTot/gIBSUF/vDif"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total IBS de devolução UF",
+      "tags": [
+        "IBSCBSTot/gIBSUF/vDevTrib"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total do IBS da UF",
+      "tags": [
+        "IBSCBSTot/gIBSUF/vIBSUF"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total IBS do diferimento município",
+      "tags": [
+        "IBSCBSTot/gIBSMun/vDif"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total IBS de devolução município",
+      "tags": [
+        "IBSCBSTot/gIBSMun/vDevTrib"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total IBS do município",
+      "tags": [
+        "IBSCBSTot/gIBSMun/vIBSMun"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total do IBS",
+      "tags": [
+        "IBSCBSTot/gIBS/vIBS"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total IBS do crédito presumido",
+      "tags": [
+        "IBSCBSTot/gIBS/vCredPres"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total IBS condição suspensiva",
+      "tags": [
+        "IBSCBSTot/gIBS/vCredPresCondSus"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total CBS do diferimento",
+      "tags": [
+        "IBSCBSTot/gCBS/vDif"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total CBS de devolução",
+      "tags": [
+        "IBSCBSTot/gCBS/vDevTrib"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total da CBS",
+      "tags": [
+        "IBSCBSTot/gCBS/vCBS"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total CBS do crédito presumido",
+      "tags": [
+        "IBSCBSTot/gCBS/vCredPres"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total CBS condição suspensiva",
+      "tags": [
+        "IBSCBSTot/gCBS/vCredPresCondSus"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total do IBS monofásico",
+      "tags": [
+        "IBSCBSTot/gMono/vIBSMono"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total da CBS monofásica",
+      "tags": [
+        "IBSCBSTot/gMono/vCBSMono"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total IBS monofásico sujeito a retenção",
+      "tags": [
+        "IBSCBSTot/gMono/vIBSMonoReten"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total CBS monofásica sujeita a retenção",
+      "tags": [
+        "IBSCBSTot/gMono/vCBSMonoReten"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total IBS monofásico retido anteriormente",
+      "tags": [
+        "IBSCBSTot/gMono/vIBSMonoRet"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total CBS monofásica retida anteriormente",
+      "tags": [
+        "IBSCBSTot/gMono/vCBSMonoRet"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total do IS",
+      "tags": [
+        "IS/vIS"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Total da NF considerando os impostos por fora IBS, CBS e IS",
+      "tags": [
+        "vNFTot"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Valor Total Tributos",
+      "tags": [
+        "vTotTrib"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Número da Fatura",
+      "tags": [
+        "nFat"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Valor Original",
+      "tags": [
+        "vOrig"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Desconto",
+      "tags": [
+        "vDesc"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Valor Líquido",
+      "tags": [
+        "vLiq"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Valor Produtos",
+      "tags": [
+        "vProd"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Valor Frete",
+      "tags": [
+        "vFrete"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Valor Seguro",
+      "tags": [
+        "vSeg"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Valor Desconto",
+      "tags": [
+        "vDesc",
+        "vDescDI"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Valor Total",
+      "tags": [
+        "vNF"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "CNPJ",
+      "tags": [
+        "entrega/CNPJ"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "CPF",
+      "tags": [
+        "entrega/CPF"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Nome/Razão social",
+      "tags": [
+        "entrega/xNome"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Logradouro",
+      "tags": [
+        "entrega/xLgr"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Nº",
+      "tags": [
+        "entrega/nro"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Complemento",
+      "tags": [
+        "entrega/xCpl"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Bairro",
+      "tags": [
+        "entrega/xBairro"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Município",
+      "tags": [
+        "entrega/xMun"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Indicador intermediário",
+      "tags": [
+        "interm/indIntermed"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Intermediário",
+      "tags": [
+        "interm/idCadIntTran"
+      ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "CNPJ Intermediário",
+      "tags": [
+        "interm/CNPJ"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "IRRF",
+      "tags": [
+        "vRetIRRF"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "CSLL",
+      "tags": [
+        "vRetCSLL"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "COFINS",
+      "tags": [
+        "vCofins"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "PIS/PASEP",
+      "tags": [
+        "vPis"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "Desconto Incondicionado",
+      "tags": [
+        "vDescIncond"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "Desconto Condicionado",
+      "tags": [
+        "vDescCond"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "Alíquota PIS",
+      "tags": [
+        "pAliqPis"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "Alíquota COFINS",
+      "tags": [
+        "pAliqCofins"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "Código de tributação nacional do ISSQN.",
+      "tags": [
+        "cTribNac"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "Valor percentual aproximado do total do Simples Nacional(%)",
+      "tags": [
+        "pTotTribSN"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "Indicador da finalidade da emissão de NFS-e",
+      "tags": [
+        "finNFSe"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "Indicador de consumidor final",
+      "tags": [
+        "indFinal"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "Destinatário dos serviços",
+      "tags": [
+        "dest/indDest"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "Código de Situação Tributária do PIS/COFINS (CST)",
+      "tags": [
+        "CST"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "Tipo de retencao do Pis/Cofins",
+      "tags": [
+        "tpRetPisCofins"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "Código indicador da operação",
+      "tags": [
+        "cIndOp"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "IBS CBS situação tributária",
+      "tags": [
+        "IBSCBS/CST"
+      ]
+    },
+    {
+      "tela": "nfse",
+      "campo": "IBS CBS classificação tributária",
+      "tags": [
+        "IBSCBS/cClassTrib"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Código de verificação",
+      "tags": [
+        "cVerifNFSeMun"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Data de Emissão",
+      "tags": [
+        "dhEmi",
+        "dtEmiDoc"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Série da DPS",
+      "tags": [
+        "serie"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Número da DPS.",
+      "tags": [
+        "nDPS"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Data de competência.",
+      "tags": [
+        "dCompet"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Emitente da DPS",
+      "tags": [
+        "tpEmit"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Chave de Acesso da NFS-e a ser substituída.",
+      "tags": [
+        "chNFSe",
+        "refNFSe"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Código de justificativa para substituição de NFS-e",
+      "tags": [
+        "cMotivo"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Descrição do motivo da substituição da NFS-e.",
+      "tags": [
+        "xMotivo"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Código de tributação nacional do ISSQN.",
+      "tags": [
+        "cTribNac"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Código de tributação municipal do ISSQN.",
+      "tags": [
+        "cTribMun"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Descrição completa do serviço prestado.",
+      "tags": [
+        "xDescServ"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Código NBS correspondente ao serviço prestado.",
+      "tags": [
+        "cNBS"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Código interno do contribuinte.",
+      "tags": [
+        "cIntContrib"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Modo de Prestação",
+      "tags": [
+        "mdPrestacao"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Vínculo entre as partes no negócio",
+      "tags": [
+        "vincPrest"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor do serviço moeda estrangeira",
+      "tags": [
+        "vServMoeda"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Mecanismo de apoio/fomento ao Comércio Exterior",
+      "tags": [
+        "prest/mecAFComexP"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Mecanismo de apoio/fomento ao Comércio Exterior Cliente",
+      "tags": [
+        "toma/mecAFComexT"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Vínculo da Operação à Movimentação Temporária de Bens",
+      "tags": [
+        "movTempBens"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Número da Declaração de Importação",
+      "tags": [
+        "nDI"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Número do Registro de Exportação",
+      "tags": [
+        "nRE"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Indicador se a NFS-e deverá ser disponibilizada ao MDIC",
+      "tags": [
+        "mdic"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Identificador de Documento de Responsabilidade Técnica",
+      "tags": [
+        "idDocTec"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Documento de referência",
+      "tags": [
+        "docRef"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Informações complementares.",
+      "tags": [
+        "xInfComp"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Número de identificação da obra.",
+      "tags": [
+        "cObra"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "CEP do endereço nacional da obra.",
+      "tags": [
+        "CEP"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "CEP do endereço no exterior da obra.",
+      "tags": [
+        "cEndPost"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Nome da cidade no exterior, local da obra.",
+      "tags": [
+        "xCidade"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Estado, província ou região da cidade no exterior, local da obra.",
+      "tags": [
+        "xEstProvReg"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Tipo e nome do logradouro do endereço da obra.",
+      "tags": [
+        "xLgr"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Número no logradouro do endereço da obra.",
+      "tags": [
+        "nro"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Complemento do endereço da obra.",
+      "tags": [
+        "xCpl"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Bairro do endereço da obra.",
+      "tags": [
+        "xBairro"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Nome do evento Artístico, Cultural, Esportivo, …",
+      "tags": [
+        "xNome"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Data de início da atividade de evento.",
+      "tags": [
+        "dtIni"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Data de fim da atividade de evento.",
+      "tags": [
+        "dtFim"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Código identificador de evento.",
+      "tags": [
+        "idAtvEvt"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "CEP do endereço nacional do evento.",
+      "tags": [
+        "CEP"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "CEP do endereço no exterior do evento.",
+      "tags": [
+        "cEndPost"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Nome da cidade no exterior, local da atividade de evento.",
+      "tags": [
+        "xCidade"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Estado, província ou região da cidade no exterior, local do evento.",
+      "tags": [
+        "xEstProvReg"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Tipo e nome do logradouro do endereço da atividade de evento.",
+      "tags": [
+        "xLgr"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Número no logradouro do endereço da atividade de evento.",
+      "tags": [
+        "nro"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Complemento do endereço da atividade de evento.",
+      "tags": [
+        "xCpl"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Bairro do endereço da atividade de evento.",
+      "tags": [
+        "xBairro"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Cep do endereço nacional do imóvel.",
+      "tags": [
+        "CEP"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Cep do endereço exterior do imóvel.",
+      "tags": [
+        "cEndPost"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Nome da cidade no exterior",
+      "tags": [
+        "xCidade"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Estado, província ou região da cidade no exterior",
+      "tags": [
+        "xEstProvReg"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Tipo e nome do logradouro do endereço do imóvel.",
+      "tags": [
+        "xLgr"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Número no logradouro do endereço do imóvel.",
+      "tags": [
+        "nro"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Complemento do endereço do imóvel.",
+      "tags": [
+        "xCpl"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Bairro do endereço do imóvel.",
+      "tags": [
+        "xBairro"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Número do pedido",
+      "tags": [
+        "xPed"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Número do item do pedido",
+      "tags": [
+        "xItemPed"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Indica operação de uso ou consumo pessoal",
+      "tags": [
+        "indFinal"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Código indicador da operação",
+      "tags": [
+        "cIndOp"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Tipo de Operação com Entes Governanementais",
+      "tags": [
+        "tpOper"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Tipo de ente governamental",
+      "tags": [
+        "tpEnteGov"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Destinatário dos serviços",
+      "tags": [
+        "dest/indDest"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "IBS CBS situação tributária",
+      "tags": [
+        "IBSCBS/CST"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "IBS CBS classificação tributária",
+      "tags": [
+        "IBSCBS/cClassTrib"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Código de Classificação do Crédito Presumido.",
+      "tags": [
+        "IBSCBS/cCredPres"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "IBS CBS situação tributária regular",
+      "tags": [
+        "IBSCBS/CSTReg"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "IBS CBS classificação tributária regular",
+      "tags": [
+        "IBSCBS/cClassTribReg"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Percentual de diferimento para o IBS estadual.",
+      "tags": [
+        "gIBSUF/pDifUF"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Percentual de diferimento para o IBS municipal.",
+      "tags": [
+        "gIBSMun/pDifMun"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Percentual de diferimento para a CBS.",
+      "tags": [
+        "gCBS/pDifCBS"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor recebido pelo intermediário(R$).",
+      "tags": [
+        "interm/vReceb"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor monetário do serviço (R$).",
+      "tags": [
+        "vServ"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor do desconto incondicionado (R$)..",
+      "tags": [
+        "vDescIncond"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor do desconto condicionado (R$).",
+      "tags": [
+        "vDescCond"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor percentual padrão para dedução/redução do valor do serviço.",
+      "tags": [
+        "pDR"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor padrão para dedução/redução do valor do serviço.",
+      "tags": [
+        "vDR"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Tributação do ISSQN sobre o serviço prestado",
+      "tags": [
+        "tribISSQN"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Identificador do benefício municipal parametrizado pelo município.",
+      "tags": [
+        "nBM"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor redução BC do ISSQN Municipal (R$).",
+      "tags": [
+        "vRedBCBM"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor percentual redução BC do ISSQN Municipal (%).",
+      "tags": [
+        "pRedBCBM"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Número do processo judicial ou administrativo de suspensão da exigibilidade.",
+      "tags": [
+        "nProcesso"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Tipos de Imunidades",
+      "tags": [
+        "tpImunidade"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor da alíquota (%) relativo ao município sujeito ativo do ISSQN..",
+      "tags": [
+        "pAliq"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Tipo de retencao do ISSQN",
+      "tags": [
+        "tpRetISSQN"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Código de Situação Tributária do PIS/COFINS (CST)",
+      "tags": [
+        "CST"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor da Base de Cálculo do PIS/COFINS (R$).",
+      "tags": [
+        "vBCPisCofins"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor da Alíquota do PIS (%).",
+      "tags": [
+        "pAliqPis"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor da Alíquota da COFINS (%).",
+      "tags": [
+        "pAliqCofins"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor monetário do PIS (R$).",
+      "tags": [
+        "vPis"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor monetário do COFINS (R$).",
+      "tags": [
+        "vCofins"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Tipo de retencao do Pis/Cofins",
+      "tags": [
+        "tpRetPisCofins"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor monetário do CP(R$).",
+      "tags": [
+        "vRetCP"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor monetário do IRRF (R$).",
+      "tags": [
+        "vRetIRRF"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor monetário do CSLL (R$).",
+      "tags": [
+        "vRetCSLL"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor monetário total aproximado dos tributos federais (R$).",
+      "tags": [
+        "vTotTribFed"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor monetário total aproximado dos tributos estaduais (R$).",
+      "tags": [
+        "vTotTribEst"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor monetário total aproximado dos tributos municipais (R$).",
+      "tags": [
+        "vTotTribMun"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor percentual total aproximado dos tributos federais (%).",
+      "tags": [
+        "pTotTribFed"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor percentual total aproximado dos tributos estaduais (%).",
+      "tags": [
+        "pTotTribEst"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor percentual total aproximado dos tributos municipais (%).",
+      "tags": [
+        "pTotTribMun"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Indicador de informação de valor total de tributos.",
+      "tags": [
+        "indTotTrib"
+      ]
+    },
+    {
+      "tela": "nfsenacional",
+      "campo": "Valor percentual aproximado do total do Simples Nacional (%).",
+      "tags": [
+        "pTotTribSN"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Número",
+      "tags": [
+        "nCT",
+        "nDoc",
+        "nDup"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Série",
+      "tags": [
+        "serie"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Modelo",
+      "tags": [
+        "mod"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Data da Emissão",
+      "tags": [
+        "dEmi",
+        "dhEmi"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "CFOP",
+      "tags": [
+        "CFOP",
+        "nCFOP"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Natureza da Operação",
+      "tags": [
+        "natOp"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Tipo de Documento",
+      "tags": [
+        "tpCTe",
+        "tpDoc"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Município de Envio",
+      "tags": [
+        "xMunEnv"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Tipo de Serviço",
+      "tags": [
+        "tpServ"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Município de Início",
+      "tags": [
+        "xMunIni"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Município de Término",
+      "tags": [
+        "xMunFim"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Característica Adicional de Transporte",
+      "tags": [
+        "xCaracAd"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Característica Adicional de Serviço",
+      "tags": [
+        "xCaracSer"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Funcionário Emissor",
+      "tags": [
+        "xEmi"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor Total",
+      "tags": [
+        "vTPrest"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor a Receber",
+      "tags": [
+        "vRec"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor Total Tributos",
+      "tags": [
+        "vTotTrib"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "ICMS BC UF Fim",
+      "tags": [
+        "ICMS/vBCUFFim"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "ICMS % UF Fim",
+      "tags": [
+        "ICMS/pFCPUFFim"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "ICMS Alíquota Interna UF Fim",
+      "tags": [
+        "ICMS/pICMSUFFim"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "ICMS Alíquota Interestadual UF Fim",
+      "tags": [
+        "ICMS/pICMSInter"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "ICMS Valor Total FCP UF Fim",
+      "tags": [
+        "ICMS/vFCPUFFim"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "ICMS Situação Tributária",
+      "tags": [
+        "ICMS/CST"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "ICMS Base de Cálculo",
+      "tags": [
+        "ICMS/vBC"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "ICMS Alíquota",
+      "tags": [
+        "ICMS/pICMS"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "ICMS Valor",
+      "tags": [
+        "ICMS/vICMS"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Tipo compra governamental",
+      "tags": [
+        "tpEnteGov"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Percentual de redução de alíquota em compra governamental",
+      "tags": [
+        "pRedutor"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "IBS CBS situação tributária",
+      "tags": [
+        "IBSCBS/CST"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "IBS CBS classificação tributária",
+      "tags": [
+        "IBSCBS/cClassTrib"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "BC do IBS e da CBS",
+      "tags": [
+        "IBSCBS/vBC"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Alíquota do IBS de competência da UF",
+      "tags": [
+        "gIBSUF/pIBSUF"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "IBS percentual do diferimento da UF",
+      "tags": [
+        "gIBSUF/pDif"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "IBS valor do diferimento da UF",
+      "tags": [
+        "gIBSUF/vDif"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "IBS valor do tributo devolvido da UF",
+      "tags": [
+        "gIBSUF/vDevTrib"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "IBS percentual da redução de alíquota da UF",
+      "tags": [
+        "gIBSUF/pRedAliq"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Alíquota Efetiva do IBS de competência da UF",
+      "tags": [
+        "gIBSUF/pAliqEfet"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor do IBS de competência da UF",
+      "tags": [
+        "gIBSUF/vIBSUF"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Alíquota do IBS de competência do município",
+      "tags": [
+        "gIBSMun/pIBSMun"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "IBS percentual do diferimento do município",
+      "tags": [
+        "gIBSMun/pDif"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "IBS valor do diferimento do município",
+      "tags": [
+        "gIBSMun/vDif"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "IBS valor do tributo devolvido do município",
+      "tags": [
+        "gIBSMun/vDevTrib"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "IBS percentual da redução de alíquota do município",
+      "tags": [
+        "gIBSMun/pRedAliq"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Alíquota efetiva do IBS de competência do município",
+      "tags": [
+        "gIBSMun/pAliqEfet"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor do IBS de competência do Município",
+      "tags": [
+        "gIBSMun/vIBSMun"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor do IBS",
+      "tags": [
+        "gIBS/vIBS"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Alíquota da CBS",
+      "tags": [
+        "gCBS/pCBS"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Percentual do diferimento",
+      "tags": [
+        "gCBS/pDif"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "CBS valor do diferimento",
+      "tags": [
+        "gCBS/vDif"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "CBS valor do tributo devolvido.",
+      "tags": [
+        "gCBS/vDevTrib"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "CBS percentual da redução de alíquota",
+      "tags": [
+        "gCBS/pRedAliq"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Alíquota Efetiva da CBS que será aplicada a Base de Cálculo",
+      "tags": [
+        "gCBS/pAliqEfet"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor da CBS",
+      "tags": [
+        "gCBS/vCBS"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "IBS CBS situação tributária regular",
+      "tags": [
+        "IBSCBS/CSTReg"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "IBS CBS classificação tributária regular",
+      "tags": [
+        "IBSCBS/cClassTribReg"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor da alíquota do IBS da UF",
+      "tags": [
+        "gIBS/pAliqEfetRegIBSUF"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor do tributo do IBS da UF",
+      "tags": [
+        "gIBS/vTribRegIBSUF"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor da alíquota do IBS do Município",
+      "tags": [
+        "gIBS/pAliqEfetRegIBSMun"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor do tributo do IBS do Município",
+      "tags": [
+        "gIBS/vTribRegIBSMun"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor da alíquota da CBS",
+      "tags": [
+        "gCBS/pAliqEfetRegCBS"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor do tributo da CBS",
+      "tags": [
+        "gCBS/vTribRegCBS"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Alíquota IBS da UF utilizada",
+      "tags": [
+        "gIBS/pAliqIBSUF"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor do Tributo calculado do IBS da UF",
+      "tags": [
+        "gIBS/vTribIBSUF"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Alíquota IBS do Município utilizada",
+      "tags": [
+        "gIBS/pAliqIBSMun"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor do Tributo do Município da UF",
+      "tags": [
+        "gIBS/vTribIBSMun"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Alíquota IBS do CBS utilizada",
+      "tags": [
+        "IBSCBS/pAliqCBS"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor do Tributo da CBS",
+      "tags": [
+        "gCBS/vTribCBS"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor do IBS a ser estornado",
+      "tags": [
+        "gIBS/vIBSEstCred"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor do CBS a ser estornado",
+      "tags": [
+        "gCBS/vCBSEstCred"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor total do documento fiscal",
+      "tags": [
+        "vTotDFe"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Informações Adicionais Fisco",
+      "tags": [
+        "infAdFisco"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Quantidade",
+      "tags": [
+        "qCarga"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Número da Fatura",
+      "tags": [
+        "nFat"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor Original",
+      "tags": [
+        "vOrig"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Desconto",
+      "tags": [
+        "vDesc"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Valor Líquido",
+      "tags": [
+        "vLiq"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Chave CTe Complementado",
+      "tags": [
+        "chCTe"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Chave CTe Original Anulado",
+      "tags": [
+        "chCte"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Data de Declaração de Anulação",
+      "tags": [
+        "dEmi"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Indicador CTe Alteração Tomador",
+      "tags": [
+        "toma/indAlteraToma"
+      ]
+    },
+    {
+      "tela": "cteos",
+      "campo": "Data de Vencimento",
+      "tags": [
+        "dVenc"
+      ]
+    },
+    {
+      "tela": "cte",
+      "campo": "Data Emissão",
+      "tags": [
+        "dEmi",
+        "dhEmi"
+      ]
+    },
+    {
+      "tela": "cte",
+      "campo": "Data Vencimento",
+      "tags": [
+        "dVenc"
+      ]
+    },
+    {
+      "tela": "cte",
+      "campo": "Tomador",
+      "tags": [
+        "toma"
+      ]
+    },
+    {
+      "tela": "cte",
+      "campo": "Série",
+      "tags": [
+        "serie"
+      ]
+    },
+    {
+      "tela": "cte",
+      "campo": "Valor Total",
+      "tags": [
+        "vComp",
+        "vDocFisc",
+        "vDup",
+        "vNF"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Número",
+      "tags": [
+        "nCT",
+        "nDoc",
+        "nDup"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Série",
+      "tags": [
+        "serie"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Modelo",
+      "tags": [
+        "mod"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "CFOP",
+      "tags": [
+        "CFOP",
+        "nCFOP"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Natureza da Operação",
+      "tags": [
+        "natOp"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Data da Emissão",
+      "tags": [
+        "dEmi",
+        "dhEmi"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Tipo de Documento",
+      "tags": [
+        "tpCTe",
+        "tpDoc"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Indicador Globalizado",
+      "tags": [
+        "indGlobalizado"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Município de Envio",
+      "tags": [
+        "xMunEnv"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Tipo de Serviço",
+      "tags": [
+        "tpServ"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Município de Início",
+      "tags": [
+        "xMunIni"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Município de Término",
+      "tags": [
+        "xMunFim"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Retirar",
+      "tags": [
+        "retira"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Detalhes do retira",
+      "tags": [
+        "xDetRetira"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Tomador de serviço",
+      "tags": [
+        "toma"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Característica Adicional de Transporte",
+      "tags": [
+        "xCaracAd"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Característica Adicional de Serviço",
+      "tags": [
+        "xCaracSer"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Funcionário Emissor",
+      "tags": [
+        "xEmi"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Sigla da Aeroporto de origem",
+      "tags": [
+        "xOrig"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Sigla da Aeroporto de destino",
+      "tags": [
+        "xDest"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Código da Rota de Entrega",
+      "tags": [
+        "xRota"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Tipo de data/período programado para entrega.",
+      "tags": [
+        "tpPer"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Data programada",
+      "tags": [
+        "dProg"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Data inicial",
+      "tags": [
+        "dIni"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Data final",
+      "tags": [
+        "dFim"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Tipo de hora programada",
+      "tags": [
+        "tpHor"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Hora programada",
+      "tags": [
+        "hProg"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Hora inicial",
+      "tags": [
+        "hIni"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Hora final",
+      "tags": [
+        "hFim"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Origem",
+      "tags": [
+        "origCalc"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Destino",
+      "tags": [
+        "destCalc"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Observações gerais",
+      "tags": [
+        "xObs"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Produto predominante",
+      "tags": [
+        "proPred"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Outras características da carga",
+      "tags": [
+        "xOutCat"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Informações Adicionais Fisco",
+      "tags": [
+        "infAdFisco"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor Total",
+      "tags": [
+        "vTPrest"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor a Receber",
+      "tags": [
+        "vRec"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor Total Tributos",
+      "tags": [
+        "vTotTrib"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor Total da Carga",
+      "tags": [
+        "vCarga"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor da Carga para efeito de averbação",
+      "tags": [
+        "vCargaAverb"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "ICMS Situação Tributária",
+      "tags": [
+        "ICMS/CST"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "ICMS Base de Cálculo",
+      "tags": [
+        "ICMS/vBC"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "ICMS Alíquota",
+      "tags": [
+        "ICMS/pICMS"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "ICMS Valor",
+      "tags": [
+        "ICMS/vICMS"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "ICMS/Redução BC",
+      "tags": [
+        "ICMS/pRedBC"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "ICMS/BC Retido/ST",
+      "tags": [
+        "ICMS/vBCSTRet"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "ICMS/Valor Retido/ST",
+      "tags": [
+        "ICMS/vICMSSTRet"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "ICMS/Alíquota Retido/ST",
+      "tags": [
+        "ICMS/pICMSSTRet"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "ICMS/Valor crédito outorgado/Presumido",
+      "tags": [
+        "ICMS/vCred"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "ICMS/Valor Desonerado",
+      "tags": [
+        "ICMS/vICMSDeson"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Código de Benefício Fiscal utilizado pela UF",
+      "tags": [
+        "ICMS/cBenef"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "ICMS BC UF Fim",
+      "tags": [
+        "ICMS/vBCUFFim"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "ICMS % UF Fim",
+      "tags": [
+        "ICMS/pFCPUFFim"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "ICMS Alíquota Interna UF Fim",
+      "tags": [
+        "ICMS/pICMSUFFim"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "ICMS Alíquota Interestadual UF Fim",
+      "tags": [
+        "ICMS/pICMSInter"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "ICMS Valor Total FCP UF Fim",
+      "tags": [
+        "ICMS/vFCPUFFim"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "ICMS Valor Total partilha UF inicio",
+      "tags": [
+        "ICMS/vICMSUFIni"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "ICMS Valor Total partilha UF Fim",
+      "tags": [
+        "ICMS/vICMSUFFim"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Tipo compra governamental",
+      "tags": [
+        "tpEnteGov"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Percentual de redução de alíquota em compra governamental",
+      "tags": [
+        "pRedutor"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "IBS CBS situação tributária",
+      "tags": [
+        "IBSCBS/CST"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "IBS CBS classificação tributária",
+      "tags": [
+        "IBSCBS/cClassTrib"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "BC do IBS e da CBS",
+      "tags": [
+        "IBSCBS/vBC"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Alíquota do IBS de competência da UF",
+      "tags": [
+        "gIBSUF/pIBSUF"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "IBS percentual do diferimento da UF",
+      "tags": [
+        "gIBSUF/pDif"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "IBS valor do diferimento da UF",
+      "tags": [
+        "gIBSUF/vDif"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "IBS valor do tributo devolvido da UF",
+      "tags": [
+        "gIBSUF/vDevTrib"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "IBS percentual da redução de alíquota da UF",
+      "tags": [
+        "gIBSUF/pRedAliq"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Alíquota Efetiva do IBS de competência da UF",
+      "tags": [
+        "gIBSUF/pAliqEfet"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor do IBS de competência da UF",
+      "tags": [
+        "gIBSUF/vIBSUF"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Alíquota do IBS de competência do município",
+      "tags": [
+        "gIBSMun/pIBSMun"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "IBS percentual do diferimento do município",
+      "tags": [
+        "gIBSMun/pDif"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "IBS valor do diferimento do município",
+      "tags": [
+        "gIBSMun/vDif"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "IBS valor do tributo devolvido do município",
+      "tags": [
+        "gIBSMun/vDevTrib"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "IBS percentual da redução de alíquota do município",
+      "tags": [
+        "gIBSMun/pRedAliq"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Alíquota efetiva do IBS de competência do município",
+      "tags": [
+        "gIBSMun/pAliqEfet"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor do IBS de competência do Município",
+      "tags": [
+        "gIBSMun/vIBSMun"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor do IBS",
+      "tags": [
+        "gIBS/vIBS"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Alíquota da CBS",
+      "tags": [
+        "gCBS/pCBS"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Percentual do diferimento",
+      "tags": [
+        "gCBS/pDif"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "CBS valor do diferimento",
+      "tags": [
+        "gCBS/vDif"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "CBS valor do tributo devolvido.",
+      "tags": [
+        "gCBS/vDevTrib"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "CBS percentual da redução de alíquota",
+      "tags": [
+        "gCBS/pRedAliq"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Alíquota Efetiva da CBS que será aplicada a Base de Cálculo",
+      "tags": [
+        "gCBS/pAliqEfet"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor da CBS",
+      "tags": [
+        "gCBS/vCBS"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "IBS CBS situação tributária regular",
+      "tags": [
+        "IBSCBS/CSTReg"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "IBS CBS classificação tributária regular",
+      "tags": [
+        "IBSCBS/cClassTribReg"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor da alíquota do IBS da UF",
+      "tags": [
+        "gIBS/pAliqEfetRegIBSUF"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor do tributo do IBS da UF",
+      "tags": [
+        "gIBS/vTribRegIBSUF"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor da alíquota do IBS do Município",
+      "tags": [
+        "gIBS/pAliqEfetRegIBSMun"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor do tributo do IBS do Município",
+      "tags": [
+        "gIBS/vTribRegIBSMun"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor da alíquota da CBS",
+      "tags": [
+        "gCBS/pAliqEfetRegCBS"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor do tributo da CBS",
+      "tags": [
+        "gCBS/vTribRegCBS"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Alíquota IBS da UF utilizada",
+      "tags": [
+        "gIBS/pAliqIBSUF"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor do Tributo calculado do IBS da UF",
+      "tags": [
+        "gIBS/vTribIBSUF"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Alíquota IBS do Município utilizada",
+      "tags": [
+        "gIBS/pAliqIBSMun"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor do Tributo do Município da UF",
+      "tags": [
+        "gIBS/vTribIBSMun"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Alíquota IBS do CBS utilizada",
+      "tags": [
+        "IBSCBS/pAliqCBS"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor do Tributo da CBS",
+      "tags": [
+        "gCBS/vTribCBS"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor do IBS a ser estornado",
+      "tags": [
+        "gIBS/vIBSEstCred"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor do CBS a ser estornado",
+      "tags": [
+        "gCBS/vCBSEstCred"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor total do documento fiscal",
+      "tags": [
+        "vTotDFe"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Número da Fatura",
+      "tags": [
+        "nFat"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor Original",
+      "tags": [
+        "vOrig"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Desconto",
+      "tags": [
+        "vDesc"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Valor Líquido",
+      "tags": [
+        "vLiq"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Chave CTe Original",
+      "tags": [
+        "chCte"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Indicador CTe Alteração Tomador",
+      "tags": [
+        "toma/indAlteraToma"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "informações adicionais, legislação do regime especial, etc",
+      "tags": [
+        "xObs"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Chave CTe Complementado",
+      "tags": [
+        "chCTe"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Chave CTe Original Anulado",
+      "tags": [
+        "chCte"
+      ]
+    },
+    {
+      "tela": "cteaero",
+      "campo": "Data de Declaração de Anulação",
+      "tags": [
+        "dEmi"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "Número",
+      "tags": [
+        "nMDF"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "Série",
+      "tags": [
+        "serie"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "Tipo de Transporte",
+      "tags": [
+        "tpTransp"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "UF Início",
+      "tags": [
+        "UFIni"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "UF Fim",
+      "tags": [
+        "UFFim"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "Participa do projeto Canal Verde",
+      "tags": [
+        "indCanalVerde"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "Quantidade total de CT-e relacionados no Manifesto",
+      "tags": [
+        "qCTe"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "Quantidade total de NF-e relacionados no Manifesto",
+      "tags": [
+        "qNFe"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "Quantidade total de MDF-e relacionados no Manifesto Aquaviário",
+      "tags": [
+        "qMDFe"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "Valor Total da Carga",
+      "tags": [
+        "vCarga"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "Unidade de Medida de Carga",
+      "tags": [
+        "cUnid"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "Peso Bruto Total",
+      "tags": [
+        "qCarga"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "Informação Adicional Fisco",
+      "tags": [
+        "infAdFisco"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "Informação Complementar",
+      "tags": [
+        "infCpl"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFCTE e MDFNFE: Segundo código de barras",
+      "tags": [
+        "SegCodBarra"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFCTE e MDFNFE: Indicador de Entrega",
+      "tags": [
+        "indReentrega"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFAquaviario: Chave MDFe",
+      "tags": [
+        "chMDFe"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFAquaviario: Indicador de Entrega",
+      "tags": [
+        "indReentrega"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFUnidadeTransporte e MDFUnidadeCarga: Tipo",
+      "tags": [
+        "tpUnidCarga",
+        "tpUnidTransp"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFUnidadeTransporte e MDFUnidadeCarga: Identificação",
+      "tags": [
+        "idUnidCarga",
+        "idUnidTransp"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFUnidadeTransporte e MDFUnidadeCarga: Quantidade Rateada",
+      "tags": [
+        "qtdRat"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFProdutoPerigoso: Número ONU",
+      "tags": [
+        "nONU"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFProdutoPerigoso: Nome apropriado para embarque",
+      "tags": [
+        "xNomeAE"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFProdutoPerigoso: Classe de Risco",
+      "tags": [
+        "xClaRisco"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFProdutoPerigoso: Grupo de Embalagem",
+      "tags": [
+        "grEmb"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFProdutoPerigoso: Quantidade total por produto",
+      "tags": [
+        "qTotProd"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFProdutoPerigoso: Quantidade e Tipo de volumes",
+      "tags": [
+        "qVolTipo"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFSeguro: Responsável",
+      "tags": [
+        "respSeg"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFSeguro: CNPJ do Responsável",
+      "tags": [
+        "CNPJ"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFSeguro: CPF do Responsável",
+      "tags": [
+        "CPF"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFSeguro: Nome da Seguradora",
+      "tags": [
+        "xSeg"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFSeguro: CNPJ da Seguradora",
+      "tags": [
+        "CNPJ"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFSeguro: Número da Apólice",
+      "tags": [
+        "nApol"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFSeguro: Número da Averbação",
+      "tags": [
+        "nAver"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFCondutor: Nome do condutor",
+      "tags": [
+        "xMunCarrega",
+        "xMunDescarga"
+      ]
+    },
+    {
+      "tela": "mdfe",
+      "campo": "MDFCondutor: CPF do condutor",
+      "tags": [
+        "CPF"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "CFOP",
+      "tags": [
+        "CFOP"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "NCM",
+      "tags": [
+        "NCM"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Consumidor Final",
+      "tags": [
+        "indFinal"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "II/BC",
+      "tags": [
+        "II/vBC"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Finalidade",
+      "tags": [
+        "finNFe"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Tipo de Nota de Débito",
+      "tags": [
+        "tpNFDebito"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Tipo de Nota de Crédito",
+      "tags": [
+        "tpNFCredito"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Natureza",
+      "tags": [
+        "natOp"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "IS: Classificação Tributária",
+      "tags": [
+        "IS/CSTIS",
+        "IS/cClassTribIS"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "IS: Alíquota IS (%)",
+      "tags": [
+        "IS/pIS"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "IBS CBS: Classificação Tributária",
+      "tags": [
+        "IBSCBS/CST",
+        "IBSCBS/cClassTrib"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "IBS CBS: Alíquota CBS (%)",
+      "tags": [
+        "gCBS/pCBS"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "IBS CBS: Alíquota IBS uf (%)",
+      "tags": [
+        "gIBSUF/pIBSUF"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "IBS CBS: Alíquota IBS municipal (%)",
+      "tags": [
+        "gIBSMun/pIBSMun"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "IBS CBS Regular: Classificação Tributária",
+      "tags": [
+        "gTribRegular/CSTReg",
+        "gTribRegular/cClassTribReg"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "IBS CBS Regular: Alíquota CBS (%)",
+      "tags": [
+        "gTribRegular/pAliqEfetRegCBS"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "IBS CBS Regular: Alíquota IBS uf (%)",
+      "tags": [
+        "gTribRegular/pAliqEfetRegIBSUF"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "IBS CBS Regular: Alíquota IBS municipal (%)",
+      "tags": [
+        "gTribRegular/pAliqEfetRegIBSMun"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS: Situação Tributária",
+      "tags": [
+        "ICMS/CSOSN",
+        "ICMS/CST"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS: Código CEST",
+      "tags": [
+        "CEST"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS: Alíquota (%)",
+      "tags": [
+        "ICMS/pICMS"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS: Redução BC (%)",
+      "tags": [
+        "ICMS/pRedBC"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS: ICMS Origem",
+      "tags": [
+        "ICMS/orig"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS: Modalidade BC",
+      "tags": [
+        "ICMS/modBC"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS: ICMS UF ST",
+      "tags": [
+        "ICMS/UFST"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS: ICMS/Motivo Desoneração",
+      "tags": [
+        "ICMS/motDesICMS"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS: ICMS/Dedução Desoneração",
+      "tags": [
+        "ICMS/indDeduzDeson"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS Interestadual: Alíquota Interestadual (%)",
+      "tags": [
+        "ICMSUFDest/pICMSInter"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS Interestadual: Alíquota Interna da UF de Destino (%)",
+      "tags": [
+        "ICMSUFDest/pICMSUFDest"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS ST: Alíquota (%)",
+      "tags": [
+        "ICMS/pICMSST"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS ST: Redução BC (%)",
+      "tags": [
+        "ICMS/pRedBCST"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "ICMS ST: Modalidade BC",
+      "tags": [
+        "ICMS/modBCST"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "PIS: Situação Tributária",
+      "tags": [
+        "PIS/CST"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "PIS: Alíquota %",
+      "tags": [
+        "PIS/pPIS"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "COFINS: Situação Tributária",
+      "tags": [
+        "COFINS/CST"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "COFINS: Alíquota %",
+      "tags": [
+        "COFINS/pCOFINS"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Código de Benefício Fiscal: Código de Benefício Fiscal",
+      "tags": [
+        "cBenef"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "IPI: Situação Tributária",
+      "tags": [
+        "IPI/CST"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "IPI: Alíquota (%)",
+      "tags": [
+        "IPI/pIPI"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "IPI: Código de Enquadramento Legal",
+      "tags": [
+        "IPI/cEnq"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Informações de Combustível: Código de produto da ANP",
+      "tags": [
+        "comb/cProdANP"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Informações de Combustível: Descrição do produto conforme ANP",
+      "tags": [
+        "comb/descANP"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Informações de Combustível: Sigla da UF de consumo",
+      "tags": [
+        "comb/UFCons"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Informações de Combustível: IMCS/Alíquota ad rem",
+      "tags": [
+        "ICMS/adRemICMSRet"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Informações de Combustível: IMCS/BC/Mono/Retido",
+      "tags": [
+        "ICMS/qBCMonoRet"
+      ]
+    },
+    {
+      "tela": "tabela2",
+      "campo": "Informações de Combustível: IMCS/Valor/Mono/Retido",
+      "tags": [
+        "ICMS/vICMSMonoRet"
+      ]
+    },
+    {
+      "tela": "documentoimportacao",
+      "campo": "Documento de Importação: Número DI/DSA/DA",
+      "tags": [
+        "nAdicao",
+        "nDI",
+        "nDup",
+        "nLacre",
+        "nNF",
+        "nVol"
+      ]
+    },
+    {
+      "tela": "documentoimportacao",
+      "campo": "Documento de Importação: Data de Registro",
+      "tags": [
+        "dDI"
+      ]
+    },
+    {
+      "tela": "documentoimportacao",
+      "campo": "Documento de Importação: Local do Desembaraço Aduaneiro",
+      "tags": [
+        "xLocDesemb"
+      ]
+    },
+    {
+      "tela": "documentoimportacao",
+      "campo": "Documento de Importação: UF do Desembaraço Aduaneiro",
+      "tags": [
+        "UFDesemb"
+      ]
+    },
+    {
+      "tela": "documentoimportacao",
+      "campo": "Documento de Importação: Data do Desembaraço Aduaneiro",
+      "tags": [
+        "dDesemb"
+      ]
+    },
+    {
+      "tela": "documentoimportacao",
+      "campo": "Documento de Importação: Via de Transporte Interno",
+      "tags": [
+        "tpViaTransp"
+      ]
+    },
+    {
+      "tela": "documentoimportacao",
+      "campo": "Documento de Importação: Valor da AFRMM",
+      "tags": [
+        "vAFRMM"
+      ]
+    },
+    {
+      "tela": "documentoimportacao",
+      "campo": "Documento de Importação: Forma Intermédio",
+      "tags": [
+        "tpIntermedio"
+      ]
+    },
+    {
+      "tela": "documentoimportacao",
+      "campo": "Documento de Importação: CNPJ do Adquirente ou do Encomendante",
+      "tags": [
+        "CNPJ"
+      ]
+    },
+    {
+      "tela": "documentoimportacao",
+      "campo": "Documento de Importação: UF do Adquirente ou do Encomendante",
+      "tags": [
+        "UFTerceiro"
+      ]
+    },
+    {
+      "tela": "documentoimportacao",
+      "campo": "Documento de Importação: Código interno do exportador",
+      "tags": [
+        "cExportador"
+      ]
+    },
+    {
+      "tela": "documentoimportacao",
+      "campo": "Adição - Vinculada ao Documento: Número da Adição",
+      "tags": [
+        "nAdicao",
+        "nDI",
+        "nDup",
+        "nLacre",
+        "nNF",
+        "nVol"
+      ]
+    },
+    {
+      "tela": "documentoimportacao",
+      "campo": "Adição - Vinculada ao Documento: Número Sequencial Item",
+      "tags": [
+        "nSeqAdic"
+      ]
+    },
+    {
+      "tela": "documentoimportacao",
+      "campo": "Adição - Vinculada ao Documento: Código Interno Fabricante Estrangeiro",
+      "tags": [
+        "cFabricante"
+      ]
+    },
+    {
+      "tela": "documentoimportacao",
+      "campo": "Adição - Vinculada ao Documento: Valor Desconto",
+      "tags": [
+        "vDesc",
+        "vDescDI"
+      ]
+    },
+    {
+      "tela": "documentoimportacao",
+      "campo": "Adição - Vinculada ao Documento: Número do ato concessório de Drawback",
+      "tags": [
+        "nDraw"
+      ]
+    },
+    {
+      "tela": "pedido",
+      "campo": "Data de Emissão",
+      "tags": [
+        "dhEmi"
+      ]
+    },
+    {
+      "tela": "pedido",
+      "campo": "Data de Vencimento",
+      "tags": [
+        "dVenc"
+      ]
+    },
+    {
+      "tela": "pedido",
+      "campo": "Forma de Pagamento",
+      "tags": [
+        "tPag"
+      ]
+    },
+    {
+      "tela": "pedido",
+      "campo": "Valor Frete",
+      "tags": [
+        "vFrete"
+      ]
+    },
+    {
+      "tela": "pedido",
+      "campo": "Valor Total",
+      "tags": [
+        "vNF"
+      ]
+    },
+    {
+      "tela": "sede",
+      "campo": "Nome / Razão Social",
+      "tags": [
+        "xNome"
+      ]
+    },
+    {
+      "tela": "sede",
+      "campo": "CNPJ/CPF",
+      "tags": [
+        "CNPJ"
+      ]
+    },
+    {
+      "tela": "sede",
+      "campo": "Número",
+      "tags": [
+        "nAdicao",
+        "nCT",
+        "nDI",
+        "nDoc",
+        "nDup",
+        "nLacre",
+        "nMDF",
+        "nNF",
+        "nVol"
+      ]
+    },
+    {
+      "tela": "sede",
+      "campo": "UF",
+      "tags": [
+        "UF",
+        "cUF"
+      ]
+    }
+  ]
 }
