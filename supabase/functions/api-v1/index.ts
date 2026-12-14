@@ -37,7 +37,7 @@ import tabelaUf from '../_shared/uf.json' with { type: 'json' };
 (globalThis as any).FiscalCore.setTabelaUf(tabelaUf);
 import { montarCalendario } from '../_shared/vigencias.ts';
 import { diffRegras, escolherAnterior, type FonteNt, type RegraNt } from '../_shared/nt_diff.ts';
-import { BuscadorError, buscarNoBuscador } from '../_shared/buscador.ts';
+import { BuscadorError, buscarNoBuscador, respostaDaTavily } from '../_shared/buscador.ts';
 import { buscarReferencias } from '../_shared/referencias.ts';
 import { camposAfetados, docCitado, montarResumo, termosParaBusca, type CampoAfetado, type Material } from '../_shared/resumo_base.ts';
 import { IA_MODEL, montarPromptIA, verificarResposta } from '../_shared/ia_tributaria.ts';
@@ -1541,6 +1541,25 @@ Deno.serve(async (req) => {
 
       const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
       const buscadorUrl = Deno.env.get('BUSCADOR_URL');
+      const tavilyKey = Deno.env.get('TAVILY_API_KEY');
+      // Sem chave da Anthropic, a Tavily (mesma busca do consultor) atende,
+      // com a mesma cota diária por usuário, porque cada busca gasta crédito.
+      if (tavilyKey && !apiKey && body.motor !== 'local') {
+        const { data: restante, error: quotaError } = await adminClient.rpc('consume_web_answer_quota', {
+          p_user_id: user.id,
+          p_limit_user: WEB_LIMIT_USER,
+          p_limit_total: WEB_LIMIT_TOTAL,
+        });
+        if (quotaError) return jsonResponse({ error: quotaError.message }, 500);
+        if (restante === -1) return jsonResponse({ error: `Você já usou as ${WEB_LIMIT_USER} buscas na web de hoje. A cota volta amanhã.` }, 429);
+        if (restante === -2) return jsonResponse({ error: 'A cota diária de buscas na web do sistema acabou. Volta amanhã.' }, 429);
+        const { resultados, error } = await buscarNoTavily(tavilyKey, pergunta);
+        if (error) {
+          await adminClient.rpc('refund_web_answer_quota', { p_user_id: user.id });
+          return jsonResponse({ error: `A busca na web falhou: ${error}.` }, 502);
+        }
+        return jsonResponse({ pergunta, ...respostaDaTavily(pergunta, resultados), cota_restante: restante });
+      }
       if (buscadorUrl && (!apiKey || body.motor === 'local')) {
         try {
           return jsonResponse({ pergunta, ...(await buscarNoBuscador(buscadorUrl, pergunta)) });
@@ -1550,7 +1569,7 @@ Deno.serve(async (req) => {
         }
       }
       if (!apiKey) {
-        return jsonResponse({ error: 'A busca na web ainda não foi configurada no servidor (defina BUSCADOR_URL ou ANTHROPIC_API_KEY).' }, 503);
+        return jsonResponse({ error: 'A busca na web ainda não foi configurada no servidor (defina TAVILY_API_KEY, BUSCADOR_URL ou ANTHROPIC_API_KEY).' }, 503);
       }
       const normas = Array.isArray(body.normas)
         ? body.normas.filter((n: unknown): n is string => typeof n === 'string').slice(0, 6).map((n: string) => n.slice(0, 200))
