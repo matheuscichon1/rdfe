@@ -20,6 +20,8 @@
     color: var(--tinta);
     background: var(--folha);
   }
+  /* As features da Onest (ss01, cv11) deixavam o hífen da Inter espaçado. */
+  body.tela-login, body.tela-login * { font-feature-settings: normal; }
   .mono { font-family: var(--lg-mono); font-variant-numeric: tabular-nums; }
   .lg { display: flex; min-height: 100vh; min-height: 100dvh; }
 
@@ -67,7 +69,10 @@
     margin: 0; font-size: clamp(32px, 3.2vw, 44px); line-height: 1.1; font-weight: 600;
     letter-spacing: -0.03em; color: #F4F7FB;
   }
-  .lg-marca-titulo span { color: var(--lg-azul); }
+  .lg-marca-titulo .lg-destaque { color: var(--lg-azul); }
+  .lg-nowrap { white-space: nowrap; }
+  /* O hífen da Inter tem respiro largo; no título, aproxima o DF do e. */
+  .lg-hifen { margin-inline: -0.09em; }
   .lg-marca-texto { margin: 16px 0 0; font-size: 16px; color: #9AA7B8; max-width: 400px; }
 
   .lg-vantagens { list-style: none; margin: 40px 0 0; padding: 0; display: grid; gap: 20px; }
@@ -213,4 +218,27 @@
     .lg-spin { animation: none; }
     .lg-entrada, .lg-btn, .lg-icone-btn, .lg-abas button { transition: none; }
   }
+}
+
+@layer login {
+  /* Interruptor de tema: sol e lua no trilho, bola desliza para o tema ativo. */
+  .lg-tema { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 999px; }
+  .lg-tema-trilho {
+    position: relative; display: flex; align-items: center; justify-content: space-between;
+    width: 60px; height: 30px; padding: 0 8px; box-sizing: border-box;
+    border: 1px solid var(--linha); border-radius: 999px; background: var(--papel);
+    transition: background-color 200ms ease-out, border-color 200ms ease-out;
+  }
+  .lg-tema-trilho svg { position: relative; z-index: 1; width: 14px; height: 14px; color: var(--apagado); transition: color 200ms ease-out; }
+  .lg-tema-bola {
+    position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--folha); box-shadow: 0 1px 3px var(--sombra-cor), 0 0 0 1px var(--linha);
+    transition: transform 200ms cubic-bezier(.2,.8,.2,1);
+  }
+  .lg-tema[aria-checked="false"] .lg-tema-sol { color: #D97706; }
+  .lg-tema[aria-checked="true"] .lg-tema-lua { color: var(--lg-azul); }
+  .lg-tema[aria-checked="true"] .lg-tema-bola { transform: translateX(30px); }
+  .lg-tema:hover .lg-tema-trilho { border-color: var(--caneta-borda); }
+  .lg-tema:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--folha), 0 0 0 4px var(--lg-azul-forte); }
+  @media (prefers-reduced-motion: reduce) { .lg-tema-bola, .lg-tema-trilho, .lg-tema-trilho svg { transition: none; } }
 }
