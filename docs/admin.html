@@ -33,7 +33,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="estilo.css" />
   <style>
-    .admin-principal { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    .admin-principal { flex: 1 1 auto; width: 100%; min-width: 0; box-sizing: border-box; max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
     .admin-principal h1 { font-size: var(--fs-24); margin: 0 0 0.35rem; }
     .admin-cartao { max-width: 26rem; margin: 3rem auto; padding: 1.25rem; border: 1px solid var(--linha); border-radius: var(--r-folha); background: var(--folha); display: flex; flex-direction: column; gap: 0.6rem; }
     .admin-cartao h2 { margin: 0; font-size: var(--fs-19); }
@@ -222,7 +222,7 @@
       const mediana = fb.mediana_minutos == null ? null : Number(fb.mediana_minutos);
       const tempo = mediana == null ? '–' : (mediana < 60 ? `${String(Math.round(mediana))} min` : `${String((mediana / 60).toFixed(1)).replace('.', ',')} h`);
       const tabela = (linhas, vazio) => linhas.length ? `
-        <div class="lote-tabela-wrap"><table class="conferencia lote-tabela painel-tabela">
+        <div class="tabela-wrap tabela-cartao"><table class="tabela painel-tabela">
           <thead><tr><th>Rejeição</th><th>Consultas</th><th>Regra na base</th><th>Soluções</th></tr></thead>
           <tbody>${linhas.map((l) => `<tr data-painel-cod="${escapeHtml(l.cod)}"><td>${escapeHtml(l.cod)}</td><td>${l.consultas}</td><td>${l.tem_regra ? 'Sim' : '<b>Não</b>'}</td><td>${l.solucoes}</td></tr>`).join('')}</tbody>
         </table></div>` : `<p class="solucoes-nota">${vazio}</p>`;
@@ -287,24 +287,24 @@
           <div><dt>Regras da NFS-e Nacional</dt><dd>${b.regras_nfse ?? 0}<small>códigos E do Anexo VI</small></dd></div>
           <div><dt>Campos Focus a revisar</dt><dd>${pend}<small>${campos.map((c) => `${escapeHtml(String(c.doc_type).toUpperCase())} ${c.pendentes}`).join(' · ')}</small></dd></div>
         </dl>
-        ${cob.length ? `<div class="lote-tabela-wrap"><table class="conferencia lote-tabela painel-tabela">
+        ${cob.length ? `<div class="tabela-wrap tabela-cartao"><table class="tabela painel-tabela">
           <thead><tr><th>Documento</th><th>Códigos</th><th>Com campo do XML</th><th>Com campo Focus</th><th>Com tela do CAVOK</th><th>Com explicação</th></tr></thead>
           <tbody>${cob.map((c) => `<tr><td>${escapeHtml(String(c.doc_type).toUpperCase())}</td><td>${c.codigos}</td><td>${pct(c.com_campo, c.codigos)}</td><td>${pct(c.com_focus, c.codigos)}</td><td>${pct(c.com_cavok, c.codigos)}</td><td>${pct(c.com_explicacao, c.codigos)}</td></tr>`).join('')}</tbody>
         </table></div>` : ''}
         <h4>Consultadas e ainda sem resposta completa</h4>
-        ${semResp.length ? `<div class="lote-tabela-wrap"><table class="conferencia lote-tabela painel-tabela">
+        ${semResp.length ? `<div class="tabela-wrap tabela-cartao"><table class="tabela painel-tabela">
           <thead><tr><th>Rejeição</th><th>Consultas</th><th>Explicação</th><th>Tela do CAVOK</th></tr></thead>
           <tbody>${semResp.map((l) => `<tr><td>${escapeHtml(l.cod)}</td><td>${l.consultas}</td><td>${l.tem_explicacao ? 'Sim' : '<b>Não</b>'}</td><td>${l.tem_cavok ? 'Sim' : '<b>Não</b>'}</td></tr>`).join('')}</tbody>
         </table></div>` : '<p class="solucoes-nota">Tudo o que foi consultado no período tem explicação e tela do CAVOK.</p>'}
         <h4>O diagnóstico resolveu?</h4>
-        ${resolveu.length ? `<div class="lote-tabela-wrap"><table class="conferencia lote-tabela painel-tabela">
+        ${resolveu.length ? `<div class="tabela-wrap tabela-cartao"><table class="tabela painel-tabela">
           <thead><tr><th>Rejeição</th><th>Resolveu</th><th>Não resolveu</th><th>Explicação</th><th>Tela do CAVOK</th></tr></thead>
           <tbody>${resolveu.map((l) => `<tr><td>${escapeHtml(l.cod)}</td><td>${l.resolveu}</td><td>${l.nao_resolveu ? `<b>${l.nao_resolveu}</b>` : 0}</td><td>${l.tem_explicacao ? 'Sim' : 'Não'}</td><td>${l.tem_cavok ? 'Sim' : 'Não'}</td></tr>`).join('')}</tbody>
         </table></div>` : '<p class="solucoes-nota">Ninguém respondeu "Isso resolveu?" no período.</p>'}
         ${pend ? `<h4>Aprovar campos da Focus em lote</h4>
         <p class="painel-intro">Aprova os campos lidos da documentação da Focus que já têm tag do XML e confiança alta. Campos aprovados deixam de aparecer como "ainda não revisado" no diagnóstico.</p>
         <div class="painel-acoes" style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">
-          <select id="refAprovarDoc"><option value="">Todos os documentos</option>${campos.filter((c) => c.pendentes).map((c) => `<option value="${escapeHtml(c.doc_type)}">${escapeHtml(String(c.doc_type).toUpperCase())} (${c.pendentes})</option>`).join('')}</select>
+          <select id="refAprovarDoc" class="seletor" aria-label="Documento"><option value="">Todos os documentos</option>${campos.filter((c) => c.pendentes).map((c) => `<option value="${escapeHtml(c.doc_type)}">${escapeHtml(String(c.doc_type).toUpperCase())} (${c.pendentes})</option>`).join('')}</select>
           <button type="button" class="btn btn-pequeno" id="refAprovarBtn">Aprovar com confiança de 90% ou mais</button>
           <span id="refAprovarStatus" class="solucoes-nota" role="status"></span>
         </div>` : ''}`;
@@ -498,8 +498,8 @@
         </form>
         <p class="solucoes-nota" data-equipe-aviso role="status">${escapeHtml(aviso)}</p>
         ${res && res.error ? `<p class="solucoes-nota">A lista não carregou: ${escapeHtml(res.error)}</p>` : `
-        <div class="lote-tabela-wrap"><table class="conferencia lote-tabela painel-tabela">
-          <thead><tr><th>Pessoa</th><th>Papel</th><th>Situação</th><th>Último acesso</th></tr></thead>
+        <div class="tabela-wrap tabela-cartao"><table class="tabela painel-tabela">
+          <thead><tr><th class="txt">Pessoa</th><th>Papel</th><th>Situação</th><th>Último acesso</th></tr></thead>
           <tbody>${pessoas.map((u) => `<tr data-equipe-id="${escapeHtml(u.id)}">
             <td class="lacuna-pergunta">${escapeHtml(u.email || '')}</td>
             <td><select data-equipe-papel aria-label="Papel de ${escapeHtml(u.email || '')}"${u.email === authState.email ? ' disabled title="Você não pode mudar o próprio papel"' : ''}>${opcoes(u.papel)}</select></td>
@@ -556,8 +556,8 @@
       const linhas = data || [];
       alvo.innerHTML = `${titulo}
         <p class="painel-intro">Perguntas que voltaram sem resposta, que alguém marcou como "Não ajudou" ou que a prova de qualidade reprovou, das mais importantes para as menos. O analista tributário pesquisa o topo da fila primeiro. "Refazer resposta" apaga a resposta guardada da IA e pede uma nova.</p>
-        ${linhas.length ? `<div class="lote-tabela-wrap"><table class="conferencia lote-tabela painel-tabela">
-          <thead><tr><th>Pergunta</th><th>Vezes</th><th>Desde</th><th></th></tr></thead>
+        ${linhas.length ? `<div class="tabela-wrap tabela-cartao"><table class="tabela painel-tabela">
+          <thead><tr><th class="txt">Pergunta</th><th>Vezes</th><th>Desde</th><th></th></tr></thead>
           <tbody>${linhas.map((l) => `<tr data-lacuna="${escapeHtml(l.chave)}" data-lacuna-pergunta="${escapeHtml(l.pergunta)}" data-lacuna-doc="${escapeHtml(l.doc_type || '')}">
             <td class="lacuna-pergunta">${escapeHtml(l.pergunta)}${l.status === 'sem_fonte' ? ' <small>(sem fonte há 14 dias; tentar de novo)</small>' : ''}${l.ultima_falha ? `<small class="lacuna-falha">${escapeHtml(l.ultima_falha)}</small>` : ''}</td>
             <td>${(l.sem_base || 0) + (l.nao_resolveu || 0) + (l.reprovada || 0)}${l.nao_resolveu ? ` <small>(${l.nao_resolveu} não ajudou)</small>` : ''}${l.reprovada ? ` <small>(reprovada ${l.reprovada}× na prova)</small>` : ''}</td>
@@ -584,8 +584,8 @@
       const linhas = data || [];
       alvo.innerHTML = `${titulo}
         <p class="painel-intro">50 perguntas com o que a resposta certa precisa conter, de 0 a 10. Roda toda noite e quando alguém compara modelos no GitHub Actions. "Sem lacunas" deixa de fora os temas que a base ainda não cobre.</p>
-        ${linhas.length ? `<div class="lote-tabela-wrap"><table class="conferencia lote-tabela painel-tabela">
-          <thead><tr><th>Quando</th><th>Nota</th><th>Modelo</th><th>Sem lacunas</th><th>IA respondeu</th><th>Tempo</th></tr></thead>
+        ${linhas.length ? `<div class="tabela-wrap tabela-cartao"><table class="tabela painel-tabela">
+          <thead><tr><th>Quando</th><th>Nota</th><th class="txt">Modelo</th><th>Sem lacunas</th><th>IA respondeu</th><th>Tempo</th></tr></thead>
           <tbody>${linhas.map((l) => `<tr>
             <td>${escapeHtml(new Date(l.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}${l.origem === 'noturna' ? '' : ' <small>(manual)</small>'}</td>
             <td><b>${num(l.nota)}</b></td>
