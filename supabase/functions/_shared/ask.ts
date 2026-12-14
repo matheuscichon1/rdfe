@@ -16,6 +16,8 @@ export function extractRejectionCodes(text: string, max = 3): string[] {
   if (lead) codes.add(lead[1]);
   const alone = src.trim().match(/^(\d{3,4})\??$/);
   if (alone) codes.add(alone[1]);
+  // NFS-e Nacional: códigos de erro "E1234" (Anexo VI).
+  for (const m of src.matchAll(/\b[Ee](\d{4})\b/g)) codes.add(`E${m[1]}`);
   return Array.from(codes).slice(0, max);
 }
 

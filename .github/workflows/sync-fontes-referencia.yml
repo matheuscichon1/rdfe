@@ -2,15 +2,17 @@ name: Sincronizar bases de referência dos erros
 
 # Toda terça atualiza as bases consultadas quando a validação acusa um erro:
 # rejeições explicadas (WebMania), tabelas SVRS de cClassTrib e de locais de
-# operação, municípios da NFS-e (script Node) e os campos XML da Focus NFe
-# (edge function sync-focus-docs, um grupo por chamada).
+# operação, municípios da NFS-e, leiaute da NF-e (MOC Anexo I + NTs), regras
+# da NFS-e Nacional (Anexo VI) e o dicionário do CAVOK (script Node); depois
+# os campos XML da Focus NFe (edge function sync-focus-docs, um grupo por
+# chamada) e, por último, o cruzamento rejeição → campo XML → Focus → CAVOK.
 on:
   schedule:
     - cron: '23 9 * * 2' # terças, 06:23 (BRT)
   workflow_dispatch:
     inputs:
       only:
-        description: 'Só uma fonte (webmania, svrs_classificacao, svrs_locais, focus_municipios) — vazio = todas'
+        description: 'Só uma fonte (webmania, svrs_classificacao, svrs_locais, focus_municipios, leiaute_nfe, nfse_regras, cavok_dicionario, cruzamento) — vazio = todas'
         required: false
       limit:
         description: 'Máximo de artigos WebMania nesta execução (vazio = todos)'
@@ -38,14 +40,17 @@ jobs:
           cache: npm
           cache-dependency-path: supabase/scripts/package-lock.json
       - run: npm ci
-      - name: WebMania, SVRS e municípios
+      - name: WebMania, SVRS, municípios, leiautes e dicionário do CAVOK
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/supabase/scripts/certs/le-root-yr-by-x1.pem
           ONLY: ${{ inputs.only }}
           LIMIT: ${{ inputs.limit }}
-        run: node --experimental-strip-types sync-fontes-referencia.ts ${ONLY:+--only "$ONLY"} ${LIMIT:+--limit "$LIMIT"}
+        run: |
+          # Sem fonte escolhida, o cruzamento fica para o fim (depois dos campos da Focus).
+          if [ -n "$ONLY" ]; then filtro="--only $ONLY"; else filtro="--except cruzamento"; fi
+          node --experimental-strip-types sync-fontes-referencia.ts $filtro ${LIMIT:+--limit "$LIMIT"}
       - name: Campos XML da Focus NFe (sync-focus-docs)
         if: ${{ !inputs.only }}
         env:
@@ -61,3 +66,9 @@ jobs:
             echo "$resp" | grep -q '"ok":true' || falhou=1
           done
           exit $falhou
+      - name: Cruzamento rejeição → campo XML → Focus → CAVOK
+        if: ${{ !inputs.only }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node --experimental-strip-types sync-fontes-referencia.ts --only cruzamento

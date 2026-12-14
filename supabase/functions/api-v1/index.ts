@@ -1155,8 +1155,8 @@ Deno.serve(async (req) => {
     // 5d. GET /v1/rejections/:codigo?doc_type= — regra oficial (NT) por cStat.
     const rejectionMatch = path.match(/^\/v1\/rejections\/([^/]+)$/);
     if (req.method === 'GET' && rejectionMatch) {
-      const codigo = decodeURIComponent(rejectionMatch[1]);
-      if (!/^\d{3,4}$/.test(codigo)) return jsonResponse({ error: 'Código de rejeição deve ter 3 ou 4 dígitos.' }, 400);
+      const codigo = decodeURIComponent(rejectionMatch[1]).toUpperCase();
+      if (!/^(\d{3,4}|E\d{4})$/.test(codigo)) return jsonResponse({ error: 'Código de rejeição deve ter 3 ou 4 dígitos (NFS-e Nacional: E1234).' }, 400);
       const docType = (url.searchParams.get('doc_type') || '').toLowerCase();
       if (docType && !DOC_TYPES.has(docType)) {
         return jsonResponse({ error: `doc_type inválido (use: ${[...DOC_TYPES].join(', ')}).` }, 400);
@@ -1174,8 +1174,8 @@ Deno.serve(async (req) => {
     // (WebMania), campos XML citados (Focus NFe), cClassTrib e cIndOp
     // (tabelas SVRS) e municípios da NFS-e. Público, como /v1/rejections.
     if (req.method === 'GET' && path === '/v1/referencias') {
-      const codigo = (url.searchParams.get('codigo') || '').trim() || null;
-      if (codigo && !/^\d{3,4}$/.test(codigo)) return jsonResponse({ error: 'Código de rejeição deve ter 3 ou 4 dígitos.' }, 400);
+      const codigo = (url.searchParams.get('codigo') || '').trim().toUpperCase() || null;
+      if (codigo && !/^(\d{3,4}|E\d{4})$/.test(codigo)) return jsonResponse({ error: 'Código de rejeição deve ter 3 ou 4 dígitos (NFS-e Nacional: E1234).' }, 400);
       const docType = (url.searchParams.get('doc_type') || 'nfe').toLowerCase();
       if (!DOC_TYPES.has(docType)) {
         return jsonResponse({ error: `doc_type inválido (use: ${[...DOC_TYPES].join(', ')}).` }, 400);

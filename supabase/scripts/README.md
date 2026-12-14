@@ -63,6 +63,10 @@ um erro (`GET /v1/referencias` e o bloco "O que as bases de referência dizem" n
 | Portal da Conformidade Fácil, SVRS (`/CFF/ClassificacaoTributaria`) | `cff_classificacao_tributaria` | cClassTrib do IBS/CBS (avisa se o `cclasstrib.json` embutido ficou para trás) |
 | Portal da Conformidade Fácil, SVRS (`/CFF/TabelaIndicadoresDosLocaisDeOperacao`) | `cff_locais_operacao` | indicadores do local da operação (cIndOp) |
 | Focus NFe, municípios integrados da NFS-e | `nfse_municipios_integrados` | código IBGE, UF e adesão ao ambiente nacional |
+| Portal da NF-e: MOC Anexo I (+ NTs já baixadas e pares "tag/id" das regras) | `nt_leiaute_campos` (familia `nfe`) | ID do campo na NT (X04) → tag, grupo pai, tipo, tamanho |
+| NFS-e Nacional, planilha Anexo VI mais recente (página RTC no gov.br) | `nt_leiaute_campos` (familia `nfse`) e `rejection_code_catalog` (`doc_type = 'nfse'`) | leiaute da DPS e regras com os códigos E1234 |
+| `docs/data/cavok-campos.json` | `cavok_campos_tags` | tela, campo e rota do CAVOK para cada tag |
+| Cruzamento (roda por último) | `rejeicao_cruzamento` | rejeição → campo do XML → campo da Focus → tela/campo/rota do CAVOK; também preenche `focus_field_mapping.rejection_codes_relacionados` |
 
 Os campos XML da Focus NFe (NF-e/NFC-e, DPS da NFS-e Nacional, CT-e/CT-e OS e MDF-e)
 continuam com a edge function `sync-focus-docs` (`?alvo=nfe|nfse|cte|mdfe|geral`),
@@ -75,7 +79,7 @@ NODE_EXTRA_CA_CERTS=certs/le-root-yr-by-x1.pem node --experimental-strip-types s
 ```
 
 Opções: `--dry-run`, `--only <fonte>` (webmania, svrs_classificacao, svrs_locais,
-focus_municipios) e `--limit N` (artigos WebMania por execução; os novos e os coletados
+focus_municipios, leiaute_nfe, nfse_regras, cavok_dicionario, cruzamento), `--except <fontes>` e `--limit N` (artigos WebMania por execução; os novos e os coletados
 há mais tempo vêm primeiro). Agendado em `.github/workflows/sync-fontes-referencia.yml`
 (terças, ou manual), com os mesmos segredos do repositório; o mesmo workflow chama o
-`sync-focus-docs` para cada grupo de campos.
+`sync-focus-docs` para cada grupo de campos e, no fim, o cruzamento.

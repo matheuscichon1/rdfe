@@ -1,0 +1,203 @@
+// Cruzamento rejeição → campo do XML → campo da Focus NFe → campo/tela/rota do CAVOK.
+//
+// Para cada regra do catálogo (rejection_code_catalog):
+//   1. o ID do campo vem da regra de validação ('X04-90' → X04) e o leiaute
+//      (MOC Anexo I + NTs) diz a tag e o grupo pai (X04 = CNPJ dentro de transporta);
+//      sem leiaute, a própria regra às vezes cita "(id: X04, campo: CNPJ)" ou "tag: tpImp";
+//      na NFS-e Nacional a planilha Anexo VI já traz caminho e tag;
+//   2. a tag leva ao campo da API Focus (focus_field_mapping); quando a tag se
+//      repete (CNPJ do emitente, do destinatário, do transportador), desempata
+//      pelas palavras da descrição do campo no leiaute;
+//   3. a tag (ou "pai/tag", ex.: dest/CNPJ) leva à tela e ao campo do CAVOK
+//      (docs/data/cavok-campos.json), dentro das telas daquele tipo de documento.
+import { type CampoLeiaute, idFromRegra, parseIdTagPairs } from './leiaute_nt.ts';
+
+export interface RegraCatalogo {
+  codigo_rejeicao: string;
+  doc_type: string;
+  regra_validacao: string | null;
+  descricao_regra: string | null;
+  mensagem_oficial: string | null;
+  tag_xml?: string | null; // NFS-e: já vem da planilha
+  caminho_xml?: string | null;
+}
+
+export interface CampoFocus {
+  id?: string;
+  doc_type: string;
+  focus_field_path: string;
+  xml_tag_equivalente: string | null;
+  descricao: string | null;
+  mapping_confidence?: number | null;
+}
+
+export interface DicionarioCavok {
+  telas: Record<string, { menu: string; rota: string }>;
+  campos: Array<{ tela: string; campo: string; tags: string[]; confirmar?: boolean }>;
+}
+
+export interface LinhaCruzamento {
+  codigo_rejeicao: string;
+  doc_type: string;
+  regra_validacao: string | null;
+  id_campo: string | null;
+  tag_xml: string | null;
+  grupo_xml: string | null; // tag do grupo pai (dest, emit, transporta, prest...)
+  descricao_campo: string | null;
+  focus_field_path: string | null;
+  focus_mapping_id: string | null;
+  cavok_tela: string | null;
+  cavok_campo: string | null;
+  cavok_rota: string | null;
+  cavok_menu: string | null;
+  cavok_confirmar: boolean;
+  origem: string; // 'leiaute' | 'regra' | 'anexo_vi' | 'texto'
+}
+
+export function familiaDoc(docType: string): string {
+  if (docType === 'nfe' || docType === 'nfce') return 'nfe';
+  if (docType === 'cte' || docType === 'cteos') return 'cte';
+  return docType;
+}
+
+// Telas do CAVOK onde cada tipo de documento é corrigido (a tela do documento
+// e os cadastros que alimentam os campos dele).
+export const TELAS_POR_DOC: Record<string, string[]> = {
+  nfe: ['nfe', 'tabela2', 'cliente', 'sede', 'documentoimportacao', 'pedido'],
+  nfce: ['nfe', 'tabela2', 'cliente', 'sede', 'pedido'],
+  nfse: ['nfsenacional', 'nfse', 'servico', 'cliente', 'sede'],
+  cte: ['cte', 'cteaero', 'cliente', 'sede'],
+  cteos: ['cteos', 'cliente', 'sede'],
+  mdfe: ['mdfe', 'sede'],
+  bpe: ['sede'],
+};
+
+const semAcento = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const PALAVRAS_VAZIAS = new Set(['do', 'da', 'de', 'dos', 'das', 'para', 'com', 'pelo', 'pela', 'informar', 'campo', 'valor', 'codigo', 'grupo', 'tipo']);
+function palavras(s: string | null | undefined): Set<string> {
+  return new Set(
+    semAcento(String(s || '')).split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !PALAVRAS_VAZIAS.has(w)),
+  );
+}
+
+// Grupo pai → palavra que costuma aparecer no nome do campo da Focus.
+const GRUPO_PALAVRA: Record<string, string[]> = {
+  emit: ['emitente'], dest: ['destinatario'], transporta: ['transportador'], retirada: ['retirada'],
+  entrega: ['entrega'], prest: ['prestador'], toma: ['tomador'], interm: ['intermediario'],
+  autXML: ['autorizado'], rem: ['remetente'], exped: ['expedidor'], receb: ['recebedor'],
+};
+
+function escolherFocus(cands: CampoFocus[], campo: { descricao: string | null; grupo: string | null }): CampoFocus | null {
+  if (cands.length <= 1) return cands[0] || null;
+  const alvo = palavras(campo.descricao);
+  for (const w of GRUPO_PALAVRA[campo.grupo || ''] || []) alvo.add(w);
+  let melhor: CampoFocus | null = null;
+  let melhorNota = -1;
+  for (const c of cands) {
+    const nome = palavras(c.focus_field_path.replace(/\[\d+\]/g, ' ').replace(/[._]/g, ' '));
+    const desc = palavras(c.descricao);
+    let nota = 0;
+    for (const w of alvo) {
+      if (nome.has(w)) nota += 2;
+      else if (desc.has(w)) nota += 1;
+    }
+    nota += Number(c.mapping_confidence || 0) / 10;
+    if (nota > melhorNota) {
+      melhor = c;
+      melhorNota = nota;
+    }
+  }
+  return melhor;
+}
+
+function escolherCavok(dic: DicionarioCavok, docType: string, tag: string, grupo: string | null) {
+  const telas = TELAS_POR_DOC[docType] || [];
+  const daqui = dic.campos.filter((c) => telas.includes(c.tela));
+  const qualificada = grupo ? `${grupo}/${tag}` : null;
+  const forte = qualificada ? daqui.find((c) => c.tags.includes(qualificada)) : undefined;
+  // Tag solta só vale se nenhum campo do CAVOK usa a forma qualificada dela
+  // (ex.: "CNPJ" sozinho não pode cair no cliente quando o erro é do emitente).
+  const solta = daqui.find((c) => c.tags.includes(tag));
+  const qualificadas = daqui.some((c) => c.tags.some((t) => t.endsWith(`/${tag}`)));
+  const c = forte || (!qualificadas ? solta : undefined);
+  if (!c) return null;
+  const tela = dic.telas[c.tela];
+  return { tela: c.tela, campo: c.campo, rota: tela?.rota || null, menu: tela?.menu || null, confirmar: !!c.confirmar };
+}
+
+/** Primeira tag citada no texto da regra ("tag:tpImp", "tag: finNFe"). */
+function tagDoTexto(texto: string): string | null {
+  const m = String(texto || '').match(/\btag\s*:?\s*<?([A-Za-z][A-Za-z0-9_]{1,40})>?/);
+  return m && !/^(xml|de|do|da)$/i.test(m[1]) ? m[1] : null;
+}
+
+export function montarCruzamento(opts: {
+  regras: RegraCatalogo[];
+  leiaute: Map<string, Map<string, CampoLeiaute>>; // familia → id → campo
+  focus: CampoFocus[];
+  cavok: DicionarioCavok;
+}): LinhaCruzamento[] {
+  const focusPorDocTag = new Map<string, CampoFocus[]>();
+  for (const f of opts.focus) {
+    if (!f.xml_tag_equivalente) continue;
+    const k = `${f.doc_type}|${f.xml_tag_equivalente}`;
+    (focusPorDocTag.get(k) || focusPorDocTag.set(k, []).get(k)!).push(f);
+  }
+  const out: LinhaCruzamento[] = [];
+  const vistos = new Set<string>();
+  for (const r of opts.regras) {
+    const chave = `${r.doc_type}|${r.codigo_rejeicao}|${r.regra_validacao || ''}`;
+    if (vistos.has(chave)) continue;
+    vistos.add(chave);
+    const lay = opts.leiaute.get(familiaDoc(r.doc_type)) || new Map<string, CampoLeiaute>();
+    let id: string | null = null;
+    let tag: string | null = null;
+    let grupo: string | null = null;
+    let descricao: string | null = null;
+    let origem = 'texto';
+
+    if (r.tag_xml) {
+      tag = r.tag_xml;
+      const partes = String(r.caminho_xml || '').split('/').filter(Boolean);
+      grupo = partes[partes.length - 1] || null;
+      id = r.caminho_xml ? `${r.caminho_xml}${tag}` : null;
+      descricao = (id && lay.get(id)?.descricao) || null;
+      origem = 'anexo_vi';
+    } else {
+      id = idFromRegra(r.regra_validacao);
+      const campo = id ? lay.get(id) : undefined;
+      if (campo) {
+        tag = campo.tag;
+        grupo = campo.pai ? lay.get(campo.pai)?.tag || null : null;
+        descricao = campo.descricao;
+        origem = 'leiaute';
+      } else {
+        const par = parseIdTagPairs(r.descricao_regra || '').find((p) => !id || p.id_campo === id);
+        tag = par?.tag || tagDoTexto(r.descricao_regra || '') || null;
+        origem = par ? 'regra' : 'texto';
+      }
+    }
+    if (!tag) continue;
+
+    const focus = escolherFocus(focusPorDocTag.get(`${r.doc_type}|${tag}`) || [], { descricao, grupo });
+    const cavok = escolherCavok(opts.cavok, r.doc_type, tag, grupo);
+    out.push({
+      codigo_rejeicao: r.codigo_rejeicao,
+      doc_type: r.doc_type,
+      regra_validacao: r.regra_validacao,
+      id_campo: id,
+      tag_xml: tag,
+      grupo_xml: grupo,
+      descricao_campo: descricao,
+      focus_field_path: focus?.focus_field_path || null,
+      focus_mapping_id: focus?.id || null,
+      cavok_tela: cavok?.tela || null,
+      cavok_campo: cavok?.campo || null,
+      cavok_rota: cavok?.rota || null,
+      cavok_menu: cavok?.menu || null,
+      cavok_confirmar: cavok?.confirmar || false,
+      origem,
+    });
+  }
+  return out;
+}

@@ -5173,6 +5173,8 @@
       for (const m of src.matchAll(/(?:rejei[çc][ãa]o|rej\.?|cstat|c[óo]digo(?:\s+de\s+rejei[çc][ãa]o)?|erro)\s*(?:n[º°o.]*\s*)?[:#-]?\s*"?(\d{3,4})(?!\d)/gi)) codes.add(m[1]);
       const lead = src.trim().match(/^"?(\d{3,4})\s*[-:–]/);
       if (lead) codes.add(lead[1]);
+      // NFS-e Nacional: códigos de erro "E1234" (Anexo VI).
+      for (const m of src.matchAll(/\b[Ee](\d{4})\b/g)) codes.add(`E${m[1]}`);
       return Array.from(codes).slice(0, 3);
     }
 
@@ -6612,7 +6614,7 @@
       card.innerHTML = diagnosisCardHtml(errorText, docTitle, cross, loc, res, false);
       card.setAttribute('aria-busy', 'false');
       const codigo = extractRejectionCodes(errorText)[0];
-      anexarReferencias(card, codigo || null, rejectionDocTypeFor(errorText, docType), errorText);
+      anexarReferencias(card, codigo || null, rejectionDocTypeFor(errorText, docType), errorText, flat);
       if (codigo) anexarSolucoes(card, codigo, rejectionDocTypeFor(errorText, docType));
       return { cross, res, card };
     }
@@ -6658,8 +6660,53 @@
     const refPct = (v) => (v === null || v === undefined ? '-' : `${Number(v).toLocaleString('pt-BR')}%`);
     const refData = (d) => (d ? d.split('-').reverse().join('/') : '');
 
-    function referenciasHtml(ref) {
+    // Valor do campo no documento colado: pelo nome do campo na Focus (último
+    // trecho do caminho) e, se o campo não for de um grupo, pela tag do XML.
+    function valorNoDocumento(c, flat) {
+      if (!flat) return undefined;
+      const folha = String(c.focus_field_path || '').split('.').pop().replace(/\[\d+\]/g, '');
+      if (folha && flat[folha] !== undefined && flat[folha] !== null && flat[folha] !== '') return flat[folha];
+      if (!c.grupo_xml && c.tag_xml && flat[c.tag_xml] !== undefined && flat[c.tag_xml] !== '') return flat[c.tag_xml];
+      return undefined;
+    }
+
+    function ondeCorrigirHtml(linhas, flat) {
+      return `<h5>Onde corrigir</h5><ul class="onde-corrigir">${linhas.map((c) => {
+        const valor = valorNoDocumento(c, flat);
+        const campoXml = `${c.grupo_xml ? `${escapeHtml(c.grupo_xml)}/` : ''}<b>${escapeHtml(c.tag_xml)}</b>`;
+        const cavok = c.cavok_rota
+          ? `${escapeHtml(c.cavok_menu || c.cavok_tela || '')} › <b>${escapeHtml(c.cavok_campo || '')}</b> (${rotaHtml(c.cavok_rota)})${c.cavok_confirmar ? ' · confira, o vínculo deste campo ainda não foi confirmado' : ''}`
+          : 'sem tela mapeada no CAVOK';
+        return `
+          <li>
+            <p><b>Campo do XML:</b> ${campoXml}${c.id_campo && !c.id_campo.includes('/') ? ` (ID ${escapeHtml(c.id_campo)})` : ''}${c.descricao_campo ? `, ${escapeHtml(c.descricao_campo)}` : ''}</p>
+            ${c.focus_field_path ? `<p><b>Campo na API Focus:</b> <code>${escapeHtml(c.focus_field_path)}</code></p>` : ''}
+            <p><b>No CAVOK:</b> ${cavok}</p>
+            ${valor !== undefined ? `<p><b>Valor no documento:</b> <code>${escapeHtml(String(valor).slice(0, 200))}</code></p>` : ''}
+            ${c.regra_validacao ? `<p class="ref-meta">Regra ${escapeHtml(c.regra_validacao)}</p>` : ''}
+          </li>`;
+      }).join('')}</ul>`;
+    }
+
+    function referenciasHtml(ref, flat) {
       const partes = [];
+      if (ref.cruzamento && ref.cruzamento.length) partes.push(ondeCorrigirHtml(ref.cruzamento, flat));
+      if ((!ref.rejeicoes || !ref.rejeicoes.length) && ref.regras_oficiais && ref.regras_oficiais.length) {
+        partes.push(`<h5>O que a regra oficial diz</h5><ul>${ref.regras_oficiais.map((r) => `
+          <li>
+            <p><b>${escapeHtml(r.mensagem_oficial)}</b></p>
+            ${r.descricao_regra && r.descricao_regra !== r.mensagem_oficial ? `<p>${refTexto(r.descricao_regra)}</p>` : ''}
+            <p class="ref-meta">${r.regra_validacao ? `Regra ${escapeHtml(r.regra_validacao)}` : 'Regra de validação'}${r.aplicacao ? ` · ${escapeHtml(r.aplicacao)}` : ''}</p>
+          </li>`).join('')}</ul>`);
+      }
+      if (ref.parecidos && ref.parecidos.length) {
+        partes.push(`<h5>Erros parecidos</h5><ul>${ref.parecidos.map((p) => `
+          <li>
+            <p><b>${escapeHtml(p.codigo_rejeicao)}</b>: ${escapeHtml(p.titulo || '')}</p>
+            ${p.trecho ? `<p>${refTexto(p.trecho)}</p>` : ''}
+            <p class="ref-meta">${p.origem === 'webmania' ? refLink(p.url, 'Ver artigo (WebMania)') : `Regra oficial${p.doc_type ? ` (${escapeHtml(String(p.doc_type).toUpperCase())})` : ''}`}</p>
+          </li>`).join('')}</ul>`);
+      }
       if (ref.rejeicoes && ref.rejeicoes.length) {
         partes.push(`<h5>Explicação da rejeição</h5><ul>${ref.rejeicoes.map((r) => `
           <li>
@@ -6701,7 +6748,7 @@
       return partes.join('');
     }
 
-    async function anexarReferencias(card, codigo, docType, errorText) {
+    async function anexarReferencias(card, codigo, docType, errorText, flat) {
       const dt = REF_DOC_TYPES.has(docType) ? docType : (/\bNFS-?e\b|\bDPS\b/i.test(errorText) ? 'nfse' : 'nfe');
       const qs = new URLSearchParams({ doc_type: dt, texto: String(errorText || '').slice(0, 2000) });
       if (codigo) qs.set('codigo', codigo);
@@ -6711,7 +6758,7 @@
       } catch (_) {
         return; // bloco opcional: sem a API, o diagnóstico segue sem ele
       }
-      const html = res && res.referencias ? referenciasHtml(res.referencias) : '';
+      const html = res && res.referencias ? referenciasHtml(res.referencias, flat) : '';
       if (!html) return;
       const box = document.createElement('section');
       box.className = 'referencias';
@@ -6937,11 +6984,13 @@
         <section class="reforma-secao" id="painelLacunas" aria-live="polite"><h3>Fila do que a base não sabe</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelAvaliacao" aria-live="polite"><h3>Prova de qualidade da IA</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelAnalista" aria-live="polite"><h3>Base de conhecimento do analista tributário</h3><p class="solucoes-nota">Carregando…</p></section>
+        <section class="reforma-secao" id="painelReferencias" aria-live="polite"><h3>Bases de referência dos erros</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelSaude" aria-live="polite"><h3>Saúde da base</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelFechamento" aria-live="polite"><h3>Fechamento do mês</h3><p class="solucoes-nota">Carregando…</p></section>
         ${isAdmin() ? '<section class="reforma-secao" id="painelCorrecoes" aria-live="polite"><h3>Correções de notas</h3><p class="solucoes-nota">Carregando…</p></section>' : ''}
         ${isAdmin() ? '<section class="reforma-secao" id="painelEquipe" aria-live="polite"><h3>Equipe</h3><p class="solucoes-nota">Carregando…</p></section>' : ''}`;
       carregarSaude(seq);
+      carregarReferenciasPainel(seq);
       carregarFechamento(seq);
       if (isAdmin()) { carregarEquipe(seq); carregarCorrecoesPainel(seq); }
       carregarLacunas(seq);
@@ -6949,6 +6998,71 @@
       carregarAnalista(seq);
     }
     document.getElementById('painelDias').addEventListener('change', carregarPainel);
+
+    // ---------- Painel: bases de referência dos erros (migration 023) ----------
+    // Quanto do catálogo de rejeições já aponta campo do XML, campo da Focus e
+    // tela do CAVOK; o que a equipe consultou e segue sem explicação; e a
+    // aprovação em lote dos campos da Focus lidos pelo raspador.
+    async function carregarReferenciasPainel(seq) {
+      const alvo = document.getElementById('painelReferencias');
+      if (!alvo || !sbClient) return;
+      const titulo = '<h3>Bases de referência dos erros</h3>';
+      const { data, error } = await sbClient.rpc('painel_referencias', { p_dias: Number(document.getElementById('painelDias').value) });
+      if (seq !== painelState.seq) return;
+      if (error) {
+        alvo.innerHTML = `${titulo}<p class="solucoes-nota">Ainda indisponível: ${escapeHtml(error.message)}</p>`;
+        return;
+      }
+      const d = data || {};
+      const b = d.bases || {};
+      const pct = (n, t) => (t ? `${Math.round((100 * n) / t)}%` : '–');
+      const cob = (d.cobertura || []).filter((c) => c.codigos > 0);
+      const campos = d.campos_focus || [];
+      const pend = campos.reduce((a, c) => a + (c.pendentes || 0), 0);
+      const semResp = d.consultados_sem_resposta || [];
+      const resolveu = d.resolveu_por_codigo || [];
+      alvo.innerHTML = `${titulo}
+        <dl class="painel-numeros">
+          <div><dt>Rejeições explicadas</dt><dd>${b.rejeicoes_explicadas ?? 0}<small>artigos WebMania</small></dd></div>
+          <div><dt>Campos de leiaute</dt><dd>${b.leiaute ?? 0}<small>ID da NT → tag do XML</small></dd></div>
+          <div><dt>Regras da NFS-e Nacional</dt><dd>${b.regras_nfse ?? 0}<small>códigos E do Anexo VI</small></dd></div>
+          <div><dt>Campos Focus a revisar</dt><dd>${pend}<small>${campos.map((c) => `${escapeHtml(String(c.doc_type).toUpperCase())} ${c.pendentes}`).join(' · ')}</small></dd></div>
+        </dl>
+        ${cob.length ? `<div class="lote-tabela-wrap"><table class="conferencia lote-tabela painel-tabela">
+          <thead><tr><th>Documento</th><th>Códigos</th><th>Com campo do XML</th><th>Com campo Focus</th><th>Com tela do CAVOK</th><th>Com explicação</th></tr></thead>
+          <tbody>${cob.map((c) => `<tr><td>${escapeHtml(String(c.doc_type).toUpperCase())}</td><td>${c.codigos}</td><td>${pct(c.com_campo, c.codigos)}</td><td>${pct(c.com_focus, c.codigos)}</td><td>${pct(c.com_cavok, c.codigos)}</td><td>${pct(c.com_explicacao, c.codigos)}</td></tr>`).join('')}</tbody>
+        </table></div>` : ''}
+        <h4>Consultadas e ainda sem resposta completa</h4>
+        ${semResp.length ? `<div class="lote-tabela-wrap"><table class="conferencia lote-tabela painel-tabela">
+          <thead><tr><th>Rejeição</th><th>Consultas</th><th>Explicação</th><th>Tela do CAVOK</th></tr></thead>
+          <tbody>${semResp.map((l) => `<tr><td>${escapeHtml(l.cod)}</td><td>${l.consultas}</td><td>${l.tem_explicacao ? 'Sim' : '<b>Não</b>'}</td><td>${l.tem_cavok ? 'Sim' : '<b>Não</b>'}</td></tr>`).join('')}</tbody>
+        </table></div>` : '<p class="solucoes-nota">Tudo o que foi consultado no período tem explicação e tela do CAVOK.</p>'}
+        <h4>O diagnóstico resolveu?</h4>
+        ${resolveu.length ? `<div class="lote-tabela-wrap"><table class="conferencia lote-tabela painel-tabela">
+          <thead><tr><th>Rejeição</th><th>Resolveu</th><th>Não resolveu</th><th>Explicação</th><th>Tela do CAVOK</th></tr></thead>
+          <tbody>${resolveu.map((l) => `<tr><td>${escapeHtml(l.cod)}</td><td>${l.resolveu}</td><td>${l.nao_resolveu ? `<b>${l.nao_resolveu}</b>` : 0}</td><td>${l.tem_explicacao ? 'Sim' : 'Não'}</td><td>${l.tem_cavok ? 'Sim' : 'Não'}</td></tr>`).join('')}</tbody>
+        </table></div>` : '<p class="solucoes-nota">Ninguém respondeu "Isso resolveu?" no período.</p>'}
+        ${pend ? `<h4>Aprovar campos da Focus em lote</h4>
+        <p class="painel-intro">Aprova os campos lidos da documentação da Focus que já têm tag do XML e confiança alta. Campos aprovados deixam de aparecer como "ainda não revisado" no diagnóstico.</p>
+        <div class="painel-acoes" style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">
+          <select id="refAprovarDoc"><option value="">Todos os documentos</option>${campos.filter((c) => c.pendentes).map((c) => `<option value="${escapeHtml(c.doc_type)}">${escapeHtml(String(c.doc_type).toUpperCase())} (${c.pendentes})</option>`).join('')}</select>
+          <button type="button" class="btn btn-pequeno" id="refAprovarBtn">Aprovar com confiança de 90% ou mais</button>
+          <span id="refAprovarStatus" class="solucoes-nota" role="status"></span>
+        </div>` : ''}`;
+      const btn = document.getElementById('refAprovarBtn');
+      if (btn) {
+        btn.addEventListener('click', async () => {
+          const st = document.getElementById('refAprovarStatus');
+          btn.disabled = true;
+          st.textContent = 'Aprovando…';
+          const { data: n, error: e } = await sbClient.rpc('aprovar_campos_focus', { p_doc_type: document.getElementById('refAprovarDoc').value || null, p_min_confianca: 0.9 });
+          btn.disabled = false;
+          if (e) { st.textContent = `Não aprovou: ${e.message}`; return; }
+          st.textContent = `${n} campos aprovados.`;
+          setTimeout(() => { if (seq === painelState.seq) carregarReferenciasPainel(seq); }, 1200);
+        });
+      }
+    }
 
     // ---------- Painel: saúde da base (migration 018) ----------
     const NOMES_USO = {
