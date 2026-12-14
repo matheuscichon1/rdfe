@@ -47,9 +47,11 @@
       </a>
 
       <div class="lg-marca-meio">
-        <p class="lg-selo"><span class="lg-ponto" id="saudePonto"></span><span id="saudeTexto">Verificando serviços…</span></p>
         <h2 class="lg-marca-titulo">Revisão de <span class="lg-nowrap">DF<span class="lg-hifen">-</span>e</span> <span class="lg-destaque">sem retrabalho.</span></h2>
         <p class="lg-marca-texto">Valide retornos da SEFAZ, XML e JSON, e pergunte às normas com fonte citada.</p>
+        <ul class="lg-chips" aria-label="O que o KMM faz">
+          <li>Rejeições explicadas</li><li>Consultor de legislação</li><li>Histórico privado</li>
+        </ul>
         <ul class="lg-vantagens">
           <li><span class="lg-vant-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>Rejeição explicada</b><span>Código, campo e como corrigir no CAVOK.</span></div></li>
           <li><span class="lg-vant-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M8 7h8M8 11h6"/></svg></span><div><b>Consultor de legislação</b><span>Respostas apoiadas em NTs e legislações.</span></div></li>
@@ -419,22 +421,6 @@
       }
     })();
 
-    /* ---------- Selo de status no painel: checagem real do login ---------- */
-    const base = (CFG.supabaseUrl || '').replace(/\/$/, '');
-    async function checar() {
-      if (!base || document.hidden) return;
-      const t0 = performance.now();
-      let s = 'offline', txt = 'Login fora do ar agora';
-      try {
-        const r = await fetch(base + '/auth/v1/health', { headers: { apikey: CFG.supabaseAnonKey || '' }, cache: 'no-store' });
-        const ms = Math.round(performance.now() - t0);
-        if (r.ok) { s = ms > 1500 ? 'lento' : 'online'; txt = s === 'lento' ? `Serviço lento · ${ms} ms` : `Serviços no ar · ${ms} ms`; }
-      } catch (_) {}
-      $('#saudePonto').dataset.s = s;
-      $('#saudeTexto').textContent = txt;
-    }
-    checar();
-    setInterval(checar, 60000);
   })();
   </script>
 </body>
