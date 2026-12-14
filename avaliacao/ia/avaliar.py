@@ -55,7 +55,7 @@ def texto_da_resposta(r: dict) -> tuple[str, list[dict], str]:
     if 'ferramentas' in r:  # resposta do consultor
         texto = ' '.join([str(r.get('erro') or r.get('resposta') or ''), *(r.get('passos') or [])])
         origem = {'ia': 'ia', 'base': 'resumo'}.get(r.get('origem'), 'sem_base')
-        return texto, [], origem
+        return texto, r.get('campos') or [], origem
     ia = r.get('ia') or None
     if ia and ia.get('resposta'):
         texto = ' '.join([ia['resposta'], *(ia.get('passos') or [])])
@@ -92,9 +92,9 @@ def corrigir(pergunta: dict, r: dict) -> dict:
         ok = any(normalizar(a).strip() in norm if not a.startswith(' ') else normalizar(a) in norm for a in grupo)
         checagens.append({'tipo': 'contem', 'espera': grupo, 'ok': ok})
     for grupo in esp.get('campos') or []:
-        # O consultor não devolve a lista de campos: o campo tem de estar no
-        # texto, com a tag do XML entre parênteses.
-        ok = any(normalizar(a).strip() in norm for a in grupo) if consultor else campo_bate(campos, grupo)
+        # No consultor vale o campo citado no texto (com a tag entre
+        # parênteses) ou a lista de campos do CAVOK que ele devolve.
+        ok = campo_bate(campos, grupo) or (consultor and any(normalizar(a).strip() in norm for a in grupo))
         checagens.append({'tipo': 'campo', 'espera': grupo, 'ok': ok})
     if consultor and not esp.get('nao_sei'):
         # O consultor sempre cita a fonte do que afirma.
@@ -203,7 +203,7 @@ def markdown(rodadas: list[dict]) -> str:
 def gravar(base: str, chave: str, r: dict, origem: str) -> None:
     linha = {k: r[k] for k in ('modelo', 'perguntas', 'nota', 'nota_sem_lacunas', 'respondidas_ia', 'segundos_medio')}
     linha['origem'] = origem
-    linha['detalhes'] = [{k: d.get(k) for k in ('id', 'nota', 'origem', 'modelo', 'ia_motivo', 'falhas', 'segundos')}
+    linha['detalhes'] = [{k: d.get(k) for k in ('id', 'nota', 'origem', 'modelo', 'ia_motivo', 'falhas', 'segundos', 'texto')}
                          for d in r['detalhes']]
     req = urllib.request.Request(
         f'{base}/rest/v1/ia_avaliacoes', data=json.dumps(linha).encode(), method='POST',

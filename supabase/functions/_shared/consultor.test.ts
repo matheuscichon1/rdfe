@@ -99,3 +99,18 @@ Deno.test('leitura tolera colchetes e caixa nos ids', () => {
   assertEquals(lerRespostaConsultor('{"resposta":"ok, resposta","fontes":["[f1]"," F2 "]}')?.fontes, ['F1', 'F2']);
   assertEquals(lerRespostaConsultor('não é json'), null);
 });
+
+Deno.test('campos do CAVOK saem da regra da rejeição e vão para o prompt', async () => {
+  const d: DepsConsultor = {
+    ...deps,
+    consultarRejeicao: () => Promise.resolve({ regras: [{ doc_type: 'nfe', mensagem_oficial: 'Rejeição: Valor do ICMS difere do produto BC e Alíquota', descricao_regra: 'O valor do ICMS (vICMS) deve ser a base de cálculo (vBC) vezes a alíquota (pICMS).', source: fonteNt }], error: null }),
+  };
+  let prompt = '';
+  const r = await consultar('Rejeição 528: Valor do ICMS difere do produto BC e Alíquota', '', 'nfe', d, (p) => {
+    prompt = p;
+    return Promise.resolve({ resposta: { resposta: 'O valor do ICMS tem de ser a base vezes a alíquota.', passos: [], fontes: ['F1'], cobertura: 'completa' }, modelo: 'm' });
+  });
+  const tags = r.campos.flatMap((c) => c.tags);
+  assert(tags.some((t) => ['vICMS', 'vBC', 'pICMS'].includes(t)), JSON.stringify(tags));
+  assert(prompt.includes('CAMPOS DO CAVOK:'));
+});
