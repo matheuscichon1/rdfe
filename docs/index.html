@@ -6,7 +6,8 @@
   <title>KMM Sys · Revisor automático</title>
   <meta name="description" content="Cole a rejeição da SEFAZ ou o JSON da nota e veja onde corrigir no CAVOK e qual regra oficial se aplica." />
   <link rel="icon" type="image/svg+xml" href="marca/kmm-sys-icone.svg" />
-  <meta name="theme-color" content="#F3F5F2" />
+  <meta name="theme-color" content="#F4F6F8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0E1217" media="(prefers-color-scheme: dark)" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
     if (window.pdfjsLib) {
@@ -31,7 +32,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="estilo.css" />
   <script src="avisos.js"></script>
 </head>
@@ -7172,7 +7173,12 @@
     function temaAtual() { return raiz.getAttribute('data-tema') || 'claro'; }
     function alternarTema() {
       const t = temaAtual() === 'escuro' ? 'claro' : 'escuro';
-      aplicarTema(t);
+      // Com View Transitions a troca de tema vira um corte suave da página toda.
+      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.startViewTransition(() => aplicarTema(t));
+      } else {
+        aplicarTema(t);
+      }
       try { localStorage.setItem(TEMA_KEY, t); } catch (_) {}
       aviso(t === 'escuro' ? 'Tema escuro' : 'Tema claro');
     }
