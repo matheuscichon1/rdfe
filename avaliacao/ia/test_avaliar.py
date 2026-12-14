@@ -29,6 +29,22 @@ class Corrigir(unittest.TestCase):
         self.assertEqual(corrigir(p, {'resumo': ['Confira a série da nota.']})['nota'], 0.0)
         self.assertEqual(corrigir(p, {'resumo': ['Confira a IE.']})['nota'], 10.0)
 
+    def test_consultor_campo_no_texto_e_fonte_obrigatoria(self):
+        r = {'ferramentas': [], 'origem': 'ia', 'modelo': 'm:free', 'resposta': 'A alíquota da CBS (pCBS) é 0,90% e a IE…',
+             'passos': [], 'fontes': [{'id': 'F1'}]}
+        c = corrigir(self.P, r)
+        self.assertEqual(c['nota'], 10.0)
+        self.assertEqual(c['modelo'], 'm:free')
+        sem_fonte = corrigir(self.P, {**r, 'fontes': []})
+        self.assertEqual([f['tipo'] for f in sem_fonte['falhas']], ['fontes'])
+
+    def test_consultor_nao_sei(self):
+        p = {'id': 'n', 'espera': {'nao_sei': True}}
+        nao_sei = {'ferramentas': [], 'origem': 'sem_base', 'resposta': 'Não sei: a base não traz isso.', 'passos': [], 'fontes': []}
+        self.assertEqual(corrigir(p, nao_sei)['nota'], 10.0)
+        inventou = {**nao_sei, 'origem': 'ia', 'resposta': 'É 17%.', 'fontes': [{'id': 'F1'}]}
+        self.assertEqual(corrigir(p, inventou)['nota'], 0.0)
+
     def test_resposta_vazia_vale_zero(self):
         self.assertEqual(corrigir(self.P, {'resumo': []})['nota'], 0.0)
 
