@@ -38,6 +38,7 @@ import tabelaUf from '../_shared/uf.json' with { type: 'json' };
 import { montarCalendario } from '../_shared/vigencias.ts';
 import { diffRegras, escolherAnterior, type FonteNt, type RegraNt } from '../_shared/nt_diff.ts';
 import { BuscadorError, buscarNoBuscador } from '../_shared/buscador.ts';
+import { buscarReferencias } from '../_shared/referencias.ts';
 import { camposAfetados, docCitado, montarResumo, termosParaBusca, type CampoAfetado, type Material } from '../_shared/resumo_base.ts';
 import { IA_MODEL, montarPromptIA, verificarResposta } from '../_shared/ia_tributaria.ts';
 import { perguntarIA, perguntarIACompativel } from '../_shared/ia_client.ts';
@@ -846,8 +847,23 @@ Deno.serve(async (req) => {
         .select('id')
         .single();
 
+      // Referências das bases externas (WebMania, Focus, SVRS). Falha aqui não
+      // derruba a validação: a resposta só vem sem o bloco.
+      let referencias = null;
+      try {
+        referencias = await buscarReferencias(adminClient, {
+          codigo,
+          docType,
+          texto: erroSefaz.slice(0, 2000),
+          mensagemOficial: catalogEntry?.mensagem_oficial || null,
+        });
+      } catch (_) {
+        referencias = null;
+      }
+
       return jsonResponse({
         validation_id: fbInserted?.id || null,
+        referencias,
         erro_bruto_interpretado: {
           codigo_rejeicao: codigo,
           mensagem_oficial: catalogEntry?.mensagem_oficial || extracted.mensagem_raw,
@@ -1151,6 +1167,23 @@ Deno.serve(async (req) => {
       const { regras, error } = await lookupRejectionRules(adminClient, codigo, docType, isReviewer);
       if (error) return jsonResponse({ error }, 500);
       return jsonResponse({ codigo_rejeicao: codigo, regras });
+    }
+
+    // 5d. GET /v1/referencias?codigo=1001&doc_type=nfe&texto=... — o que as
+    // bases externas raspadas dizem sobre o erro: explicação e solução
+    // (WebMania), campos XML citados (Focus NFe), cClassTrib e cIndOp
+    // (tabelas SVRS) e municípios da NFS-e. Público, como /v1/rejections.
+    if (req.method === 'GET' && path === '/v1/referencias') {
+      const codigo = (url.searchParams.get('codigo') || '').trim() || null;
+      if (codigo && !/^\d{3,4}$/.test(codigo)) return jsonResponse({ error: 'Código de rejeição deve ter 3 ou 4 dígitos.' }, 400);
+      const docType = (url.searchParams.get('doc_type') || 'nfe').toLowerCase();
+      if (!DOC_TYPES.has(docType)) {
+        return jsonResponse({ error: `doc_type inválido (use: ${[...DOC_TYPES].join(', ')}).` }, 400);
+      }
+      const texto = (url.searchParams.get('texto') || '').slice(0, 2000);
+      if (!codigo && !texto.trim()) return jsonResponse({ error: 'Informe "codigo" e/ou "texto".' }, 400);
+      const referencias = await buscarReferencias(adminClient, { codigo, docType, texto });
+      return jsonResponse({ codigo_rejeicao: codigo, doc_type: docType, referencias });
     }
 
     // 5e. POST /v1/ask — modo "Perguntar": responde com o que a base diz,

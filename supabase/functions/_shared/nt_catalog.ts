@@ -4,7 +4,7 @@
 // script supabase/scripts/sync_notas_tecnicas.ts (carga inicial em lote).
 // Funções puras (parse*) são testadas em nt_catalog.test.ts.
 
-export type NtPortal = 'nfe' | 'cte' | 'mdfe';
+export type NtPortal = 'nfe' | 'cte' | 'mdfe' | 'nfse';
 
 export interface NtListing {
   portal: NtPortal;
@@ -43,6 +43,12 @@ export const NT_PORTALS: Record<NtPortal, { listUrl: string; baseUrl: string; de
     listUrl: 'https://dfe-portal.svrs.rs.gov.br/Mdfe/Documentos',
     baseUrl: 'https://dfe-portal.svrs.rs.gov.br/',
     defaultDocTypes: ['mdfe'],
+  },
+  // NFS-e Nacional: NTs da Reforma Tributária (SE/CGNFS-e) no gov.br.
+  nfse: {
+    listUrl: 'https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc',
+    baseUrl: 'https://www.gov.br/',
+    defaultDocTypes: ['nfse'],
   },
 };
 
@@ -196,6 +202,42 @@ export function parseSvrsMdfeList(html: string): NtListing[] {
   return out;
 }
 
+/**
+ * Página "Documentação técnica · RTC" da NFS-e Nacional (gov.br): links diretos
+ * para os PDFs, com o texto "Nota Técnica SE/CGNFS-e nº 009 versão 1.02 (23/10/2026)".
+ * Número e versão também podem vir só no nome do arquivo (nt-003-1-2-..., -v1-02.pdf).
+ */
+export function parseGovBrNfseList(html: string): NtListing[] {
+  const out: NtListing[] = [];
+  const seen = new Set<string>();
+  for (const m of html.matchAll(/<a\b[^>]*href="(https:\/\/www\.gov\.br\/nfse\/[^"]+\.pdf)"[^>]*>([\s\S]*?)<\/a>/g)) {
+    const url = decodeEntities(m[1]);
+    const titulo = cleanText(m[2]);
+    if (!/nota\s+t[ée]cnica/i.test(titulo) || seen.has(url)) continue;
+    seen.add(url);
+    const file = url.split('/').pop() || '';
+    const num = titulo.match(/n[ºo°]\s*(\d{1,3})/i) || file.match(/n(?:ota-tecnica|t)-(\d{3})/i);
+    const verTit = titulo.match(/vers[ãa]o\s*(\d+)[.,](\d+)/i);
+    const verFile = file.match(/-v-?(\d+)-(\d+)/i) || file.match(/^nt-\d{3}-(\d+)-(\d+)-/i);
+    const ver = verTit || verFile;
+    const dt = titulo.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    const codigo = num ? `NT SE/CGNFS-e ${num[1].padStart(3, '0')}` : null;
+    out.push({
+      portal: 'nfse',
+      url,
+      titulo: ver && !verTit ? `${titulo} versão ${ver[1]}.${ver[2]}` : titulo,
+      descricao: '',
+      vigente: true,
+      secao: /produ[çc][ãa]o-restrita/.test(url) ? 'Produção restrita' : 'Reforma Tributária do Consumo',
+      codigo_documento: codigo,
+      versao_documento: ver ? `${Number(ver[1])}.${ver[2].padStart(2, '0')}` : null,
+      data_publicacao: dt ? `${dt[3]}-${dt[2]}-${dt[1]}` : null,
+      doc_types: ['nfse'],
+    });
+  }
+  return out;
+}
+
 function compareVersion(a: string | null, b: string | null): number {
   const parse = (v: string | null) => {
     const m = (v || '').match(/^(\d+)\.(\d+)([a-z])?$/);
@@ -235,7 +277,7 @@ export function selectVigentes(listings: NtListing[]): NtListing[] {
   );
 }
 
-export async function discoverNotasTecnicas(portals: NtPortal[] = ['nfe', 'cte', 'mdfe']): Promise<{
+export async function discoverNotasTecnicas(portals: NtPortal[] = ['nfe', 'cte', 'mdfe', 'nfse']): Promise<{
   listings: NtListing[];
   errors: Record<string, string>;
 }> {
@@ -248,7 +290,10 @@ export async function discoverNotasTecnicas(portals: NtPortal[] = ['nfe', 'cte',
         const resp = await portalFetch(NT_PORTALS[portal].listUrl);
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const html = new TextDecoder('utf-8').decode(new Uint8Array(await resp.arrayBuffer()));
-        const items = portal === 'mdfe' ? parseSvrsMdfeList(html) : parseFazendaPortalList(html, portal);
+        const items =
+          portal === 'mdfe' ? parseSvrsMdfeList(html)
+          : portal === 'nfse' ? parseGovBrNfseList(html)
+          : parseFazendaPortalList(html, portal);
         if (items.length === 0) throw new Error('nenhuma NT encontrada (layout da página mudou?)');
         listings.push(...items);
         delete errors[portal];
