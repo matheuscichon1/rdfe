@@ -5137,26 +5137,23 @@
     function consultorWebHtml(web) {
       const fontes = (web.fontes || []).map((f) => ({ ...f, href: f.url ? safeUrl(f.url) : '' }));
       const legal = web.base_legal || [];
-      const parcial = web.cobertura === 'parcial'
-        ? '<p class="resumo-limite">As páginas cobrem só parte da pergunta; confira o restante antes de aplicar.</p>' : '';
-      return `
-        <h4 class="bloco-titulo"><span>Na web</span>${certezaHtml('web')}</h4>
-        <section class="bloco resumo" data-resumo="web-ia">
-          <p class="resumo-origem">Resposta da IA a partir das páginas encontradas e da base</p>
-          <p class="resumo-lead">${escapeHtml(comNomesAmigaveis(web.texto || ''))}</p>
-          ${(web.passos || []).length ? `<ol class="resumo-passos">${web.passos.map((p) => `<li>${escapeHtml(comNomesAmigaveis(p))}</li>`).join('')}</ol>` : ''}
-          ${parcial}
-        </section>
-        ${camposHtml((web.campos || []).map((c) => ({ ...c, grau: c.grau || 'afetado' })))}
-        ${baseLegalHtml(`${legal.length
+      const fontesHtml = `${legal.length
           ? `<ul class="base-legal" data-web-legal="${legal.length}">${legal.map((b) => {
               const href = b.fonte_url && safeUrl(b.fonte_url);
               return `<li><b>${escapeHtml(b.texto)}</b>${href ? ` <small>citada em <a class="link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(new URL(href).hostname)}</a></small>` : ''}</li>`;
             }).join('')}</ul>`
           : '<p class="web-aviso" data-web-legal="0">As páginas usadas não citam lei, decreto, convênio ou NT. Use como orientação, não como fundamento legal.</p>'}
         ${fontes.length ? `<p class="memoria-grupo">Fontes usadas na resposta</p>
-        <ol class="web-fontes">${fontes.map((f) => `<li>${f.href ? `<a class="link" href="${escapeHtml(f.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.titulo || f.href)}</a>` : escapeHtml(f.titulo || '')}</li>`).join('')}</ol>` : ''}`, 'Ver base legal e fontes')}
-        <p class="web-aviso">Resposta gerada por IA gratuita a partir de páginas da internet, sem revisão da equipe. Confira na norma antes de aplicar.${typeof web.cota_restante === 'number' ? ` Restam ${web.cota_restante} buscas na web hoje.` : ''}</p>`;
+        <ol class="web-fontes">${fontes.map((f) => `<li>${f.href ? `<a class="link" href="${escapeHtml(f.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.titulo || f.href)}</a>` : escapeHtml(f.titulo || '')}</li>`).join('')}</ol>` : ''}`;
+      return respostaPadraoHtml({
+        origem: 'web', titulo: 'Resposta da web', dataResumo: 'web-ia', cobertura: web.cobertura || '', certeza: 'web',
+        origemTexto: 'Resposta da IA a partir das páginas encontradas e da base',
+        lead: web.texto, passos: web.passos,
+        campos: (web.campos || []).map((c) => ({ ...c, grau: c.grau || 'afetado' })),
+        fontesHtml,
+        limites: [web.cobertura === 'parcial' ? 'As páginas cobrem só parte da pergunta; confira o restante antes de aplicar.' : ''],
+        avisoHtml: `<p class="web-aviso">Resposta gerada por IA gratuita a partir de páginas da internet, sem revisão da equipe. Confira na norma antes de aplicar.${typeof web.cota_restante === 'number' ? ` Restam ${web.cota_restante} buscas na web hoje.` : ''}</p>`,
+      });
     }
 
     function webAnswerHtml(web) {
@@ -5324,35 +5321,50 @@
         </section>`;
     }
 
-    function resumoHtml(linhas, err) {
-      if (!linhas.length) {
-        return `<section class="bloco resumo" data-resumo="0">
-          <p class="resumo-lead">${err
-            ? `A base normativa não respondeu agora (${escapeHtml(err.message)}). Tente de novo em instantes.`
-            : 'A base não tem nada sobre isso com essas palavras.'}</p>
-          ${err ? '' : '<p class="resumo-dica">Tente pelo número da rejeição, pelo nome da tag (cClassTrib, vICMSDeson) ou pelo assunto (DIFAL, crédito presumido).</p>'}
-        </section>`;
-      }
-      const [lead, ...resto] = linhas;
-      return `<section class="bloco resumo" data-resumo="${linhas.length}">
-          <p class="resumo-lead">${escapeHtml(lead)}</p>
-          ${resto.length ? `<ul class="resumo-pontos">${resto.map((l) => `<li>${escapeHtml(l)}</li>`).join('')}</ul>` : ''}
-        </section>`;
+
+    // ---------------------------------------------------------------------
+    // FORMATO PADRÃO DAS RESPOSTAS (base, IA e web usam o mesmo):
+    //   1. Resposta      — a resposta direta, com a origem e o selo de certeza
+    //   2. O que fazer   — passos em ordem (some quando não há ação)
+    //   3. Onde mexer no CAVOK — telas, menus, rotas e campos
+    //   4. Base legal e fontes — recolhido; normas, páginas da NT e da web
+    //   5. Limites        — o que a resposta não cobre e o aviso de conferência
+    // ---------------------------------------------------------------------
+    function respostaPadraoHtml(r) {
+      const passos = (r.passos || []).filter(Boolean);
+      const pontos = (r.pontos || []).filter(Boolean);
+      return `<div class="resposta-padrao" data-formato="padrao" data-origem="${escapeHtml(r.origem || '')}">
+        <section class="bloco resumo rp-resposta" data-resumo="${escapeHtml(r.dataResumo || r.origem || '')}"${r.cobertura ? ` data-ia-cobertura="${escapeHtml(r.cobertura)}"` : ''}>
+          <h4 class="bloco-titulo"><span>${escapeHtml(r.titulo || 'Resposta')}</span>${r.certeza ? certezaHtml(r.certeza) : ''}</h4>
+          ${r.origemTexto ? `<p class="resumo-origem">${escapeHtml(r.origemTexto)}</p>` : ''}
+          <p class="resumo-lead">${r.leadHtml || escapeHtml(comNomesAmigaveis(r.lead || ''))}</p>
+          ${pontos.length ? `<ul class="resumo-pontos">${pontos.map((l) => `<li>${escapeHtml(comNomesAmigaveis(l))}</li>`).join('')}</ul>` : ''}
+          ${r.dicaHtml || ''}
+        </section>
+        ${passos.length ? `<section class="bloco rp-passos">
+          <h4 class="bloco-titulo"><span>O que fazer</span></h4>
+          <ol class="resumo-passos">${passos.map((p) => `<li>${escapeHtml(comNomesAmigaveis(p))}</li>`).join('')}</ol>
+        </section>` : ''}
+        ${camposHtml(r.campos || [])}
+        ${r.extraHtml || ''}
+        ${r.fontesHtml ? baseLegalHtml(r.fontesHtml, 'Base legal e fontes') : ''}
+        ${(r.limites || []).filter(Boolean).map((l) => `<p class="resumo-limite">${escapeHtml(l)}</p>`).join('')}
+        ${r.avisoHtml || ''}
+      </div>`;
     }
 
-    // Resposta escrita pela IA tributária a partir da base (res.ia). Sem ela
-    // (sem chave, sem cota, recusada na verificação), vale o resumo extrativo.
-    function iaHtml(ia) {
-      const limite = ia.cobertura === 'sem_base'
-        ? 'A base ainda não cobre esta pergunta. Use "Buscar na web" ou ensine a norma ao analista.'
-        : ia.cobertura === 'parcial' ? 'A base cobre só parte da pergunta; confira o restante antes de aplicar.' : '';
-      return `<section class="bloco resumo" data-resumo="ia" data-ia-cobertura="${escapeHtml(ia.cobertura || '')}">
-          <p class="resumo-origem">Resposta da IA tributária, escrita só com o que está na base</p>
-          <p class="resumo-lead">${escapeHtml(comNomesAmigaveis(ia.resposta || ''))}</p>
-          ${(ia.passos || []).length ? `<ol class="resumo-passos">${ia.passos.map((p) => `<li>${escapeHtml(comNomesAmigaveis(p))}</li>`).join('')}</ol>` : ''}
-          ${limite ? `<p class="resumo-limite">${escapeHtml(limite)}</p>` : ''}
-        </section>`;
+    // Fontes da base usadas na resposta: regras oficiais (com a NT) e trechos.
+    function fontesDaBaseHtml(res) {
+      if (!res) return '';
+      const regras = [];
+      (res.codigos || []).forEach((c) => (c.regras || []).slice(0, 2).forEach((r) => {
+        const f = r.fonte || {};
+        regras.push(`<li><b>Rejeição ${escapeHtml(c.codigo)}</b>: ${escapeHtml(ntCodeLabel(f.codigo_documento || f.titulo, f.versao_documento) || 'regra oficial')}${r.regra_validacao ? `, regra ${escapeHtml(r.regra_validacao)}` : ''}</li>`);
+      }));
+      const trechos = (res.trechos || []).slice(0, 5);
+      return `${regras.length ? `<ul class="base-legal">${regras.join('')}</ul>` : ''}${trechos.length ? passagesHtml(trechos) : ''}`;
     }
+
 
     function askCardHtml(pergunta, docType, res, err) {
       const codes = res ? (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => c.codigo) : [];
@@ -5373,8 +5385,35 @@
       const campos = ia && (ia.campos || []).length
         ? [...ia.campos.map((c) => ({ ...c, grau: 'afetado' })), ...lista.filter((c) => !ia.campos.some((x) => x.tela === c.tela && x.campo === c.campo))]
         : lista;
-      const blocos = [ia ? iaHtml(ia) : resumoHtml(resumoDaPergunta(res, cross), err), camposHtml(campos)];
-      if (res && res.calculo) blocos.push(calcBlockHtml(res.calculo));
+      const blocos = [];
+      const fontes = fontesDaBaseHtml(res);
+      if (ia) {
+        blocos.push(respostaPadraoHtml({
+          origem: 'ia', dataResumo: 'ia', cobertura: ia.cobertura || '', certeza: 'provavel',
+          origemTexto: 'Resposta da IA tributária, escrita só com o que está na base',
+          // Fora do tema ou sem base: campos e fontes da busca seriam ruído.
+          lead: ia.resposta, passos: ia.passos,
+          campos: ia.cobertura === 'sem_base' ? [] : campos,
+          fontesHtml: ia.cobertura === 'sem_base' ? '' : fontes,
+          extraHtml: res && res.calculo ? calcBlockHtml(res.calculo) : '',
+          limites: [ia.cobertura === 'sem_base'
+            ? 'A base ainda não cobre esta pergunta. Use "Buscar na web" ou ensine a norma ao analista.'
+            : ia.cobertura === 'parcial' ? 'A base cobre só parte da pergunta; confira o restante antes de aplicar.' : ''],
+        }));
+      } else {
+        const linhas = resumoDaPergunta(res, cross);
+        blocos.push(respostaPadraoHtml({
+          origem: 'base', dataResumo: String(linhas.length), certeza: linhas.length ? 'oficial' : '',
+          origemTexto: linhas.length ? 'Resumo do que a base normativa traz' : '',
+          lead: linhas[0] || '',
+          leadHtml: linhas.length ? '' : (err
+            ? `A base normativa não respondeu agora (${escapeHtml(err.message)}). Tente de novo em instantes.`
+            : 'A base não tem nada sobre isso com essas palavras.'),
+          dicaHtml: !linhas.length && !err ? '<p class="resumo-dica">Tente pelo número da rejeição, pelo nome da tag (cClassTrib, vICMSDeson) ou pelo assunto (DIFAL, crédito presumido).</p>' : '',
+          pontos: linhas.slice(1), campos, fontesHtml: fontes,
+          extraHtml: res && res.calculo ? calcBlockHtml(res.calculo) : '',
+        }));
+      }
       blocos.push(`<section class="bloco-web" data-web-slot aria-live="polite">${webPromptHtml()}</section>`);
       if (res) blocos.push(`<div class="ajudou" data-ajudou role="group" aria-label="Avaliar a resposta">
           <span>Isso ajudou?</span>
