@@ -1,0 +1,292 @@
+// Ferramentas do consultor fiscal autônomo.
+//
+// O consultor responde com o que as ferramentas trouxeram, e cada resultado
+// leva a sua fonte. Os modelos gratuitos erram muito ao chamar ferramentas,
+// então o próprio código escolhe as ferramentas (planejarFerramentas) a
+// partir da pergunta e do XML. O modelo só escreve a resposta. Quem souber
+// chamar ferramentas pode pedir mais uma, no formato de FERRAMENTAS_SCHEMA
+// (o da OpenAI, que o OpenRouter repassa).
+//
+// Sem rede nem banco aqui: o acesso fica em DepsConsultor, para testar.
+
+import { extractRejectionCodes, filterRelevantPassages, type PassageRow } from './ask.ts';
+import { buildCalcExample, detectCalcTopic, type CalcExample } from './calc_examples.ts';
+import { docCitado } from './resumo_base.ts';
+
+export type NomeFerramenta = 'consultar_rejeicao' | 'buscar_normas' | 'validar_xml' | 'calcular_tributo';
+
+export type TipoFonte = 'regra_oficial' | 'nota_tecnica' | 'validacao_xml' | 'calculo';
+
+export interface Fonte {
+  tipo: TipoFonte;
+  /** O que aparece para o usuário: "NT 2025.002 v1.30, p. 12". */
+  titulo: string;
+  /** Rota da API para abrir o arquivo da norma, quando houver. */
+  url?: string | null;
+}
+
+export interface ChamadaFerramenta {
+  nome: NomeFerramenta;
+  // deno-lint-ignore no-explicit-any
+  entrada: Record<string, any>;
+}
+
+export interface ResultadoFerramenta {
+  ferramenta: NomeFerramenta;
+  // deno-lint-ignore no-explicit-any
+  entrada: Record<string, any>;
+  /** false quando a ferramenta não achou nada ou falhou. */
+  ok: boolean;
+  /** Texto curto que vai para o modelo, já sem dados pessoais. */
+  resumo: string;
+  fontes: Fonte[];
+  erro?: string;
+}
+
+/** Acesso às bases. Em produção vem da api-v1; nos testes, de objetos fixos. */
+export interface DepsConsultor {
+  // deno-lint-ignore no-explicit-any
+  consultarRejeicao(codigo: string, docType: string): Promise<{ regras: any[]; error: string | null }>;
+  buscarTrechos(pergunta: string, docType: string): Promise<{ linhas: PassageRow[]; error: string | null }>;
+  /** Mesmo contrato de preValidar() da api-v1: [corpo, status]. */
+  validarXml(xml: string): [unknown, number];
+  calcular?(pergunta: string): CalcExample | null;
+}
+
+/** As ferramentas no formato "tools" da OpenAI (OpenRouter, Gemini, Groq). */
+export const FERRAMENTAS_SCHEMA = [
+  {
+    type: 'function',
+    function: {
+      name: 'consultar_rejeicao',
+      description: 'Regra oficial de validação de um código de rejeição da SEFAZ (ex.: 778, 1037) ou de erro da NFS-e Nacional (ex.: E0312).',
+      parameters: {
+        type: 'object',
+        properties: {
+          codigo: { type: 'string', description: 'Código de 3 ou 4 dígitos, ou E seguido de 4 dígitos.' },
+          doc_type: { type: 'string', description: 'nfe, nfce, cte, cteos, mdfe, bpe, gtve ou nfse. Vazio se não souber.' },
+        },
+        required: ['codigo'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'buscar_normas',
+      description: 'Busca trechos das Notas Técnicas e manuais guardados na base. Use para regras, prazos e conceitos.',
+      parameters: {
+        type: 'object',
+        properties: {
+          consulta: { type: 'string', description: 'Palavras da dúvida, como o usuário escreveria.' },
+          doc_type: { type: 'string', description: 'Tipo de documento. Vazio se não souber.' },
+        },
+        required: ['consulta'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'calcular_tributo',
+      description: 'Conta passo a passo de ICMS, ST, DIFAL, IPI, PIS/Cofins ou IBS/CBS com os valores da pergunta.',
+      parameters: {
+        type: 'object',
+        properties: { pergunta: { type: 'string', description: 'A pergunta com os valores e alíquotas.' } },
+        required: ['pergunta'],
+        additionalProperties: false,
+      },
+    },
+  },
+] as const;
+
+const MAX_REJEICOES = 3;
+
+/**
+ * Ferramentas que a pergunta pede, sem depender do modelo:
+ * código de rejeição citado → consultar_rejeicao; XML → validar_xml;
+ * pedido de conta → calcular_tributo; e sempre buscar_normas, que traz os
+ * trechos das NTs (com XML e sem texto, só a validação).
+ */
+export function planejarFerramentas(pergunta: string, xml = '', docType = ''): ChamadaFerramenta[] {
+  const p = String(pergunta || '').trim();
+  const doc = docType || docCitado(p) || (xml ? docDoXml(xml) : '');
+  const plano: ChamadaFerramenta[] = [];
+  for (const codigo of extractRejectionCodes(p, MAX_REJEICOES)) {
+    plano.push({ nome: 'consultar_rejeicao', entrada: { codigo, doc_type: doc } });
+  }
+  if (xml.trim()) plano.push({ nome: 'validar_xml', entrada: { xml } });
+  if (p && detectCalcTopic(p)) plano.push({ nome: 'calcular_tributo', entrada: { pergunta: p } });
+  if (p.length >= 2) plano.push({ nome: 'buscar_normas', entrada: { consulta: p, doc_type: doc } });
+  return plano;
+}
+
+function docDoXml(xml: string): string {
+  if (/<(?:CTe|cteProc)\b/.test(xml)) return 'cte';
+  if (/<(?:MDFe|mdfeProc)\b/.test(xml)) return 'mdfe';
+  return /<mod>\s*65\s*<\/mod>/.test(xml) ? 'nfce' : 'nfe';
+}
+
+/** Lê uma chamada pedida pelo modelo; null se o nome ou a entrada não valem. */
+export function lerChamadaDoModelo(nome: unknown, argumentos: unknown): ChamadaFerramenta | null {
+  const permitidas: NomeFerramenta[] = ['consultar_rejeicao', 'buscar_normas', 'calcular_tributo'];
+  if (typeof nome !== 'string' || !permitidas.includes(nome as NomeFerramenta)) return null;
+  // deno-lint-ignore no-explicit-any
+  let e: any = argumentos;
+  if (typeof e === 'string') {
+    try { e = JSON.parse(e); } catch { return null; }
+  }
+  if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
+  const doc = typeof e.doc_type === 'string' ? e.doc_type.toLowerCase().trim().slice(0, 10) : '';
+  if (nome === 'consultar_rejeicao') {
+    const codigo = String(e.codigo ?? '').trim().toUpperCase();
+    return /^(?:\d{3,4}|E\d{4})$/.test(codigo) ? { nome, entrada: { codigo, doc_type: doc } } : null;
+  }
+  if (nome === 'buscar_normas') {
+    const consulta = typeof e.consulta === 'string' ? e.consulta.trim().slice(0, 500) : '';
+    return consulta.length >= 2 ? { nome, entrada: { consulta, doc_type: doc } } : null;
+  }
+  const pergunta = typeof e.pergunta === 'string' ? e.pergunta.trim().slice(0, 1000) : '';
+  return pergunta.length >= 2 ? { nome: 'calcular_tributo', entrada: { pergunta } } : null;
+}
+
+/** Roda uma ferramenta. Nunca lança: falha vira ok=false com o erro. */
+export async function executarFerramenta(ch: ChamadaFerramenta, deps: DepsConsultor): Promise<ResultadoFerramenta> {
+  const base = { ferramenta: ch.nome, entrada: semXml(ch.entrada) };
+  try {
+    switch (ch.nome) {
+      case 'consultar_rejeicao': return { ...base, ...(await rejeicao(ch.entrada, deps)) };
+      case 'buscar_normas': return { ...base, ...(await normas(ch.entrada, deps)) };
+      case 'validar_xml': return { ...base, ...validacao(ch.entrada, deps) };
+      case 'calcular_tributo': return { ...base, ...calculo(ch.entrada, deps) };
+    }
+  } catch (err) {
+    return { ...base, ok: false, resumo: '', fontes: [], erro: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+// O XML não volta no resultado: é grande e pode ter CPF/CNPJ.
+// deno-lint-ignore no-explicit-any
+function semXml(e: Record<string, any>): Record<string, any> {
+  if (typeof e.xml !== 'string') return e;
+  const { xml: _xml, ...resto } = e;
+  return { ...resto, xml_bytes: _xml.length };
+}
+
+type Parcial = Omit<ResultadoFerramenta, 'ferramenta' | 'entrada'>;
+
+// deno-lint-ignore no-explicit-any
+function tituloDaNorma(s: any, pagina?: number | null): string {
+  if (!s) return 'Base normativa';
+  const cod = [s.codigo_documento, s.versao_documento ? `v${String(s.versao_documento).replace(/^v/i, '')}` : ''].filter(Boolean).join(' ');
+  const nome = cod || s.titulo || 'Norma';
+  return pagina ? `${nome}, p. ${pagina}` : nome;
+}
+
+// deno-lint-ignore no-explicit-any
+async function rejeicao(e: Record<string, any>, deps: DepsConsultor): Promise<Parcial> {
+  const { regras, error } = await deps.consultarRejeicao(e.codigo, e.doc_type || '');
+  if (error) return { ok: false, resumo: '', fontes: [], erro: error };
+  const lista = (regras || []).slice(0, 4);
+  if (!lista.length) return { ok: false, resumo: `Rejeição ${e.codigo}: não está no catálogo da base.`, fontes: [] };
+  const linhas = lista.map((r) => `Rejeição ${e.codigo}${r.doc_type ? ` (${r.doc_type})` : ''}: ${r.mensagem_oficial || ''}. ${r.descricao_regra || ''}`.replace(/\s+/g, ' ').trim());
+  const fontes: Fonte[] = [];
+  const vistos = new Set<string>();
+  for (const r of lista) {
+    const t = r.source ? `${tituloDaNorma(r.source)}, regra da rejeição ${e.codigo}` : `Catálogo oficial de rejeições, código ${e.codigo}`;
+    if (vistos.has(t)) continue;
+    vistos.add(t);
+    fontes.push({ tipo: 'regra_oficial', titulo: t, url: r.source?.id ? `/v1/sources/${r.source.id}/file` : null });
+  }
+  return { ok: true, resumo: linhas.join('\n'), fontes };
+}
+
+// deno-lint-ignore no-explicit-any
+async function normas(e: Record<string, any>, deps: DepsConsultor): Promise<Parcial> {
+  const { linhas, error } = await deps.buscarTrechos(e.consulta, e.doc_type || '');
+  if (error) return { ok: false, resumo: '', fontes: [], erro: error };
+  const bons = filterRelevantPassages(linhas || [], 5, extractRejectionCodes(e.consulta));
+  if (!bons.length) return { ok: false, resumo: 'Nenhum trecho de norma da base trata disso.', fontes: [] };
+  const fontes: Fonte[] = [];
+  const textos: string[] = [];
+  bons.forEach((r) => {
+    const titulo = tituloDaNorma(r, r.pagina);
+    textos.push(`${titulo}: ${String(r.texto || r.trecho || '').replace(/\s+/g, ' ').trim().slice(0, 1200)}`);
+    if (!fontes.some((f) => f.titulo === titulo)) {
+      fontes.push({ tipo: 'nota_tecnica', titulo, url: r.tem_arquivo ? `/v1/sources/${r.source_id}/file` : null });
+    }
+  });
+  return { ok: true, resumo: textos.join('\n'), fontes };
+}
+
+// deno-lint-ignore no-explicit-any
+function validacao(e: Record<string, any>, deps: DepsConsultor): Parcial {
+  const [corpo, status] = deps.validarXml(JSON.stringify({ xml: e.xml }));
+  // deno-lint-ignore no-explicit-any
+  const c = corpo as any;
+  if (status !== 200) return { ok: false, resumo: '', fontes: [], erro: c?.error || 'XML inválido' };
+  const fonte: Fonte = { tipo: 'validacao_xml', titulo: `Validação do XML: ${c.regras_conferidas ?? 0} regras de negócio conferidas` };
+  // deno-lint-ignore no-explicit-any
+  const achado = (f: any) => [
+    f.codigo ? `rejeição ${f.codigo}` : '',
+    f.item ? `item ${f.item}` : '',
+    f.campo || '',
+    f.mensagem || '',
+    f.informado != null ? `informado ${f.informado}` : '',
+    f.esperado != null ? `esperado ${f.esperado}` : '',
+  ].filter(Boolean).join(' | ');
+  const linhas = [
+    c.pode_transmitir ? 'O XML passa nas regras conferidas.' : 'O XML seria rejeitado.',
+    ...(c.proxima_rejeicao ? [`Próxima rejeição provável: ${achado(c.proxima_rejeicao)}`] : []),
+    ...(c.pendencias || []).slice(0, 8).map((f: unknown) => `Pendência: ${achado(f)}`),
+    ...(c.conferir || []).slice(0, 4).map((f: unknown) => `Conferir: ${achado(f)}`),
+    // deno-lint-ignore no-explicit-any
+    ...(c.correcoes || []).slice(0, 8).map((m: any) => `Correção conhecida: ${m.campo || m.tag}${m.item ? ` (item ${m.item})` : ''} de ${m.de} para ${m.para}`),
+    'Não confere schema (XSD) nem assinatura.',
+  ];
+  return { ok: true, resumo: linhas.join('\n'), fontes: [fonte] };
+}
+
+// deno-lint-ignore no-explicit-any
+function calculo(e: Record<string, any>, deps: DepsConsultor): Parcial {
+  const ex = (deps.calcular || buildCalcExample)(e.pergunta);
+  if (!ex) return { ok: false, resumo: 'A pergunta não pede uma conta que a calculadora conhece.', fontes: [] };
+  const linhas = [
+    ex.titulo,
+    ...ex.premissas.map((p) => `${p.rotulo}: ${p.valor}`),
+    ...ex.passos.map((p) => `${p.rotulo} = ${p.formula} = ${p.conta} = ${p.resultado}`),
+    ...ex.observacoes,
+  ];
+  const fontes: Fonte[] = [{ tipo: 'calculo', titulo: `Calculadora do revisor: ${ex.titulo}` }];
+  for (const b of ex.base_legal || []) fontes.push({ tipo: 'regra_oficial', titulo: `${b.norma}, ${b.dispositivo}` });
+  return { ok: true, resumo: linhas.join('\n'), fontes };
+}
+
+/**
+ * Material para o modelo: cada resultado vira um bloco [F1], [F2]... que a
+ * resposta cita. Devolve também a lista de fontes na mesma numeração, para a
+ * tela mostrar em "Base".
+ */
+export function materialDasFerramentas(resultados: ResultadoFerramenta[]): { texto: string; fontes: (Fonte & { id: string })[] } {
+  const fontes: (Fonte & { id: string })[] = [];
+  const blocos: string[] = [];
+  for (const r of resultados) {
+    if (!r.ok || !r.resumo) continue;
+    const ids = r.fontes.map((f) => {
+      const ja = fontes.find((x) => x.titulo === f.titulo);
+      if (ja) return ja.id;
+      const id = `F${fontes.length + 1}`;
+      fontes.push({ ...f, id });
+      return id;
+    });
+    blocos.push(`[${ids.join(', ') || 'sem fonte'}] ${r.ferramenta}:\n${r.resumo}`);
+  }
+  return { texto: blocos.length ? blocos.join('\n\n') : '(nenhuma ferramenta trouxe base)', fontes };
+}
+
+/** "Não sei" é obrigatório quando nenhuma ferramenta trouxe base. */
+export function semBase(resultados: ResultadoFerramenta[]): boolean {
+  return !resultados.some((r) => r.ok && r.resumo && r.fontes.length);
+}
