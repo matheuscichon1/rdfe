@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="estilo.css" />
   <link rel="stylesheet" href="entrar.css" />
   <script src="avisos.js"></script>
+  <script src="cookies.js"></script>
 </head>
 <body class="tela-login">
   <div class="lg">
@@ -126,6 +127,11 @@
                 <p id="regraSenha" class="lg-ajuda hidden">Pelo menos 10 caracteres, com letra maiúscula, minúscula e número.</p>
               </div>
 
+              <div id="aceiteBox" class="lg-campo hidden">
+                <label class="lg-aceite"><input id="aceiteTermos" type="checkbox" /> <span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de uso</a> e a <a href="cookies.html" target="_blank" rel="noopener">Política de cookies e privacidade</a>.</span></label>
+                <p id="aceiteErro" class="lg-erro-campo hidden"></p>
+              </div>
+
               <button id="enviarBtn" type="submit" class="lg-btn lg-btn-primario lg-enviar">
                 <svg class="lg-spin hidden" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="2.5"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
                 <span class="lg-rotulo-btn">Entrar</span>
@@ -175,6 +181,7 @@
               <button id="sairBtn" type="button" class="lg-btn">Sair desta conta</button>
             </div>
           </section>
+          <p class="lg-legal"><a href="termos.html">Termos de uso</a> · <a href="cookies.html">Cookies e privacidade</a> · <button type="button" class="lg-link" data-abrir-cookies>Preferências de cookies</button></p>
         </div>
       </section>
 
@@ -224,7 +231,7 @@
     $('#temaBtn').addEventListener('click', () => {
       const t = escuro() ? 'claro' : 'escuro';
       document.documentElement.setAttribute('data-tema', t);
-      try { localStorage.setItem('cavok.tema', t); } catch (_) {}
+      try { if (window.KMM && KMM.cookies && KMM.cookies.permitePreferencias()) localStorage.setItem('cavok.tema', t); } catch (_) {}
       $('#temaBtn').setAttribute('aria-checked', String(t === 'escuro'));
       aplicarLogo();
     });
@@ -279,6 +286,7 @@
       $('#senha').minLength = m === 'entrar' ? 6 : 10;
       $('#regraSenha').classList.toggle('hidden', m === 'entrar');
       $('#esqueciBtn').classList.toggle('hidden', m !== 'entrar');
+      $('#aceiteBox').classList.toggle('hidden', m === 'entrar');
       erro(null, '');
     }
     document.querySelectorAll('.lg-abas [role="tab"]').forEach((b) => {
@@ -336,6 +344,7 @@
       if (!emailOk(email)) { erroCampo('email', email ? 'Confira o formato do e-mail.' : 'Digite o e-mail.'); problemas.push('email'); }
       if (!senha) { erroCampo('senha', 'Digite a senha.'); problemas.push('senha'); }
       else if (modo === 'criar' && !senhaForte(senha)) { erroCampo('senha', 'Use pelo menos 10 caracteres, com letra maiúscula, minúscula e número.'); problemas.push('senha'); }
+      if (modo === 'criar' && !$('#aceiteTermos').checked) { $('#aceiteErro').textContent = 'Aceite os termos para criar a conta.'; $('#aceiteErro').classList.remove('hidden'); problemas.push('aceiteTermos'); } else { $('#aceiteErro').classList.add('hidden'); }
       if (problemas.length) {
         erro(form, `${problemas.length === 1 ? 'Um campo precisa' : 'Dois campos precisam'} de ajuste antes de continuar.`, { titulo: 'Revise os campos destacados' });
         $('#' + problemas[0]).focus();

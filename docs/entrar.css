@@ -279,3 +279,11 @@
   .lg-tema:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--folha), 0 0 0 4px var(--lg-azul-forte); }
   @media (prefers-reduced-motion: reduce) { .lg-tema-bola, .lg-tema-trilho, .lg-tema-trilho svg { transition: none; } }
 }
+
+/* Termos, cookies e rodapé legal */
+.lg-aceite { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--grafite); cursor: pointer; }
+.lg-aceite input { margin-top: 3px; width: 16px; height: 16px; flex: none; accent-color: var(--lg-azul-forte); }
+.lg-aceite a, .lg-legal a { color: var(--lg-azul-forte); text-underline-offset: 2px; }
+html[data-tema="escuro"] .lg-aceite a, html[data-tema="escuro"] .lg-legal a { color: var(--lg-azul); }
+.lg-legal { margin: 24px 0 0; font-size: 12.5px; color: var(--apagado); text-align: center; }
+.lg-legal .lg-link { font-size: 12.5px; font-weight: 400; text-decoration: underline; text-underline-offset: 2px; }
