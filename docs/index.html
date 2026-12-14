@@ -128,7 +128,7 @@
             <button type="button" data-sample="cadastro_csv" class="sample-btn">Cadastro de produtos</button>
           </div>
           <div class="exemplos hidden" data-for-mode="perguntar">
-            <label for="askDocTypeSelect" class="sr-only">Documento</label>
+            <label for="askDocTypeSelect">Documento</label>
             <select id="askDocTypeSelect" class="seletor seletor-compacto">
               <option value="">Todos os documentos</option>
               <option value="nfe">NF-e</option>
@@ -212,7 +212,7 @@
         Nova consulta
       </button>
       <label for="historySearch" class="sr-only">Buscar no histórico</label>
-      <input id="historySearch" type="search" class="historico-busca" placeholder="Buscar no histórico" autocomplete="off" spellcheck="false" />
+      <input id="historySearch" type="search" class="historico-busca" placeholder="Ex.: 1037 ou NF-e" autocomplete="off" spellcheck="false" />
     </div>
     <div class="gaveta-corpo">
       <div id="historyList" class="lista-historico"></div>
@@ -278,7 +278,7 @@
           </div>
         </div>
         <div class="linha-busca">
-          <select id="ufFilterSelect" class="seletor" aria-label="Filtrar por UF">
+          <label class="rotulado"><span>UF</span><select id="ufFilterSelect" class="seletor">
             <option value="Todas">Todas as UFs</option>
             <option value="AC">AC (Acre)</option>
             <option value="AL">AL (Alagoas)</option>
@@ -307,8 +307,8 @@
             <option value="SP">SP (São Paulo)</option>
             <option value="SE">SE (Sergipe)</option>
             <option value="TO">TO (Tocantins)</option>
-          </select>
-          <input id="rulesFilterInput" type="search" class="entrada" placeholder="Buscar por campo, código de rejeição, norma ou tela do CAVOK" aria-label="Buscar regras" />
+          </select></label>
+          <label class="rotulado"><span>Buscar regras</span><input id="rulesFilterInput" type="search" class="entrada" placeholder="Campo, código de rejeição, norma ou tela do CAVOK" /></label>
         </div>
         <div id="indexedRulesList" class="lista"></div>
       </div>
@@ -316,7 +316,7 @@
       <div id="tabPanelNts" class="painel hidden" role="tabpanel">
         <p class="painel-intro">Notas Técnicas vigentes dos portais nacionais da NF-e/NFC-e, do CT-e/CT-e OS/BP-e e do MDF-e, atualizadas toda semana. Clique numa nota para abrir o PDF oficial.</p>
         <div class="linha-busca">
-          <select id="ntDocTypeSelect" class="seletor" aria-label="Filtrar por documento">
+          <label class="rotulado"><span>Documento</span><select id="ntDocTypeSelect" class="seletor">
             <option value="">Todos os documentos</option>
             <option value="nfe">NF-e</option>
             <option value="nfce">NFC-e</option>
@@ -324,8 +324,8 @@
             <option value="cteos">CT-e OS</option>
             <option value="bpe">BP-e</option>
             <option value="mdfe">MDF-e</option>
-          </select>
-          <input id="ntSearchInput" type="search" class="entrada" placeholder="Número (ex.: 2025.002), título ou assunto" aria-label="Buscar Notas Técnicas" />
+          </select></label>
+          <label class="rotulado"><span>Buscar Notas Técnicas</span><input id="ntSearchInput" type="search" class="entrada" placeholder="Ex.: 2025.002, título ou assunto" /></label>
         </div>
         <div id="ntListStatus" class="painel-intro" aria-live="polite"></div>
         <div id="ntList" class="lista"></div>
@@ -337,8 +337,8 @@
           <h3 id="ccTitulo">Classificação tributária (cClassTrib)</h3>
           <p class="painel-intro">Qual cClassTrib usar com cada CST do IBS/CBS e em quais documentos ele vale, pela tabela oficial do Portal da NF-e. A validação do XML usa a mesma tabela.</p>
           <div class="linha-busca linha-busca-3">
-            <select id="ccCstSelect" class="seletor" aria-label="Filtrar por CST"><option value="">Todos os CST</option></select>
-            <select id="ccDocSelect" class="seletor" aria-label="Filtrar por documento">
+            <label class="rotulado"><span>CST</span><select id="ccCstSelect" class="seletor"><option value="">Todos os CST</option></select></label>
+            <label class="rotulado"><span>Documento</span><select id="ccDocSelect" class="seletor">
               <option value="">Todos os documentos</option>
               <option value="NFe">NF-e</option>
               <option value="NFCe">NFC-e</option>
@@ -348,8 +348,8 @@
               <option value="NFSe">NFS-e</option>
               <option value="NF3e">NF3e</option>
               <option value="NFCom">NFCom</option>
-            </select>
-            <input id="ccSearchInput" type="search" class="entrada" placeholder="Código (ex.: 200034) ou assunto (ex.: alimentos)" aria-label="Buscar cClassTrib" />
+            </select></label>
+            <label class="rotulado"><span>Buscar cClassTrib</span><input id="ccSearchInput" type="search" class="entrada" placeholder="Ex.: 200034 ou alimentos" /></label>
           </div>
           <p id="ccStatus" class="painel-intro" aria-live="polite"></p>
           <div id="ccList" class="lista cc-lista"></div>
@@ -374,14 +374,14 @@
           <h3 id="calTitulo">Calendário de implantação</h3>
           <p class="painel-intro">Datas em que regras novas passam a valer em homologação e em produção, lidas do texto das Notas Técnicas vigentes.</p>
           <div class="linha-busca">
-            <select id="calDocSelect" class="seletor" aria-label="Filtrar por documento">
+            <label class="rotulado"><span>Documento</span><select id="calDocSelect" class="seletor">
               <option value="">Todos os documentos</option>
               <option value="nfe">NF-e</option>
               <option value="nfce">NFC-e</option>
               <option value="cte">CT-e</option>
               <option value="bpe">BP-e</option>
               <option value="mdfe">MDF-e</option>
-            </select>
+            </select></label>
             <label class="alternador"><input type="checkbox" id="calPassadas"> Mostrar datas que já passaram</label>
           </div>
           <p id="calStatus" class="painel-intro" aria-live="polite"></p>
@@ -392,23 +392,23 @@
       <div id="tabPanelIngest" class="painel hidden" role="tabpanel">
         <p class="painel-intro">Cole um trecho de diário oficial, RICMS, Nota Técnica ou MOC. O servidor guarda a fonte original, extrai as regras e as coloca na fila de revisão. Elas só entram na validação depois de aprovadas por um revisor.</p>
         <div class="ingestao-grade">
-          <select id="ingestEsferaSelect" class="seletor" aria-label="Esfera">
-            <option value="Auto">Esfera: detectar</option>
-            <option value="Nacional">Esfera: nacional</option>
-            <option value="Estadual">Esfera: estadual</option>
-            <option value="Municipal">Esfera: municipal</option>
-          </select>
-          <select id="ingestFonteSelect" class="seletor" aria-label="Tipo de fonte">
-            <option value="Auto">Fonte: detectar</option>
-            <option value="Diários Oficiais">Fonte: diário oficial</option>
-            <option value="RICMS">Fonte: RICMS</option>
-            <option value="Legislações">Fonte: legislação</option>
-            <option value="Benefícios NCM/ICMS">Fonte: benefícios NCM/ICMS</option>
-            <option value="Notas Técnicas">Fonte: Nota Técnica</option>
-            <option value="MOCs">Fonte: MOC</option>
-          </select>
+          <label class="rotulado"><span>Esfera</span><select id="ingestEsferaSelect" class="seletor">
+            <option value="Auto">Detectar</option>
+            <option value="Nacional">Nacional</option>
+            <option value="Estadual">Estadual</option>
+            <option value="Municipal">Municipal</option>
+          </select></label>
+          <label class="rotulado"><span>Tipo de fonte</span><select id="ingestFonteSelect" class="seletor">
+            <option value="Auto">Detectar</option>
+            <option value="Diários Oficiais">Diário oficial</option>
+            <option value="RICMS">RICMS</option>
+            <option value="Legislações">Legislação</option>
+            <option value="Benefícios NCM/ICMS">Benefícios NCM/ICMS</option>
+            <option value="Notas Técnicas">Nota Técnica</option>
+            <option value="MOCs">MOC</option>
+          </select></label>
         </div>
-        <input id="ingestTitleInput" type="text" class="entrada" placeholder="Título da norma (ex.: RICMS-PR art. 25, NT 2026.008)" aria-label="Título da norma" />
+        <label class="rotulado"><span>Título da norma</span><input id="ingestTitleInput" type="text" class="entrada" placeholder="Ex.: RICMS-PR art. 25, NT 2026.008" /></label>
         <div class="pdf-import">
           <div>
             <strong>Importar PDF</strong>
@@ -417,7 +417,7 @@
           <input id="ntPdfFileInput" type="file" accept=".pdf,application/pdf" class="hidden" />
           <button id="selectNtPdfBtn" type="button" class="btn btn-pequeno">Escolher PDF</button>
         </div>
-        <textarea id="ingestTextInput" rows="8" class="area" placeholder="Texto da norma ou da exigência fiscal" aria-label="Texto da norma"></textarea>
+        <label class="rotulado"><span>Texto da norma</span><textarea id="ingestTextInput" rows="8" class="area"></textarea></label>
         <div class="acoes-linha">
           <span id="ingestFeedback" class="feedback" aria-live="polite"></span>
           <button id="runIngestBtn" type="button" class="btn btn-primario">Enviar para revisão</button>
@@ -6492,7 +6492,7 @@
           </section>
           <section class="correcao-secao hidden" data-sec="cce">
             <h4>Texto da Carta de Correção</h4>
-            <textarea class="entrada" rows="4" maxlength="1000" data-cor-cce placeholder='Ex.: Onde se lê endereço do destinatário: "Rua do Porto, 10", leia-se: "Rua do Porto, 100".'></textarea>
+            <label><span class="sr-only">Texto da Carta de Correção</span><textarea class="entrada" rows="4" maxlength="1000" data-cor-cce placeholder='Ex.: Onde se lê endereço do destinatário: "Rua do Porto, 10", leia-se: "Rua do Porto, 100".'></textarea></label>
             <p class="laudo-nota" data-cor-cce-info></p>
             <button type="button" class="btn btn-pequeno" data-cor-cce-copiar>Copiar texto</button>
           </section>
@@ -7185,7 +7185,7 @@
   </script>
   <div id="paletaVeu" class="paleta-veu hidden"></div>
   <div id="paleta" class="paleta hidden" role="dialog" aria-modal="true" aria-label="Comandos">
-    <input id="paletaBusca" type="text" role="combobox" aria-expanded="true" aria-controls="paletaLista" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Busque um comando, um código de rejeição ou faça uma pergunta" />
+    <input id="paletaBusca" type="text" role="combobox" aria-label="Buscar comando" aria-expanded="true" aria-controls="paletaLista" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Busque um comando, um código de rejeição ou faça uma pergunta" />
     <ul id="paletaLista" role="listbox" aria-label="Comandos"></ul>
     <p id="paletaVazio" class="paleta-vazio hidden">Nenhum comando com esse nome. Digite um código de rejeição, como 806, ou uma pergunta.</p>
     <div class="paleta-rodape"><span><kbd>↑</kbd> <kbd>↓</kbd> escolher</span><span><kbd>Enter</kbd> executar</span><span><kbd>Esc</kbd> fechar</span><span><kbd>/</kbd> campo</span><span><kbd>J</kbd> <kbd>K</kbd> <kbd>X</kbd> conferir o laudo</span></div>
