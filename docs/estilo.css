@@ -1083,6 +1083,115 @@ table.correcao-diff th:nth-child(n+2), table.correcao-diff td:nth-child(n+2) { t
 .marca-sys { font-weight: 500; }
 .trilho a { text-decoration: none; }
 
+/* ==========================================================================
+   Revisor: área de inserção, rolagem das respostas e histórico lateral
+   ========================================================================== */
+:root { --lateral: 17rem; }
+.btn-texto {
+  padding: 0.15rem 0.35rem; border: 0; border-radius: var(--r-campo); background: none;
+  color: var(--grafite); font-size: 0.75rem; font-weight: 600;
+}
+.btn-texto:hover:not(:disabled) { color: var(--caneta); background: var(--folha-2); }
+
+/* ---------- Área de inserção ---------- */
+.compositor textarea { min-height: 7.5rem; }
+.compositor.com-codigo textarea {
+  font: 0.8125rem/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  white-space: pre-wrap; word-break: break-all; tab-size: 2;
+}
+.compositor-info {
+  display: flex; align-items: center; gap: 0.35rem 0.9rem; flex-wrap: wrap;
+  padding: 0.35rem 0.6rem 0.35rem 0.9rem; border-top: 1px solid var(--linha-suave);
+  font-size: 0.75rem; color: var(--grafite);
+}
+.compositor-sintaxe { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; color: var(--tinta-2); }
+.compositor-sintaxe::before { content: ''; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--aprovado); }
+.compositor-sintaxe[data-ok="false"] { color: var(--carimbo); }
+.compositor-sintaxe[data-ok="false"]::before { background: var(--carimbo); }
+.compositor-sintaxe:empty { display: none; }
+.compositor-info .btn-texto { margin-left: auto; }
+
+/* ---------- Respostas com rolagem própria ----------
+   Depois da primeira consulta a página para de crescer: as respostas rolam
+   dentro da sua área e o campo fica sempre à vista, embaixo. */
+body.com-resultados { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+body.com-resultados .principal { flex: 1; min-height: 0; max-width: none; padding: 0 0 0.9rem; gap: 0.6rem; }
+body.com-resultados #conversationFeed {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 1.25rem max(clamp(1rem, 3vw, 1.5rem), calc((100% - var(--largura)) / 2 + 1.5rem)) 1.5rem;
+  scrollbar-width: thin; scrollbar-color: var(--linha) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.25rem), transparent);
+          mask-image: linear-gradient(to bottom, #000 calc(100% - 1.25rem), transparent);
+}
+body.com-resultados #composerWrapper {
+  width: 100%; max-width: var(--largura); margin: 0 auto; padding: 0 clamp(1rem, 3vw, 1.5rem);
+}
+body.com-resultados .compositor textarea { min-height: 3.25rem; }
+body.com-resultados .historico > *, body.com-resultados .achado { scroll-margin-top: 0.75rem; }
+body.com-resultados .conferencia { top: 0.25rem; }
+body.com-resultados .deteccao { margin-top: 0.35rem; min-height: 0; }
+@media (max-width: 899px) {
+  body.com-resultados .exemplos[data-for-mode="validar"] { display: none; }
+  body.com-resultados .compositor-rodape { justify-content: flex-end; }
+}
+
+/* ---------- Histórico: lista (gaveta e barra lateral) ---------- */
+.historico-ferramentas { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem 1.25rem 0.25rem; }
+.historico-nova { justify-content: flex-start; gap: 0.45rem; width: 100%; }
+.historico-nova svg { width: 1rem; height: 1rem; }
+.historico-busca {
+  width: 100%; padding: 0.4rem 0.65rem; border: 1px solid var(--linha); border-radius: var(--r-campo);
+  background: var(--folha); font-size: 0.8125rem;
+}
+.historico-busca:focus-visible { border-color: var(--caneta); }
+.historico-rodape { display: flex; justify-content: flex-end; padding: 0.45rem 1rem; border-top: 1px solid var(--linha-suave); }
+.historico-rodape .btn-texto:hover:not(:disabled) { color: var(--carimbo); }
+.lista-historico { gap: 1px; }
+.item-historico, .item-historico + .item-historico, .item-historico:first-of-type {
+  margin-top: 0; border: 0; border-radius: var(--r-campo); background: none;
+}
+.item-historico:hover { background: var(--folha-2); }
+.item-historico.ativo { background: var(--caneta-clara); }
+.item-historico.ativo .item-historico-texto { color: var(--caneta); }
+.item-historico-abrir { padding: 0.5rem 0.6rem; }
+.item-historico-texto { font-weight: 550; }
+.item-historico-resumo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-historico .btn-icone { margin: 0.3rem 0.15rem 0 0; width: 1.7rem; height: 1.7rem; }
+.item-historico .btn-icone svg { width: 0.9rem; height: 0.9rem; }
+@media (hover: hover) {
+  .item-historico .btn-icone { opacity: 0; }
+  .item-historico:hover .btn-icone, .item-historico:focus-within .btn-icone { opacity: 1; }
+}
+.historico-dia { margin: 0.9rem 0.6rem 0.2rem; font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--apagado); }
+.historico-dia:first-child { margin-top: 0.25rem; }
+
+/* ---------- Histórico como barra lateral (telas largas) ---------- */
+@media (min-width: 1100px) {
+  .gaveta.lateral-historico {
+    top: var(--altura-topo, 4rem); bottom: 0; left: var(--trilho); height: auto; z-index: 15;
+    width: var(--lateral); background: var(--papel); border-right: 1px solid var(--linha); box-shadow: none;
+    transform: translateX(-100%); visibility: hidden;
+  }
+  body.com-lateral .gaveta.lateral-historico { transform: none; visibility: visible; transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
+  body.com-trilho.com-lateral { padding-left: calc(var(--trilho) + var(--lateral)); }
+  body.com-lateral .topo { margin-left: calc(-1 * var(--lateral)); }
+  #historyBackdrop { display: none; }
+  .lateral-historico .gaveta-topo { align-items: center; padding: 0.85rem 0.6rem 0 1rem; background: none; border-bottom: 0; }
+  .lateral-historico .gaveta-topo h2 { font-size: 0.875rem; font-weight: 650; font-stretch: 100%; font-variation-settings: normal; }
+  .lateral-historico .gaveta-topo p { font-size: 0.75rem; line-height: 1.4; }
+  .lateral-historico .gaveta-topo .btn-icone { width: 1.9rem; height: 1.9rem; }
+  .lateral-historico .historico-ferramentas { padding: 0.75rem 0.75rem 0.4rem; }
+  .lateral-historico .gaveta-corpo { padding: 0.25rem 0.5rem 1rem; scrollbar-width: thin; scrollbar-color: var(--linha) transparent; }
+  .lateral-historico .item-historico:hover { background: var(--folha); }
+  .lateral-historico .item-historico.ativo { background: var(--caneta-clara); }
+  /* As consultas recentes já estão na barra: o começo rápido fica só com as rejeições. */
+  body.com-lateral .inicio { grid-template-columns: 1fr; }
+  body.com-lateral .inicio > div:first-child { display: none; }
+  body.com-lateral .codigos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .gaveta.lateral-historico { transition: none !important; } }
+.lateral-historico .gaveta-topo { flex-wrap: nowrap; }
+
 /* Logo como link para a tela inicial (index.html e admin.html). */
 a.marca-link { color: inherit; text-decoration: none; border-radius: var(--r-campo); }
 a.marca-link:hover .marca-nome { text-decoration: underline; text-underline-offset: 3px; }

@@ -90,8 +90,14 @@
         <textarea
           id="jsonPayloadInput"
           rows="3"
-          placeholder="Ex.: Rejeição 1037: Alíquota da CBS inválida — ou o JSON da NF-e, NFC-e, NFS-e, CT-e ou MDF-e"
+          placeholder="Cole a rejeição (ex.: Rejeição 1037: Alíquota da CBS inválida), o JSON ou o XML da nota. Também dá para arrastar o arquivo."
+          aria-describedby="composerInfo"
         ></textarea>
+        <div id="composerInfo" class="compositor-info hidden" aria-live="polite">
+          <span id="composerInfoSintaxe" class="compositor-sintaxe"></span>
+          <span id="composerInfoTamanho" class="compositor-tamanho"></span>
+          <button id="composerFormatBtn" type="button" class="btn-texto hidden">Formatar</button>
+        </div>
         <div class="compositor-rodape">
           <div class="exemplos" data-for-mode="validar">
             <span>Testar com</span>
@@ -157,23 +163,33 @@
 
   </main>
 
-  <!-- Histórico de consultas (gaveta à esquerda) -->
+  <!-- Histórico de consultas: barra lateral fixa em telas largas, gaveta no celular -->
   <div id="historyBackdrop" class="veu hidden"></div>
-  <aside id="historyDrawer" class="gaveta gaveta-esquerda" aria-hidden="true" aria-labelledby="tituloHistorico">
+  <aside id="historyDrawer" class="gaveta gaveta-esquerda lateral-historico" aria-hidden="true" aria-labelledby="tituloHistorico">
     <div class="gaveta-topo">
       <div>
         <h2 id="tituloHistorico">Histórico</h2>
         <p id="historyNote">Suas validações e perguntas, da mais recente para a mais antiga.</p>
       </div>
       <div class="gaveta-topo-acoes">
-        <button id="historyClearBtn" type="button" class="btn btn-pequeno btn-rejeitar">Apagar tudo</button>
-        <button id="historyCloseBtn" type="button" class="btn-icone" aria-label="Fechar o histórico">
+        <button id="historyCloseBtn" type="button" class="btn-icone" aria-label="Fechar o histórico" title="Fechar o histórico">
           <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
       </div>
     </div>
+    <div class="historico-ferramentas">
+      <button id="historyNewBtn" type="button" class="btn historico-nova">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Nova consulta
+      </button>
+      <label for="historySearch" class="sr-only">Buscar no histórico</label>
+      <input id="historySearch" type="search" class="historico-busca" placeholder="Buscar no histórico" autocomplete="off" spellcheck="false" />
+    </div>
     <div class="gaveta-corpo">
       <div id="historyList" class="lista-historico"></div>
+    </div>
+    <div class="historico-rodape">
+      <button id="historyClearBtn" type="button" class="btn-texto">Apagar tudo</button>
     </div>
   </aside>
 
@@ -3458,9 +3474,37 @@
       }
     }
 
+    // As respostas rolam dentro do próprio feed: leva a linha "Consulta das..."
+    // da resposta nova para o alto da área. Uma consulta pode render vários
+    // cartões, e alguns crescem depois de entrar; por isso o alvo é sempre a
+    // linha da consulta, e a rolagem é refeita enquanto a altura muda (até a
+    // pessoa rolar por conta própria).
+    let feedAlvo = null;
+    function alvoTopo(alvo) {
+      return conversationFeed.scrollTop + alvo.getBoundingClientRect().top - conversationFeed.getBoundingClientRect().top - 12;
+    }
+    function seguirAlvo() {
+      if (!feedAlvo || Date.now() > feedAlvo.ate || !feedAlvo.el.isConnected) { feedAlvo = null; return; }
+      if (conversationFeed.scrollHeight !== feedAlvo.altura) {
+        feedAlvo.altura = conversationFeed.scrollHeight;
+        conversationFeed.scrollTo({ top: Math.max(0, alvoTopo(feedAlvo.el)), behavior: feedAlvo.behavior });
+      }
+      requestAnimationFrame(seguirAlvo);
+    }
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((t) => conversationFeed.addEventListener(t, () => { feedAlvo = null; }, { passive: true }));
     function revealInFeed(el) {
       const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+      const behavior = reduce ? 'auto' : 'smooth';
+      let alvo = el;
+      while (alvo && !alvo.classList.contains('consulta')) alvo = alvo.previousElementSibling;
+      alvo = alvo || el;
+      if (getComputedStyle(conversationFeed).overflowY !== 'auto') {
+        alvo.scrollIntoView({ block: 'start', behavior });
+        return;
+      }
+      const seguindo = Boolean(feedAlvo);
+      feedAlvo = { el: alvo, ate: Date.now() + 1500, altura: -1, behavior };
+      if (!seguindo) requestAnimationFrame(seguirAlvo);
     }
 
     function appendUserSubmissionBubble(docTitle, rawText = '', mode = '') {
@@ -4355,17 +4399,113 @@
       }
     };
 
-    jsonPayloadInput.addEventListener('input', () => {
+    // ---------- Área de inserção ----------
+    // JSON e XML ganham fonte monoespaçada, checagem de sintaxe com linha e
+    // coluna, contagem de linhas e um botão para formatar. Com código no
+    // campo, Enter quebra a linha (para editar) e Ctrl/Cmd + Enter valida.
+    const composerInfo = document.getElementById('composerInfo');
+    const composerInfoSintaxe = document.getElementById('composerInfoSintaxe');
+    const composerInfoTamanho = document.getElementById('composerInfoTamanho');
+    const composerFormatBtn = document.getElementById('composerFormatBtn');
+
+    function composerCodeKind(text) {
+      const t = String(text || '').trimStart();
+      if (/^[[{]/.test(t)) return 'json';
+      if (/^</.test(t)) return 'xml';
+      return '';
+    }
+
+    function linhaColuna(text, pos) {
+      const antes = text.slice(0, Math.max(0, pos));
+      const linhas = antes.split('\n');
+      return { linha: linhas.length, coluna: linhas[linhas.length - 1].length + 1 };
+    }
+
+    function checarSintaxe(text, kind) {
+      if (kind === 'json') {
+        try {
+          JSON.parse(text);
+          return { ok: true, texto: 'JSON válido' };
+        } catch (err) {
+          const msg = String(err && err.message || '');
+          const lc = /line (\d+) column (\d+)/.exec(msg);
+          const pos = /position (\d+)/.exec(msg);
+          const onde = lc ? { linha: +lc[1], coluna: +lc[2] } : pos ? linhaColuna(text, +pos[1]) : null;
+          if (!onde && /end of (JSON|data) input|Unexpected end/i.test(msg)) return { ok: false, texto: 'JSON incompleto: falta fechar uma chave ou um colchete' };
+          return { ok: false, texto: onde ? `JSON com erro na linha ${onde.linha}, coluna ${onde.coluna}` : 'JSON com erro de sintaxe', onde };
+        }
+      }
+      if (kind === 'xml') {
+        try {
+          const doc = new DOMParser().parseFromString(text, 'application/xml');
+          const erro = doc.getElementsByTagName('parsererror')[0];
+          if (!erro) return { ok: true, texto: 'XML bem formado' };
+          const m = /line (\d+) at column (\d+)|linha (\d+)/i.exec(erro.textContent || '');
+          return { ok: false, texto: m ? `XML com erro na linha ${m[1] || m[3]}${m[2] ? `, coluna ${m[2]}` : ''}` : 'XML mal formado' };
+        } catch (_) {
+          return { ok: true, texto: '' };
+        }
+      }
+      return null;
+    }
+
+    function formatarNumero(n) {
+      return n >= 1000 ? `${(n / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : String(n);
+    }
+
+    function ajustarAlturaEntrada() {
       jsonPayloadInput.style.height = 'auto';
-      jsonPayloadInput.style.height = `${Math.min(jsonPayloadInput.scrollHeight, 240)}px`;
+      const teto = document.body.classList.contains('com-resultados') ? Math.max(120, window.innerHeight * 0.3) : Math.max(240, window.innerHeight * 0.45);
+      jsonPayloadInput.style.height = `${Math.min(jsonPayloadInput.scrollHeight + 2, teto)}px`;
+    }
+
+    let composerInfoTimer = null;
+    function atualizarComposerInfo() {
+      const text = jsonPayloadInput.value;
+      const kind = appState.mode === 'validar' ? composerCodeKind(text) : '';
+      composerDropCard.classList.toggle('com-codigo', Boolean(kind));
+      jsonPayloadInput.spellcheck = !kind;
+      if (!kind) {
+        composerInfo.classList.add('hidden');
+        return;
+      }
+      const sint = checarSintaxe(text, kind);
+      const linhas = text.split('\n').length;
+      composerInfoSintaxe.textContent = sint ? sint.texto : '';
+      composerInfoSintaxe.dataset.ok = sint ? String(sint.ok) : '';
+      composerInfoTamanho.textContent = `${formatarNumero(linhas)} ${linhas === 1 ? 'linha' : 'linhas'}, ${formatarNumero(text.length)} caracteres`;
+      // Formatar só faz sentido para JSON válido que ainda não está indentado.
+      composerFormatBtn.classList.toggle('hidden', !(kind === 'json' && sint && sint.ok && text.length < 400000));
+      composerInfo.classList.remove('hidden');
+    }
+
+    composerFormatBtn.addEventListener('click', () => {
+      try {
+        jsonPayloadInput.value = JSON.stringify(JSON.parse(jsonPayloadInput.value), null, 2);
+        ajustarAlturaEntrada();
+        atualizarComposerInfo();
+        jsonPayloadInput.focus();
+      } catch (_) {}
+    });
+
+    jsonPayloadInput.addEventListener('input', () => {
+      ajustarAlturaEntrada();
       clearInputBtn.classList.toggle('hidden', jsonPayloadInput.value.trim().length === 0);
+      clearTimeout(composerInfoTimer);
+      composerInfoTimer = setTimeout(atualizarComposerInfo, jsonPayloadInput.value.length > 50000 ? 400 : 120);
     });
 
     jsonPayloadInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
+      if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+      if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         handleValidationSubmit();
+        return;
       }
+      // JSON/XML: Enter edita (quebra a linha); quem quer validar usa Ctrl + Enter.
+      if (appState.mode === 'validar' && composerCodeKind(jsonPayloadInput.value)) return;
+      e.preventDefault();
+      handleValidationSubmit();
     });
 
     clearInputBtn.addEventListener('click', () => {
@@ -4383,8 +4523,7 @@
         const sample = SAMPLE_PAYLOADS[key];
         if (!sample) return;
         jsonPayloadInput.value = typeof sample === 'string' ? sample : JSON.stringify(sample, null, 2);
-        jsonPayloadInput.style.height = 'auto';
-        jsonPayloadInput.style.height = `${Math.min(jsonPayloadInput.scrollHeight, 240)}px`;
+        ajustarAlturaEntrada();
         clearInputBtn.classList.remove('hidden');
         handleValidationSubmit();
       });
@@ -4414,8 +4553,7 @@
       reader.onload = (ev) => {
         const content = String(ev.target && ev.target.result ? ev.target.result : '');
         jsonPayloadInput.value = content;
-        jsonPayloadInput.style.height = 'auto';
-        jsonPayloadInput.style.height = `${Math.min(jsonPayloadInput.scrollHeight, 240)}px`;
+        ajustarAlturaEntrada();
         clearInputBtn.classList.remove('hidden');
         if (attachedFilePill && attachedFileName) {
           attachedFileName.textContent = file.name;
@@ -4757,9 +4895,9 @@
         titulo: 'Qual foi a resposta da SEFAZ?',
         texto: 'Cole a rejeição ou o JSON da nota. Mostramos onde corrigir no CAVOK e a regra oficial que se aplica.',
         rotulo: 'Retorno da SEFAZ ou JSON do documento',
-        placeholder: 'Ex.: Rejeição 1037: Alíquota da CBS inválida — ou o JSON da NF-e, NFC-e, NFS-e, CT-e ou MDF-e',
+        placeholder: 'Cole a rejeição (ex.: Rejeição 1037: Alíquota da CBS inválida), o JSON ou o XML da nota. Também dá para arrastar o arquivo.',
         botao: 'Validar',
-        dica: 'Enter valida. Shift + Enter quebra a linha. Também dá para arrastar um JSON, um XML ou um ZIP com várias notas para o campo.'
+        dica: 'Enter valida. Com JSON ou XML no campo, Enter quebra a linha e Ctrl + Enter valida. Também dá para arrastar um JSON, um XML ou um ZIP com várias notas para o campo.'
       },
       perguntar: {
         titulo: 'O que dizem as normas?',
@@ -4793,6 +4931,7 @@
         el.classList.toggle('hidden', el.getAttribute('data-for-mode') !== mode);
       });
       attachJsonBtn.classList.toggle('hidden', mode === 'perguntar');
+      atualizarComposerInfo();
       if (focus) jsonPayloadInput.focus();
     }
 
@@ -4802,6 +4941,7 @@
       clearInputBtn.classList.add('hidden');
       const attachedPill = document.getElementById('attachedFilePill');
       if (attachedPill) attachedPill.classList.add('hidden');
+      atualizarComposerInfo();
     }
 
     // ---------- Peças de HTML reutilizadas pelas respostas ----------
@@ -6615,7 +6755,12 @@
     // compartilhado, o que foi feito sem login não vai para a conta de ninguém.
     const HISTORY_LOCAL_KEY = 'cavok.historico.v1';
     const HISTORY_MAX_LOCAL = 60;
-    const historyState = { items: [], source: 'local', loading: false };
+    const historyState = { items: [], source: 'local', loading: false, filtro: '', ativo: null };
+    // Telas largas: o histórico vira barra lateral fixa (dá para recolher).
+    // Telas estreitas: continua gaveta, aberta pelo botão Histórico.
+    const LATERAL_MQ = window.matchMedia('(min-width: 1100px)');
+    const LATERAL_PREF_KEY = 'cavok.historico.lateral';
+    const historySearch = document.getElementById('historySearch');
     const historyDrawer = document.getElementById('historyDrawer');
     const historyBackdrop = document.getElementById('historyBackdrop');
     const historyBtn = document.getElementById('historyBtn');
@@ -6676,6 +6821,7 @@
           .single();
         if (!error && data) {
           historyState.items.unshift(data);
+          historyState.ativo = data.id;
           renderHistory();
           return data.id;
         }
@@ -6685,6 +6831,7 @@
       writeLocalHistory(items);
       if (historyState.source === 'local') {
         historyState.items = items;
+        historyState.ativo = local.id;
         renderHistory();
       }
     }
@@ -6759,13 +6906,23 @@
       }
       if (clearBtn) clearBtn.disabled = historyState.items.length === 0;
       if (!historyList) return;
+      if (historySearch) historySearch.classList.toggle('hidden', historyState.items.length < 4);
       if (!historyState.items.length) {
         historyList.innerHTML = '<p class="historico-vazio">Nenhuma consulta ainda. Cada validação e cada pergunta aparece aqui, e dá para abrir de novo com um clique.</p>';
         return;
       }
+      const normalizar = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const filtro = normalizar(historyState.filtro.trim());
+      const visiveis = filtro
+        ? historyState.items.filter((it) => normalizar(`${it.titulo || ''} ${it.entrada || ''} ${historySummary(it)}`).includes(filtro))
+        : historyState.items;
+      if (!visiveis.length) {
+        historyList.innerHTML = '<p class="historico-vazio">Nada no histórico com esse texto.</p>';
+        return;
+      }
       let lastDay = '';
       const html = [];
-      historyState.items.forEach((item) => {
+      visiveis.forEach((item) => {
         const day = historyDayLabel(item.created_at);
         if (day !== lastDay) {
           html.push(`<h3 class="historico-dia">${escapeHtml(day)}</h3>`);
@@ -6778,8 +6935,8 @@
           ? `Pergunta${item.doc_type ? `, ${DOC_TYPE_LABELS[item.doc_type] || item.doc_type}` : ''}`
           : 'Validação';
         html.push(`
-          <div class="item-historico">
-            <button type="button" class="item-historico-abrir" data-history-open="${escapeHtml(item.id)}">
+          <div class="item-historico${String(item.id) === String(historyState.ativo) ? ' ativo' : ''}">
+            <button type="button" class="item-historico-abrir" data-history-open="${escapeHtml(item.id)}"${String(item.id) === String(historyState.ativo) ? ' aria-current="true"' : ''} title="${escapeHtml(texto.slice(0, 200))}">
               <span class="item-historico-meta"><b>${escapeHtml(modoLabel)}</b><span>${escapeHtml(hora)}</span></span>
               <span class="item-historico-texto">${escapeHtml(texto)}</span>
               ${resumo ? `<span class="item-historico-resumo">${escapeHtml(resumo)}</span>` : ''}
@@ -6792,8 +6949,48 @@
       historyList.innerHTML = html.join('');
     }
 
+    function historyIsLateral() {
+      return LATERAL_MQ.matches;
+    }
+
+    // Aplica o estado da barra lateral: aberta, a menos que a pessoa tenha recolhido.
+    function syncHistoryLayout() {
+      const lateral = historyIsLateral();
+      let recolhida = false;
+      try { recolhida = localStorage.getItem(LATERAL_PREF_KEY) === 'fechada'; } catch (_) {}
+      const aberta = lateral && !recolhida;
+      document.body.classList.toggle('com-lateral', aberta);
+      if (lateral) {
+        historyBackdrop.classList.add('hidden');
+        historyDrawer.classList.remove('is-open');
+        historyDrawer.setAttribute('aria-hidden', aberta ? 'false' : 'true');
+        historyDrawer.removeAttribute('role');
+        historyDrawer.removeAttribute('aria-modal');
+      } else if (!historyDrawer.classList.contains('is-open')) {
+        historyDrawer.setAttribute('aria-hidden', 'true');
+      }
+      historyBtn.setAttribute('aria-expanded', String(aberta || historyDrawer.classList.contains('is-open')));
+      const trilhoBtn = document.querySelector('#trilho [data-acao="historico"]');
+      if (trilhoBtn) trilhoBtn.setAttribute('aria-pressed', String(aberta));
+    }
+
+    function setLateralAberta(aberta) {
+      try { localStorage.setItem(LATERAL_PREF_KEY, aberta ? 'aberta' : 'fechada'); } catch (_) {}
+      syncHistoryLayout();
+    }
+
     let historyOpener = null;
     function openHistoryDrawer() {
+      if (historyIsLateral()) {
+        // No desktop o botão Histórico abre e recolhe a barra lateral.
+        const aberta = document.body.classList.contains('com-lateral');
+        setLateralAberta(!aberta);
+        if (!aberta) {
+          loadHistory();
+          (historySearch && !historySearch.classList.contains('hidden') ? historySearch : document.getElementById('historyNewBtn')).focus();
+        }
+        return;
+      }
       historyOpener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
       historyBackdrop.classList.remove('hidden');
       historyDrawer.classList.add('is-open');
@@ -6805,6 +7002,11 @@
     }
 
     function closeHistoryDrawer({ restoreFocus = true } = {}) {
+      if (historyIsLateral()) {
+        setLateralAberta(false);
+        if (restoreFocus) document.querySelector('#trilho [data-acao="historico"]')?.focus();
+        return;
+      }
       historyDrawer.classList.remove('is-open');
       historyDrawer.setAttribute('aria-hidden', 'true');
       historyBtn.setAttribute('aria-expanded', 'false');
@@ -6815,7 +7017,10 @@
     function reopenHistoryItem(id) {
       const item = historyState.items.find((it) => String(it.id) === String(id));
       if (!item) return;
-      closeHistoryDrawer({ restoreFocus: false });
+      // Na barra lateral ela continua aberta; no celular a gaveta fecha.
+      if (!historyIsLateral()) closeHistoryDrawer({ restoreFocus: false });
+      historyState.ativo = item.id;
+      renderHistory();
       setAppMode(item.modo === 'perguntar' ? 'perguntar' : 'validar');
       if (item.modo === 'perguntar') {
         if (askDocTypeSelect) askDocTypeSelect.value = item.doc_type || '';
@@ -6826,8 +7031,30 @@
       jsonPayloadInput.focus();
     }
 
+    // Nova consulta: limpa as respostas da tela e volta ao campo vazio.
+    function startNewConsulta() {
+      if (!historyIsLateral() && historyDrawer.classList.contains('is-open')) closeHistoryDrawer({ restoreFocus: false });
+      conversationFeed.innerHTML = '';
+      conversationFeed.classList.add('hidden');
+      document.body.classList.remove('com-resultados');
+      historyState.ativo = null;
+      renderHistory();
+      clearComposer();
+      jsonPayloadInput.dispatchEvent(new Event('input', { bubbles: true }));
+      jsonPayloadInput.focus();
+    }
+
     historyBtn.setAttribute('aria-expanded', 'false');
     historyBtn.addEventListener('click', openHistoryDrawer);
+    document.getElementById('historyNewBtn').addEventListener('click', startNewConsulta);
+    if (historySearch) {
+      historySearch.addEventListener('input', () => { historyState.filtro = historySearch.value; renderHistory(); });
+      historySearch.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && historySearch.value) { ev.stopPropagation(); historySearch.value = ''; historyState.filtro = ''; renderHistory(); }
+      });
+    }
+    if (LATERAL_MQ.addEventListener) LATERAL_MQ.addEventListener('change', syncHistoryLayout);
+    syncHistoryLayout();
     document.getElementById('historyCloseBtn').addEventListener('click', () => closeHistoryDrawer());
     historyBackdrop.addEventListener('click', () => closeHistoryDrawer());
     document.getElementById('historyClearBtn').addEventListener('click', clearHistory);
@@ -6996,7 +7223,7 @@
       historico: { rotulo: 'Histórico de consultas', fazer: () => $('#historyBtn').click() },
       painel: { rotulo: 'Painel da equipe', fazer: () => { window.location.href = 'admin.html'; }, visivel: () => !$('#trilho [data-acao="painel"]').classList.contains('hidden') },
       ensinar: { rotulo: 'Ensinar norma', fazer: () => abrirBase('ingest') },
-      nova: { rotulo: 'Nova consulta (limpar o campo)', fazer: () => { entrada.value = ''; entrada.dispatchEvent(new Event('input', { bubbles: true })); focarEntrada(); } },
+      nova: { rotulo: 'Nova consulta (limpar a tela)', fazer: () => { if (typeof window.startNewConsulta === 'function') return window.startNewConsulta(); entrada.value = ''; entrada.dispatchEvent(new Event('input', { bubbles: true })); focarEntrada(); } },
       tema: { rotulo: () => (temaAtual() === 'escuro' ? 'Usar tema claro' : 'Usar tema escuro'), fazer: alternarTema },
       entrar: { rotulo: () => ($('#authBtn').textContent.trim() || 'Entrar'), fazer: () => $('#authBtn').click() },
     };
@@ -7067,7 +7294,8 @@
         deteccao.appendChild(b);
       } else {
         const d = document.createElement('span');
-        d.innerHTML = `<kbd>Enter</kbd> ${c.modo === 'perguntar' ? 'pergunta' : 'valida'}${c.extra ? `, ${c.extra}` : ''}`;
+        const atalho = c.tipo === 'documento' || /^\s*</.test(entrada.value) ? '<kbd>Ctrl</kbd> <kbd>Enter</kbd>' : '<kbd>Enter</kbd>';
+        d.innerHTML = `${atalho} ${c.modo === 'perguntar' ? 'pergunta' : 'valida'}${c.extra ? `, ${c.extra}` : ''}`;
         deteccao.appendChild(d);
       }
     }
