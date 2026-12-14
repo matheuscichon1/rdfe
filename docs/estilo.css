@@ -1082,3 +1082,8 @@ table.correcao-diff th:nth-child(n+2), table.correcao-diff td:nth-child(n+2) { t
 .marca-nome { white-space: nowrap; }
 .marca-sys { font-weight: 500; }
 .trilho a { text-decoration: none; }
+
+/* Logo como link para a tela inicial (index.html e admin.html). */
+a.marca-link { color: inherit; text-decoration: none; border-radius: var(--r-campo); }
+a.marca-link:hover .marca-nome { text-decoration: underline; text-underline-offset: 3px; }
+a.marca-link:focus-visible { outline: none; box-shadow: var(--foco); }

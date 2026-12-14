@@ -40,6 +40,28 @@
     .admin-cartao h2 { margin: 0; font-size: var(--fs-19); }
     .admin-voltar { color: var(--caneta); text-decoration: none; font-size: var(--fs-13); }
     .admin-voltar:hover { text-decoration: underline; }
+    /* Abas do Painel: Dashboard de uso aparece só para admin. */
+    .dash-abas { display: flex; gap: 0.25rem; margin: 0.75rem 0 1rem; border-bottom: 1px solid var(--linha); }
+    .dash-aba { appearance: none; border: 1px solid transparent; border-bottom: 0; background: none; color: var(--grafite); font: inherit; font-size: var(--fs-13); font-weight: 600; padding: 0.45rem 0.85rem; border-radius: var(--r-campo) var(--r-campo) 0 0; cursor: pointer; margin-bottom: -1px; }
+    .dash-aba:hover { color: var(--tinta); }
+    .dash-aba[aria-selected="true"] { background: var(--folha); border-color: var(--linha); color: var(--tinta); }
+    .dash-aba:focus-visible { outline: none; box-shadow: var(--foco); }
+    .dash-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-bottom: 1rem; }
+    .dash-filtros .seletor { width: auto; min-width: 11rem; }
+    .dash-filtros .painel-intro { margin: 0; }
+    .dash-numeros { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .dash-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; }
+    .dash-grade > .reforma-secao, #dashConteudo > .reforma-secao { margin-top: 1.5rem; min-width: 0; }
+    .dash-online { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--aprovado); margin-right: 0.4rem; vertical-align: 0.05rem; box-shadow: 0 0 0 3px color-mix(in srgb, var(--aprovado) 18%, transparent); }
+    .dash-msg { display: block; color: var(--grafite); font-size: var(--fs-12); margin-top: 0.1rem; }
+    .dash-barra { display: inline-block; height: 0.4rem; border-radius: 2px; background: var(--caneta); vertical-align: middle; margin-right: 0.45rem; min-width: 2px; }
+    @media (max-width: 760px) {
+      .dash-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-bottom: 1rem; }
+    .dash-filtros .seletor { width: auto; min-width: 11rem; }
+    .dash-filtros .painel-intro { margin: 0; }
+    .dash-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dash-grade { grid-template-columns: minmax(0, 1fr); }
+    }
   </style>
 </head>
 <body class="com-trilho">
@@ -55,11 +77,11 @@
   </nav>
 
   <header class="topo">
-    <div class="marca">
+    <a class="marca marca-link" href="./" title="Ir para a tela inicial" aria-label="KMM Sys: ir para a tela inicial">
       <svg class="marca-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" class="logo-fundo"/><path d="M10 8v16M21.5 8 13.5 16" class="logo-k"/><path d="m13.5 16 4.5 5 6.5-8.5" class="logo-check"/></svg>
       <span class="marca-nome">KMM <span class="marca-sys">Sys</span></span>
       <span class="marca-produto">Painel da equipe</span>
-    </div>
+    </a>
     <div class="topo-acoes">
       <a class="admin-voltar" href="./">Voltar ao revisor automático</a>
       <span id="authUserLabel" class="usuario hidden"></span>
@@ -89,6 +111,25 @@
 
     <section id="adminPainel" class="painel hidden" aria-labelledby="adminTitulo">
       <h1 id="adminTitulo">Painel da equipe</h1>
+      <div id="dashAbas" class="dash-abas hidden" role="tablist" aria-label="Seções do Painel">
+        <button type="button" role="tab" class="dash-aba" id="abaPainel" data-aba="painel" aria-selected="true" aria-controls="abaPainelConteudo">Painel da equipe</button>
+        <button type="button" role="tab" class="dash-aba" id="abaDashboard" data-aba="dashboard" aria-selected="false" aria-controls="dashSecao">Dashboard de uso</button>
+      </div>
+      <section id="dashSecao" class="hidden" role="tabpanel" aria-labelledby="abaDashboard">
+        <p class="painel-intro">Quem mais usa o KMM Sys, os erros que mais aparecem, os que ainda não foram resolvidos e quem está online agora. Só admin vê; o banco também barra quem não é admin.</p>
+        <div class="dash-filtros">
+          <select id="dashDias" class="seletor" aria-label="Período do dashboard">
+            <option value="7">Últimos 7 dias</option>
+            <option value="30" selected>Últimos 30 dias</option>
+            <option value="90">Últimos 90 dias</option>
+            <option value="365">Último ano</option>
+          </select>
+          <button type="button" id="dashAtualizar" class="btn">Atualizar</button>
+          <p id="dashStatus" class="painel-intro" aria-live="polite"></p>
+        </div>
+        <div id="dashConteudo"></div>
+      </section>
+      <div id="abaPainelConteudo" role="tabpanel" aria-labelledby="abaPainel">
       <p class="painel-intro">Como a equipe está usando o revisor automático: o que mais aparece, o que a base ainda não cobre e quanto do diagnóstico resolve. Só revisores e admins veem; Equipe e Correções aparecem só para admin.</p>
       <div class="linha-busca">
         <select id="painelDias" class="seletor" aria-label="Período">
@@ -100,6 +141,7 @@
         <p id="painelStatus" class="painel-intro" aria-live="polite"></p>
       </div>
       <div id="painelConteudo"></div>
+      </div>
     </section>
   </main>
 
@@ -724,6 +766,110 @@
       carregarAnalista(painelState.seq);
     });
 
+    // ---------- Dashboard de uso (só admin, migration 024) ----------
+    // A aba só aparece para admin, mas quem barra de fato é dashboard_uso(),
+    // que exige is_admin() no banco. "Online" = batida de presença
+    // (presenca.js) ou consulta nos últimos 5 minutos.
+    const dashState = { seq: 0, timer: null };
+    const PAGINAS = { revisor: 'Revisor automático', painel: 'Painel' };
+    function quandoBr(v) {
+      if (!v) return '–';
+      const d = new Date(v);
+      if (Number.isNaN(d.getTime())) return '–';
+      const seg = Math.max(0, Math.round((Date.now() - d.getTime()) / 1000));
+      if (seg < 60) return 'agora';
+      if (seg < 3600) return `há ${Math.round(seg / 60)} min`;
+      if (seg < 86400) return `há ${Math.round(seg / 3600)} h`;
+      return `${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+    }
+    async function carregarDashboard() {
+      const seq = ++dashState.seq;
+      const status = document.getElementById('dashStatus');
+      const alvo = document.getElementById('dashConteudo');
+      if (!sbClient || !isAdmin()) { alvo.innerHTML = ''; status.textContent = 'Só admin vê o dashboard de uso.'; return; }
+      if (!alvo.innerHTML) status.textContent = 'Carregando…';
+      const { data, error } = await sbClient.rpc('dashboard_uso', { p_dias: Number(document.getElementById('dashDias').value) });
+      if (seq !== dashState.seq) return;
+      if (error) {
+        status.textContent = '';
+        alvo.innerHTML = `<p class="solucoes-nota" role="alert">O dashboard não carregou: ${escapeHtml(error.message)}. Ele depende da migration 024 em produção.</p>`;
+        return;
+      }
+      const d = data || {};
+      const r = d.resumo || {};
+      status.textContent = `Atualizado ${new Date(d.gerado_em || Date.now()).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}. O online se atualiza sozinho a cada 30 s.`;
+      const vazio = (t) => `<p class="solucoes-nota">${t}</p>`;
+      const tabela = (cab, linhas) => `<div class="tabela-wrap tabela-cartao"><table class="tabela painel-tabela"><thead><tr>${cab}</tr></thead><tbody>${linhas}</tbody></table></div>`;
+      const papel = (p) => escapeHtml(PAPEIS[p] || p || 'Leitor');
+      const erroCel = (e) => `<td class="txt"><b>${escapeHtml(e.cod)}</b>${e.mensagem ? `<span class="dash-msg">${escapeHtml(e.mensagem)}</span>` : (e.tem_regra ? '' : '<span class="dash-msg">Sem regra na base</span>')}</td>`;
+      const topU = d.top_usuarios || [];
+      const maxU = Math.max(1, ...topU.map((u) => u.consultas || 0));
+      const comuns = d.erros_comuns || [];
+      const pend = d.erros_pendentes || [];
+      const online = d.online || [];
+      alvo.innerHTML = `
+        <dl class="painel-numeros dash-numeros">
+          <div><dt>Online agora</dt><dd>${r.online ?? 0}<small>últimos 5 minutos</small></dd></div>
+          <div><dt>Pessoas que usaram</dt><dd>${r.usuarios_ativos ?? 0}<small>de ${r.usuarios_total ?? 0} com conta</small></dd></div>
+          <div><dt>Consultas</dt><dd>${r.consultas ?? 0}<small>${r.erros ?? 0} erros nas validações</small></dd></div>
+          <div><dt>Erros pendentes</dt><dd>${r.erros_pendentes ?? 0}<small>sem "resolveu" de quem consultou</small></dd></div>
+        </dl>
+        <section class="reforma-secao" aria-labelledby="dashOnlineT"><h3 id="dashOnlineT">Usuários online</h3>
+          ${online.length ? tabela('<th class="txt">Pessoa</th><th>Papel</th><th>Onde</th><th>Visto</th>', online.map((u) => `<tr>
+            <td class="txt"><span class="dash-online" aria-hidden="true"></span>${escapeHtml(u.email || '')}</td>
+            <td>${papel(u.papel)}</td><td>${escapeHtml(PAGINAS[u.pagina] || (u.pagina ? u.pagina : 'Consulta'))}</td><td>${quandoBr(u.visto_em)}</td></tr>`).join(''))
+            : vazio('Ninguém online nos últimos 5 minutos.')}
+        </section>
+        <section class="reforma-secao" aria-labelledby="dashTopT"><h3 id="dashTopT">Quem mais usa</h3>
+          ${topU.length ? tabela('<th class="txt">Pessoa</th><th>Papel</th><th class="txt">Consultas</th><th>Validações</th><th>Perguntas</th><th>Última atividade</th>', topU.map((u) => `<tr>
+            <td class="txt">${escapeHtml(u.email || '')}</td><td>${papel(u.papel)}</td>
+            <td class="txt"><span class="dash-barra" style="width:${Math.round(4 * (u.consultas || 0) / maxU)}rem" aria-hidden="true"></span>${u.consultas}</td>
+            <td>${u.validacoes}</td><td>${u.perguntas}</td><td>${quandoBr(u.ultima_atividade)}</td></tr>`).join(''))
+            : vazio('Ninguém com login consultou no período.')}
+        </section>
+        <div class="dash-grade">
+          <section class="reforma-secao" aria-labelledby="dashComunsT"><h3 id="dashComunsT">Erros mais comuns</h3>
+            ${comuns.length ? tabela('<th class="txt">Rejeição</th><th>Vezes</th><th>Pessoas</th><th>Resolvidos</th>', comuns.map((e) => `<tr>
+              ${erroCel(e)}<td>${e.ocorrencias}</td><td>${e.usuarios}</td><td>${e.resolvidas} de ${e.ocorrencias}</td></tr>`).join(''))
+              : vazio('Nenhuma rejeição validada no período.')}
+          </section>
+          <section class="reforma-secao" aria-labelledby="dashPendT"><h3 id="dashPendT">Erros pendentes</h3>
+            ${pend.length ? tabela('<th class="txt">Rejeição</th><th>Pendentes</th><th>Pessoas</th><th>Última</th>', pend.map((e) => `<tr>
+              ${erroCel(e)}<td>${e.pendentes}${e.nao_ajudou ? `<span class="dash-msg">${e.nao_ajudou} não ajudou</span>` : ''}</td><td>${e.usuarios}</td><td>${quandoBr(e.ultima_pendente)}</td></tr>`).join(''))
+              : vazio('Nenhum erro pendente: tudo que foi validado no período foi marcado como resolvido.')}
+          </section>
+        </div>
+        <p class="laudo-nota">Período: últimos ${d.dias ?? ''} dias. Um erro fica pendente até quem o consultou marcar "Isso resolveu?" como sim para o mesmo código. Contam só as consultas feitas com login.</p>`;
+    }
+    function agendarDashboard(ligar) {
+      clearInterval(dashState.timer);
+      dashState.timer = ligar ? setInterval(() => { if (document.visibilityState === 'visible') carregarDashboard(); }, 30000) : null;
+    }
+    function abrirAba(aba, gravar = true) {
+      const dash = aba === 'dashboard' && isAdmin();
+      document.getElementById('abaPainel').setAttribute('aria-selected', String(!dash));
+      document.getElementById('abaDashboard').setAttribute('aria-selected', String(dash));
+      document.getElementById('dashSecao').classList.toggle('hidden', !dash);
+      document.getElementById('abaPainelConteudo').classList.toggle('hidden', dash);
+      document.getElementById('adminTitulo').textContent = dash ? 'Dashboard de uso' : 'Painel da equipe';
+      if (gravar) history.replaceState(null, '', dash ? '#dashboard' : window.location.pathname + window.location.search);
+      agendarDashboard(dash);
+      if (dash) carregarDashboard();
+    }
+    document.getElementById('dashAbas').addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-aba]');
+      if (b) abrirAba(b.getAttribute('data-aba'));
+    });
+    document.getElementById('dashAbas').addEventListener('keydown', (ev) => {
+      if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+      const atual = document.getElementById('abaDashboard').getAttribute('aria-selected') === 'true' ? 'dashboard' : 'painel';
+      const prox = atual === 'dashboard' ? 'painel' : 'dashboard';
+      abrirAba(prox);
+      document.getElementById(prox === 'dashboard' ? 'abaDashboard' : 'abaPainel').focus();
+    });
+    document.getElementById('dashDias').addEventListener('change', carregarDashboard);
+    document.getElementById('dashAtualizar').addEventListener('click', carregarDashboard);
+
     // ---------- Entrada e checagem de papel ----------
     async function refreshAuthRole() {
       authState.role = 'leitor';
@@ -746,9 +892,12 @@
       label.textContent = authState.session ? `${authState.email} (${authState.role})` : '';
       label.classList.toggle('hidden', !authState.session);
       sair.classList.toggle('hidden', !authState.session);
+      document.getElementById('dashAbas').classList.toggle('hidden', !isAdmin());
+      if (!isAdmin()) { dashState.seq++; agendarDashboard(false); document.getElementById('dashConteudo').innerHTML = ''; }
       if (!authState.session) { painelState.seq++; document.getElementById('painelConteudo').innerHTML = ''; mostrar('adminLogin'); return; }
       if (!isReviewer()) { painelState.seq++; document.getElementById('painelConteudo').innerHTML = ''; mostrar('adminSemAcesso'); return; }
       mostrar('adminPainel');
+      abrirAba(isAdmin() && window.location.hash === '#dashboard' ? 'dashboard' : 'painel', false);
       carregarPainel();
     }
     document.getElementById('adminLogin').addEventListener('submit', async (ev) => {
@@ -780,5 +929,6 @@
       if ((s ? s.access_token : null) !== ultimo) { ultimo = s ? s.access_token : null; await aplicarSessao(s); }
     })();
   </script>
+  <script src="presenca.js" data-pagina="painel"></script>
 </body>
 </html>
