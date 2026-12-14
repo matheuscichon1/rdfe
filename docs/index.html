@@ -366,7 +366,7 @@
             <label>Referência da CBS (%)<input id="simRefCbs" class="entrada" type="number" min="0" step="0.01" value="8.8"></label>
             <label>Referência do IBS (%)<input id="simRefIbs" class="entrada" type="number" min="0" step="0.01" value="17.7"></label>
           </div>
-          <div class="tabela-wrap"><table class="tabela lote-tabela sim-tabela" id="simTabela"></table></div>
+          <div class="tabela-wrap tabela-cartao"><table class="tabela lote-tabela sim-tabela" id="simTabela"></table></div>
           <p class="laudo-nota">Cronograma da EC 132/2023 (ADCT, arts. 125 a 133) e da LC 214/2025 (arts. 343 a 346). Todos os tributos calculados sobre o mesmo valor, sem cálculo "por dentro": serve para comparar a carga entre os anos, não para emitir nota. Em 2026 a CBS e o IBS de teste aparecem à parte, porque são compensáveis com PIS/COFINS.</p>
         </section>
 
@@ -6135,7 +6135,7 @@
       }).join('');
       card.innerHTML = `
         <div class="laudo-cabecalho"><div class="campo"><span class="campo-rotulo">Retorno analisado</span><span class="campo-valor">${escapeHtml(retorno.raiz)}</span></div></div>
-        <div class="tabela-wrap">
+        <div class="tabela-wrap tabela-cartao">
           <table class="tabela lote-tabela">
             <thead><tr><th>cStat</th><th>Sobre</th><th>O que significa</th><th>Situação</th></tr></thead>
             <tbody>${linhas || '<tr><td colspan="4">O retorno não traz nenhum cStat.</td></tr>'}</tbody>
@@ -6249,7 +6249,7 @@
           </section>` : '';
         })()}
         <div class="lote-acoes"><button type="button" class="btn btn-pequeno" data-lote-csv>Baixar planilha (CSV)</button></div>
-        <div class="tabela-wrap">
+        <div class="tabela-wrap tabela-cartao">
           <table class="tabela lote-tabela">
             <thead><tr><th>Arquivo</th><th>Nº</th><th>Pendências</th><th>Rejeições</th><th>Situação</th><th></th></tr></thead>
             <tbody>${linhas.map((l, i) => `

@@ -28,7 +28,7 @@
     --tinta-2:     light-dark(oklch(37% 0.018 258),   oklch(83% 0.01 255));
     --grafite:     light-dark(oklch(49% 0.016 258),   oklch(70% 0.014 255));
     --apagado:     light-dark(oklch(64% 0.013 258),   oklch(55% 0.014 255));
-    --linha:       light-dark(oklch(90% 0.006 258),   oklch(31% 0.014 255));
+    --linha:       light-dark(oklch(90% 0.006 258),   oklch(29% 0.014 255));
     --linha-suave: light-dark(oklch(94.5% 0.004 258), oklch(26.5% 0.013 255));
 
     /* Cores de sentido. As variantes -clara (fundo) e -borda saem da mesma
@@ -63,8 +63,15 @@
     --anel: light-dark(oklch(21% 0.02 258), oklch(94.5% 0.006 255));
     --foco: 0 0 0 2px var(--folha), 0 0 0 4px var(--anel);
     --veu: light-dark(oklch(21% 0.02 258 / 0.36), oklch(8% 0.01 258 / 0.62));
-    --sombra-cor: light-dark(oklch(21% 0.02 258 / 0.14), oklch(0% 0 0 / 0.5));
-    --sombra-flutua: 0 1px 2px var(--sombra-cor), 0 16px 40px -14px var(--sombra-cor);
+    /* Sombras: no claro, alfa abaixo de 0,08 e desfoque largo (a borda de 1px
+       separa primeiro, a sombra só sugere altura). No escuro a sombra some no
+       fundo; quem marca a altura é o filete claro no topo (--realce). */
+    --sombra-cor: light-dark(oklch(21% 0.02 258 / 0.07), oklch(0% 0 0 / 0.45));
+    --sombra-flutua: 0 2px 4px var(--sombra-cor), 0 16px 40px -12px var(--sombra-cor);
+    --realce-cor: light-dark(transparent, oklch(100% 0 0 / 0.05));
+    --realce: inset 0 1px 0 var(--realce-cor);
+    /* Superfícies que flutuam (paleta, modal, aviso) ficam um degrau acima das folhas. */
+    --flutua: light-dark(oklch(100% 0 0), oklch(25% 0.013 255));
     --sombra-campo: 0 10px 28px -20px var(--sombra-cor);
 
     /* Tipos: corpo 16px, secundário 14px, meta 12px (piso: nada abaixo
@@ -1027,7 +1034,7 @@ body.com-resultados .inicio { display: none; }
 .resposta .carimbo-codigo { font-size: var(--t-2); }
 
 /* Erro em vermelho, correção em verde. */
-.achado-ausente { background: linear-gradient(90deg, var(--carimbo-clara), transparent 40%); }
+.achado-ausente { background: linear-gradient(90deg, color-mix(in oklab, var(--carimbo) 4%, var(--folha)), transparent 40%); }
 .achado-ausente .situacao { background: var(--carimbo-clara); border-radius: 999px; padding: 0.1rem 0.55rem; }
 .achado.corrigido { background: none; }
 .achado.corrigido .situacao { color: var(--aprovado); background: var(--aprovado-clara); }
@@ -1404,8 +1411,8 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
   /* Área de inserção: a folha onde se cola o documento. */
   .compositor {
     border-radius: var(--r-mesa);
-    box-shadow: 0 1px 0 var(--linha-suave);
-    &:focus-within { border-color: var(--tinta); box-shadow: var(--sombra-campo); }
+    box-shadow: 0 1px 0 var(--linha-suave), var(--realce);
+    &:focus-within { border-color: var(--tinta); box-shadow: var(--sombra-campo), var(--realce); }
     & textarea { field-sizing: content; caret-color: var(--carimbo); }
     &.drop-active { border-color: var(--tinta); background: var(--folha-2); }
   }
@@ -1473,7 +1480,7 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
   /* Barra de conferência: sólida, sem vidro. */
   .conferencia {
     background: var(--folha); backdrop-filter: none;
-    box-shadow: 0 6px 16px -14px var(--sombra-cor);
+    box-shadow: 0 6px 16px -14px var(--sombra-cor), var(--realce);
   }
   .conferencia-trilho { height: 0.3rem; }
   .conferencia-filtros button {
@@ -1489,14 +1496,16 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
   .local-topo { background: var(--folha-2); }
   .local-modulo { color: var(--apagado); }
 
-  /* Achados: erro com fundo vermelho chapado e filete grosso, correção em verde. */
+  /* Achados: erro marcado pelo filete e pelo selo vermelhos; o fundo só ganha
+     um tom quase neutro, para o vermelho não tomar a tela quando há várias
+     pendências. Correção em verde. */
   .achado {
     grid-template-columns: 0.2rem 1fr;
     transition: background-color .2s;
   }
   .achado-marca { border-radius: 2px; }
   .achado-ausente {
-    background: color-mix(in oklab, var(--carimbo) 4.5%, var(--folha));
+    background: color-mix(in oklab, var(--carimbo) 2%, var(--folha));
     & .achado-campo { color: var(--tinta); }
     & .situacao { color: var(--carimbo); background: var(--carimbo-clara); border: 1px solid var(--carimbo-borda); }
   }
@@ -1572,6 +1581,13 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
   }
   .entrar-abas { border-radius: var(--r-folha); }
   .entrar-campo:has(:user-invalid) > span:first-child { color: var(--carimbo); }
+
+  /* Profundidade no escuro: um filete claro no topo de cada folha erguida,
+     em vez de sombra ou brilho. No claro --realce é transparente. */
+  :is(.laudo-cabecalho, .local, .resposta, .tabela-cartao, .recentes, .codigos button,
+      .modal-folha, .pdf-folha, .entrar-abas button[aria-selected="true"]) { box-shadow: var(--realce); }
+  .entrar-abas button[aria-selected="true"] { box-shadow: 0 0 0 1px var(--linha), var(--realce); }
+  :is(.paleta, .modal-folha, .popup, .toast) { background: var(--flutua); box-shadow: var(--sombra-flutua), var(--realce); }
 
   /* Troca de tema e de página: um corte rápido, sem deslizamentos. */
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
