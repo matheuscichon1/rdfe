@@ -60,6 +60,7 @@ um erro (`GET /v1/referencias` e o bloco "O que as bases de referência dizem" n
 | Fonte | Tabela | Conteúdo |
 | --- | --- | --- |
 | WebMania, coleção "Rejeições" (`ajuda.webmania.com.br`) | `rejeicoes_explicadas` | motivo, solução e base normativa de ~400 rejeições |
+| Oobj, Base de Conhecimento "Legislação fiscal" (API REST do WordPress em `oobj.com.br/bc`) | `rejeicoes_explicadas` (`fonte = 'oobj'`) | ~740 artigos: causa, regra da SEFAZ, exceções, como resolver e referência; o `robots.txt` libera robôs |
 | Portal da Conformidade Fácil, SVRS (`/CFF/ClassificacaoTributaria`) | `cff_classificacao_tributaria` | cClassTrib do IBS/CBS (avisa se o `cclasstrib.json` embutido ficou para trás) |
 | Portal da Conformidade Fácil, SVRS (`/CFF/TabelaIndicadoresDosLocaisDeOperacao`) | `cff_locais_operacao` | indicadores do local da operação (cIndOp) |
 | Focus NFe, municípios integrados da NFS-e | `nfse_municipios_integrados` | código IBGE, UF e adesão ao ambiente nacional |
@@ -78,7 +79,7 @@ A lista de rejeições da TecnoSpeed ficou de fora: o site bloqueia robôs (Clou
 NODE_EXTRA_CA_CERTS=certs/le-root-yr-by-x1.pem node --experimental-strip-types sync-fontes-referencia.ts --dry-run --only webmania --limit 5
 ```
 
-Opções: `--dry-run`, `--only <fonte>` (webmania, svrs_classificacao, svrs_locais,
+Opções: `--dry-run`, `--only <fonte>` (webmania, oobj, svrs_classificacao, svrs_locais,
 focus_municipios, leiaute_nfe, nfse_regras, cavok_dicionario, cruzamento), `--except <fontes>` e `--limit N` (artigos WebMania por execução; os novos e os coletados
 há mais tempo vêm primeiro). Agendado em `.github/workflows/sync-fontes-referencia.yml`
 (terças, ou manual), com os mesmos segredos do repositório; o mesmo workflow chama o

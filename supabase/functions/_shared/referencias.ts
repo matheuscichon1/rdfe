@@ -5,11 +5,14 @@
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { extractPistasErro, extractTagsXml } from './fontes_referencia.ts';
 
+export const NOMES_FONTES: Record<string, string> = { webmania: 'WebMania', oobj: 'Oobj' };
+
 export const LINKS_FONTES = {
   cclasstrib: 'https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria',
   locais: 'https://dfe-portal.svrs.rs.gov.br/CFF/TabelaIndicadoresDosLocaisDeOperacao',
   municipios: 'https://focusnfe.com.br/guides/nfse/municipios-integrados/',
   webmania: 'https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes',
+  oobj: 'https://oobj.com.br/bc/cat/legislacao-fiscal/',
 } as const;
 
 // Página de campos da Focus por tipo de documento (para o link "ver campo").
@@ -65,13 +68,13 @@ export async function buscarReferencias(
       .select('fonte, titulo, motivo, solucao, referencia_normativa, url, doc_type, tags_xml')
       .eq('codigo_rejeicao', opts.codigo)
       .eq('ativo', true)
-      .limit(10);
+      .limit(20);
     const rows = ordenarPorDocType((data || []) as any[], docType)
       .filter((r) => !r.doc_type || r.doc_type === docType || (docType === 'nfce' && r.doc_type === 'nfe'))
       .slice(0, 3);
     for (const r of rows) {
       out.rejeicoes.push({
-        fonte: r.fonte === 'webmania' ? 'WebMania' : r.fonte,
+        fonte: NOMES_FONTES[r.fonte] || r.fonte,
         titulo: r.titulo,
         motivo: r.motivo,
         solucao: r.solucao,

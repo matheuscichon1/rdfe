@@ -268,6 +268,106 @@ export function parseWebmaniaArticle(html: string): RejeicaoExplicada | null {
 }
 
 // ---------------------------------------------------------------------------
+// 2b. Oobj — Base de Conhecimento, categoria "Legislação fiscal" (WordPress)
+// ---------------------------------------------------------------------------
+// O WordPress da Base de Conhecimento (oobj.com.br/bc) expõe os artigos na API
+// REST (/bc/wp-json/wp/v2/posts?categories=ID). Subcategorias de
+// "legislacao-fiscal" (id 196): rejeicoes, duvidas-comuns, consulta-informacoes, layouts.
+export const OOBJ_API = 'https://oobj.com.br/bc/wp-json/wp/v2';
+export const OOBJ_CATEGORIA_RAIZ = 196;
+
+export interface OobjPost {
+  link: string;
+  title: { rendered: string };
+  content: { rendered: string };
+  modified?: string;
+}
+
+/** Tags XML escritas como <nReceituario> no texto (fora as de HTML comuns). */
+function tagsEntreSinais(text: string): string[] {
+  const out = new Set<string>();
+  for (const m of String(text || '').matchAll(/<\/?([A-Za-z][A-Za-z0-9_]{1,40})\/?>/g)) {
+    if (!/^(p|br|b|i|a|li|ul|ol|div|span|strong|em|table|tr|td|th|code|xml)$/i.test(m[1])) out.add(m[1]);
+  }
+  return [...out];
+}
+
+/**
+ * Artigo da Oobj: introdução, e seções em <h2>/<h3> como "Causa", "Regra de
+ * validação da Sefaz" (tabela Campo-Seq/Modelo/Regra/Msg), "Exceções e
+ * observações", "Como resolver" e "Referência". Exemplos ficam de fora.
+ */
+export function parseOobjPost(post: OobjPost): RejeicaoExplicada | null {
+  const titulo = cleanText(post?.title?.rendered || '').replace(/\s*-\s*Como resolver\??$/i, '').trim();
+  // Artigos antigos usam <p><strong>Título</strong></p> no lugar de <h2>/<h3>.
+  const html = String(post?.content?.rendered || '').replace(
+    /<p\b[^>]*>\s*<strong\b[^>]*>([\s\S]*?)<\/strong>\s*<\/p>/gi,
+    (todo, dentro) => {
+      const t = cleanText(dentro);
+      return t && t.length <= 60 && !/<(img|br)\b/i.test(dentro) ? `<h3>${t}</h3>` : todo;
+    },
+  );
+  if (!titulo || !html) return null;
+  const partes = html.split(/(<h[23]\b[^>]*>[\s\S]*?<\/h[23]>)/i);
+  const secoes: Record<string, string[]> = {};
+  let atual = 'motivo';
+  const add = (k: string, v: string) => { if (v) (secoes[k] = secoes[k] || []).push(v); };
+  for (const parte of partes) {
+    const h = parte.match(/^<h[23]\b[^>]*>([\s\S]*?)<\/h[23]>$/i);
+    if (h) {
+      const t = cleanText(h[1]).toLowerCase();
+      if (/regra de valida/.test(t)) atual = 'regra';
+      else if (/como resolver|solu[çc][ãa]o|como corrigir/.test(t)) atual = 'solucao';
+      else if (/^refer[êe]ncia/.test(t)) atual = 'fonte';
+      else if (/^causa|^rejei[çc][ãa]o|exce[çc]|observa|motivo|por que/.test(t)) atual = 'motivo';
+      else if (/exemplo/.test(t)) atual = 'ignorar';
+      else if (/oobj|conhe[çc]a|fale com|suporte/.test(t)) atual = 'ignorar';
+      continue;
+    }
+    if (atual === 'ignorar') continue;
+    for (const cap of parte.matchAll(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/gi)) add('fonte', cleanText(cap[1]));
+    const semLegenda = parte.replace(/<figcaption\b[^>]*>[\s\S]*?<\/figcaption>/gi, '');
+    if (atual === 'regra') {
+      const linhas = [...semLegenda.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)]
+        .map((tr) => [...tr[1].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((c) => cleanText(c[1])).join(' | '))
+        .filter((l) => l && !/^campo-seq/i.test(l));
+      add('regra', linhas.length ? linhas.join('\n') : htmlToLines(semLegenda));
+    } else {
+      // "Referências" solto como linha (sem cabeçalho) vira fonte daí em diante.
+      const linhas = htmlToLines(semLegenda).split('\n');
+      const i = linhas.findIndex((l) => /^refer[êe]ncias?\s*:?$/i.test(l));
+      if (i >= 0) {
+        add(atual, linhas.slice(0, i).join('\n'));
+        add('fonte', linhas.slice(i + 1).join('\n').replace(/^• /gm, ''));
+        atual = 'fonte';
+      } else {
+        add(atual, linhas.join('\n'));
+      }
+    }
+  }
+  const join = (k: string, max = 4000) => (secoes[k] && secoes[k].length ? secoes[k].join('\n').slice(0, max) : null);
+  const motivo = join('motivo');
+  const regra = join('regra');
+  const solucao = join('solucao');
+  if (!motivo && !solucao && !regra) return null;
+  // Modelo na tabela da regra: 55 = NF-e, 65 = NFC-e.
+  const modelo = (regra || '').match(/^[A-Z]{1,3}\d{1,3}[a-z]?-\d+ \| (\d{2})(?:\/(\d{2}))? \|/m);
+  const docModelo = modelo ? (modelo[1] === '65' && !modelo[2] ? 'nfce' : modelo[1] === '55' || modelo[1] === '65' ? 'nfe' : modelo[1] === '57' ? 'cte' : modelo[1] === '58' ? 'mdfe' : null) : null;
+  // Tags do HTML saem antes; as do XML vêm escapadas (&lt;nReceituario&gt;).
+  const textoTags = decodeEntities(html.replace(/<[^>]+>/g, ' '));
+  return {
+    codigo_rejeicao: codigoFromTitle(titulo),
+    doc_type: docTypeFromTitle(titulo) || docModelo || docTypeFromTitle((motivo || '').slice(0, 300)),
+    titulo,
+    motivo,
+    regra,
+    solucao,
+    referencia_normativa: join('fonte', 1000),
+    tags_xml: [...new Set([...extractTagsXml(motivo || ''), ...tagsEntreSinais(textoTags)])].slice(0, 20),
+  };
+}
+
+// ---------------------------------------------------------------------------
 // 3. SVRS — Classificação Tributária (cClassTrib) e Locais de Operação
 // ---------------------------------------------------------------------------
 export interface ClassificacaoTributaria {

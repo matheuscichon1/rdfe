@@ -25,6 +25,10 @@ import {
   parseSvrsLocais,
   parseWebmaniaArticle,
   parseWebmaniaCollection,
+  OOBJ_API,
+  OOBJ_CATEGORIA_RAIZ,
+  type OobjPost,
+  parseOobjPost,
 } from '../functions/_shared/fontes_referencia.ts';
 import { portalFetch } from '../functions/_shared/nt_catalog.ts';
 import {
@@ -67,6 +71,7 @@ const URLS = {
   svrs_classificacao: 'https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria',
   svrs_locais: 'https://dfe-portal.svrs.rs.gov.br/CFF/TabelaIndicadoresDosLocaisDeOperacao',
   focus_municipios: 'https://focusnfe.com.br/guides/nfse/municipios-integrados/',
+  oobj: 'https://oobj.com.br/bc/cat/legislacao-fiscal/',
   // Leiaute e regras (ID da NT → tag) e o cruzamento com Focus e CAVOK.
   leiaute_nfe: 'https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=ndIjl+iEFdE=',
   nfse_regras: 'https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc#anexo-vi',
@@ -251,6 +256,71 @@ async function syncWebmania(): Promise<Resultado> {
   if (!DRY_RUN) {
     const vivos = new Set(links.map((l) => l.url));
     const sumiram = [...atuais.entries()].filter(([url, v]) => v.ativo && !vivos.has(url)).map(([url]) => url);
+    if (sumiram.length) {
+      await supabase!.from('rejeicoes_explicadas').update({ ativo: false }).in('url', sumiram);
+      r.removidos = sumiram.length;
+    }
+  }
+  if (r.avisos.length > 20) r.avisos = [...r.avisos.slice(0, 20), `… e mais ${r.avisos.length - 20}`];
+  return r;
+}
+
+// ---------------------------------------------------------------------------
+// Oobj — Base de Conhecimento, "Legislação fiscal" (API REST do WordPress)
+// ---------------------------------------------------------------------------
+async function getJson(url: string): Promise<{ data: any; totalPaginas: number }> {
+  const resp = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status} em ${url}`);
+  return { data: await resp.json(), totalPaginas: Number(resp.headers.get('x-wp-totalpages') || 1) };
+}
+
+async function syncOobj(): Promise<Resultado> {
+  const r = vazio();
+  const { data: subcats } = await getJson(`${OOBJ_API}/categories?parent=${OOBJ_CATEGORIA_RAIZ}&per_page=100&_fields=id,slug,count`);
+  const cats = [OOBJ_CATEGORIA_RAIZ, ...(subcats as Array<{ id: number }>).map((c) => c.id)];
+  const posts = new Map<string, OobjPost>();
+  for (let pagina = 1, total = 1; pagina <= total; pagina++) {
+    const res = await getJson(`${OOBJ_API}/posts?categories=${cats.join(',')}&per_page=100&page=${pagina}` +
+      '&_fields=id,link,title,content,modified');
+    total = res.totalPaginas;
+    for (const p of res.data as OobjPost[]) posts.set(p.link, p);
+    if (pagina < total) await sleep(DELAY_MS);
+  }
+  if (posts.size < 300) throw new Error(`só ${posts.size} artigos na categoria (a API mudou?)`);
+  r.itens = posts.size;
+
+  const atuais = new Map<string, { texto_hash: string; ativo: boolean }>();
+  if (!DRY_RUN) {
+    const { data, error } = await supabase!.from('rejeicoes_explicadas')
+      .select('url, texto_hash, ativo').eq('fonte', 'oobj').range(0, 9999);
+    if (error) throw new Error(`rejeicoes_explicadas: ${error.message}`);
+    for (const row of data || []) atuais.set(row.url, row);
+  }
+  const agora = new Date().toISOString();
+  const linhas: Array<Record<string, unknown>> = [];
+  for (const [url, post] of posts) {
+    const art = parseOobjPost(post);
+    if (!art) {
+      r.avisos.push(`sem conteúdo útil: ${url}`);
+      continue;
+    }
+    const hash = sha256(JSON.stringify(art));
+    const prev = atuais.get(url);
+    if (prev && prev.texto_hash === hash && prev.ativo) {
+      r.inalterados += 1;
+      continue;
+    }
+    if (prev) r.alterados += 1;
+    else r.novos += 1;
+    if (DRY_RUN && r.novos <= 3) console.log(`   ${art.codigo_rejeicao ?? '-'} [${art.doc_type ?? '-'}] ${art.titulo.slice(0, 70)}`);
+    linhas.push({ fonte: 'oobj', url, ...art, texto_hash: hash, ativo: true, coletado_em: agora, atualizado_em: agora });
+  }
+  if (!DRY_RUN) {
+    for (let i = 0; i < linhas.length; i += 200) {
+      const { error } = await supabase!.from('rejeicoes_explicadas').upsert(linhas.slice(i, i + 200), { onConflict: 'url' });
+      if (error) throw new Error(`rejeicoes_explicadas: ${error.message}`);
+    }
+    const sumiram = [...atuais.entries()].filter(([url, v]) => v.ativo && !posts.has(url)).map(([url]) => url);
     if (sumiram.length) {
       await supabase!.from('rejeicoes_explicadas').update({ ativo: false }).in('url', sumiram);
       r.removidos = sumiram.length;
@@ -479,6 +549,7 @@ const FONTES: Record<Fonte, () => Promise<Resultado>> = {
   svrs_locais: syncSvrsLocais,
   focus_municipios: syncFocusMunicipios,
   webmania: syncWebmania,
+  oobj: syncOobj,
   leiaute_nfe: syncLeiauteNfe,
   nfse_regras: syncNfseRegras,
   cavok_dicionario: syncCavokDicionario,
@@ -488,7 +559,15 @@ const FONTES: Record<Fonte, () => Promise<Resultado>> = {
 async function registrar(fonte: Fonte, status: string, startedAt: string, r: Resultado | null, erro?: string) {
   if (DRY_RUN) return;
   const url = URLS[fonte];
-  const { data: alvo } = await supabase!.from('scrape_targets').select('id, consecutive_failures').eq('url', url).maybeSingle();
+  let { data: alvo } = await supabase!.from('scrape_targets').select('id, consecutive_failures').eq('url', url).maybeSingle();
+  if (!alvo) {
+    // Fonte nova sem alvo cadastrado em migration: cadastra na primeira execução.
+    const { data: novo } = await supabase!.from('scrape_targets').insert({
+      url, esfera: 'Nacional', fonte_tipo: `Referência: ${fonte}`, kind: 'referencia', ativo: true,
+      metadata: { fonte, tabela: 'rejeicoes_explicadas' },
+    }).select('id, consecutive_failures').maybeSingle();
+    alvo = novo;
+  }
   if (!alvo) return;
   await supabase!.from('scrape_targets').update({
     ultima_execucao: new Date().toISOString(),

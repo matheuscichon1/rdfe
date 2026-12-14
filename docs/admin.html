@@ -350,7 +350,7 @@
       const resolveu = d.resolveu_por_codigo || [];
       alvo.innerHTML = `${titulo}
         <dl class="painel-numeros">
-          <div><dt>Rejeições explicadas</dt><dd>${b.rejeicoes_explicadas ?? 0}<small>artigos WebMania</small></dd></div>
+          <div><dt>Rejeições explicadas</dt><dd>${b.rejeicoes_explicadas ?? 0}<small>artigos WebMania e Oobj</small></dd></div>
           <div><dt>Campos de leiaute</dt><dd>${b.leiaute ?? 0}<small>ID da NT → tag do XML</small></dd></div>
           <div><dt>Regras da NFS-e Nacional</dt><dd>${b.regras_nfse ?? 0}<small>códigos E do Anexo VI</small></dd></div>
           <div><dt>Campos Focus a revisar</dt><dd>${pend}<small>${campos.map((c) => `${escapeHtml(String(c.doc_type).toUpperCase())} ${c.pendentes}`).join(' · ')}</small></dd></div>

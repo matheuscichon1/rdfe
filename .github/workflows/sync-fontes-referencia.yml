@@ -1,7 +1,7 @@
 name: Sincronizar bases de referência dos erros
 
 # Toda terça atualiza as bases consultadas quando a validação acusa um erro:
-# rejeições explicadas (WebMania), tabelas SVRS de cClassTrib e de locais de
+# rejeições explicadas (WebMania e Oobj), tabelas SVRS de cClassTrib e de locais de
 # operação, municípios da NFS-e, leiaute da NF-e (MOC Anexo I + NTs), regras
 # da NFS-e Nacional (Anexo VI) e o dicionário do CAVOK (script Node); depois
 # os campos XML da Focus NFe (edge function sync-focus-docs, um grupo por
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: 'Só uma fonte (webmania, svrs_classificacao, svrs_locais, focus_municipios, leiaute_nfe, nfse_regras, cavok_dicionario, cruzamento) — vazio = todas'
+        description: 'Só uma fonte (webmania, oobj, svrs_classificacao, svrs_locais, focus_municipios, leiaute_nfe, nfse_regras, cavok_dicionario, cruzamento) — vazio = todas'
         required: false
       limit:
         description: 'Máximo de artigos WebMania nesta execução (vazio = todos)'
