@@ -58,6 +58,26 @@ if __name__ == '__main__':
     unittest.main()
 
 
+class Base(unittest.TestCase):
+    def test_so_nota_10_da_ia_com_fonte_da_web_entra(self):
+        from avaliar import itens_para_base
+        perguntas = [{'id': 'a', 'pergunta': 'Qual o prazo de cancelamento?', 'doc_type': 'nfe'},
+                     {'id': 'b', 'pergunta': 'Qual a alíquota da CBS?'},
+                     {'id': 'c', 'pergunta': 'Pergunta com XML anexo', 'xml_arquivo': 'x.xml'}]
+        web = [{'url': 'https://a.gov.br', 'titulo': 'A', 'trecho': 'x' * 40}]
+        texto = 'O prazo é de 24 horas após a autorização da nota.'
+        r = {'detalhes': [
+            {'id': 'a', 'nota': 10.0, 'origem': 'ia', 'fontes_web': web, 'texto': texto},
+            {'id': 'b', 'nota': 10.0, 'origem': 'ia', 'fontes_web': [], 'texto': texto},
+            {'id': 'c', 'nota': 10.0, 'origem': 'ia', 'fontes_web': web, 'texto': texto},
+        ]}
+        itens = itens_para_base(perguntas, r)
+        self.assertEqual([i['pergunta'] for i in itens], ['Qual o prazo de cancelamento?'])
+        self.assertFalse(itens[0]['publicar'])
+        r['detalhes'][0]['nota'] = 9.0
+        self.assertEqual(itens_para_base(perguntas, r), [])
+
+
 class Fila(unittest.TestCase):
     PERGUNTAS = [
         {'id': 'a', 'pergunta': 'Rejeição 539: Duplicidade de NF-e', 'doc_type': 'nfe'},

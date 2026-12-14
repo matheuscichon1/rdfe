@@ -36,6 +36,8 @@ export interface Fonte {
   titulo: string;
   /** Rota da API para abrir o arquivo da norma, quando houver. */
   url?: string | null;
+  /** Web: o trecho lido da página (para a resposta poder entrar na base). */
+  trecho?: string;
 }
 
 export interface ChamadaFerramenta {
@@ -301,7 +303,12 @@ async function web(e: Record<string, any>, deps: DepsConsultor): Promise<Parcial
   return {
     ok: true,
     resumo: lista.map((r) => `${r.titulo} (${host(r.url)}): ${r.trecho.replace(/\s+/g, ' ').trim().slice(0, 1200)}`).join('\n'),
-    fontes: lista.map((r) => ({ tipo: 'web' as const, titulo: `${r.titulo.slice(0, 120)} (${host(r.url)})`, url: r.url })),
+    fontes: lista.map((r) => ({
+      tipo: 'web' as const,
+      titulo: `${r.titulo.slice(0, 120)} (${host(r.url)})`,
+      url: r.url,
+      trecho: r.trecho.replace(/\s+/g, ' ').trim().slice(0, 500),
+    })),
   };
 }
 
