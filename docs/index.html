@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://okgkebsridvnkyhewijk.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KMM Tecnologia · Revisor automático</title>
@@ -8,14 +10,14 @@
   <link rel="icon" type="image/svg+xml" href="marca/kmm-sys-icone.svg" />
   <meta name="theme-color" content="#F4F6F8" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0E1217" media="(prefers-color-scheme: dark)" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="vendor/pdfjs/pdf-3.11.174.min.js"></script>
   <script>
     if (window.pdfjsLib) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        'vendor/pdfjs/pdf.worker-3.11.174.min.js';
     }
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="vendor/supabase/supabase-js-2.120.0.min.js"></script>
   <script src="fiscal-core.js"></script>
   <script src="cadastro-core.js"></script>
   <script src="correcao-core.js"></script>
