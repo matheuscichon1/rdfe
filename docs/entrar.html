@@ -28,100 +28,175 @@
       supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9rZ2tlYnNyaWR2bmt5aGV3aWprIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4OTU3NjYsImV4cCI6MjExMjQ3MTc2Nn0.BUNA7HtRWcWzcElj80htywSE4uYsjcZw-BGhin3OMx8'
     };
   </script>
+    <!-- Padrão de página: Form (auth), em duas colunas. Esquerda: a única tarefa
+       (entrar). Direita: status real do serviço, só leitura, oculto abaixo de 1024px. -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="estilo.css" />
+  <link rel="stylesheet" href="entrar.css" />
   <script src="avisos.js"></script>
 </head>
-<body class="tela-entrar">
-  <main class="entrar">
-    <section class="entrar-lado" aria-label="Sobre o KMM Sys">
-      <a class="marca marca-link" href="./" aria-label="KMM Sys: ir para a tela inicial">
-        <svg class="marca-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" class="logo-fundo"/><path d="M10 8v16M21.5 8 13.5 16" class="logo-k"/><path d="m13.5 16 4.5 5 6.5-8.5" class="logo-check"/></svg>
-        <span class="marca-nome">KMM <span class="marca-sys">Sys</span></span>
-      </a>
-      <div class="entrar-chamada">
-        <h1>Revisor automático de documentos fiscais</h1>
-        <p>Entre na sua conta para validar retornos da SEFAZ, JSON e XML e perguntar às normas.</p>
-        <ul class="entrar-vantagens">
-          <li><b>Histórico na conta.</b> Suas consultas ficam salvas e abrem em qualquer computador.</li>
-          <li><b>Busca na web.</b> Complementa a resposta das normas quando a base não basta.</li>
-          <li><b>Equipe.</b> Revisores ensinam normas e acompanham o Painel.</li>
-        </ul>
-      </div>
-      <p class="entrar-rodape-lado">Só você vê o seu histórico.</p>
-    </section>
-
-    <section class="entrar-form-area">
-      <!-- Entrar / criar conta -->
-      <form id="formEntrar" class="entrar-cartao" novalidate>
-        <div class="entrar-abas" role="tablist" aria-label="Acesso">
-          <button type="button" role="tab" id="abaEntrar" aria-selected="true" data-modo="entrar">Entrar</button>
-          <button type="button" role="tab" id="abaCriar" aria-selected="false" data-modo="criar">Criar conta</button>
-        </div>
-        <div class="entrar-cabeca">
-          <h2 id="tituloForm">Bom ter você de volta</h2>
-          <p id="motivo" class="entrar-motivo hidden" role="status"></p>
-        </div>
-        <label class="entrar-campo">
-          <span>E-mail</span>
-          <input id="email" type="email" required autocomplete="email" class="entrada" placeholder="voce@empresa.com.br" />
-        </label>
-        <label class="entrar-campo">
-          <span class="entrar-campo-topo">Senha <button type="button" id="esqueciBtn" class="link-botao">Esqueci a senha</button></span>
-          <span class="entrar-senha">
-            <input id="senha" type="password" required minlength="6" autocomplete="current-password" class="entrada" />
-            <button type="button" id="verSenha" class="btn-icone" aria-label="Mostrar a senha" aria-pressed="false">
-              <svg class="ico-ver" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg><svg class="ico-esconder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>
-            </button>
+<body class="tela-login">
+  <div class="lg">
+    <!-- ============================ Formulário ============================ -->
+    <main class="lg-form-col">
+      <header class="lg-topo">
+        <a class="lg-marca" href="./" aria-label="KMM Sys: ir para a tela inicial">
+          <span class="lg-logo">
+            <img id="systemLogo" class="hidden" src="" alt="Logo do KMM Sys" />
+            <span id="logoFallback" class="lg-logo-fallback" aria-hidden="true">KM</span>
           </span>
-          <small id="regraSenha" class="entrar-ajuda hidden">Pelo menos 10 caracteres, com letra maiúscula, minúscula e número.</small>
-        </label>
-        <p id="erroForm" class="entrar-erro hidden" role="alert"></p>
-        <button id="enviarBtn" type="submit" class="btn btn-primario entrar-enviar">Entrar</button>
-      </form>
-
-      <!-- Recuperar senha -->
-      <form id="formRecuperar" class="entrar-cartao hidden" novalidate>
-        <div class="entrar-cabeca">
-          <h2>Recuperar a senha</h2>
-          <p class="entrar-texto">Mandamos um link para o seu e-mail. Abra o link neste navegador para criar a nova senha.</p>
+          <span style="min-width:0">
+            <span id="platformSubtitle" class="lg-marca-sub">Revisor de documentos fiscais</span>
+          </span>
+        </a>
+        <div class="lg-acoes-topo">
+          <span id="ambiente" class="lg-amb" data-amb="PROD" title="Ambiente">PROD</span>
+          <button id="temaBtn" type="button" class="lg-icone-btn" aria-label="Alternar tema claro ou escuro" title="Alternar tema">
+            <svg class="lg-ico-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            <svg class="lg-ico-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button>
         </div>
-        <label class="entrar-campo">
-          <span>E-mail</span>
-          <input id="emailRecuperar" type="email" required autocomplete="email" class="entrada" />
-        </label>
-        <p class="entrar-erro hidden" role="alert"></p>
-        <button type="submit" class="btn btn-primario entrar-enviar">Enviar o link</button>
-        <button type="button" class="link-botao entrar-voltar" data-voltar>Voltar para entrar</button>
-      </form>
+      </header>
 
-      <!-- Nova senha (volta do link do e-mail) -->
-      <form id="formNovaSenha" class="entrar-cartao hidden" novalidate>
-        <div class="entrar-cabeca">
-          <h2>Criar nova senha</h2>
-          <p class="entrar-texto">Pelo menos 10 caracteres, com letra maiúscula, minúscula e número.</p>
-        </div>
-        <label class="entrar-campo">
-          <span>Nova senha</span>
-          <input id="novaSenha" type="password" required minlength="10" autocomplete="new-password" class="entrada" />
-        </label>
-        <p class="entrar-erro hidden" role="alert"></p>
-        <button type="submit" class="btn btn-primario entrar-enviar">Salvar a senha</button>
-      </form>
+      <section class="lg-corpo">
+        <div class="lg-cartao">
+          <!-- Banner de erro estruturado, compartilhado pelas etapas -->
+          <div id="banner" class="lg-banner hidden" role="alert" aria-live="assertive">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+            <div>
+              <p id="bannerTitulo" class="lg-banner-titulo">Não foi possível entrar</p>
+              <p id="bannerTexto" class="lg-banner-texto"></p>
+              <p class="lg-banner-cod">código <span id="bannerCodigo">—</span></p>
+            </div>
+          </div>
 
-      <!-- Já está com login -->
-      <section id="jaEntrou" class="entrar-cartao hidden">
-        <div class="entrar-cabeca">
-          <h2>Você já entrou</h2>
-          <p class="entrar-texto">Conectado como <b id="jaEmail"></b>.</p>
+          <!-- Entrar / criar conta -->
+          <form id="formEntrar" class="lg-etapa" novalidate>
+            <div class="lg-abas" role="tablist" aria-label="Acesso" style="margin-top:20px">
+              <button type="button" role="tab" id="abaEntrar" aria-selected="true" data-modo="entrar">Entrar</button>
+              <button type="button" role="tab" id="abaCriar" aria-selected="false" tabindex="-1" data-modo="criar">Criar conta</button>
+            </div>
+            <h1 id="tituloForm" class="lg-titulo">Entrar no KMM Sys</h1>
+            <p id="subForm" class="lg-sub">Use o e-mail da sua conta.</p>
+            <p id="motivo" class="lg-motivo hidden" role="status"></p>
+
+            <div class="lg-form">
+              <div class="lg-campo">
+                <label for="email" class="lg-rotulo">E-mail <span class="lg-obrig" aria-hidden="true">*</span></label>
+                <input id="email" type="email" required autocomplete="email" class="lg-entrada" placeholder="voce@empresa.com.br" aria-describedby="emailErro" />
+                <p id="emailErro" class="lg-erro-campo hidden"></p>
+              </div>
+
+              <div class="lg-campo">
+                <div class="lg-rotulo-linha">
+                  <label for="senha" class="lg-rotulo">Senha <span class="lg-obrig" aria-hidden="true">*</span></label>
+                  <button type="button" id="esqueciBtn" class="lg-link">Esqueci a senha</button>
+                </div>
+                <div class="lg-senha">
+                  <input id="senha" type="password" required minlength="6" autocomplete="current-password" class="lg-entrada" aria-describedby="capsAviso senhaErro regraSenha" />
+                  <button type="button" id="verSenha" class="lg-ver" aria-label="Mostrar a senha" aria-pressed="false" title="Mostrar a senha">
+                    <svg class="ico-ver" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="ico-esconder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6"/></svg>
+                  </button>
+                </div>
+                <p id="capsAviso" class="lg-caps hidden" aria-live="polite">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4l7 8h-4v4H9v-4H5z"/><path d="M9 20h6"/></svg>
+                  CAPS LOCK ATIVO
+                </p>
+                <p id="senhaErro" class="lg-erro-campo hidden"></p>
+                <p id="regraSenha" class="lg-ajuda hidden">Pelo menos 10 caracteres, com letra maiúscula, minúscula e número.</p>
+              </div>
+
+              <button id="enviarBtn" type="submit" class="lg-btn lg-btn-primario lg-enviar">
+                <svg class="lg-spin hidden" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="2.5"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                <span class="lg-rotulo-btn">Entrar</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Recuperar senha -->
+          <form id="formRecuperar" class="lg-etapa hidden" novalidate>
+            <h1 class="lg-titulo" style="margin-top:20px">Recuperar a senha</h1>
+            <p class="lg-sub">Mandamos um link para o seu e-mail. Abra o link neste navegador para criar a nova senha.</p>
+            <div class="lg-form">
+              <div class="lg-campo">
+                <label for="emailRecuperar" class="lg-rotulo">E-mail <span class="lg-obrig" aria-hidden="true">*</span></label>
+                <input id="emailRecuperar" type="email" required autocomplete="email" class="lg-entrada" />
+              </div>
+              <button type="submit" class="lg-btn lg-btn-primario lg-enviar">
+                <svg class="lg-spin hidden" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="2.5"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                <span class="lg-rotulo-btn">Enviar o link</span>
+              </button>
+              <button type="button" class="lg-link lg-voltar" data-voltar>Voltar para entrar</button>
+            </div>
+          </form>
+
+          <!-- Nova senha (volta do link do e-mail) -->
+          <form id="formNovaSenha" class="lg-etapa hidden" novalidate>
+            <h1 class="lg-titulo" style="margin-top:20px">Criar nova senha</h1>
+            <p class="lg-sub">Pelo menos 10 caracteres, com letra maiúscula, minúscula e número.</p>
+            <div class="lg-form">
+              <div class="lg-campo">
+                <label for="novaSenha" class="lg-rotulo">Nova senha <span class="lg-obrig" aria-hidden="true">*</span></label>
+                <input id="novaSenha" type="password" required minlength="10" autocomplete="new-password" class="lg-entrada" />
+              </div>
+              <button type="submit" class="lg-btn lg-btn-primario lg-enviar">
+                <svg class="lg-spin hidden" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="2.5"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+                <span class="lg-rotulo-btn">Salvar a senha</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Já está com login -->
+          <section id="jaEntrou" class="lg-etapa hidden">
+            <h1 class="lg-titulo" style="margin-top:20px">Você já entrou</h1>
+            <p class="lg-sub">Conectado como <b id="jaEmail" class="mono"></b>.</p>
+            <div class="lg-pilha">
+              <a id="continuarBtn" class="lg-btn lg-btn-primario" href="./">Continuar</a>
+              <button id="sairBtn" type="button" class="lg-btn">Sair desta conta</button>
+            </div>
+          </section>
         </div>
-        <a id="continuarBtn" class="btn btn-primario entrar-enviar" href="./">Continuar</a>
-        <button id="sairBtn" type="button" class="btn entrar-enviar">Sair desta conta</button>
       </section>
-    </section>
-  </main>
+
+      <footer class="lg-rodape">
+        <span>KMM Sys · build <span id="build">b573162</span></span>
+        <span>Só você vê o seu histórico</span>
+      </footer>
+    </main>
+
+    <!-- ===================== Painel operacional (status real) ===================== -->
+    <aside class="lg-painel" aria-label="Status do serviço">
+      <div class="lg-painel-topo">
+        <span class="lg-saude"><span id="saudePonto" class="lg-ponto"></span><span id="saudeTexto">Verificando serviços…</span></span>
+        <time id="relogio" class="lg-relogio">--:--:--</time>
+      </div>
+      <div class="lg-painel-corpo">
+        <div class="lg-painel-conteudo">
+          <p class="lg-sobre">Infraestrutura</p>
+          <p class="lg-cluster">Supabase · <span class="mono">us-west-2</span></p>
+          <p id="relogioData" class="lg-data">—</p>
+
+          <dl class="lg-metricas">
+            <div><dt>Latência média</dt><dd><span id="mLat">—</span><small> ms</small></dd></div>
+            <div><dt>Serviços no ar</dt><dd><span id="mOn">—</span><small> / <span id="mTot">3</span></small></dd></div>
+            <div><dt>Última checagem</dt><dd><span id="mHora">—</span></dd></div>
+          </dl>
+
+          <div class="lg-tabela-moldura">
+            <div class="lg-tabela-topo"><span>Módulos críticos</span><span>checagem a cada 30 s</span></div>
+            <table class="lg-tabela">
+              <thead><tr><th scope="col">Módulo</th><th scope="col">Status</th><th scope="col" class="num">Latência</th><th scope="col" class="num">HTTP</th></tr></thead>
+              <tbody id="modulos"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="lg-painel-rodape">Medido do seu navegador · Acesso registrado por usuário</div>
+    </aside>
+  </div>
 
   <script>
   (function () {
@@ -138,40 +213,91 @@
     if (params.get('saiu')) KMM.toast('Você saiu da conta.', { tipo: 'info' });
     if (params.get('motivo')) { $('#motivo').textContent = params.get('motivo').slice(0, 160); $('#motivo').classList.remove('hidden'); }
 
+    /* ---------- Ambiente ---------- */
+    const local = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+    $('#ambiente').textContent = $('#ambiente').dataset.amb = local ? 'LOCAL' : 'PROD';
+
+    /* ---------- Logo (por tema) ----------
+       Hoje vem do CAVOK_CONFIG, com os arquivos de docs/marca como padrão.
+       Para trazer do banco, preencha o objeto antes de chamar aplicarLogo(), ex.:
+         const { data } = await sbClient.from('configuracao_marca').select('logo_url_light, logo_url_dark').single();
+         Object.assign(MARCA, data); aplicarLogo();
+       As URLs podem ser https:// ou data:image/...;base64,... */
+    const MARCA = {
+      logo_url_light: CFG.logoUrlClaro || 'marca/kmm-sys-logo.svg',
+      logo_url_dark: CFG.logoUrlEscuro || 'marca/kmm-sys-logo-escuro.svg',
+    };
+    const escuro = () => document.documentElement.getAttribute('data-tema') === 'escuro';
+    function aplicarLogo() {
+      const img = $('#systemLogo'), fb = $('#logoFallback');
+      const url = (escuro() ? MARCA.logo_url_dark : MARCA.logo_url_light) || MARCA.logo_url_light;
+      if (!url) { img.classList.add('hidden'); fb.classList.remove('hidden'); return; }
+      img.onload = () => { img.classList.remove('hidden'); fb.classList.add('hidden'); };
+      img.onerror = () => { img.classList.add('hidden'); fb.classList.remove('hidden'); };
+      img.src = url;
+    }
+    aplicarLogo();
+
+    /* ---------- Tema (mesma chave do revisor e do Painel) ---------- */
+    $('#temaBtn').addEventListener('click', () => {
+      const t = escuro() ? 'claro' : 'escuro';
+      document.documentElement.setAttribute('data-tema', t);
+      try { localStorage.setItem('cavok.tema', t); } catch (_) {}
+      aplicarLogo();
+    });
+
+    /* ---------- Etapas, banner e botão ocupado ---------- */
     const formas = ['formEntrar', 'formRecuperar', 'formNovaSenha', 'jaEntrou'];
     function mostrar(id) {
       formas.forEach((f) => $('#' + f).classList.toggle('hidden', f !== id));
-      const primeiro = $('#' + id).querySelector('input, a.btn');
+      erro(null, '');
+      const primeiro = $('#' + id).querySelector('input, a.lg-btn');
       if (primeiro) primeiro.focus();
     }
-    function erro(form, texto) {
-      const el = form.querySelector('.entrar-erro');
-      el.textContent = texto || '';
-      el.classList.toggle('hidden', !texto);
+    // Códigos curtos para o suporte achar o caso no log.
+    const CODIGOS = {
+      'Invalid login credentials': 'AUTH_401_CREDENCIAIS',
+      'Email not confirmed': 'AUTH_403_EMAIL_NAO_CONFIRMADO',
+      'User already registered': 'AUTH_409_JA_CADASTRADO',
+    };
+    function erro(form, texto, { titulo, codigo } = {}) {
+      $('#bannerTitulo').textContent = titulo || 'Não foi possível continuar';
+      $('#bannerTexto').textContent = texto || '';
+      $('#bannerCodigo').textContent = codigo || 'AUTH_400_VALIDACAO';
+      $('#banner').classList.toggle('hidden', !texto);
     }
     function ocupado(form, sim, rotulo) {
-      const b = form.querySelector('.entrar-enviar');
+      const b = form.querySelector('.lg-enviar');
       b.disabled = sim;
-      if (rotulo) b.textContent = rotulo;
+      b.setAttribute('aria-busy', String(sim));
+      b.querySelector('.lg-spin').classList.toggle('hidden', !sim);
+      if (rotulo) b.querySelector('.lg-rotulo-btn').textContent = rotulo;
+    }
+    function erroCampo(id, msg) {
+      const input = $('#' + id), p = $('#' + id + 'Erro');
+      input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      p.textContent = msg || '';
+      p.classList.toggle('hidden', !msg);
     }
 
     let modo = 'entrar';
     function setModo(m) {
       modo = m;
-      document.querySelectorAll('.entrar-abas [role="tab"]').forEach((b) => {
+      document.querySelectorAll('.lg-abas [role="tab"]').forEach((b) => {
         const on = b.dataset.modo === m;
         b.setAttribute('aria-selected', String(on));
         b.tabIndex = on ? 0 : -1;
       });
-      $('#tituloForm').textContent = m === 'entrar' ? 'Bom ter você de volta' : 'Crie sua conta';
-      $('#enviarBtn').textContent = m === 'entrar' ? 'Entrar' : 'Criar conta';
+      $('#tituloForm').textContent = m === 'entrar' ? 'Entrar no KMM Sys' : 'Criar sua conta';
+      $('#subForm').textContent = m === 'entrar' ? 'Use o e-mail da sua conta.' : 'Mandamos um link de confirmação para o seu e-mail.';
+      $('#enviarBtn .lg-rotulo-btn').textContent = m === 'entrar' ? 'Entrar' : 'Criar conta';
       $('#senha').autocomplete = m === 'entrar' ? 'current-password' : 'new-password';
       $('#senha').minLength = m === 'entrar' ? 6 : 10;
       $('#regraSenha').classList.toggle('hidden', m === 'entrar');
       $('#esqueciBtn').classList.toggle('hidden', m !== 'entrar');
-      erro($('#formEntrar'), '');
+      erro(null, '');
     }
-    document.querySelectorAll('.entrar-abas [role="tab"]').forEach((b) => {
+    document.querySelectorAll('.lg-abas [role="tab"]').forEach((b) => {
       b.addEventListener('click', () => { setModo(b.dataset.modo); $('#email').focus(); });
       b.addEventListener('keydown', (e) => {
         if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -182,13 +308,28 @@
     });
     if (params.get('modo') === 'criar') setModo('criar');
 
+    /* ---------- Mostrar senha e Caps Lock ---------- */
     $('#verSenha').addEventListener('click', () => {
       const s = $('#senha');
       const ver = s.type === 'password';
       s.type = ver ? 'text' : 'password';
+      const rotulo = ver ? 'Esconder a senha' : 'Mostrar a senha';
       $('#verSenha').setAttribute('aria-pressed', String(ver));
-      $('#verSenha').setAttribute('aria-label', ver ? 'Esconder a senha' : 'Mostrar a senha');
+      $('#verSenha').setAttribute('aria-label', rotulo);
+      $('#verSenha').title = rotulo;
+      s.focus();
     });
+    function caps(e) {
+      if (typeof e.getModifierState === 'function') $('#capsAviso').classList.toggle('hidden', !e.getModifierState('CapsLock'));
+    }
+    ['keydown', 'keyup'].forEach((ev) => { $('#senha').addEventListener(ev, caps); $('#novaSenha').addEventListener(ev, caps); });
+    $('#senha').addEventListener('blur', () => $('#capsAviso').classList.add('hidden'));
+
+    /* ---------- Validação no blur; o erro some quando o campo fica certo ---------- */
+    const emailOk = (v) => /^\S+@\S+\.\S+$/.test(v.trim());
+    $('#email').addEventListener('blur', (e) => erroCampo('email', e.target.value && !emailOk(e.target.value) ? 'Confira o formato do e-mail.' : ''));
+    $('#email').addEventListener('input', (e) => { if (emailOk(e.target.value)) erroCampo('email', ''); });
+    $('#senha').addEventListener('input', (e) => { if (e.target.value) erroCampo('senha', ''); });
 
     const senhaForte = (p) => p.length >= 10 && /[a-z]/.test(p) && /[A-Z]/.test(p) && /\d/.test(p);
     const traduzir = (m) => ({
@@ -196,22 +337,33 @@
       'Email not confirmed': 'Confirme o e-mail pelo link que mandamos antes de entrar.',
       'User already registered': 'Já existe uma conta com esse e-mail. Use a aba Entrar.',
     }[m] || m || 'Não deu certo. Tente de novo.');
+    const falha = (form, err) => erro(form, traduzir(err && err.message), {
+      titulo: modo === 'criar' ? 'Não foi possível criar a conta' : 'Não foi possível entrar',
+      codigo: CODIGOS[err && err.message] || ('AUTH_' + ((err && err.status) || 500)),
+    });
 
     $('#formEntrar').addEventListener('submit', async (e) => {
       e.preventDefault();
       const form = e.currentTarget;
       const email = $('#email').value.trim();
       const senha = $('#senha').value;
-      if (!sbClient) return erro(form, 'O servidor de login não está disponível agora.');
-      if (!/^\S+@\S+\.\S+$/.test(email)) { $('#email').focus(); return erro(form, 'Digite um e-mail válido.'); }
-      if (modo === 'criar' && !senhaForte(senha)) { $('#senha').focus(); return erro(form, 'Use pelo menos 10 caracteres, com letra maiúscula, minúscula e número.'); }
-      if (!senha) { $('#senha').focus(); return erro(form, 'Digite a senha.'); }
+      if (!sbClient) return erro(form, 'O servidor de login não está disponível agora.', { codigo: 'AUTH_503_INDISPONIVEL' });
+      const problemas = [];
+      if (!emailOk(email)) { erroCampo('email', email ? 'Confira o formato do e-mail.' : 'Digite o e-mail.'); problemas.push('email'); }
+      if (!senha) { erroCampo('senha', 'Digite a senha.'); problemas.push('senha'); }
+      else if (modo === 'criar' && !senhaForte(senha)) { erroCampo('senha', 'Use pelo menos 10 caracteres, com letra maiúscula, minúscula e número.'); problemas.push('senha'); }
+      if (problemas.length) {
+        erro(form, `${problemas.length === 1 ? 'Um campo precisa' : 'Dois campos precisam'} de ajuste antes de continuar.`, { titulo: 'Revise os campos destacados' });
+        $('#' + problemas[0]).focus();
+        return;
+      }
       erro(form, '');
-      ocupado(form, true, modo === 'entrar' ? 'Entrando…' : 'Criando a conta…');
+      ocupado(form, true, modo === 'entrar' ? 'Autenticando…' : 'Criando a conta…');
       try {
         if (modo === 'entrar') {
           const { error } = await sbClient.auth.signInWithPassword({ email, password: senha });
           if (error) throw error;
+          ocupado(form, true, 'Redirecionando…');
           window.location.replace(volta);
           return;
         }
@@ -224,10 +376,10 @@
         await KMM.alertar({ tipo: 'ok', titulo: 'Conta criada', texto: `Mandamos um link de confirmação para ${email}. Confirme e depois entre aqui.` });
         setModo('entrar');
       } catch (err) {
-        erro(form, traduzir(err && err.message));
-      } finally {
-        ocupado(form, false, modo === 'entrar' ? 'Entrar' : 'Criar conta');
+        falha(form, err);
+        if (modo === 'entrar') $('#senha').select();
       }
+      ocupado(form, false, modo === 'entrar' ? 'Entrar' : 'Criar conta');
     });
 
     $('#esqueciBtn').addEventListener('click', () => {
@@ -240,12 +392,12 @@
       e.preventDefault();
       const form = e.currentTarget;
       const email = $('#emailRecuperar').value.trim();
-      if (!/^\S+@\S+\.\S+$/.test(email)) return erro(form, 'Digite um e-mail válido.');
-      if (!sbClient) return erro(form, 'O servidor de login não está disponível agora.');
+      if (!emailOk(email)) return erro(form, 'Digite um e-mail válido.', { titulo: 'Revise o e-mail' });
+      if (!sbClient) return erro(form, 'O servidor de login não está disponível agora.', { codigo: 'AUTH_503_INDISPONIVEL' });
       ocupado(form, true, 'Enviando…');
       const { error } = await sbClient.auth.resetPasswordForEmail(email, { redirectTo: new URL('entrar.html', window.location.href).href });
       ocupado(form, false, 'Enviar o link');
-      if (error) return erro(form, traduzir(error.message));
+      if (error) return erro(form, traduzir(error.message), { titulo: 'Não foi possível enviar o link', codigo: 'AUTH_' + (error.status || 500) });
       KMM.toast('Link enviado. Confira a caixa de entrada e o spam.', { tipo: 'ok' });
       mostrar('formEntrar');
     });
@@ -254,11 +406,11 @@
       e.preventDefault();
       const form = e.currentTarget;
       const p = $('#novaSenha').value;
-      if (!senhaForte(p)) return erro(form, 'Use pelo menos 10 caracteres, com letra maiúscula, minúscula e número.');
+      if (!senhaForte(p)) return erro(form, 'Use pelo menos 10 caracteres, com letra maiúscula, minúscula e número.', { titulo: 'Senha fraca' });
       ocupado(form, true, 'Salvando…');
       const { error } = await sbClient.auth.updateUser({ password: p });
       ocupado(form, false, 'Salvar a senha');
-      if (error) return erro(form, traduzir(error.message));
+      if (error) return erro(form, traduzir(error.message), { titulo: 'Não foi possível salvar', codigo: 'AUTH_' + (error.status || 500) });
       KMM.toast('Senha alterada.', { tipo: 'ok' });
       setTimeout(() => window.location.replace(volta), 900);
     });
@@ -270,7 +422,7 @@
     });
 
     (async function iniciar() {
-      if (!sbClient) { erro($('#formEntrar'), 'O servidor de login não está disponível agora. Tente de novo em instantes.'); return; }
+      if (!sbClient) { erro($('#formEntrar'), 'O servidor de login não está disponível agora. Tente de novo em instantes.', { codigo: 'AUTH_503_INDISPONIVEL' }); return; }
       let recuperando = false;
       sbClient.auth.onAuthStateChange((evento) => {
         if (evento === 'PASSWORD_RECOVERY') { recuperando = true; mostrar('formNovaSenha'); }
@@ -284,6 +436,61 @@
         $('#email').focus();
       }
     })();
+
+    /* ---------- Painel: relógio e checagem real dos serviços ----------
+       Só roda quando o painel aparece (tela ≥ 1024px). Qualquer resposta
+       HTTP abaixo de 500 conta como "no ar"; acima de 1,5 s é "lento". */
+    const painel = matchMedia('(min-width: 1024px)');
+    function tick() {
+      const d = new Date();
+      $('#relogio').textContent = d.toLocaleTimeString('pt-BR', { hour12: false });
+      $('#relogioData').textContent = d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
+        + ' · ' + Intl.DateTimeFormat().resolvedOptions().timeZone;
+    }
+    tick(); setInterval(tick, 1000);
+
+    const base = (CFG.supabaseUrl || '').replace(/\/$/, '');
+    const MODULOS = [
+      { nome: 'auth', url: base + '/auth/v1/health' },
+      { nome: 'api-v1', url: base + '/functions/v1/api-v1/v1/referencias' },
+      { nome: 'banco (rest)', url: base + '/rest/v1/' },
+    ];
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    async function medir(m) {
+      const t0 = performance.now();
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 8000);
+      try {
+        const r = await fetch(m.url, { headers: { apikey: CFG.supabaseAnonKey || '' }, signal: ctl.signal, cache: 'no-store' });
+        const ms = Math.round(performance.now() - t0);
+        return { ...m, http: r.status, ms, s: r.status >= 500 ? 'offline' : ms > 1500 ? 'lento' : 'online' };
+      } catch (_) {
+        return { ...m, http: '—', ms: null, s: 'offline' };
+      } finally { clearTimeout(timer); }
+    }
+    const ROTULO = { online: 'online', lento: 'lento', offline: 'fora do ar' };
+    async function checar() {
+      if (!painel.matches || !base || document.hidden) return;
+      const res = await Promise.all(MODULOS.map(medir));
+      $('#modulos').innerHTML = res.map((r) => `<tr>
+        <td>${esc(r.nome)}</td>
+        <td><span class="lg-status" data-s="${r.s}"><span class="lg-ponto" data-s="${r.s}"></span>${ROTULO[r.s]}</span></td>
+        <td class="num">${r.ms == null ? '—' : r.ms + ' ms'}</td>
+        <td class="num">${esc(r.http)}</td></tr>`).join('');
+      const on = res.filter((r) => r.s !== 'offline');
+      const lats = res.filter((r) => r.ms != null).map((r) => r.ms);
+      $('#mLat').textContent = lats.length ? Math.round(lats.reduce((a, b) => a + b, 0) / lats.length) : '—';
+      $('#mOn').textContent = on.length;
+      $('#mTot').textContent = res.length;
+      $('#mHora').textContent = new Date().toLocaleTimeString('pt-BR', { hour12: false, hour: '2-digit', minute: '2-digit' });
+      const geral = on.length === res.length ? (res.some((r) => r.s === 'lento') ? 'lento' : 'online') : 'offline';
+      $('#saudePonto').dataset.s = geral;
+      $('#saudeTexto').textContent = { online: 'Todos os serviços no ar', lento: 'Serviços no ar, com lentidão', offline: 'Há serviço fora do ar' }[geral];
+    }
+    checar();
+    setInterval(checar, 30000);
+    painel.addEventListener('change', checar);
+    document.addEventListener('visibilitychange', checar);
   })();
   </script>
 </body>
