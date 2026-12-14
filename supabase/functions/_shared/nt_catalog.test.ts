@@ -4,6 +4,7 @@ import {
   looksLikeHasCpf,
   type NtListing,
   parseFazendaPortalList,
+  parseGovBrNfseList,
   parseNtTitle,
   parseSvrsMdfeList,
   selectVigentes,
@@ -137,4 +138,20 @@ Deno.test('slugForStorage e looksLikeHasCpf', () => {
   assertEquals(path, 'notas-tecnicas/nfe/NT_2025.002_v1.61_abcdef012345.pdf');
   assert(looksLikeHasCpf('CPF do emitente: 123.456.789-09'));
   assert(!looksLikeHasCpf('Rejeição: CPF do destinatário inválido'));
+});
+
+Deno.test('parseGovBrNfseList: NTs da NFS-e Nacional (RTC) com número, versão e data', () => {
+  const html = `
+    <a href="https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-009-se-cgnfse-v1-02.pdf" class="internal-link">Nota Técnica SE/CGNFS-e nº 009 versão 1.02 (23/10/2026)</a>
+    <a href="https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-003-1-2-se-cgnfse-novo-layout-rtc.pdf">Nota Técnica SE/CGNFS-e nº 003</a>
+    <a href="https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexo-vii.pdf">AnexoVII-IndOp_IBSCBS</a>`;
+  const items = parseGovBrNfseList(html);
+  assertEquals(items.length, 2);
+  assertEquals(items[0].codigo_documento, 'NT SE/CGNFS-e 009');
+  assertEquals(items[0].versao_documento, '1.02');
+  assertEquals(items[0].data_publicacao, '2026-10-23');
+  assertEquals(items[0].doc_types, ['nfse']);
+  assertEquals(items[1].codigo_documento, 'NT SE/CGNFS-e 003');
+  assertEquals(items[1].versao_documento, '1.02');
+  assertEquals(items[1].titulo, 'Nota Técnica SE/CGNFS-e nº 003 versão 1.2');
 });

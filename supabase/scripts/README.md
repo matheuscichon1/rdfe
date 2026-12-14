@@ -8,6 +8,7 @@ portais nacionais:
 | Portal NF-e (`www.nfe.fazenda.gov.br`) | NF-e, NFC-e | seção "Documentos vigentes" da página |
 | Portal CT-e (`www.cte.fazenda.gov.br`) | CT-e, CT-e OS, BP-e, GTV-e | última versão de cada NT publicada desde 2020 (o portal lista o histórico inteiro, sem separar) |
 | Portal DF-e SVRS (`dfe-portal.svrs.rs.gov.br`) | MDF-e | todas as NTs listadas |
+| NFS-e Nacional (`www.gov.br/nfse`, página RTC) | NFS-e | última versão de cada NT SE/CGNFS-e listada |
 
 Só a versão mais recente de cada NT entra. Para cada uma, o script:
 
@@ -50,3 +51,31 @@ Opções: `--dry-run` (baixa e extrai sem gravar), `--limit N`, `--only "NT 2025
 Rodar de novo só baixa NTs novas; a execução agendada fica em
 `.github/workflows/sync-notas-tecnicas.yml` (semanal, ou manual em Actions → Run workflow),
 com os segredos `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` do repositório.
+
+# Bases de referência dos erros
+
+`sync-fontes-referencia.ts` atualiza as bases que a validação consulta quando acusa
+um erro (`GET /v1/referencias` e o bloco "O que as bases de referência dizem" no site):
+
+| Fonte | Tabela | Conteúdo |
+| --- | --- | --- |
+| WebMania, coleção "Rejeições" (`ajuda.webmania.com.br`) | `rejeicoes_explicadas` | motivo, solução e base normativa de ~400 rejeições |
+| Portal da Conformidade Fácil, SVRS (`/CFF/ClassificacaoTributaria`) | `cff_classificacao_tributaria` | cClassTrib do IBS/CBS (avisa se o `cclasstrib.json` embutido ficou para trás) |
+| Portal da Conformidade Fácil, SVRS (`/CFF/TabelaIndicadoresDosLocaisDeOperacao`) | `cff_locais_operacao` | indicadores do local da operação (cIndOp) |
+| Focus NFe, municípios integrados da NFS-e | `nfse_municipios_integrados` | código IBGE, UF e adesão ao ambiente nacional |
+
+Os campos XML da Focus NFe (NF-e/NFC-e, DPS da NFS-e Nacional, CT-e/CT-e OS e MDF-e)
+continuam com a edge function `sync-focus-docs` (`?alvo=nfe|nfse|cte|mdfe|geral`),
+que grava propostas em `focus_field_mapping` com status `pending_review`.
+
+A lista de rejeições da TecnoSpeed ficou de fora: o site bloqueia robôs (Cloudflare).
+
+```bash
+NODE_EXTRA_CA_CERTS=certs/le-root-yr-by-x1.pem node --experimental-strip-types sync-fontes-referencia.ts --dry-run --only webmania --limit 5
+```
+
+Opções: `--dry-run`, `--only <fonte>` (webmania, svrs_classificacao, svrs_locais,
+focus_municipios) e `--limit N` (artigos WebMania por execução; os novos e os coletados
+há mais tempo vêm primeiro). Agendado em `.github/workflows/sync-fontes-referencia.yml`
+(terças, ou manual), com os mesmos segredos do repositório; o mesmo workflow chama o
+`sync-focus-docs` para cada grupo de campos.

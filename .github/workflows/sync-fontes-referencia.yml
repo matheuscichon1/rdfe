@@ -1,0 +1,63 @@
+name: Sincronizar bases de referência dos erros
+
+# Toda terça atualiza as bases consultadas quando a validação acusa um erro:
+# rejeições explicadas (WebMania), tabelas SVRS de cClassTrib e de locais de
+# operação, municípios da NFS-e (script Node) e os campos XML da Focus NFe
+# (edge function sync-focus-docs, um grupo por chamada).
+on:
+  schedule:
+    - cron: '23 9 * * 2' # terças, 06:23 (BRT)
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Só uma fonte (webmania, svrs_classificacao, svrs_locais, focus_municipios) — vazio = todas'
+        required: false
+      limit:
+        description: 'Máximo de artigos WebMania nesta execução (vazio = todos)'
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-fontes-referencia
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: supabase/scripts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: supabase/scripts/package-lock.json
+      - run: npm ci
+      - name: WebMania, SVRS e municípios
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/supabase/scripts/certs/le-root-yr-by-x1.pem
+          ONLY: ${{ inputs.only }}
+          LIMIT: ${{ inputs.limit }}
+        run: node --experimental-strip-types sync-fontes-referencia.ts ${ONLY:+--only "$ONLY"} ${LIMIT:+--limit "$LIMIT"}
+      - name: Campos XML da Focus NFe (sync-focus-docs)
+        if: ${{ !inputs.only }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          falhou=0
+          for alvo in nfe nfse cte mdfe geral; do
+            echo "▸ sync-focus-docs alvo=$alvo"
+            resp=$(curl -sS -m 140 -X POST "$SUPABASE_URL/functions/v1/sync-focus-docs?alvo=$alvo" \
+              -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY") || { falhou=1; continue; }
+            echo "$resp"
+            echo "$resp" | grep -q '"ok":true' || falhou=1
+          done
+          exit $falhou

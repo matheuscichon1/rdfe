@@ -1,5 +1,5 @@
 // Sincroniza as Notas Técnicas VIGENTES dos portais oficiais (NF-e/NFC-e,
-// CT-e/CT-e OS/BP-e, MDF-e) com o Supabase:
+// CT-e/CT-e OS/BP-e, MDF-e, NFS-e Nacional) com o Supabase:
 //   - guarda o PDF no bucket privado 'legal-sources' (notas-tecnicas/...);
 //   - cria a fonte em legal_sources (append-only) com título/número/versão;
 //   - extrai as regras de validação (ex.: UB56-10 → Rejeição 1037) para
@@ -58,6 +58,7 @@ const ORGAO: Record<string, string> = {
   nfe: 'Portal Nacional da NF-e (ENCAT/RFB)',
   cte: 'Portal Nacional do CT-e (ENCAT/RFB)',
   mdfe: 'Portal DF-e SVRS · MDF-e',
+  nfse: 'NFS-e Nacional · SE/CGNFS-e (gov.br)',
 };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

@@ -535,6 +535,13 @@
     .web-trechos li { margin-bottom: 0.6rem; }
     .web-trechos small { margin-left: 0.4rem; color: var(--grafite); }
     .web-trechos p { margin: 0.2rem 0 0; color: var(--tinta); font-size: var(--fs-13); max-width: 70ch; }
+    .referencias { padding: 1rem; border-top: 1px dashed var(--linha); display: flex; flex-direction: column; gap: 0.6rem; font-size: var(--fs-13); }
+    .referencias h4 { margin: 0; font-size: var(--fs-13); }
+    .referencias h5 { margin: 0.2rem 0 0; font-size: var(--fs-12); text-transform: uppercase; letter-spacing: 0.03em; color: var(--grafite); }
+    .referencias ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+    .referencias li { border-left: 3px solid var(--linha); padding: 0.15rem 0 0.15rem 0.7rem; }
+    .referencias p { margin: 0; max-width: 75ch; }
+    .referencias .ref-meta { color: var(--grafite); font-size: var(--fs-12); margin-top: 0.2rem; }
     .solucoes { padding: 1rem; border-top: 1px dashed var(--linha); display: flex; flex-direction: column; gap: 0.6rem; font-size: var(--fs-13); }
     .solucoes h4 { margin: 0; font-size: var(--fs-13); }
     .solucoes-nota { margin: 0; color: var(--grafite); }
@@ -6605,6 +6612,7 @@
       card.innerHTML = diagnosisCardHtml(errorText, docTitle, cross, loc, res, false);
       card.setAttribute('aria-busy', 'false');
       const codigo = extractRejectionCodes(errorText)[0];
+      anexarReferencias(card, codigo || null, rejectionDocTypeFor(errorText, docType), errorText);
       if (codigo) anexarSolucoes(card, codigo, rejectionDocTypeFor(errorText, docType));
       return { cross, res, card };
     }
@@ -6638,6 +6646,80 @@
       setAppMode('validar');
       jsonPayloadInput.value = texto;
       handleValidationSubmit();
+    }
+
+    // ---------- Referências das bases externas ----------
+    // GET /v1/referencias: o que WebMania, Focus NFe (campos XML) e as tabelas
+    // SVRS (cClassTrib, locais de operação) e de municípios da NFS-e dizem
+    // sobre o erro. Público; se nada casar, o bloco não aparece.
+    const REF_DOC_TYPES = new Set(['nfe', 'nfce', 'cte', 'cteos', 'bpe', 'gtve', 'mdfe', 'nfse']);
+    const refTexto = (t) => escapeHtml(String(t || '')).replace(/\n/g, '<br>');
+    const refLink = (url, rotulo) => url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(rotulo)}</a>` : '';
+    const refPct = (v) => (v === null || v === undefined ? '-' : `${Number(v).toLocaleString('pt-BR')}%`);
+    const refData = (d) => (d ? d.split('-').reverse().join('/') : '');
+
+    function referenciasHtml(ref) {
+      const partes = [];
+      if (ref.rejeicoes && ref.rejeicoes.length) {
+        partes.push(`<h5>Explicação da rejeição</h5><ul>${ref.rejeicoes.map((r) => `
+          <li>
+            ${r.motivo ? `<p><b>Motivo:</b> ${refTexto(r.motivo)}</p>` : ''}
+            ${r.solucao ? `<p><b>Solução:</b> ${refTexto(r.solucao)}</p>` : ''}
+            <p class="ref-meta">${r.referencia_normativa ? `Base: ${escapeHtml(r.referencia_normativa)}. ` : ''}${refLink(r.url, `Ver artigo (${r.fonte})`)}</p>
+          </li>`).join('')}</ul>`);
+      }
+      if (ref.campos_xml && ref.campos_xml.length) {
+        partes.push(`<h5>Campos XML citados</h5><ul>${ref.campos_xml.map((c) => `
+          <li>
+            <p><b>${escapeHtml(c.tag_xml || '')}</b> = campo <code>${escapeHtml(c.campo_focus)}</code> na API Focus${c.obrigatorio ? ' (obrigatório)' : ''}</p>
+            ${c.descricao ? `<p>${refTexto(c.descricao)}</p>` : ''}
+            <p class="ref-meta">${refLink(c.url, 'Ver campos na Focus NFe')}${c.revisado ? '' : ' · mapeamento ainda não revisado pela equipe'}</p>
+          </li>`).join('')}</ul>`);
+      }
+      if (ref.cclasstrib && ref.cclasstrib.length) {
+        partes.push(`<h5>Classificação tributária (cClassTrib)</h5><ul>${ref.cclasstrib.map((c) => `
+          <li>
+            <p><b>${escapeHtml(c.cclasstrib)}</b> (CST ${escapeHtml(c.cst)}): ${escapeHtml(c.nome)}</p>
+            <p class="ref-meta">Redução IBS ${refPct(c.perc_red_ibs)}, CBS ${refPct(c.perc_red_cbs)} · vigência ${refData(c.inicio_vigencia) || '?'}${c.fim_vigencia ? ` a ${refData(c.fim_vigencia)}` : ''}${c.doc_types && c.doc_types.length ? ` · vale para ${escapeHtml(c.doc_types.join(', ').toUpperCase())}` : ''} · ${refLink(c.url, 'Tabela SVRS')}</p>
+          </li>`).join('')}</ul>`);
+      }
+      if (ref.locais_operacao && ref.locais_operacao.length) {
+        partes.push(`<h5>Local da operação (cIndOp)</h5><ul>${ref.locais_operacao.map((l) => `
+          <li>
+            <p><b>${escapeHtml(l.codigo)}</b>: ${escapeHtml(l.nome)}${l.caracteristica_fornecedor ? `, ${escapeHtml(l.caracteristica_fornecedor)}` : ''}</p>
+            ${l.local_operacao ? `<p>${escapeHtml(l.local_operacao)}</p>` : ''}
+            <p class="ref-meta">${refLink(l.url, 'Tabela SVRS')}</p>
+          </li>`).join('')}</ul>`);
+      }
+      if (ref.municipios_nfse && ref.municipios_nfse.length) {
+        partes.push(`<h5>Município da NFS-e</h5><ul>${ref.municipios_nfse.map((m) => `
+          <li>
+            <p><b>${escapeHtml(m.municipio)}/${escapeHtml(m.uf)}</b> (IBGE ${escapeHtml(m.codigo_ibge)}): ${m.integrado ? 'integrado na Focus NFe' : 'saiu da lista de integrados da Focus NFe'}${m.ambiente_nacional ? `, ${escapeHtml(m.ambiente_nacional)} ao ambiente nacional` : ''}</p>
+            <p class="ref-meta">${refLink(m.url, 'Ver guia do município')}</p>
+          </li>`).join('')}</ul>`);
+      }
+      return partes.join('');
+    }
+
+    async function anexarReferencias(card, codigo, docType, errorText) {
+      const dt = REF_DOC_TYPES.has(docType) ? docType : (/\bNFS-?e\b|\bDPS\b/i.test(errorText) ? 'nfse' : 'nfe');
+      const qs = new URLSearchParams({ doc_type: dt, texto: String(errorText || '').slice(0, 2000) });
+      if (codigo) qs.set('codigo', codigo);
+      let res = null;
+      try {
+        res = await apiFetch(`/referencias?${qs.toString()}`);
+      } catch (_) {
+        return; // bloco opcional: sem a API, o diagnóstico segue sem ele
+      }
+      const html = res && res.referencias ? referenciasHtml(res.referencias) : '';
+      if (!html) return;
+      const box = document.createElement('section');
+      box.className = 'referencias';
+      box.setAttribute('data-referencias', codigo || '');
+      box.innerHTML = `<h4>O que as bases de referência dizem${codigo ? ` sobre a rejeição ${escapeHtml(codigo)}` : ''}</h4>${html}`;
+      const solucoes = card.querySelector('[data-solucoes]');
+      if (solucoes) card.insertBefore(box, solucoes);
+      else card.appendChild(box);
     }
 
     // ---------- Soluções da equipe e "Isso resolveu?" ----------
