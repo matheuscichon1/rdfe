@@ -41,7 +41,8 @@ import { BuscadorError, buscarNoBuscador } from '../_shared/buscador.ts';
 import { buscarReferencias } from '../_shared/referencias.ts';
 import { camposAfetados, docCitado, montarResumo, termosParaBusca, type CampoAfetado, type Material } from '../_shared/resumo_base.ts';
 import { IA_MODEL, montarPromptIA, verificarResposta } from '../_shared/ia_tributaria.ts';
-import { perguntarIA, perguntarIACompativel } from '../_shared/ia_client.ts';
+import { perguntarCompativelComFormato, perguntarIA, perguntarIACompativel } from '../_shared/ia_client.ts';
+import { consultar, FORMATO_CONSULTOR } from '../_shared/consultor.ts';
 // deno-lint-ignore no-explicit-any
 const FiscalCore = (globalThis as any).FiscalCore;
 // Correção de documentos (mesma cópia da página: docs/correcao-core.js).
@@ -1294,6 +1295,76 @@ Deno.serve(async (req) => {
       if (r.status === 200 && !avaliacao) await registrarSeSemBase(adminClient, r.body);
       if (r.status === 200 && body.refazer === true) r.body.refeita = { apagadas: refeitas };
       return jsonResponse(r.body, r.status);
+    }
+
+    // POST /v1/consultor — consultor fiscal autônomo (em teste). Roda as
+    // ferramentas que a pergunta pede (regra da rejeição, normas, validação
+    // do XML, cálculo) e responde só com o que elas trouxeram, com as fontes.
+    // Sem base, responde "não sei". Exige login; fica desligado até
+    // CONSULTOR_ATIVO=1, salvo para admin e para a prova de qualidade.
+    if (req.method === 'POST' && path === '/v1/consultor') {
+      const LIMITE = 5 * 1024 * 1024;
+      if (Number(req.headers.get('content-length') || 0) > LIMITE) return jsonResponse({ error: 'Conteúdo maior que 5 MB.' }, 413);
+      const servico = ehChaveDeServico(req, serviceKey);
+      const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
+      if (!servico && !user) return jsonResponse({ error: 'Entre na sua conta para usar o consultor.' }, 401);
+      if (!servico && role !== 'admin' && Deno.env.get('CONSULTOR_ATIVO') !== '1') {
+        return jsonResponse({ error: 'O consultor ainda está em teste.' }, 403);
+      }
+      const bruto = await lerAteLimite(req, LIMITE);
+      if (bruto === null) return jsonResponse({ error: 'Conteúdo maior que 5 MB.' }, 413);
+      // deno-lint-ignore no-explicit-any
+      let body: any = null;
+      try { body = JSON.parse(bruto); } catch { body = null; }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) return jsonResponse({ error: 'Envie um JSON com "pergunta" e, se quiser, "xml".' }, 400);
+      const pergunta = typeof body.pergunta === 'string' ? body.pergunta.trim() : '';
+      const xml = typeof body.xml === 'string' ? body.xml.trim() : '';
+      if (pergunta.length < 2 && !xml) return jsonResponse({ error: 'Escreva a pergunta (pelo menos 2 caracteres) ou envie o XML.' }, 400);
+      if (pergunta.length > 2000) return jsonResponse({ error: 'Pergunta longa demais (máximo de 2.000 caracteres).' }, 400);
+      const docType = typeof body.doc_type === 'string' ? body.doc_type.toLowerCase().trim() : '';
+      if (docType && !DOC_TYPES.has(docType)) return jsonResponse({ error: `doc_type inválido (use: ${[...DOC_TYPES].join(', ')}).` }, 400);
+
+      const isReviewer = !!user && ['revisor', 'admin'].includes(role);
+      const avaliacao = (servico || role === 'admin') ? lerOpcoesAvaliacao(body.avaliacao, servico) : null;
+      const deps = {
+        consultarRejeicao: (codigo: string, doc: string) => lookupRejectionRules(adminClient, codigo, doc, isReviewer),
+        buscarTrechos: async (q: string, doc: string) => {
+          const { data, error } = await adminClient.rpc('search_passages', { p_q: q, p_doc_type: doc || 'nfe', p_include_pending: isReviewer, p_limit: 20 });
+          return { linhas: (data || []) as PassageRow[], error: error?.message || null };
+        },
+        validarXml: preValidar,
+      };
+
+      // Só o provedor compatível (OpenRouter e afins), com os modelos gratuitos.
+      const urlCompat = Deno.env.get('IA_API_URL');
+      const keyCompat = Deno.env.get('IA_API_KEY');
+      const modelos = avaliacao?.modelo || Deno.env.get('IA_MODELO');
+      const temModelo = !!(urlCompat && keyCompat && modelos) && body.ia !== false;
+      const chaveUso = user ? `u:${user.id}` : 'anon';
+      let cotaUsada = false;
+      const chamarModelo = temModelo
+        ? async (prompt: string) => {
+          if (!avaliacao?.semCota) {
+            const { data: restante, error } = await adminClient.rpc('consumir_cota_ia', {
+              p_chave: chaveUso, p_limite_chave: user ? IA_LIMIT_USER : IA_LIMIT_ANON, p_limite_total: IA_LIMIT_TOTAL,
+            });
+            if (error) return { resposta: null, modelo: null, motivo: 'indisponivel' };
+            if (restante === -1 || restante === -2) return { resposta: null, modelo: null, motivo: 'cota' };
+            cotaUsada = true;
+          }
+          return perguntarCompativelComFormato(urlCompat!, keyCompat!, modelos!, prompt, FORMATO_CONSULTOR);
+        }
+        : null;
+
+      const r = await consultar(pergunta || 'Confira este XML.', xml, docType, deps, chamarModelo);
+      if (cotaUsada && r.origem !== 'ia') await adminClient.rpc('devolver_cota_ia', { p_chave: chaveUso });
+      if (r.origem === 'sem_base' && !avaliacao && pergunta) {
+        const { error } = await adminClient.rpc('registrar_lacuna', {
+          p_pergunta: pergunta, p_doc_type: docType || null, p_codigo: extractRejectionCodes(pergunta)[0] || null, p_tipo: 'sem_base',
+        });
+        if (error) console.warn('lacunas: não registrou:', error.message);
+      }
+      return jsonResponse(r);
     }
 
     // POST /v1/ask/feedback — "Não ajudou" numa resposta do Perguntar. A

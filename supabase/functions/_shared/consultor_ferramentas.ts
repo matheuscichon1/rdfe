@@ -195,10 +195,12 @@ async function rejeicao(e: Record<string, any>, deps: DepsConsultor): Promise<Pa
   const fontes: Fonte[] = [];
   const vistos = new Set<string>();
   for (const r of lista) {
-    const t = r.source ? `${tituloDaNorma(r.source)}, regra da rejeição ${e.codigo}` : `Catálogo oficial de rejeições, código ${e.codigo}`;
+    // lookupRejectionRules() da api-v1 devolve "fonte"; a tabela crua, "source".
+    const src = r.fonte || r.source || null;
+    const t = src ? `${tituloDaNorma(src)}, regra da rejeição ${e.codigo}` : `Catálogo oficial de rejeições, código ${e.codigo}`;
     if (vistos.has(t)) continue;
     vistos.add(t);
-    fontes.push({ tipo: 'regra_oficial', titulo: t, url: r.source?.id ? `/v1/sources/${r.source.id}/file` : null });
+    fontes.push({ tipo: 'regra_oficial', titulo: t, url: src?.id ? `/v1/sources/${src.id}/file` : null });
   }
   return { ok: true, resumo: linhas.join('\n'), fontes };
 }
