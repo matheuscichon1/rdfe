@@ -39,10 +39,11 @@ import { montarCalendario } from '../_shared/vigencias.ts';
 import { diffRegras, escolherAnterior, type FonteNt, type RegraNt } from '../_shared/nt_diff.ts';
 import { BuscadorError, buscarNoBuscador, respostaDaTavily } from '../_shared/buscador.ts';
 import { buscarReferencias } from '../_shared/referencias.ts';
-import { camposAfetados, docCitado, montarResumo, termosParaBusca, type CampoAfetado, type Material } from '../_shared/resumo_base.ts';
+import { campoDoDocumento, camposAfetados, camposCitadosNaResposta, docCitado, montarResumo, termosParaBusca, type CampoAfetado, type Material } from '../_shared/resumo_base.ts';
 import { IA_MODEL, montarPromptIA, verificarResposta } from '../_shared/ia_tributaria.ts';
 import { perguntarCompativelComFormato, perguntarIA, perguntarIACompativel } from '../_shared/ia_client.ts';
 import { consultar, FORMATO_CONSULTOR } from '../_shared/consultor.ts';
+import { textoDoFormato } from '../_shared/formato_suporte.ts';
 import { buscarNoTavily } from '../_shared/consultor_ferramentas.ts';
 // deno-lint-ignore no-explicit-any
 const FiscalCore = (globalThis as any).FiscalCore;
@@ -92,7 +93,11 @@ async function respostaDaIA(
   const montar = (r: any, modelo: string | null, cache: boolean) => ({
     resposta: r.resposta,
     passos: r.passos,
-    campos: (r.campos as number[]).map((i) => campos[i - 1]).filter(Boolean),
+    campos: juntarCampos(
+      (r.campos as number[]).map((i) => campos[i - 1]).filter(Boolean),
+      camposCitadosNaResposta([r.resposta, ...(r.passos || []), textoDoFormato(r.suporte)].join(' '), material.docType || docCitado(material.pergunta) || null),
+      material.docType || docCitado(material.pergunta) || null,
+    ),
     cobertura: r.cobertura,
     ...(r.suporte ? { suporte: r.suporte } : {}),
     modelo,
@@ -135,6 +140,18 @@ async function respostaDaIA(
     created_at: new Date().toISOString(),
   });
   return { ia: montar(r.resposta, r.modelo, false) };
+}
+
+// Campos escolhidos pela IA + campos que ela cita pela tag, sem repetir e só
+// das telas do documento da pergunta.
+function juntarCampos(escolhidos: CampoAfetado[], citados: CampoAfetado[], docType: string | null): CampoAfetado[] {
+  const out: CampoAfetado[] = [];
+  for (const c of [...escolhidos, ...citados]) {
+    if (!campoDoDocumento(c, docType)) continue;
+    if (out.some((x) => x.tela === c.tela && x.campo === c.campo)) continue;
+    out.push(c);
+  }
+  return out.slice(0, 8);
 }
 
 interface OpcoesAvaliacao {

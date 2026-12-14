@@ -719,3 +719,47 @@ export function termosParaBusca(pergunta: string, max = 4): string[] {
   }
   return out.sort((a, b) => b.length - a.length).slice(0, max);
 }
+
+// Telas de cada documento (cadastros comuns — cliente, sede, serviço — valem
+// para todos). CT-e não usa a tela de parametrização da NF-e, e vice-versa.
+const TELAS_POR_DOC: Record<string, string[]> = {
+  nfe: ['nfe', 'tabela2', 'documentoimportacao', 'pedido'],
+  nfce: ['nfe', 'tabela2', 'pedido'],
+  cte: ['cte', 'cteos', 'cteaero'],
+  cteos: ['cteos', 'cte', 'cteaero'],
+  mdfe: ['mdfe'],
+  nfse: ['nfse', 'nfsenacional'],
+};
+const TELAS_COMUNS = ['cliente', 'sede', 'servico'];
+
+/** O campo é de uma tela do documento (ou de um cadastro comum)? */
+export function campoDoDocumento(c: CampoAfetado, docType: string | null | undefined): boolean {
+  const telas = docType ? TELAS_POR_DOC[docType] : null;
+  return !telas || telas.includes(c.tela) || TELAS_COMUNS.includes(c.tela);
+}
+
+/**
+ * Campos do CAVOK que a resposta da IA cita pela tag ("Valor a receber (vRec)"),
+ * nas telas do documento. Completa a lista quando o material não trazia a tag
+ * mas a IA a explicou (ex.: rejeição de CT-e → CTe - OS e CTe Aéreo).
+ */
+export function camposCitadosNaResposta(texto: string, docType: string | null | undefined, max = 6): CampoAfetado[] {
+  const tags = new Set([...String(texto || '').matchAll(/\(([a-zA-Z][A-Za-z0-9]{2,})\)/g)].map((m) => m[1]));
+  if (!tags.size) return [];
+  const out: CampoAfetado[] = [];
+  // Os campos curados e o dicionário completo das telas (sem repetir).
+  const extra = (dicionario as unknown as { campos_dicionario?: { tela: string; campo: string; tags: string[]; confirmar?: boolean }[] }).campos_dicionario || [];
+  const todos: { tela: string; campo: string; tags: string[]; confirmar?: boolean }[] = [...CAMPOS, ...extra];
+  todos.forEach((c) => {
+    if (out.some((x) => x.tela === c.tela && x.campo === c.campo)) return;
+    const achadas = (c.tags || []).filter((t) => tags.has(t));
+    if (!achadas.length) return;
+    const tela = TELAS[c.tela] || { menu: c.tela, rota: '' };
+    const campo: CampoAfetado = {
+      tela: c.tela, menu: tela.menu, rota: tela.rota, campo: c.campo, grau: 'afetado',
+      tags: achadas.slice(0, 4), itens: achadas.slice(0, 4).map((t) => ({ tag: t, rotulo: rotuloDaTag(t) })), confirmar: !!c.confirmar,
+    };
+    if (campoDoDocumento(campo, docType)) out.push(campo);
+  });
+  return out.slice(0, max);
+}

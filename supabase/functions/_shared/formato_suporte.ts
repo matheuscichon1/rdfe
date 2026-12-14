@@ -50,6 +50,8 @@ Formato da resposta (duas partes):
 - "preenchimento": um item por campo, com o nome do campo na tela e a instrução ("Ajuste para que seja igual ou menor que o Valor Total").
 - "alternativa" e "reenvio": só quando fizer sentido; senão, texto vazio.
 - Não escreva caminhos de menu: a tela mostra os caminhos a partir da lista CAMPOS DO CAVOK.
+- Use só telas e campos do mesmo documento da pergunta (CT-e não usa tela de NF-e). Se a lista CAMPOS DO CAVOK não tiver o campo certo, deixe "localizacao" vazio e, em "preenchimento", liste os campos relativos que o usuário deve validar no documento, com o nome amigável e a tag: "Valor do serviço prestado (vTPrest)", "Valor a receber (vRec)".
+- Ao citar um campo, escreva a tag do XML entre parênteses; é por ela que a tela liga o campo ao menu do CAVOK.
 - Tudo segue as mesmas regras de fidelidade ao material: nenhum número, código ou prazo que não esteja no material ou na pergunta.`;
 
 export const SUPORTE_EXEMPLO = '"analise": "...", "causas": ["..."], "resposta_cliente": "...", "localizacao": "...", "preenchimento": [{"campo": "...", "instrucao": "..."}], "alternativa": "", "reenvio": "..."';
