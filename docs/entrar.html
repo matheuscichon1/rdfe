@@ -28,8 +28,8 @@
       supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9rZ2tlYnNyaWR2bmt5aGV3aWprIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4OTU3NjYsImV4cCI6MjExMjQ3MTc2Nn0.BUNA7HtRWcWzcElj80htywSE4uYsjcZw-BGhin3OMx8'
     };
   </script>
-    <!-- Padrão de página: Form (auth), em duas colunas. Esquerda: a única tarefa
-       (entrar). Direita: status real do serviço, só leitura, oculto abaixo de 1024px. -->
+    <!-- Padrão de página: Form (auth). Painel da marca à esquerda (≥1024px),
+       formulário à direita. No celular, só o formulário com a logo no topo. -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -39,18 +39,31 @@
 </head>
 <body class="tela-login">
   <div class="lg">
+    <!-- ============================ Painel da marca ============================ -->
+    <aside class="lg-marca-painel" aria-label="Sobre o KMM Sys">
+      <a class="lg-marca-logo" href="./" aria-label="KMM Sys: ir para a tela inicial">
+        <img id="systemLogo" src="marca/kmm-sys-logo-escuro.svg" alt="KMM Sys" />
+        <span id="logoFallback" class="lg-logo-fallback hidden" aria-hidden="true">KMM Sys</span>
+      </a>
+
+      <div class="lg-marca-meio">
+        <p class="lg-selo"><span class="lg-ponto" id="saudePonto"></span><span id="saudeTexto">Verificando serviços…</span></p>
+        <h2 class="lg-marca-titulo">Revisão fiscal <span>sem retrabalho.</span></h2>
+        <p class="lg-marca-texto">Valide retornos da SEFAZ, XML e JSON, e pergunte às normas com fonte citada.</p>
+        <ul class="lg-vantagens">
+          <li><span class="lg-vant-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>Rejeição explicada</b><span>Código, campo e como corrigir no CAVOK.</span></div></li>
+          <li><span class="lg-vant-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M8 7h8M8 11h6"/></svg></span><div><b>Consultor fiscal</b><span>Respostas apoiadas em NTs e legislação.</span></div></li>
+          <li><span class="lg-vant-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><div><b>Histórico só seu</b><span>Suas consultas salvas e privadas.</span></div></li>
+        </ul>
+      </div>
+
+      <p class="lg-marca-rodape">© <span id="ano">2026</span> KMM Sys · build <span class="mono">b573162</span></p>
+    </aside>
+
     <!-- ============================ Formulário ============================ -->
     <main class="lg-form-col">
       <header class="lg-topo">
-        <a class="lg-marca" href="./" aria-label="KMM Sys: ir para a tela inicial">
-          <span class="lg-logo">
-            <img id="systemLogo" class="hidden" src="" alt="Logo do KMM Sys" />
-            <span id="logoFallback" class="lg-logo-fallback" aria-hidden="true">KM</span>
-          </span>
-          <span style="min-width:0">
-            <span id="platformSubtitle" class="lg-marca-sub">Revisor de documentos fiscais</span>
-          </span>
-        </a>
+        <img class="lg-logo-mobile" src="marca/kmm-sys-logo.svg" data-escuro="marca/kmm-sys-logo-escuro.svg" alt="KMM Sys" />
         <div class="lg-acoes-topo">
           <span id="ambiente" class="lg-amb" data-amb="PROD" title="Ambiente">PROD</span>
           <button id="temaBtn" type="button" class="lg-icone-btn" aria-label="Alternar tema claro ou escuro" title="Alternar tema">
@@ -78,8 +91,8 @@
               <button type="button" role="tab" id="abaEntrar" aria-selected="true" data-modo="entrar">Entrar</button>
               <button type="button" role="tab" id="abaCriar" aria-selected="false" tabindex="-1" data-modo="criar">Criar conta</button>
             </div>
-            <h1 id="tituloForm" class="lg-titulo">Entrar no KMM Sys</h1>
-            <p id="subForm" class="lg-sub">Use o e-mail da sua conta.</p>
+            <h1 id="tituloForm" class="lg-titulo">Bem-vindo de volta</h1>
+            <p id="subForm" class="lg-sub">Use o e-mail da sua conta para continuar.</p>
             <p id="motivo" class="lg-motivo hidden" role="status"></p>
 
             <div class="lg-form">
@@ -161,41 +174,8 @@
         </div>
       </section>
 
-      <footer class="lg-rodape">
-        <span>KMM Sys · build <span id="build">b573162</span></span>
-        <span>Só você vê o seu histórico</span>
-      </footer>
     </main>
 
-    <!-- ===================== Painel operacional (status real) ===================== -->
-    <aside class="lg-painel" aria-label="Status do serviço">
-      <div class="lg-painel-topo">
-        <span class="lg-saude"><span id="saudePonto" class="lg-ponto"></span><span id="saudeTexto">Verificando serviços…</span></span>
-        <time id="relogio" class="lg-relogio">--:--:--</time>
-      </div>
-      <div class="lg-painel-corpo">
-        <div class="lg-painel-conteudo">
-          <p class="lg-sobre">Infraestrutura</p>
-          <p class="lg-cluster">Supabase · <span class="mono">us-west-2</span></p>
-          <p id="relogioData" class="lg-data">—</p>
-
-          <dl class="lg-metricas">
-            <div><dt>Latência média</dt><dd><span id="mLat">—</span><small> ms</small></dd></div>
-            <div><dt>Serviços no ar</dt><dd><span id="mOn">—</span><small> / <span id="mTot">3</span></small></dd></div>
-            <div><dt>Última checagem</dt><dd><span id="mHora">—</span></dd></div>
-          </dl>
-
-          <div class="lg-tabela-moldura">
-            <div class="lg-tabela-topo"><span>Módulos críticos</span><span>checagem a cada 30 s</span></div>
-            <table class="lg-tabela">
-              <thead><tr><th scope="col">Módulo</th><th scope="col">Status</th><th scope="col" class="num">Latência</th><th scope="col" class="num">HTTP</th></tr></thead>
-              <tbody id="modulos"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-      <div class="lg-painel-rodape">Medido do seu navegador · Acesso registrado por usuário</div>
-    </aside>
   </div>
 
   <script>
@@ -217,9 +197,10 @@
     const local = ['localhost', '127.0.0.1', ''].includes(location.hostname);
     $('#ambiente').textContent = $('#ambiente').dataset.amb = local ? 'LOCAL' : 'PROD';
 
-    /* ---------- Logo (por tema) ----------
-       Hoje vem do CAVOK_CONFIG, com os arquivos de docs/marca como padrão.
-       Para trazer do banco, preencha o objeto antes de chamar aplicarLogo(), ex.:
+    /* ---------- Logo ----------
+       O painel lateral é sempre escuro, então usa a versão clara da logo
+       (CAVOK_CONFIG.logoUrlEscuro). No celular, a logo acima do formulário segue o tema.
+       Para trazer do banco, preencha MARCA antes de aplicarLogo(), ex.:
          const { data } = await sbClient.from('configuracao_marca').select('logo_url_light, logo_url_dark').single();
          Object.assign(MARCA, data); aplicarLogo();
        As URLs podem ser https:// ou data:image/...;base64,... */
@@ -230,13 +211,14 @@
     const escuro = () => document.documentElement.getAttribute('data-tema') === 'escuro';
     function aplicarLogo() {
       const img = $('#systemLogo'), fb = $('#logoFallback');
-      const url = (escuro() ? MARCA.logo_url_dark : MARCA.logo_url_light) || MARCA.logo_url_light;
-      if (!url) { img.classList.add('hidden'); fb.classList.remove('hidden'); return; }
-      img.onload = () => { img.classList.remove('hidden'); fb.classList.add('hidden'); };
       img.onerror = () => { img.classList.add('hidden'); fb.classList.remove('hidden'); };
-      img.src = url;
+      img.onload = () => { img.classList.remove('hidden'); fb.classList.add('hidden'); };
+      if (img.getAttribute('src') !== MARCA.logo_url_dark) img.src = MARCA.logo_url_dark;
+      const m = document.querySelector('.lg-logo-mobile');
+      m.src = escuro() ? MARCA.logo_url_dark : MARCA.logo_url_light;
     }
     aplicarLogo();
+    $('#ano').textContent = new Date().getFullYear();
 
     /* ---------- Tema (mesma chave do revisor e do Painel) ---------- */
     $('#temaBtn').addEventListener('click', () => {
@@ -288,8 +270,8 @@
         b.setAttribute('aria-selected', String(on));
         b.tabIndex = on ? 0 : -1;
       });
-      $('#tituloForm').textContent = m === 'entrar' ? 'Entrar no KMM Sys' : 'Criar sua conta';
-      $('#subForm').textContent = m === 'entrar' ? 'Use o e-mail da sua conta.' : 'Mandamos um link de confirmação para o seu e-mail.';
+      $('#tituloForm').textContent = m === 'entrar' ? 'Bem-vindo de volta' : 'Criar sua conta';
+      $('#subForm').textContent = m === 'entrar' ? 'Use o e-mail da sua conta para continuar.' : 'Mandamos um link de confirmação para o seu e-mail.';
       $('#enviarBtn .lg-rotulo-btn').textContent = m === 'entrar' ? 'Entrar' : 'Criar conta';
       $('#senha').autocomplete = m === 'entrar' ? 'current-password' : 'new-password';
       $('#senha').minLength = m === 'entrar' ? 6 : 10;
@@ -437,60 +419,22 @@
       }
     })();
 
-    /* ---------- Painel: relógio e checagem real dos serviços ----------
-       Só roda quando o painel aparece (tela ≥ 1024px). Qualquer resposta
-       HTTP abaixo de 500 conta como "no ar"; acima de 1,5 s é "lento". */
-    const painel = matchMedia('(min-width: 1024px)');
-    function tick() {
-      const d = new Date();
-      $('#relogio').textContent = d.toLocaleTimeString('pt-BR', { hour12: false });
-      $('#relogioData').textContent = d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })
-        + ' · ' + Intl.DateTimeFormat().resolvedOptions().timeZone;
-    }
-    tick(); setInterval(tick, 1000);
-
+    /* ---------- Selo de status no painel: checagem real do login ---------- */
     const base = (CFG.supabaseUrl || '').replace(/\/$/, '');
-    const MODULOS = [
-      { nome: 'auth', url: base + '/auth/v1/health' },
-      { nome: 'api-v1', url: base + '/functions/v1/api-v1/v1/referencias' },
-      { nome: 'banco (rest)', url: base + '/rest/v1/' },
-    ];
-    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    async function medir(m) {
-      const t0 = performance.now();
-      const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), 8000);
-      try {
-        const r = await fetch(m.url, { headers: { apikey: CFG.supabaseAnonKey || '' }, signal: ctl.signal, cache: 'no-store' });
-        const ms = Math.round(performance.now() - t0);
-        return { ...m, http: r.status, ms, s: r.status >= 500 ? 'offline' : ms > 1500 ? 'lento' : 'online' };
-      } catch (_) {
-        return { ...m, http: '—', ms: null, s: 'offline' };
-      } finally { clearTimeout(timer); }
-    }
-    const ROTULO = { online: 'online', lento: 'lento', offline: 'fora do ar' };
     async function checar() {
-      if (!painel.matches || !base || document.hidden) return;
-      const res = await Promise.all(MODULOS.map(medir));
-      $('#modulos').innerHTML = res.map((r) => `<tr>
-        <td>${esc(r.nome)}</td>
-        <td><span class="lg-status" data-s="${r.s}"><span class="lg-ponto" data-s="${r.s}"></span>${ROTULO[r.s]}</span></td>
-        <td class="num">${r.ms == null ? '—' : r.ms + ' ms'}</td>
-        <td class="num">${esc(r.http)}</td></tr>`).join('');
-      const on = res.filter((r) => r.s !== 'offline');
-      const lats = res.filter((r) => r.ms != null).map((r) => r.ms);
-      $('#mLat').textContent = lats.length ? Math.round(lats.reduce((a, b) => a + b, 0) / lats.length) : '—';
-      $('#mOn').textContent = on.length;
-      $('#mTot').textContent = res.length;
-      $('#mHora').textContent = new Date().toLocaleTimeString('pt-BR', { hour12: false, hour: '2-digit', minute: '2-digit' });
-      const geral = on.length === res.length ? (res.some((r) => r.s === 'lento') ? 'lento' : 'online') : 'offline';
-      $('#saudePonto').dataset.s = geral;
-      $('#saudeTexto').textContent = { online: 'Todos os serviços no ar', lento: 'Serviços no ar, com lentidão', offline: 'Há serviço fora do ar' }[geral];
+      if (!base || document.hidden) return;
+      const t0 = performance.now();
+      let s = 'offline', txt = 'Login fora do ar agora';
+      try {
+        const r = await fetch(base + '/auth/v1/health', { headers: { apikey: CFG.supabaseAnonKey || '' }, cache: 'no-store' });
+        const ms = Math.round(performance.now() - t0);
+        if (r.ok) { s = ms > 1500 ? 'lento' : 'online'; txt = s === 'lento' ? `Serviço lento · ${ms} ms` : `Serviços no ar · ${ms} ms`; }
+      } catch (_) {}
+      $('#saudePonto').dataset.s = s;
+      $('#saudeTexto').textContent = txt;
     }
     checar();
-    setInterval(checar, 30000);
-    painel.addEventListener('change', checar);
-    document.addEventListener('visibilitychange', checar);
+    setInterval(checar, 60000);
   })();
   </script>
 </body>
