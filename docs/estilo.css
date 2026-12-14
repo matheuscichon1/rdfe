@@ -1673,3 +1673,17 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
 /* Alvos de toque/clique com no mínimo 24px (WCAG 2.5.8). */
 .copiar-rota, .btn-texto, .laudo-nota .link-botao { min-height: 24px; }
 .laudo-nota .link-botao { display: inline-flex; align-items: center; }
+
+/* Formato padrão das respostas: as seções se separam por uma linha fina. */
+.resposta-padrao { display: grid; gap: 0.9rem; }
+.resposta-padrao .rp-passos .bloco-titulo { margin-bottom: 0.35rem; }
+.resposta-padrao .rp-passos .resumo-passos { margin-top: 0; }
+.resposta-padrao .rp-resposta .bloco-titulo { margin-bottom: 0.35rem; }
+
+/* Formato do suporte: análise para o agente e resposta para o cliente. */
+.sup-rotulo { margin: 0.8rem 0 0.3rem; font-size: var(--t-sec); font-weight: 600; color: var(--tinta); }
+.sup-lista { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; max-width: 70ch; }
+.sup-lista li { font-size: var(--t-corpo); line-height: 1.55; color: var(--tinta-2); }
+.sup-fecho { margin: 0.9rem 0 0; font-size: var(--t-sec); color: var(--grafite); font-style: italic; }
+.sup-cliente { border-left: 3px solid var(--caneta); }
+.sup-cliente .bloco-titulo { align-items: center; }

@@ -86,12 +86,15 @@ async function respostaDaIA(
   const modeloUsado = compativel ? modeloCompat! : IA_MODEL;
 
   const prompt = montarPromptIA(material, campos, resumo);
-  const chave = await sha256Hex(`${modeloUsado}|${material.docType || ''}|${prompt}`);
+  // "fmt2": formato com análise para o agente e resposta para o cliente; as
+  // respostas guardadas no formato antigo não servem mais.
+  const chave = await sha256Hex(`fmt2|${modeloUsado}|${material.docType || ''}|${prompt}`);
   const montar = (r: any, modelo: string | null, cache: boolean) => ({
     resposta: r.resposta,
     passos: r.passos,
     campos: (r.campos as number[]).map((i) => campos[i - 1]).filter(Boolean),
     cobertura: r.cobertura,
+    ...(r.suporte ? { suporte: r.suporte } : {}),
     modelo,
     cache,
   });
@@ -1603,6 +1606,7 @@ Deno.serve(async (req) => {
               passos: r.passos,
               campos: r.campos,
               cobertura: r.cobertura,
+              ...(r.suporte ? { suporte: r.suporte } : {}),
               fontes: r.fontes.map((f) => ({ tipo: f.tipo, titulo: f.titulo, url: f.url || null })),
               base_legal: (trechos.base_legal || []).filter((b) => !b.fonte_url || urlsUsadas.has(b.fonte_url)),
               trechos: trechos.trechos,

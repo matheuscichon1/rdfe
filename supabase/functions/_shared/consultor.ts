@@ -25,6 +25,7 @@ import {
 } from './consultor_ferramentas.ts';
 import type { FormatoIA, ResultadoIA } from './ia_client.ts';
 import { verificarResposta } from './ia_tributaria.ts';
+import { type FormatoSuporte, lerFormatoSuporte, SUPORTE_EXEMPLO, SUPORTE_OBRIGATORIOS, SUPORTE_PROPRIEDADES, SUPORTE_REGRAS } from './formato_suporte.ts';
 import { camposAfetados, type CampoAfetado, type Material } from './resumo_base.ts';
 
 export interface RespostaConsultorIA {
@@ -33,6 +34,8 @@ export interface RespostaConsultorIA {
   /** Ids das fontes usadas (F1, F2…). */
   fontes: string[];
   cobertura: 'completa' | 'parcial' | 'sem_base';
+  /** Análise para o agente e resposta para o cliente (formato padrão). */
+  suporte?: FormatoSuporte;
 }
 
 export const CONSULTOR_SCHEMA = {
@@ -42,8 +45,9 @@ export const CONSULTOR_SCHEMA = {
     passos: { type: 'array', items: { type: 'string' }, description: 'O que fazer, em ordem. Vazio se não houver ação.' },
     fontes: { type: 'array', items: { type: 'string' }, description: 'Ids das fontes do material que sustentam a resposta, como "F1".' },
     cobertura: { type: 'string', enum: ['completa', 'parcial', 'sem_base'] },
+    ...SUPORTE_PROPRIEDADES,
   },
-  required: ['resposta', 'passos', 'fontes', 'cobertura'],
+  required: ['resposta', 'passos', 'fontes', 'cobertura', ...SUPORTE_OBRIGATORIOS],
   additionalProperties: false,
 } as const;
 
@@ -63,7 +67,8 @@ Regras:
 - Se o material trouxer um código de rejeição ligado à resposta (inclusive na validação do XML), diga o código: "rejeição 629".
 - Use as palavras da mensagem oficial da rejeição ao explicar a causa (por exemplo, "duplicidade").
 - "passos": ações concretas no CAVOK ou na nota, em ordem, no imperativo.
-- Português do Brasil, frases curtas, sem markdown.`;
+- Português do Brasil, frases curtas, sem markdown.
+${SUPORTE_REGRAS}`;
 
 export function lerRespostaConsultor(texto: string): RespostaConsultorIA | null {
   try {
@@ -76,6 +81,7 @@ export function lerRespostaConsultor(texto: string): RespostaConsultorIA | null 
       passos: lista(j.passos).slice(0, 8),
       fontes: lista(j.fontes).map((f) => f.replace(/[\[\]\s]/g, '').toUpperCase()).slice(0, 12),
       cobertura: cob,
+      suporte: lerFormatoSuporte(j),
     };
   } catch {
     return null;
@@ -86,7 +92,7 @@ export const FORMATO_CONSULTOR: FormatoIA<RespostaConsultorIA> = {
   system: CONSULTOR_SYSTEM,
   nome: 'resposta_consultor',
   schema: CONSULTOR_SCHEMA,
-  exemplo: '{"resposta": "...", "passos": ["..."], "fontes": ["F1"], "cobertura": "completa" | "parcial" | "sem_base"}',
+  exemplo: `{"resposta": "...", "passos": ["..."], "fontes": ["F1"], "cobertura": "completa" | "parcial" | "sem_base", ${SUPORTE_EXEMPLO}}`,
   ler: lerRespostaConsultor,
 };
 
@@ -121,7 +127,7 @@ export function camposDasFerramentas(pergunta: string, docType: string, resultad
 
 /** Motivo da recusa, ou null se a resposta passou. */
 export function verificarConsultor(r: RespostaConsultorIA, prompt: string, idsValidos: string[]): string | null {
-  const base = verificarResposta({ resposta: r.resposta, passos: r.passos, campos: [], cobertura: r.cobertura }, prompt);
+  const base = verificarResposta({ resposta: r.resposta, passos: r.passos, campos: [], cobertura: r.cobertura, suporte: r.suporte }, prompt);
   if (base) return base;
   const invalidas = r.fontes.filter((f) => !idsValidos.includes(f));
   if (invalidas.length) return `fonte inexistente: ${invalidas.join(', ')}`;
@@ -156,6 +162,8 @@ export interface RespostaConsultor {
   ferramentas: PassoConsultor[];
   /** Campos do CAVOK a conferir (tela, menu, rota e tags). */
   campos: CampoAfetado[];
+  /** Análise para o agente e resposta para o cliente (só quando a IA escreveu). */
+  suporte?: FormatoSuporte;
 }
 
 export const SEM_SOLUCAO = 'Não foi possível encontrar soluções coerentes para essa pergunta, nem na base nem na web.';
@@ -230,6 +238,7 @@ export async function consultar(
       web: usouWeb,
       ferramentas: passos(),
       campos,
+      ...(r.resposta.suporte ? { suporte: r.resposta.suporte } : {}),
     };
   }
   return semSolucao(ultimoModelo);

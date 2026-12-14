@@ -13,6 +13,7 @@
 
 import { semReferencias, type CampoAfetado, type Material } from './resumo_base.ts';
 
+import { type FormatoSuporte, lerFormatoSuporte, SUPORTE_OBRIGATORIOS, SUPORTE_PROPRIEDADES, SUPORTE_REGRAS, textoDoFormato } from './formato_suporte.ts';
 export const IA_MODEL = 'claude-opus-5-5';
 
 export interface RespostaIA {
@@ -21,6 +22,8 @@ export interface RespostaIA {
   /** Índices na lista de campos enviada no prompt. */
   campos: number[];
   cobertura: 'completa' | 'parcial' | 'sem_base';
+  /** Análise para o agente e resposta para o cliente (formato padrão). */
+  suporte?: FormatoSuporte;
 }
 
 export const IA_SCHEMA = {
@@ -30,8 +33,9 @@ export const IA_SCHEMA = {
     passos: { type: 'array', items: { type: 'string' }, description: 'O que fazer, em ordem. Vazio se não houver ação.' },
     campos: { type: 'array', items: { type: 'integer' }, description: 'Números dos campos do CAVOK da lista que a resposta afeta.' },
     cobertura: { type: 'string', enum: ['completa', 'parcial', 'sem_base'] },
+    ...SUPORTE_PROPRIEDADES,
   },
-  required: ['resposta', 'passos', 'campos', 'cobertura'],
+  required: ['resposta', 'passos', 'campos', 'cobertura', ...SUPORTE_OBRIGATORIOS],
   additionalProperties: false,
 } as const;
 
@@ -47,7 +51,8 @@ Regras:
 - Ao citar um campo da nota, use o nome amigável e, entre parênteses, a tag do XML: "Código de Benefício Fiscal (cBenef)".
 - "passos": ações concretas no CAVOK ou na nota, em ordem, no imperativo. Deixe vazio quando a pergunta é só conceitual.
 - "campos": os números da lista CAMPOS DO CAVOK que a resposta manda conferir ou preencher. Não invente campos fora da lista.
-- Português do Brasil, frases curtas, sem markdown.`;
+- Português do Brasil, frases curtas, sem markdown.
+${SUPORTE_REGRAS}`;
 
 /** Material em texto, com limites para caber num pedido barato. */
 export function montarPromptIA(m: Material, campos: CampoAfetado[], resumoExtrativo: string[]): string {
@@ -102,7 +107,7 @@ function numeros(texto: string): string[] {
  * aparecer. Devolve o motivo da recusa, ou null se passou.
  */
 export function verificarResposta(r: RespostaIA, promptMaterial: string): string | null {
-  const texto = [r.resposta, ...r.passos].join(' ');
+  const texto = [r.resposta, ...r.passos, textoDoFormato(r.suporte)].join(' ');
   if (!r.resposta || r.resposta.trim().length < 10) return 'resposta vazia';
   if (/\bNT\s*\d{4}|\bNota T[ée]cnica\s+\d|\bart(?:igo)?\.?\s*\d|\bLei Complementar\s+\d|\bLC\s*\d{2,3}\b|\bAjuste SINIEF\b|\bConv[êe]nio ICMS\b/i.test(texto)) {
     return 'cita fonte';
@@ -129,6 +134,7 @@ export function lerRespostaIA(texto: string): RespostaIA | null {
       passos: Array.isArray(j.passos) ? j.passos.filter((p: unknown) => typeof p === 'string' && p.trim()).map((p: string) => p.trim()).slice(0, 8) : [],
       campos: Array.isArray(j.campos) ? j.campos.filter((x: unknown) => Number.isInteger(x)) : [],
       cobertura: cob,
+      suporte: lerFormatoSuporte(j),
     };
   } catch {
     return null;

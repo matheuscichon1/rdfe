@@ -1,4 +1,5 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.18.0';
+import { SUPORTE_EXEMPLO } from './formato_suporte.ts';
 import { IA_MODEL, IA_SCHEMA, IA_SYSTEM, lerRespostaIA, RespostaIA } from './ia_tributaria.ts';
 
 export interface ResultadoIA<T = RespostaIA> {
@@ -65,7 +66,7 @@ const FORMATO_PERGUNTAR: FormatoIA<RespostaIA> = {
   system: IA_SYSTEM,
   nome: 'resposta_tributaria',
   schema: IA_SCHEMA,
-  exemplo: '{"resposta": "...", "passos": ["..."], "campos": [1], "cobertura": "completa" | "parcial" | "sem_base"}',
+  exemplo: `{"resposta": "...", "passos": ["..."], "campos": [1], "cobertura": "completa" | "parcial" | "sem_base", ${SUPORTE_EXEMPLO}}`,
   ler: lerRespostaIA,
 };
 
