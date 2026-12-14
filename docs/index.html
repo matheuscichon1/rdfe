@@ -3507,51 +3507,69 @@
       }
     }
 
-    // "Ir para a última resposta": aparece quando há conteúdo abaixo da área visível.
+    // Rolagem no estilo do Claude:
+    //  * ao enviar, a linha da pergunta sobe UMA vez para o alto da área;
+    //  * um espaço no fim do feed garante que ela chegue lá mesmo com
+    //    resposta curta, e encolhe conforme a resposta cresce;
+    //  * enquanto a resposta chega e cresce, a tela não se mexe sozinha;
+    //  * a seta "ir para o fim" aparece quando há conteúdo abaixo.
     const feedFimBtn = document.getElementById('feedFimBtn');
+    const reduzMovimento = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const feedRolaSozinho = () => getComputedStyle(conversationFeed).overflowY === 'auto';
+    let consultaAtual = null;
+    let folgaFeed = 0;
+    let padBase = null;
+    function ajustarFolga() {
+      if (!consultaAtual || !consultaAtual.isConnected || !feedRolaSozinho()) {
+        if (folgaFeed) { folgaFeed = 0; conversationFeed.style.paddingBottom = ''; }
+        return;
+      }
+      if (padBase === null) padBase = parseFloat(getComputedStyle(conversationFeed).paddingBottom) || 0;
+      const topoFeed = conversationFeed.getBoundingClientRect().top;
+      const topoConsulta = conversationFeed.scrollTop + consultaAtual.getBoundingClientRect().top - topoFeed;
+      const fimConteudo = conversationFeed.scrollHeight - folgaFeed - padBase;
+      const precisa = Math.max(0, Math.round(conversationFeed.clientHeight - (fimConteudo - topoConsulta) - padBase - 12));
+      if (Math.abs(precisa - folgaFeed) > 1) {
+        folgaFeed = precisa;
+        conversationFeed.style.paddingBottom = precisa ? `${padBase + precisa}px` : '';
+      }
+    }
     function atualizarFeedFim() {
-      const resta = conversationFeed.scrollHeight - conversationFeed.scrollTop - conversationFeed.clientHeight;
+      ajustarFolga();
+      const resta = conversationFeed.scrollHeight - folgaFeed - conversationFeed.scrollTop - conversationFeed.clientHeight;
       feedFimBtn.classList.toggle('hidden', conversationFeed.classList.contains('hidden') || resta < 120);
     }
     conversationFeed.addEventListener('scroll', atualizarFeedFim, { passive: true });
-    if (window.ResizeObserver) new ResizeObserver(atualizarFeedFim).observe(conversationFeed);
-    new MutationObserver(atualizarFeedFim).observe(conversationFeed, { childList: true, subtree: true });
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(atualizarFeedFim);
+      ro.observe(conversationFeed);
+      new MutationObserver((muts) => {
+        muts.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) ro.observe(n); }));
+        atualizarFeedFim();
+      }).observe(conversationFeed, { childList: true });
+    }
+    new MutationObserver(atualizarFeedFim).observe(conversationFeed, { childList: true, subtree: true, characterData: true });
     feedFimBtn.addEventListener('click', () => {
-      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      conversationFeed.scrollTo({ top: conversationFeed.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+      const fim = conversationFeed.scrollHeight - folgaFeed - conversationFeed.clientHeight;
+      conversationFeed.scrollTo({ top: Math.max(0, fim), behavior: reduzMovimento() ? 'auto' : 'smooth' });
     });
 
-    // As respostas rolam dentro do próprio feed: leva a linha "Consulta das..."
-    // da resposta nova para o alto da área. Uma consulta pode render vários
-    // cartões, e alguns crescem depois de entrar; por isso o alvo é sempre a
-    // linha da consulta, e a rolagem é refeita enquanto a altura muda (até a
-    // pessoa rolar por conta própria).
-    let feedAlvo = null;
-    function alvoTopo(alvo) {
-      return conversationFeed.scrollTop + alvo.getBoundingClientRect().top - conversationFeed.getBoundingClientRect().top - 12;
-    }
-    function seguirAlvo() {
-      if (!feedAlvo || Date.now() > feedAlvo.ate || !feedAlvo.el.isConnected) { feedAlvo = null; return; }
-      if (conversationFeed.scrollHeight !== feedAlvo.altura) {
-        feedAlvo.altura = conversationFeed.scrollHeight;
-        conversationFeed.scrollTo({ top: Math.max(0, alvoTopo(feedAlvo.el)), behavior: feedAlvo.behavior });
-      }
-      requestAnimationFrame(seguirAlvo);
-    }
-    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((t) => conversationFeed.addEventListener(t, () => { feedAlvo = null; }, { passive: true }));
+    // Só uma consulta nova faz a tela rolar; os cartões dela entram embaixo
+    // sem mexer na posição de quem está lendo.
     function revealInFeed(el) {
-      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const behavior = reduce ? 'auto' : 'smooth';
       let alvo = el;
       while (alvo && !alvo.classList.contains('consulta')) alvo = alvo.previousElementSibling;
       alvo = alvo || el;
-      if (getComputedStyle(conversationFeed).overflowY !== 'auto') {
+      if (alvo === consultaAtual) return;
+      consultaAtual = alvo;
+      const behavior = reduzMovimento() ? 'auto' : 'smooth';
+      if (!feedRolaSozinho()) {
         alvo.scrollIntoView({ block: 'start', behavior });
         return;
       }
-      const seguindo = Boolean(feedAlvo);
-      feedAlvo = { el: alvo, ate: Date.now() + 1500, altura: -1, behavior };
-      if (!seguindo) requestAnimationFrame(seguirAlvo);
+      ajustarFolga();
+      const topo = conversationFeed.scrollTop + alvo.getBoundingClientRect().top - conversationFeed.getBoundingClientRect().top - 12;
+      conversationFeed.scrollTo({ top: Math.max(0, topo), behavior });
     }
 
     function appendUserSubmissionBubble(docTitle, rawText = '', mode = '') {
@@ -5114,7 +5132,35 @@
         <p class="web-aviso">Trechos copiados das páginas ${web.modelo === 'tavily' ? 'encontradas na busca na web' : 'que o buscador da CAVOK indexa'}, sem IA e sem revisão da equipe. A base legal lista só as normas que aparecem nos próprios trechos. Confira na norma antes de aplicar.</p>`;
     }
 
+    // Busca na web com IA: a resposta vem no formato do CAVOK (resposta,
+    // passos, telas e campos), escrita só com as páginas achadas e a base.
+    function consultorWebHtml(web) {
+      const fontes = (web.fontes || []).map((f) => ({ ...f, href: f.url ? safeUrl(f.url) : '' }));
+      const legal = web.base_legal || [];
+      const parcial = web.cobertura === 'parcial'
+        ? '<p class="resumo-limite">As páginas cobrem só parte da pergunta; confira o restante antes de aplicar.</p>' : '';
+      return `
+        <h4 class="bloco-titulo"><span>Na web</span>${certezaHtml('web')}</h4>
+        <section class="bloco resumo" data-resumo="web-ia">
+          <p class="resumo-origem">Resposta da IA a partir das páginas encontradas e da base</p>
+          <p class="resumo-lead">${escapeHtml(comNomesAmigaveis(web.texto || ''))}</p>
+          ${(web.passos || []).length ? `<ol class="resumo-passos">${web.passos.map((p) => `<li>${escapeHtml(comNomesAmigaveis(p))}</li>`).join('')}</ol>` : ''}
+          ${parcial}
+        </section>
+        ${camposHtml((web.campos || []).map((c) => ({ ...c, grau: c.grau || 'afetado' })))}
+        ${baseLegalHtml(`${legal.length
+          ? `<ul class="base-legal" data-web-legal="${legal.length}">${legal.map((b) => {
+              const href = b.fonte_url && safeUrl(b.fonte_url);
+              return `<li><b>${escapeHtml(b.texto)}</b>${href ? ` <small>citada em <a class="link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(new URL(href).hostname)}</a></small>` : ''}</li>`;
+            }).join('')}</ul>`
+          : '<p class="web-aviso" data-web-legal="0">As páginas usadas não citam lei, decreto, convênio ou NT. Use como orientação, não como fundamento legal.</p>'}
+        ${fontes.length ? `<p class="memoria-grupo">Fontes usadas na resposta</p>
+        <ol class="web-fontes">${fontes.map((f) => `<li>${f.href ? `<a class="link" href="${escapeHtml(f.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.titulo || f.href)}</a>` : escapeHtml(f.titulo || '')}</li>`).join('')}</ol>` : ''}`, 'Ver base legal e fontes')}
+        <p class="web-aviso">Resposta gerada por IA gratuita a partir de páginas da internet, sem revisão da equipe. Confira na norma antes de aplicar.${typeof web.cota_restante === 'number' ? ` Restam ${web.cota_restante} buscas na web hoje.` : ''}</p>`;
+    }
+
     function webAnswerHtml(web) {
+      if (web.modelo === 'consultor-web') return consultorWebHtml(web);
       if (web.modelo === 'buscador-local' || web.modelo === 'tavily') return buscadorAnswerHtml(web);
       const fontes = (web.fontes || []).map((f) => ({ ...f, href: safeUrl(f.url) })).filter((f) => f.href);
       const legal = web.base_legal || [];
@@ -5163,12 +5209,12 @@
       const slot = card.querySelector('[data-web-slot]');
       if (!slot || slot.getAttribute('aria-busy') === 'true') return;
       slot.setAttribute('aria-busy', 'true');
-      slot.innerHTML = '<p class="aguardando">Buscando na web e conferindo as fontes…</p>';
+      slot.innerHTML = '<p class="aguardando">Buscando na web, lendo as páginas e montando a resposta…</p>';
       const pergunta = card.__pergunta || '';
       try {
         const web = await apiFetch('/ask/web', {
           method: 'POST',
-          body: JSON.stringify({ pergunta: pergunta.slice(0, 2000), normas: normsForWeb(card.__res) })
+          body: JSON.stringify({ pergunta: pergunta.slice(0, 2000), normas: normsForWeb(card.__res), ...(card.__docType ? { doc_type: card.__docType } : {}) })
         });
         slot.innerHTML = webAnswerHtml(web);
         slot.setAttribute('data-web', 'ok');

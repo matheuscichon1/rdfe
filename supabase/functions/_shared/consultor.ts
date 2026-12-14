@@ -167,6 +167,8 @@ export async function consultar(
   deps: DepsConsultor,
   /** null quando não há modelo configurado. */
   chamarModelo: ((prompt: string) => Promise<ResultadoIA<RespostaConsultorIA>>) | null,
+  /** forcarWeb: busca na web já na primeira volta (botão "Buscar na web"). */
+  opcoes: { forcarWeb?: boolean } = {},
 ): Promise<RespostaConsultor> {
   const plano: ChamadaFerramenta[] = planejarFerramentas(pergunta, xml, docType);
   const resultados: ResultadoFerramenta[] = await Promise.all(plano.map((c) => executarFerramenta(c, deps)));
@@ -184,6 +186,7 @@ export async function consultar(
     modelo, web: usouWeb, ferramentas: passos(), campos: [], ...(motivo ? { ia_motivo: motivo } : {}),
   });
 
+  if (opcoes.forcarWeb) await irParaWeb();
   if (semBase(resultados) && !(await irParaWeb())) return semSolucao(null);
 
   let ultimoModelo: string | null = null;

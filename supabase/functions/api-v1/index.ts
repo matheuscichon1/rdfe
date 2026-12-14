@@ -488,6 +488,47 @@ async function buscarRegrasPorTermo(
   return { regras, error: null };
 }
 
+// Ferramentas do consultor (base interna + web). A busca na web pode vir
+// pronta (o botão "Buscar na web" já buscou e não paga a Tavily duas vezes).
+function depsDoConsultor(
+  adminClient: SupabaseClient,
+  isReviewer: boolean,
+  buscarWebPronto?: (q: string) => Promise<{ resultados: { titulo: string; url: string; trecho: string }[]; error: string | null }>,
+) {
+  return {
+    consultarRejeicao: (codigo: string, doc: string) => lookupRejectionRules(adminClient, codigo, doc, isReviewer),
+    buscarTrechos: async (q: string, doc: string) => {
+      const { data, error } = await adminClient.rpc('search_passages', { p_q: q, p_doc_type: doc || 'nfe', p_include_pending: isReviewer, p_limit: 20 });
+      return { linhas: (data || []) as PassageRow[], error: error?.message || null };
+    },
+    validarXml: preValidar,
+    buscarRegrasPorTermo: (q: string, doc: string) => buscarRegrasPorTermo(adminClient, q, doc || 'nfe', isReviewer),
+    buscarRespostasVerificadas: async (q: string) => {
+      const { data, error } = await adminClient.rpc('buscar_duvidas', { p_q: q, p_limit: 3 });
+      // Sem a tabela (migration 014), segue sem respostas verificadas.
+      if (error) return { respostas: [], error: null };
+      return {
+        respostas: ((data || []) as any[]).filter((d) => Number(d.rank) >= 0.05)
+          .map((d) => ({ pergunta: String(d.pergunta || ''), resposta: String(d.resposta || '') })),
+        error: null,
+      };
+    },
+    // Web: Tavily (TAVILY_API_KEY) ou o buscador próprio (BUSCADOR_URL).
+    ...(buscarWebPronto ? { buscarWeb: buscarWebPronto } : Deno.env.get('TAVILY_API_KEY') || Deno.env.get('BUSCADOR_URL') ? {
+      buscarWeb: async (q: string) => {
+        const tavily = Deno.env.get('TAVILY_API_KEY');
+        if (tavily) return buscarNoTavily(tavily, q);
+        try {
+          const b = await buscarNoBuscador(Deno.env.get('BUSCADOR_URL')!, q);
+          return { resultados: b.trechos.map((t) => ({ titulo: t.titulo, url: t.url, trecho: t.trecho })), error: null };
+        } catch (err) {
+          return { resultados: [], error: err instanceof Error ? err.message : 'falha no buscador' };
+        }
+      },
+    } : {}),
+  };
+}
+
 async function lookupRejectionRules(
   adminClient: SupabaseClient,
   codigo: string,
@@ -1343,38 +1384,7 @@ Deno.serve(async (req) => {
 
       const isReviewer = !!user && ['revisor', 'admin'].includes(role);
       const avaliacao = (servico || role === 'admin') ? lerOpcoesAvaliacao(body.avaliacao, servico) : null;
-      const deps = {
-        consultarRejeicao: (codigo: string, doc: string) => lookupRejectionRules(adminClient, codigo, doc, isReviewer),
-        buscarTrechos: async (q: string, doc: string) => {
-          const { data, error } = await adminClient.rpc('search_passages', { p_q: q, p_doc_type: doc || 'nfe', p_include_pending: isReviewer, p_limit: 20 });
-          return { linhas: (data || []) as PassageRow[], error: error?.message || null };
-        },
-        validarXml: preValidar,
-        buscarRegrasPorTermo: (q: string, doc: string) => buscarRegrasPorTermo(adminClient, q, doc || 'nfe', isReviewer),
-        buscarRespostasVerificadas: async (q: string) => {
-          const { data, error } = await adminClient.rpc('buscar_duvidas', { p_q: q, p_limit: 3 });
-          // Sem a tabela (migration 014), segue sem respostas verificadas.
-          if (error) return { respostas: [], error: null };
-          return {
-            respostas: ((data || []) as any[]).filter((d) => Number(d.rank) >= 0.05)
-              .map((d) => ({ pergunta: String(d.pergunta || ''), resposta: String(d.resposta || '') })),
-            error: null,
-          };
-        },
-        // Web: Tavily (TAVILY_API_KEY) ou o buscador próprio (BUSCADOR_URL).
-        ...(Deno.env.get('TAVILY_API_KEY') || Deno.env.get('BUSCADOR_URL') ? {
-          buscarWeb: async (q: string) => {
-            const tavily = Deno.env.get('TAVILY_API_KEY');
-            if (tavily) return buscarNoTavily(tavily, q);
-            try {
-              const b = await buscarNoBuscador(Deno.env.get('BUSCADOR_URL')!, q);
-              return { resultados: b.trechos.map((t) => ({ titulo: t.titulo, url: t.url, trecho: t.trecho })), error: null };
-            } catch (err) {
-              return { resultados: [], error: err instanceof Error ? err.message : 'falha no buscador' };
-            }
-          },
-        } : {}),
-      };
+      const deps = depsDoConsultor(adminClient, isReviewer);
 
       // Só o provedor compatível (OpenRouter e afins), com os modelos gratuitos.
       const urlCompat = Deno.env.get('IA_API_URL');
@@ -1558,7 +1568,51 @@ Deno.serve(async (req) => {
           await adminClient.rpc('refund_web_answer_quota', { p_user_id: user.id });
           return jsonResponse({ error: `A busca na web falhou: ${error}.` }, 502);
         }
-        return jsonResponse({ pergunta, ...respostaDaTavily(pergunta, resultados), cota_restante: restante });
+        const trechos = respostaDaTavily(pergunta, resultados);
+        // Com o modelo gratuito configurado, a IA lê as páginas junto com a
+        // base, responde no formato do CAVOK (resposta, passos, telas e campos)
+        // e cita as fontes. Sem modelo, ou se a resposta não passar na
+        // conferência, ficam os trechos das páginas.
+        const urlCompat = Deno.env.get('IA_API_URL');
+        const keyCompat = Deno.env.get('IA_API_KEY');
+        const modelos = Deno.env.get('IA_MODELO');
+        if (urlCompat && keyCompat && modelos && body.ia !== false) {
+          const { role } = await getAuthContext(req, supabaseUrl, anonKey);
+          const docType = typeof body.doc_type === 'string' && DOC_TYPES.has(body.doc_type) ? body.doc_type : '';
+          const chaveUso = `u:${user.id}`;
+          let cotaIa = false;
+          const deps = depsDoConsultor(adminClient, ['revisor', 'admin'].includes(role), () => Promise.resolve({ resultados, error: null }));
+          const r = await consultar(pergunta, '', docType, deps, async (prompt: string) => {
+            if (!cotaIa) {
+              const { data: resto, error: e } = await adminClient.rpc('consumir_cota_ia', {
+                p_chave: chaveUso, p_limite_chave: IA_LIMIT_USER, p_limite_total: IA_LIMIT_TOTAL,
+              });
+              if (e) return { resposta: null, modelo: null, motivo: 'indisponivel' };
+              if (resto === -1 || resto === -2) return { resposta: null, modelo: null, motivo: 'cota' };
+              cotaIa = true;
+            }
+            return perguntarCompativelComFormato(urlCompat, keyCompat, modelos, prompt, FORMATO_CONSULTOR);
+          }, { forcarWeb: true });
+          if (r.origem === 'ia') {
+            const urlsUsadas = new Set(r.fontes.map((f) => f.url).filter(Boolean));
+            return jsonResponse({
+              pergunta,
+              modelo: 'consultor-web',
+              modelo_ia: r.modelo,
+              texto: r.resposta,
+              passos: r.passos,
+              campos: r.campos,
+              cobertura: r.cobertura,
+              fontes: r.fontes.map((f) => ({ tipo: f.tipo, titulo: f.titulo, url: f.url || null })),
+              base_legal: (trechos.base_legal || []).filter((b) => !b.fonte_url || urlsUsadas.has(b.fonte_url)),
+              trechos: trechos.trechos,
+              cota_restante: restante,
+            });
+          }
+          if (cotaIa) await adminClient.rpc('devolver_cota_ia', { p_chave: chaveUso });
+          return jsonResponse({ pergunta, ...trechos, ia_motivo: r.ia_motivo || r.origem, cota_restante: restante });
+        }
+        return jsonResponse({ pergunta, ...trechos, cota_restante: restante });
       }
       if (buscadorUrl && (!apiKey || body.motor === 'local')) {
         try {
