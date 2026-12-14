@@ -15,6 +15,7 @@ import {
 } from '../_shared/pdf_extractor.ts';
 import { dispatchReviewerNotification } from '../_shared/notifications.ts';
 import { rejectUnlessServiceRole } from '../_shared/internal_auth.ts';
+import { looksLikeHasCpf } from '../_shared/nt_catalog.ts';
 
 const MAX_CONSECUTIVE_FAILURES = 5;
 const DOMAIN_COOLDOWN_MS = 3000;
@@ -94,7 +95,8 @@ Deno.serve(async (req) => {
       lastDomainHit.set(hostname, Date.now());
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 25000);
+      // O CONFAZ demora a responder fora do Brasil.
+      const timeoutId = setTimeout(() => controller.abort(), 45000);
       const resp = await fetch(target.url, {
         signal: controller.signal,
         headers: {
@@ -221,7 +223,8 @@ Deno.serve(async (req) => {
           titulo: target.metadata?.titulo || `${meta.fonteTipo} ${target.uf || 'BR'} (${new Date().toISOString().slice(0, 10)})`,
           codigo_documento: target.metadata?.codigo || null,
           descricao: target.metadata?.descricao || null,
-          doc_types: Array.isArray(target.metadata?.doc_types) ? target.metadata.doc_types : null,
+          // doc_types é NOT NULL com valor padrão: só vai quando o alvo define.
+          ...(Array.isArray(target.metadata?.doc_types) ? { doc_types: target.metadata.doc_types } : {}),
           orgao_emissor: target.metadata?.orgao || (target.uf ? `SEFAZ-${target.uf}` : 'CONFAZ/RFB'),
           texto_extraido: extractedText,
           texto_hash: textoHash,
@@ -231,6 +234,9 @@ Deno.serve(async (req) => {
           status_validacao: 'nao_revisado',
           vigente: true,
           versao_anterior_id: latestSource?.id || null,
+          // Mesma regra do sync-notas-tecnicas e do sync-focus-docs: sem CPF
+          // no texto, a fonte já fica visível para todos; com CPF, espera revisão.
+          pii_review_status: looksLikeHasCpf(extractedText) ? 'pending' : 'clean',
         })
         .select('id')
         .single();
