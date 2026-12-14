@@ -1191,3 +1191,8 @@ body.com-resultados .deteccao { margin-top: 0.35rem; min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .gaveta.lateral-historico { transition: none !important; } }
 .lateral-historico .gaveta-topo { flex-wrap: nowrap; }
+
+/* Logo como link para a tela inicial (index.html e admin.html). */
+a.marca-link { color: inherit; text-decoration: none; border-radius: var(--r-campo); }
+a.marca-link:hover .marca-nome { text-decoration: underline; text-underline-offset: 3px; }
+a.marca-link:focus-visible { outline: none; box-shadow: var(--foco); }
