@@ -7,11 +7,12 @@
    await KMM.alertar({ titulo, texto, tipo: 'erro' })                          -> quando fechar */
 (function () {
   const KMM = (window.KMM = window.KMM || {});
+  // Ícones no padrão Lucide (ISC): traço 2, cantos arredondados.
   const ICONES = {
-    ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
-    erro: '<path d="M12 8v5"/><path d="M12 16.5h.01"/><circle cx="12" cy="12" r="9"/>',
-    alerta: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
-    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>'
+    ok: '<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>',
+    erro: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+    alerta: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'
   };
   const icone = (tipo) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[tipo] || ICONES.info}</svg>`;
   const reduz = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -55,7 +56,7 @@
     x.type = 'button';
     x.className = 'toast-fechar';
     x.setAttribute('aria-label', 'Fechar notificação');
-    x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 18 18 6M6 6l12 12"/></svg>';
+    x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
     x.addEventListener('click', () => fecharToast(el));
     el.appendChild(x);
     const p = pilhaToasts();
@@ -137,4 +138,94 @@
 
   KMM.alertar = (o) => popup({ confirmar: 'Entendi', ...o });
   KMM.confirmar = (o) => popup({ tipo: o.perigo ? 'alerta' : 'info', cancelar: 'Cancelar', confirmar: 'Confirmar', ...o });
+
+  // ---------- Dicas dos botões de ícone ----------
+  // Todo botão só de ícone ganha uma dica real (não o title do navegador), no
+  // hover e no foco por teclado. O texto vem de data-dica ou do aria-label, que
+  // é lido na hora: botões que trocam de rótulo (ex.: recolher/expandir) acompanham.
+  // data-atalho="K" acrescenta o atalho: ⌘K no Mac, Ctrl K nos outros sistemas.
+  const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+  KMM.atalho = (tecla) => (MAC ? `⌘${tecla}` : `Ctrl ${tecla}`);
+  const ALVO = '[data-dica], .btn-icone[aria-label], .feed-fim[aria-label], .toast-fechar[aria-label]';
+  let dica = null, dono = null, timer = 0, quente = 0;
+  function caixaDica() {
+    if (dica && dica.isConnected) return dica;
+    dica = document.createElement('div');
+    dica.id = 'kmm-dica';
+    dica.className = 'dica';
+    dica.setAttribute('role', 'tooltip');
+    dica.hidden = true;
+    document.body.appendChild(dica);
+    return dica;
+  }
+  function mostrar(el) {
+    const texto = el.getAttribute('data-dica') || el.getAttribute('aria-label');
+    if (!texto) return;
+    const d = caixaDica();
+    d.textContent = texto;
+    const tecla = el.getAttribute('data-atalho');
+    if (tecla) {
+      const k = document.createElement('kbd');
+      k.textContent = KMM.atalho(tecla);
+      d.appendChild(k);
+    }
+    d.hidden = false;
+    dono = el;
+    el.setAttribute('aria-describedby', 'kmm-dica');
+    const r = el.getBoundingClientRect();
+    const w = d.offsetWidth, h = d.offsetHeight, m = 8;
+    // Na barra lateral a dica sai à direita; no resto, acima (ou abaixo, sem espaço).
+    let x, y;
+    if (el.closest('.trilho') && r.right + w + m < innerWidth && innerWidth >= 900) {
+      x = r.right + m; y = r.top + (r.height - h) / 2;
+    } else {
+      x = r.left + (r.width - w) / 2;
+      y = r.top - h - m;
+      if (y < m) y = r.bottom + m;
+    }
+    x = Math.max(m, Math.min(x, innerWidth - w - m));
+    y = Math.max(m, Math.min(y, innerHeight - h - m));
+    d.style.left = `${Math.round(x)}px`;
+    d.style.top = `${Math.round(y)}px`;
+    quente = Date.now();
+  }
+  function esconder() {
+    clearTimeout(timer);
+    if (dono) { dono.removeAttribute('aria-describedby'); quente = Date.now(); }
+    dono = null;
+    if (dica) dica.hidden = true;
+  }
+  function agendar(el) {
+    clearTimeout(timer);
+    // Depois de uma dica aberta há pouco, a próxima aparece sem espera.
+    const espera = Date.now() - quente < 400 ? 0 : 450;
+    timer = setTimeout(() => { if (el.isConnected && !el.disabled) mostrar(el); }, espera);
+  }
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch') return;
+    const el = e.target.closest && e.target.closest(ALVO);
+    if (!el || el === dono) return;
+    esconder();
+    agendar(el);
+  });
+  document.addEventListener('pointerout', (e) => {
+    const el = e.target.closest && e.target.closest(ALVO);
+    if (el && !el.contains(e.relatedTarget)) esconder();
+  });
+  document.addEventListener('focusin', (e) => {
+    const el = e.target.closest && e.target.closest(ALVO);
+    if (!el) return;
+    let visivel = true;
+    try { visivel = el.matches(':focus-visible'); } catch (_) {}
+    if (visivel) { esconder(); mostrar(el); }
+  });
+  document.addEventListener('focusout', esconder);
+  document.addEventListener('pointerdown', esconder, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dono) esconder(); });
+  addEventListener('scroll', esconder, true);
+  addEventListener('resize', esconder);
+  // Atalhos escritos na tela (<kbd data-atalho-tecla="K">) seguem o sistema.
+  const ajustarKbd = () => document.querySelectorAll('kbd[data-atalho-tecla]').forEach((k) => { k.textContent = KMM.atalho(k.dataset.atalhoTecla); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ajustarKbd);
+  else ajustarKbd();
 })();

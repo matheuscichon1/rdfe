@@ -241,7 +241,8 @@ body.com-resultados .abertura { display: none; }
   padding: 0.2rem 0.3rem 0.2rem 0.55rem; border: 1px solid var(--linha); border-radius: var(--r-campo);
   font-size: var(--fs-12); font-weight: 600;
 }
-.anexo button { border: 0; background: none; color: var(--grafite); padding: 0 0.25rem; font-size: 1rem; line-height: 1; }
+.anexo .btn-icone { width: 1.75rem; height: 1.75rem; }
+.anexo .btn-icone svg { width: 0.9rem; height: 0.9rem; }
 .dica-teclado { font-size: var(--fs-12); color: var(--grafite); margin-top: 0.5rem; }
 body.com-resultados .dica-teclado { display: none; }
 
@@ -1590,4 +1591,41 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
   body.com-resultados .compositor textarea { min-height: 2.75rem; }
   body.com-resultados .compositor-rotulo { display: none; }
   body.com-resultados .compositor textarea { padding-top: 0.65rem; }
+}
+
+/* ---------- Ícones (padrão Lucide) e dicas dos botões de ícone ---------- */
+/* Tema: a lua aparece no claro (vai para o escuro), o sol no escuro. */
+.ico-sol { display: none; }
+:root[data-tema="escuro"] .ico-lua { display: none; }
+:root[data-tema="escuro"] .ico-sol { display: block; }
+/* Mostrar/esconder senha troca o olho pelo olho riscado. */
+.ico-esconder { display: none; }
+[aria-pressed="true"] > .ico-ver { display: none; }
+[aria-pressed="true"] > .ico-esconder { display: block; }
+
+.dica {
+  position: fixed; z-index: 1000; max-width: 18rem; pointer-events: none;
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.3rem 0.55rem; border-radius: var(--r-campo);
+  background: var(--tinta); color: var(--folha);
+  font-size: var(--fs-12); font-weight: 500; line-height: 1.35;
+  box-shadow: var(--sombra-flutua);
+  animation: dica-entra .12s ease-out;
+}
+.dica[hidden] { display: none; }
+.dica kbd {
+  padding: 0 0.3rem; border-radius: 4px;
+  background: color-mix(in oklab, var(--folha) 18%, transparent);
+  color: color-mix(in oklab, var(--folha) 80%, transparent);
+  font: 500 0.6875rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+@keyframes dica-entra { from { opacity: 0; } to { opacity: 1; } }
+
+/* Alvo de toque: botões de ícone chegam a 44px em telas de toque. */
+@media (pointer: coarse) {
+  .btn-icone, .item-historico .btn-icone, .lateral-historico .gaveta-topo .btn-icone,
+  .anexo .btn-icone, .entrar-senha .btn-icone, .toast-fechar, .feed-fim {
+    min-width: 2.75rem; min-height: 2.75rem;
+  }
+  .anexo { padding-top: 0; padding-bottom: 0; }
 }
