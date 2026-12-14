@@ -209,10 +209,47 @@
     outline: none; box-shadow: 0 0 0 2px var(--folha), 0 0 0 4px var(--lg-azul-forte);
   }
 
-  @media (max-width: 480px) {
-    .lg-topo { padding: 16px 20px; }
-    .lg-corpo { padding: 16px 20px 40px; align-items: flex-start; }
+  .lg-chips { display: none; }
+
+  /* ---------------- Celular e tablet (< 1024px) ----------------
+     A marca vira um cabeçalho escuro no topo e o formulário sobe
+     por cima dele como uma folha de cantos arredondados. */
+  @media (max-width: 1023.98px) {
+    .lg { position: relative; flex-direction: column; background: #0C121B; }
+    .lg-marca-painel {
+      display: flex; width: 100%; max-width: none; gap: 28px;
+      padding: max(24px, env(safe-area-inset-top)) 24px 64px;
+    }
+    .lg-marca-logo img { height: 36px; }
+    .lg-marca-titulo { font-size: clamp(26px, 7.4vw, 34px); }
+    .lg-marca-texto { margin-top: 10px; font-size: 14px; }
+    .lg-vantagens, .lg-marca-rodape { display: none; }
+    .lg-chips {
+      display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 20px 0 0; padding: 0;
+    }
+    .lg-chips li {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 500; color: #C9D3E0;
+      background: rgb(142 162 255 / .1); border: 1px solid rgb(142 162 255 / .22);
+    }
+    /* Interruptor de tema no canto superior da folha do formulário */
+    .lg-topo { padding: 16px 20px 0; }
+    .lg-logo-mobile { display: none; }
+
+    .lg-form-col {
+      position: relative; z-index: 1; margin-top: -32px;
+      border-radius: 24px 24px 0 0; box-shadow: 0 -12px 32px rgb(0 0 0 / .25);
+    }
+    .lg-corpo { align-items: flex-start; padding: 0 24px max(32px, env(safe-area-inset-bottom)); }
+    .lg-cartao { max-width: 440px; }
+    .lg-abas { margin-bottom: 24px !important; }
     .lg-titulo { font-size: 24px; }
+    .lg-sub { font-size: 14px; }
+    .lg-form { margin-top: 24px; gap: 18px; }
+    .lg-entrada, .lg-btn { height: 48px; font-size: 16px; } /* 16px evita o zoom do iOS */
+  }
+  @media (max-width: 360px) {
+    .lg-marca-painel { padding-inline: 20px; }
+    .lg-corpo { padding-inline: 20px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .lg-spin { animation: none; }
