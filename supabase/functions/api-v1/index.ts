@@ -238,25 +238,10 @@ async function responderPergunta(
   let regrasCavok: any[] = [];
   if (termos.length) {
     const filtro = (col: string) => termos.map((t) => `${col}.ilike.%${t}%`).join(',');
-    let q = adminClient
-      .from('rejection_code_catalog')
-      .select('codigo_rejeicao, mensagem_oficial, descricao_regra, doc_type, source:legal_sources(pii_review_status)')
-      .eq('vigente', true)
-      .or(filtro('descricao_regra'))
-      .limit(80);
-    q = q.eq('doc_type', docBusca);
-    const { data: rr, error: rrError } = await q;
-    if (rrError) return { status: 500, body: { error: rrError.message } };
+    const rpt = await buscarRegrasPorTermo(adminClient, pergunta, docBusca, isReviewer);
+    if (rpt.error) return { status: 500, body: { error: rpt.error } };
+    regrasPorTermo = rpt.regras;
     const termosNorm = termos.map((t) => t.toLowerCase());
-    const vistos = new Set<string>();
-    regrasPorTermo = ((rr || []) as any[])
-      .filter((r) => isReviewer || !r.source || ['clean', 'anonymized'].includes(r.source.pii_review_status))
-      .filter((r) => { const k = r.descricao_regra || ''; if (vistos.has(k)) return false; vistos.add(k); return true; })
-      .map((r) => ({ r, n: termosNorm.filter((t) => String(r.descricao_regra || '').toLowerCase().includes(t)).length }))
-      .sort((a, b) => b.n - a.n)
-      .filter((x) => x.n >= Math.min(2, termos.length))
-      .slice(0, 12)
-      .map((x) => x.r);
 
     const codigosPergunta = codigos.map((c) => c.codigo);
     let qc = adminClient
@@ -471,6 +456,37 @@ async function getAuthContext(req: Request, supabaseUrl: string, anonKey: string
  * (a mesma regra vem repetida para nfe/nfce). Usa adminClient, então reaplica
  * o filtro de LGPD da RLS para quem não é revisor.
  */
+/** Regras do catálogo oficial cuja descrição usa os termos da pergunta. */
+async function buscarRegrasPorTermo(
+  adminClient: SupabaseClient,
+  pergunta: string,
+  docBusca: string,
+  isReviewer: boolean,
+): Promise<{ regras: any[]; error: string | null }> {
+  const termos = termosParaBusca(pergunta);
+  if (!termos.length) return { regras: [], error: null };
+  const filtro = termos.map((t) => `descricao_regra.ilike.%${t}%`).join(',');
+  const { data: rr, error } = await adminClient
+    .from('rejection_code_catalog')
+    .select('codigo_rejeicao, mensagem_oficial, descricao_regra, doc_type, source:legal_sources(id, titulo, codigo_documento, versao_documento, pii_review_status)')
+    .eq('vigente', true)
+    .or(filtro)
+    .eq('doc_type', docBusca)
+    .limit(80);
+  if (error) return { regras: [], error: error.message };
+  const termosNorm = termos.map((t) => t.toLowerCase());
+  const vistos = new Set<string>();
+  const regras = ((rr || []) as any[])
+    .filter((r) => isReviewer || !r.source || ['clean', 'anonymized'].includes(r.source.pii_review_status))
+    .filter((r) => { const k = r.descricao_regra || ''; if (vistos.has(k)) return false; vistos.add(k); return true; })
+    .map((r) => ({ r, n: termosNorm.filter((t) => String(r.descricao_regra || '').toLowerCase().includes(t)).length }))
+    .sort((a, b) => b.n - a.n)
+    .filter((x) => x.n >= Math.min(2, termos.length))
+    .slice(0, 12)
+    .map((x) => x.r);
+  return { regras, error: null };
+}
+
 async function lookupRejectionRules(
   adminClient: SupabaseClient,
   codigo: string,
@@ -1333,6 +1349,17 @@ Deno.serve(async (req) => {
           return { linhas: (data || []) as PassageRow[], error: error?.message || null };
         },
         validarXml: preValidar,
+        buscarRegrasPorTermo: (q: string, doc: string) => buscarRegrasPorTermo(adminClient, q, doc || 'nfe', isReviewer),
+        buscarRespostasVerificadas: async (q: string) => {
+          const { data, error } = await adminClient.rpc('buscar_duvidas', { p_q: q, p_limit: 3 });
+          // Sem a tabela (migration 014), segue sem respostas verificadas.
+          if (error) return { respostas: [], error: null };
+          return {
+            respostas: ((data || []) as any[]).filter((d) => Number(d.rank) >= 0.05)
+              .map((d) => ({ pergunta: String(d.pergunta || ''), resposta: String(d.resposta || '') })),
+            error: null,
+          };
+        },
       };
 
       // Só o provedor compatível (OpenRouter e afins), com os modelos gratuitos.

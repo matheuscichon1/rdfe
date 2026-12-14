@@ -13,9 +13,15 @@ import { extractRejectionCodes, filterRelevantPassages, type PassageRow } from '
 import { buildCalcExample, detectCalcTopic, type CalcExample } from './calc_examples.ts';
 import { docCitado } from './resumo_base.ts';
 
-export type NomeFerramenta = 'consultar_rejeicao' | 'buscar_normas' | 'validar_xml' | 'calcular_tributo';
+export type NomeFerramenta =
+  | 'consultar_rejeicao'
+  | 'buscar_normas'
+  | 'regras_por_termo'
+  | 'respostas_verificadas'
+  | 'validar_xml'
+  | 'calcular_tributo';
 
-export type TipoFonte = 'regra_oficial' | 'nota_tecnica' | 'validacao_xml' | 'calculo';
+export type TipoFonte = 'regra_oficial' | 'nota_tecnica' | 'resposta_verificada' | 'validacao_xml' | 'calculo';
 
 export interface Fonte {
   tipo: TipoFonte;
@@ -51,6 +57,11 @@ export interface DepsConsultor {
   /** Mesmo contrato de preValidar() da api-v1: [corpo, status]. */
   validarXml(xml: string): [unknown, number];
   calcular?(pergunta: string): CalcExample | null;
+  /** Regras do catálogo cuja descrição usa os termos da pergunta. */
+  // deno-lint-ignore no-explicit-any
+  buscarRegrasPorTermo?(pergunta: string, docType: string): Promise<{ regras: any[]; error: string | null }>;
+  /** Dúvidas pesquisadas e aprovadas por um revisor. */
+  buscarRespostasVerificadas?(pergunta: string): Promise<{ respostas: { pergunta: string; resposta: string }[]; error: string | null }>;
 }
 
 /** As ferramentas no formato "tools" da OpenAI (OpenRouter, Gemini, Groq). */
@@ -119,7 +130,11 @@ export function planejarFerramentas(pergunta: string, xml = '', docType = ''): C
   }
   if (xml.trim()) plano.push({ nome: 'validar_xml', entrada: { xml } });
   if (p && detectCalcTopic(p)) plano.push({ nome: 'calcular_tributo', entrada: { pergunta: p } });
-  if (p.length >= 2) plano.push({ nome: 'buscar_normas', entrada: { consulta: p, doc_type: doc } });
+  if (p.length >= 2) {
+    plano.push({ nome: 'buscar_normas', entrada: { consulta: p, doc_type: doc } });
+    plano.push({ nome: 'regras_por_termo', entrada: { consulta: p, doc_type: doc } });
+    plano.push({ nome: 'respostas_verificadas', entrada: { consulta: p } });
+  }
   return plano;
 }
 
@@ -159,6 +174,8 @@ export async function executarFerramenta(ch: ChamadaFerramenta, deps: DepsConsul
     switch (ch.nome) {
       case 'consultar_rejeicao': return { ...base, ...(await rejeicao(ch.entrada, deps)) };
       case 'buscar_normas': return { ...base, ...(await normas(ch.entrada, deps)) };
+      case 'regras_por_termo': return { ...base, ...(await regrasPorTermo(ch.entrada, deps)) };
+      case 'respostas_verificadas': return { ...base, ...(await respostasVerificadas(ch.entrada, deps)) };
       case 'validar_xml': return { ...base, ...validacao(ch.entrada, deps) };
       case 'calcular_tributo': return { ...base, ...calculo(ch.entrada, deps) };
     }
@@ -224,6 +241,39 @@ async function normas(e: Record<string, any>, deps: DepsConsultor): Promise<Parc
 }
 
 // deno-lint-ignore no-explicit-any
+async function regrasPorTermo(e: Record<string, any>, deps: DepsConsultor): Promise<Parcial> {
+  if (!deps.buscarRegrasPorTermo) return { ok: false, resumo: '', fontes: [] };
+  const { regras, error } = await deps.buscarRegrasPorTermo(e.consulta, e.doc_type || '');
+  if (error) return { ok: false, resumo: '', fontes: [], erro: error };
+  const lista = (regras || []).slice(0, 8);
+  if (!lista.length) return { ok: false, resumo: 'Nenhuma regra do catálogo usa esses termos.', fontes: [] };
+  const fontes: Fonte[] = [];
+  const linhas = lista.map((r) => {
+    const src = r.fonte || r.source || null;
+    const titulo = src?.codigo_documento || src?.titulo
+      ? `${tituloDaNorma(src)}, regra da rejeição ${r.codigo_rejeicao}`
+      : `Catálogo oficial de rejeições, código ${r.codigo_rejeicao}`;
+    if (!fontes.some((f) => f.titulo === titulo)) fontes.push({ tipo: 'regra_oficial', titulo, url: src?.id ? `/v1/sources/${src.id}/file` : null });
+    return `Rejeição ${r.codigo_rejeicao}: ${r.mensagem_oficial || ''}. ${r.descricao_regra || ''}`.replace(/\s+/g, ' ').trim();
+  });
+  return { ok: true, resumo: linhas.join('\n'), fontes };
+}
+
+// deno-lint-ignore no-explicit-any
+async function respostasVerificadas(e: Record<string, any>, deps: DepsConsultor): Promise<Parcial> {
+  if (!deps.buscarRespostasVerificadas) return { ok: false, resumo: '', fontes: [] };
+  const { respostas, error } = await deps.buscarRespostasVerificadas(e.consulta);
+  if (error) return { ok: false, resumo: '', fontes: [], erro: error };
+  const lista = (respostas || []).slice(0, 3);
+  if (!lista.length) return { ok: false, resumo: 'Nenhuma resposta verificada trata disso.', fontes: [] };
+  return {
+    ok: true,
+    resumo: lista.map((d) => `Pergunta "${d.pergunta}": ${d.resposta.replace(/\s+/g, ' ').trim().slice(0, 1200)}`).join('\n'),
+    fontes: lista.map((d) => ({ tipo: 'resposta_verificada' as const, titulo: `Resposta verificada pelo analista: "${d.pergunta.slice(0, 120)}"` })),
+  };
+}
+
+// deno-lint-ignore no-explicit-any
 function validacao(e: Record<string, any>, deps: DepsConsultor): Parcial {
   const [corpo, status] = deps.validarXml(JSON.stringify({ xml: e.xml }));
   // deno-lint-ignore no-explicit-any
@@ -245,7 +295,7 @@ function validacao(e: Record<string, any>, deps: DepsConsultor): Parcial {
     ...(c.pendencias || []).slice(0, 8).map((f: unknown) => `Pendência: ${achado(f)}`),
     ...(c.conferir || []).slice(0, 4).map((f: unknown) => `Conferir: ${achado(f)}`),
     // deno-lint-ignore no-explicit-any
-    ...(c.correcoes || []).slice(0, 8).map((m: any) => `Correção conhecida: ${m.campo || m.tag}${m.item ? ` (item ${m.item})` : ''} de ${m.de} para ${m.para}`),
+    ...(c.correcoes || []).slice(0, 8).map((m: any) => `Correção conhecida${m.codigo ? ` (rejeição ${m.codigo})` : ''}: ${m.campo || m.tag}${m.tag && m.campo && m.tag !== m.campo ? ` (${m.tag})` : ''}${m.item ? `, item ${m.item}` : ''}, de ${m.de} para ${m.para}`),
     'Não confere schema (XSD) nem assinatura.',
   ];
   return { ok: true, resumo: linhas.join('\n'), fontes: [fonte] };

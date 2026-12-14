@@ -36,12 +36,12 @@ const deps: DepsConsultor = {
 
 Deno.test('plano: código de rejeição, XML, conta e busca nas normas', () => {
   const plano = planejarFerramentas('Rejeição 1037 na nota, como calcula a CBS?', '<NFe><mod>55</mod></NFe>');
-  assertEquals(plano.map((c) => c.nome), ['consultar_rejeicao', 'validar_xml', 'calcular_tributo', 'buscar_normas']);
+  assertEquals(plano.map((c) => c.nome), ['consultar_rejeicao', 'validar_xml', 'calcular_tributo', 'buscar_normas', 'regras_por_termo', 'respostas_verificadas']);
   assertEquals(plano[0].entrada, { codigo: '1037', doc_type: 'nfe' });
 });
 
 Deno.test('plano: pergunta conceitual só busca nas normas', () => {
-  assertEquals(planejarFerramentas('O que é cClassTrib?').map((c) => c.nome), ['buscar_normas']);
+  assertEquals(planejarFerramentas('O que é cClassTrib?').map((c) => c.nome), ['buscar_normas', 'regras_por_termo', 'respostas_verificadas']);
 });
 
 Deno.test('plano: XML de NFC-e e CT-e definem o tipo do documento', () => {
@@ -75,7 +75,7 @@ Deno.test('validar_xml: próxima rejeição e correção, sem devolver o XML', a
   const r = await executarFerramenta({ nome: 'validar_xml', entrada: { xml } }, deps);
   assert(r.ok);
   assert(r.resumo.includes('Próxima rejeição provável: rejeição 1037 | item 1 | pCBS'));
-  assert(r.resumo.includes('de 1.00 para 0.90'));
+  assert(r.resumo.includes('Correção conhecida: pCBS, item 1, de 1.00 para 0.90'));
   assertEquals(r.entrada, { xml_bytes: xml.length });
   assert(!JSON.stringify(r).includes('12345678909'));
 });
@@ -119,4 +119,19 @@ Deno.test('chamada do modelo: só ferramentas permitidas e entrada válida', () 
   assertEquals(lerChamadaDoModelo('validar_xml', '{"xml":"<NFe/>"}'), null);
   assertEquals(lerChamadaDoModelo('consultar_rejeicao', '{"codigo":"12"}'), null);
   assertEquals(lerChamadaDoModelo('buscar_normas', 'não é json'), null);
+});
+
+Deno.test('regras por termo e respostas verificadas viram fontes', async () => {
+  const d: DepsConsultor = {
+    ...deps,
+    buscarRegrasPorTermo: () => Promise.resolve({ regras: [{ codigo_rejeicao: '1037', mensagem_oficial: 'Alíquota da CBS inválida', descricao_regra: 'CBS 0,90% em 2026', source: fonteNt }], error: null }),
+    buscarRespostasVerificadas: () => Promise.resolve({ respostas: [{ pergunta: 'Alíquota da CBS em 2026', resposta: 'É 0,9%, compensada com PIS e Cofins.' }], error: null }),
+  };
+  const a = await executarFerramenta({ nome: 'regras_por_termo', entrada: { consulta: 'alíquota CBS 2026' } }, d);
+  assertEquals(a.fontes[0].titulo, 'NT 2025.002 v1.30, regra da rejeição 1037');
+  assert(a.resumo.includes('Rejeição 1037: Alíquota da CBS inválida. CBS 0,90% em 2026'));
+  const b = await executarFerramenta({ nome: 'respostas_verificadas', entrada: { consulta: 'CBS 2026' } }, d);
+  assertEquals(b.fontes, [{ tipo: 'resposta_verificada', titulo: 'Resposta verificada pelo analista: "Alíquota da CBS em 2026"' }]);
+  // Sem a dependência, a ferramenta só não traz base.
+  assertEquals((await executarFerramenta({ nome: 'respostas_verificadas', entrada: { consulta: 'x' } }, deps)).ok, false);
 });

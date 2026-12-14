@@ -51,7 +51,9 @@ Regras:
 - Comece pela resposta direta. Se houver validação do XML, diga o que está errado na nota e o valor certo.
 - Em "fontes", liste os ids dos blocos que sustentam a resposta. Não escreva nomes de NT, artigos ou leis no texto: a tela mostra as fontes à parte.
 - Se o material responde só parte, responda essa parte e diga em uma frase o que não dá para afirmar (cobertura "parcial"). Se não responde, diga "Não sei: a base não traz isso." e use cobertura "sem_base".
-- Ao citar um campo da nota, use o nome amigável e, entre parênteses, a tag do XML: "Alíquota da CBS (pCBS)".
+- Ao citar um campo da nota, use o nome amigável e, entre parênteses, a tag do XML: "Alíquota da CBS (pCBS)". Sempre que o material trouxer a tag, ela entra na resposta.
+- Se o material trouxer um código de rejeição ligado à resposta (inclusive na validação do XML), diga o código: "rejeição 629".
+- Use as palavras da mensagem oficial da rejeição ao explicar a causa (por exemplo, "duplicidade").
 - "passos": ações concretas no CAVOK ou na nota, em ordem, no imperativo.
 - Português do Brasil, frases curtas, sem markdown.`;
 
