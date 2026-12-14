@@ -20,7 +20,7 @@ Deno.test('sem base: responde "não sei" sem chamar o modelo', async () => {
   assertEquals(chamou, false);
   assertEquals(r.resposta, NAO_SEI);
   assertEquals(r.origem, 'sem_base');
-  assertEquals(r.ferramentas.map((f) => f.ferramenta), ['buscar_normas']);
+  assertEquals(r.ferramentas.map((f) => f.ferramenta), ['buscar_normas', 'regras_por_termo', 'respostas_verificadas']);
 });
 
 Deno.test('resposta do modelo sai com as fontes que ele usou', async () => {
