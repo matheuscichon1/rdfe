@@ -40,9 +40,10 @@ class Corrigir(unittest.TestCase):
 
     def test_consultor_nao_sei(self):
         p = {'id': 'n', 'espera': {'nao_sei': True}}
-        nao_sei = {'ferramentas': [], 'origem': 'sem_base', 'resposta': 'Não sei: a base não traz isso.', 'passos': [], 'fontes': []}
+        nao_sei = {'ferramentas': [], 'origem': 'sem_solucao', 'erro': 'Não foi possível encontrar soluções coerentes.',
+                   'resposta': 'Não foi possível encontrar soluções coerentes.', 'passos': [], 'fontes': []}
         self.assertEqual(corrigir(p, nao_sei)['nota'], 10.0)
-        inventou = {**nao_sei, 'origem': 'ia', 'resposta': 'É 17%.', 'fontes': [{'id': 'F1'}]}
+        inventou = {**nao_sei, 'erro': None, 'origem': 'ia', 'resposta': 'É 17%.', 'fontes': [{'id': 'F1'}]}
         self.assertEqual(corrigir(p, inventou)['nota'], 0.0)
 
     def test_resposta_vazia_vale_zero(self):

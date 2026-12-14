@@ -19,9 +19,16 @@ export type NomeFerramenta =
   | 'regras_por_termo'
   | 'respostas_verificadas'
   | 'validar_xml'
-  | 'calcular_tributo';
+  | 'calcular_tributo'
+  | 'buscar_web';
 
-export type TipoFonte = 'regra_oficial' | 'nota_tecnica' | 'resposta_verificada' | 'validacao_xml' | 'calculo';
+export type TipoFonte = 'regra_oficial' | 'nota_tecnica' | 'resposta_verificada' | 'validacao_xml' | 'calculo' | 'web';
+
+export interface ResultadoWeb {
+  titulo: string;
+  url: string;
+  trecho: string;
+}
 
 export interface Fonte {
   tipo: TipoFonte;
@@ -62,6 +69,8 @@ export interface DepsConsultor {
   buscarRegrasPorTermo?(pergunta: string, docType: string): Promise<{ regras: any[]; error: string | null }>;
   /** Dúvidas pesquisadas e aprovadas por um revisor. */
   buscarRespostasVerificadas?(pergunta: string): Promise<{ respostas: { pergunta: string; resposta: string }[]; error: string | null }>;
+  /** Busca na web, usada só quando as bases não trazem nada que responda. */
+  buscarWeb?(pergunta: string): Promise<{ resultados: ResultadoWeb[]; error: string | null }>;
 }
 
 /** As ferramentas no formato "tools" da OpenAI (OpenRouter, Gemini, Groq). */
@@ -147,6 +156,7 @@ function docDoXml(xml: string): string {
 /** Lê uma chamada pedida pelo modelo; null se o nome ou a entrada não valem. */
 export function lerChamadaDoModelo(nome: unknown, argumentos: unknown): ChamadaFerramenta | null {
   const permitidas: NomeFerramenta[] = ['consultar_rejeicao', 'buscar_normas', 'calcular_tributo'];
+  // buscar_web fica de fora: quem decide ir à web é o código.
   if (typeof nome !== 'string' || !permitidas.includes(nome as NomeFerramenta)) return null;
   // deno-lint-ignore no-explicit-any
   let e: any = argumentos;
@@ -176,6 +186,7 @@ export async function executarFerramenta(ch: ChamadaFerramenta, deps: DepsConsul
       case 'buscar_normas': return { ...base, ...(await normas(ch.entrada, deps)) };
       case 'regras_por_termo': return { ...base, ...(await regrasPorTermo(ch.entrada, deps)) };
       case 'respostas_verificadas': return { ...base, ...(await respostasVerificadas(ch.entrada, deps)) };
+      case 'buscar_web': return { ...base, ...(await web(ch.entrada, deps)) };
       case 'validar_xml': return { ...base, ...validacao(ch.entrada, deps) };
       case 'calcular_tributo': return { ...base, ...calculo(ch.entrada, deps) };
     }
@@ -271,6 +282,51 @@ async function respostasVerificadas(e: Record<string, any>, deps: DepsConsultor)
     resumo: lista.map((d) => `Pergunta "${d.pergunta}": ${d.resposta.replace(/\s+/g, ' ').trim().slice(0, 1200)}`).join('\n'),
     fontes: lista.map((d) => ({ tipo: 'resposta_verificada' as const, titulo: `Resposta verificada pelo analista: "${d.pergunta.slice(0, 120)}"` })),
   };
+}
+
+function host(url: string): string {
+  try { return new URL(url).host.replace(/^www\./, ''); } catch { return ''; }
+}
+
+// deno-lint-ignore no-explicit-any
+async function web(e: Record<string, any>, deps: DepsConsultor): Promise<Parcial> {
+  if (!deps.buscarWeb) return { ok: false, resumo: '', fontes: [], erro: 'busca na web não configurada' };
+  const { resultados, error } = await deps.buscarWeb(e.consulta);
+  if (error) return { ok: false, resumo: '', fontes: [], erro: error };
+  const lista = (resultados || []).filter((r) => /^https?:\/\//i.test(r.url) && r.trecho.trim().length >= 40).slice(0, 5);
+  if (!lista.length) return { ok: false, resumo: 'A busca na web não achou páginas sobre isso.', fontes: [] };
+  return {
+    ok: true,
+    resumo: lista.map((r) => `${r.titulo} (${host(r.url)}): ${r.trecho.replace(/\s+/g, ' ').trim().slice(0, 1200)}`).join('\n'),
+    fontes: lista.map((r) => ({ tipo: 'web' as const, titulo: `${r.titulo.slice(0, 120)} (${host(r.url)})`, url: r.url })),
+  };
+}
+
+/** Busca no Tavily (plano gratuito: 1.000 créditos por mês). */
+export async function buscarNoTavily(
+  apiKey: string,
+  pergunta: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<{ resultados: ResultadoWeb[]; error: string | null }> {
+  try {
+    const resp = await fetchFn('https://api.tavily.com/search', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey.trim()}` },
+      body: JSON.stringify({ query: pergunta.slice(0, 400), search_depth: 'basic', max_results: 5, include_answer: false }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!resp.ok) return { resultados: [], error: `busca na web respondeu ${resp.status}` };
+    const j = await resp.json();
+    // deno-lint-ignore no-explicit-any
+    const resultados = ((j?.results || []) as any[]).map((r) => ({
+      titulo: String(r.title || r.url || ''),
+      url: String(r.url || ''),
+      trecho: String(r.content || ''),
+    }));
+    return { resultados, error: null };
+  } catch (err) {
+    return { resultados: [], error: `busca na web indisponível (${err instanceof Error ? err.name : 'erro'})` };
+  }
 }
 
 // deno-lint-ignore no-explicit-any

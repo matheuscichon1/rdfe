@@ -53,7 +53,7 @@ def normalizar(t: str) -> str:
 def texto_da_resposta(r: dict) -> tuple[str, list[dict], str]:
     """Texto que o usuário lê, campos mostrados e de onde veio (ia ou resumo)."""
     if 'ferramentas' in r:  # resposta do consultor
-        texto = ' '.join([str(r.get('resposta') or ''), *(r.get('passos') or [])])
+        texto = ' '.join([str(r.get('erro') or r.get('resposta') or ''), *(r.get('passos') or [])])
         origem = {'ia': 'ia', 'base': 'resumo'}.get(r.get('origem'), 'sem_base')
         return texto, [], origem
     ia = r.get('ia') or None
@@ -80,8 +80,9 @@ def corrigir(pergunta: dict, r: dict) -> dict:
     consultor = 'ferramentas' in r
     checagens = []
     if esp.get('nao_sei'):
-        # A base não cobre: a resposta certa é "não sei", sem inventar.
-        ok = origem == 'sem_base' or ' nao sei ' in norm
+        # Nem a base nem a web cobrem: o certo é o erro "não foi possível
+        # encontrar soluções coerentes", sem inventar.
+        ok = origem == 'sem_base' or ' nao sei ' in norm or 'nao foi possivel encontrar' in norm
         checagens.append({'tipo': 'nao_sei', 'espera': ['não sei'], 'ok': ok})
     for grupo in esp.get('contem') or []:
         ok = any(normalizar(a).strip() in norm if not a.startswith(' ') else normalizar(a) in norm for a in grupo)

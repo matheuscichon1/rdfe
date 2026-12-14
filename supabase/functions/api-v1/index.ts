@@ -43,6 +43,7 @@ import { camposAfetados, docCitado, montarResumo, termosParaBusca, type CampoAfe
 import { IA_MODEL, montarPromptIA, verificarResposta } from '../_shared/ia_tributaria.ts';
 import { perguntarCompativelComFormato, perguntarIA, perguntarIACompativel } from '../_shared/ia_client.ts';
 import { consultar, FORMATO_CONSULTOR } from '../_shared/consultor.ts';
+import { buscarNoTavily } from '../_shared/consultor_ferramentas.ts';
 // deno-lint-ignore no-explicit-any
 const FiscalCore = (globalThis as any).FiscalCore;
 // Correção de documentos (mesma cópia da página: docs/correcao-core.js).
@@ -1316,7 +1317,7 @@ Deno.serve(async (req) => {
     // POST /v1/consultor — consultor fiscal autônomo (em teste). Roda as
     // ferramentas que a pergunta pede (regra da rejeição, normas, validação
     // do XML, cálculo) e responde só com o que elas trouxeram, com as fontes.
-    // Sem base, responde "não sei". Exige login; fica desligado até
+    // Sem base, busca na web; sem nada coerente, devolve "erro". Exige login; fica desligado até
     // CONSULTOR_ATIVO=1, salvo para admin e para a prova de qualidade.
     if (req.method === 'POST' && path === '/v1/consultor') {
       const LIMITE = 5 * 1024 * 1024;
@@ -1360,6 +1361,19 @@ Deno.serve(async (req) => {
             error: null,
           };
         },
+        // Web: Tavily (TAVILY_API_KEY) ou o buscador próprio (BUSCADOR_URL).
+        ...(Deno.env.get('TAVILY_API_KEY') || Deno.env.get('BUSCADOR_URL') ? {
+          buscarWeb: async (q: string) => {
+            const tavily = Deno.env.get('TAVILY_API_KEY');
+            if (tavily) return buscarNoTavily(tavily, q);
+            try {
+              const b = await buscarNoBuscador(Deno.env.get('BUSCADOR_URL')!, q);
+              return { resultados: b.trechos.map((t) => ({ titulo: t.titulo, url: t.url, trecho: t.trecho })), error: null };
+            } catch (err) {
+              return { resultados: [], error: err instanceof Error ? err.message : 'falha no buscador' };
+            }
+          },
+        } : {}),
       };
 
       // Só o provedor compatível (OpenRouter e afins), com os modelos gratuitos.
@@ -1371,7 +1385,7 @@ Deno.serve(async (req) => {
       let cotaUsada = false;
       const chamarModelo = temModelo
         ? async (prompt: string) => {
-          if (!avaliacao?.semCota) {
+          if (!avaliacao?.semCota && !cotaUsada) {
             const { data: restante, error } = await adminClient.rpc('consumir_cota_ia', {
               p_chave: chaveUso, p_limite_chave: user ? IA_LIMIT_USER : IA_LIMIT_ANON, p_limite_total: IA_LIMIT_TOTAL,
             });
@@ -1385,7 +1399,7 @@ Deno.serve(async (req) => {
 
       const r = await consultar(pergunta || 'Confira este XML.', xml, docType, deps, chamarModelo);
       if (cotaUsada && r.origem !== 'ia') await adminClient.rpc('devolver_cota_ia', { p_chave: chaveUso });
-      if (r.origem === 'sem_base' && !avaliacao && pergunta) {
+      if (r.origem === 'sem_solucao' && !avaliacao && pergunta) {
         const { error } = await adminClient.rpc('registrar_lacuna', {
           p_pergunta: pergunta, p_doc_type: docType || null, p_codigo: extractRejectionCodes(pergunta)[0] || null, p_tipo: 'sem_base',
         });
