@@ -1,5 +1,5 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { consultar, lerRespostaConsultor, NAO_SEI, type RespostaConsultorIA, verificarConsultor } from './consultor.ts';
+import { consultar, lerRespostaConsultor, type RespostaConsultorIA, SEM_SOLUCAO, verificarConsultor } from './consultor.ts';
 import type { DepsConsultor } from './consultor_ferramentas.ts';
 
 const fonteNt = { id: 'src-1', titulo: 'Nota Técnica 2025.002', codigo_documento: 'NT 2025.002', versao_documento: '1.30' };
@@ -14,13 +14,45 @@ const deps: DepsConsultor = {
 
 const modelo = (r: RespostaConsultorIA | null, motivo?: string) => () => Promise.resolve({ resposta: r, modelo: 'teste:free', motivo });
 
-Deno.test('sem base: responde "não sei" sem chamar o modelo', async () => {
+Deno.test('sem base e sem web: erro sem chamar o modelo', async () => {
   let chamou = false;
   const r = await consultar('Qual a cor do DANFE?', '', '', deps, () => { chamou = true; return Promise.resolve({ resposta: null, modelo: null }); });
   assertEquals(chamou, false);
-  assertEquals(r.resposta, NAO_SEI);
-  assertEquals(r.origem, 'sem_base');
+  assertEquals([r.erro, r.resposta, r.origem, r.web], [SEM_SOLUCAO, SEM_SOLUCAO, 'sem_solucao', false]);
   assertEquals(r.ferramentas.map((f) => f.ferramenta), ['buscar_normas', 'regras_por_termo', 'respostas_verificadas']);
+});
+
+const pagina = { titulo: 'Prazo de cancelamento da NF-e', url: 'https://www.exemplo.gov.br/nfe/cancelamento', trecho: 'O prazo para cancelar a NF-e é de 24 horas após a autorização, salvo regra estadual.' };
+
+Deno.test('sem base: busca na web e responde citando a página', async () => {
+  const comWeb: DepsConsultor = { ...deps, buscarWeb: () => Promise.resolve({ resultados: [pagina], error: null }) };
+  const r = await consultar('Qual o prazo para cancelar a NF-e?', '', '', comWeb, modelo({
+    resposta: 'O prazo é de 24 horas após a autorização.', passos: [], fontes: ['F1'], cobertura: 'completa',
+  }));
+  assertEquals([r.origem, r.web, r.erro], ['ia', true, undefined]);
+  assertEquals(r.fontes, [{ id: 'F1', tipo: 'web', titulo: 'Prazo de cancelamento da NF-e (exemplo.gov.br)', url: pagina.url }]);
+});
+
+Deno.test('web sem páginas: erro', async () => {
+  const comWeb: DepsConsultor = { ...deps, buscarWeb: () => Promise.resolve({ resultados: [], error: null }) };
+  const r = await consultar('Qual a cor do DANFE?', '', '', comWeb, modelo(null));
+  assertEquals([r.origem, r.web, r.erro], ['sem_solucao', true, SEM_SOLUCAO]);
+});
+
+Deno.test('modelo diz que a base não responde: vai à web e tenta de novo', async () => {
+  const comWeb: DepsConsultor = { ...deps, buscarWeb: () => Promise.resolve({ resultados: [pagina], error: null }) };
+  const respostas: RespostaConsultorIA[] = [
+    { resposta: 'O material não trata do prazo.', passos: [], fontes: [], cobertura: 'sem_base' },
+    { resposta: 'O prazo é de 24 horas.', passos: [], fontes: ['F2'], cobertura: 'completa' },
+  ];
+  const prompts: string[] = [];
+  const r = await consultar('Rejeição 1037 e o prazo de cancelamento', '', '', comWeb, (p) => {
+    prompts.push(p);
+    return Promise.resolve({ resposta: respostas.shift()!, modelo: 'teste:free' });
+  });
+  assertEquals(prompts.length, 2);
+  assert(prompts[1].includes('buscar_web'));
+  assertEquals([r.origem, r.web, r.fontes.map((f) => f.tipo)], ['ia', true, ['web']]);
 });
 
 Deno.test('resposta do modelo sai com as fontes que ele usou', async () => {
@@ -49,9 +81,9 @@ Deno.test('modelo fora do ar ou sem modelo: resumo com fontes', async () => {
   assertEquals([b.origem, b.ia_motivo], ['base', 'sem_modelo']);
 });
 
-Deno.test('modelo que diz sem_base vira "não sei"', async () => {
-  const r = await consultar('Rejeição 1037', '', '', deps, modelo({ resposta: 'Não sei: a base não traz isso.', passos: [], fontes: [], cobertura: 'sem_base' }));
-  assertEquals([r.origem, r.resposta], ['sem_base', NAO_SEI]);
+Deno.test('modelo diz sem_base e não há web: erro', async () => {
+  const r = await consultar('Rejeição 1037', '', '', deps, modelo({ resposta: 'O material não responde.', passos: [], fontes: [], cobertura: 'sem_base' }));
+  assertEquals([r.origem, r.erro], ['sem_solucao', SEM_SOLUCAO]);
 });
 
 Deno.test('verificador: fonte inexistente, falta de fonte e NT no texto', () => {

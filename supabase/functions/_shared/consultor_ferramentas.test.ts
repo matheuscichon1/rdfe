@@ -1,5 +1,6 @@
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import {
+  buscarNoTavily,
   type DepsConsultor,
   executarFerramenta,
   lerChamadaDoModelo,
@@ -134,4 +135,25 @@ Deno.test('regras por termo e respostas verificadas viram fontes', async () => {
   assertEquals(b.fontes, [{ tipo: 'resposta_verificada', titulo: 'Resposta verificada pelo analista: "Alíquota da CBS em 2026"' }]);
   // Sem a dependência, a ferramenta só não traz base.
   assertEquals((await executarFerramenta({ nome: 'respostas_verificadas', entrada: { consulta: 'x' } }, deps)).ok, false);
+});
+
+Deno.test('Tavily: lê os resultados e trata erro sem lançar', async () => {
+  const ok = await buscarNoTavily('tvly-x', 'prazo', (_u, init) => {
+    assertEquals((init?.headers as Record<string, string>).authorization, 'Bearer tvly-x');
+    return Promise.resolve(new Response(JSON.stringify({ results: [{ title: 'T', url: 'https://a.gov.br', content: 'texto' }] })));
+  });
+  assertEquals(ok, { resultados: [{ titulo: 'T', url: 'https://a.gov.br', trecho: 'texto' }], error: null });
+  const erro = await buscarNoTavily('k', 'q', () => Promise.resolve(new Response('x', { status: 432 })));
+  assertEquals(erro, { resultados: [], error: 'busca na web respondeu 432' });
+  const fora = await buscarNoTavily('k', 'q', () => Promise.reject(new TypeError('rede')));
+  assertEquals(fora.error, 'busca na web indisponível (TypeError)');
+});
+
+Deno.test('web: página curta ou sem link não vira fonte', async () => {
+  const d: DepsConsultor = { ...deps, buscarWeb: () => Promise.resolve({ resultados: [
+    { titulo: 'Curta', url: 'https://a.br', trecho: 'pouco' },
+    { titulo: 'Sem link', url: 'ftp://a', trecho: 'x'.repeat(80) },
+  ], error: null }) };
+  assertEquals((await executarFerramenta({ nome: 'buscar_web', entrada: { consulta: 'q' } }, d)).ok, false);
+  assertEquals((await executarFerramenta({ nome: 'buscar_web', entrada: { consulta: 'q' } }, deps)).erro, 'busca na web não configurada');
 });

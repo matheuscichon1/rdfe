@@ -2,8 +2,12 @@
 // o material com as fontes numeradas (F1, F2…) e pede ao modelo uma
 // resposta que só usa esse material.
 //
+// Sem base interna (ou quando o modelo diz que o material não responde), o
+// consultor busca na web e tenta de novo com as páginas achadas. Se ainda
+// assim não houver resposta coerente, devolve um erro dizendo isso.
+//
 // Travas contra invenção:
-//  1. sem nenhuma ferramenta com base, responde "não sei" sem chamar o modelo;
+//  1. sem material nenhum, nem da web, devolve o erro sem chamar o modelo;
 //  2. o modelo tem de dizer quais fontes usou, e só valem as que existem;
 //  3. verificarResposta() recusa número fora do material e fonte citada no
 //     meio do texto (as fontes vão na lista "Base", à parte).
@@ -44,13 +48,14 @@ export const CONSULTOR_SCHEMA = {
 
 export const CONSULTOR_SYSTEM = `Você é o consultor fiscal do CAVOK, um ERP brasileiro. Analistas de suporte e contadores perguntam sobre NF-e, NFC-e, CT-e, MDF-e, NFS-e, ICMS, ST, DIFAL, IPI, PIS/Cofins e a reforma tributária (IBS/CBS).
 
-O MATERIAL traz o resultado das ferramentas que já rodaram: regras oficiais de rejeição, trechos de Notas Técnicas, a validação do XML enviado e contas da calculadora. Cada bloco começa com os ids das suas fontes, como [F1].
+O MATERIAL traz o resultado das ferramentas que já rodaram: regras oficiais de rejeição, trechos de Notas Técnicas, respostas verificadas, a validação do XML enviado, contas da calculadora e, às vezes, páginas da web. Cada bloco começa com os ids das suas fontes, como [F1].
 
 Regras:
 - Use SOMENTE o material. Todo número, alíquota, prazo, código ou data da resposta tem de estar no material ou na pergunta.
 - Comece pela resposta direta. Se houver validação do XML, diga o que está errado na nota e o valor certo.
 - Em "fontes", liste os ids dos blocos que sustentam a resposta. Não escreva nomes de NT, artigos ou leis no texto: a tela mostra as fontes à parte.
-- Se o material responde só parte, responda essa parte e diga em uma frase o que não dá para afirmar (cobertura "parcial"). Se não responde, diga "Não sei: a base não traz isso." e use cobertura "sem_base".
+- Páginas da web (bloco buscar_web) valem menos que a base oficial: use só o que elas afirmam com clareza e que não contradiz a base. Página que não trata do tema ou se contradiz não serve.
+- Se o material responde só parte, responda essa parte e diga em uma frase o que não dá para afirmar (cobertura "parcial"). Se não responde de forma coerente, use cobertura "sem_base" e escreva em "resposta" só o motivo.
 - Ao citar um campo da nota, use o nome amigável e, entre parênteses, a tag do XML: "Alíquota da CBS (pCBS)". Sempre que o material trouxer a tag, ela entra na resposta.
 - Se o material trouxer um código de rejeição ligado à resposta (inclusive na validação do XML), diga o código: "rejeição 629".
 - Use as palavras da mensagem oficial da rejeição ao explicar a causa (por exemplo, "duplicidade").
@@ -106,20 +111,24 @@ export interface PassoConsultor {
 
 export interface RespostaConsultor {
   pergunta: string;
+  /** Preenchido quando não houve solução coerente; aí "resposta" repete o erro. */
+  erro?: string;
+  /** true quando a resposta usou a busca na web. */
+  web: boolean;
   resposta: string;
   passos: string[];
   /** Fontes usadas, na numeração do material. */
   fontes: (Fonte & { id: string })[];
   cobertura: 'completa' | 'parcial' | 'sem_base';
-  /** ia: o modelo escreveu; base: resumo das ferramentas; sem_base: "não sei". */
-  origem: 'ia' | 'base' | 'sem_base';
+  /** ia: o modelo escreveu; base: resumo das ferramentas; sem_solucao: erro. */
+  origem: 'ia' | 'base' | 'sem_solucao';
   modelo: string | null;
   ia_motivo?: string;
   /** O que o consultor fez, para a tela mostrar. */
   ferramentas: PassoConsultor[];
 }
 
-export const NAO_SEI = 'Não sei: a base não traz material sobre essa pergunta. Ela entrou na fila do que a base ainda não sabe.';
+export const SEM_SOLUCAO = 'Não foi possível encontrar soluções coerentes para essa pergunta, nem na base nem na web.';
 
 export async function consultar(
   pergunta: string,
@@ -131,41 +140,61 @@ export async function consultar(
 ): Promise<RespostaConsultor> {
   const plano: ChamadaFerramenta[] = planejarFerramentas(pergunta, xml, docType);
   const resultados: ResultadoFerramenta[] = await Promise.all(plano.map((c) => executarFerramenta(c, deps)));
-  const ferramentas = resultados.map((r) => ({ ferramenta: r.ferramenta, entrada: r.entrada, ok: r.ok, ...(r.erro ? { erro: r.erro } : {}) }));
-  const comum = { pergunta, ferramentas };
-
-  if (semBase(resultados)) {
-    return { ...comum, resposta: NAO_SEI, passos: [], fontes: [], cobertura: 'sem_base', origem: 'sem_base', modelo: null };
-  }
-
-  const material = materialDasFerramentas(resultados);
-  const prompt = montarPromptConsultor(pergunta, material.texto);
-  const doResumo = (motivo: string): RespostaConsultor => ({
-    ...comum,
-    resposta: resultados.filter((r) => r.ok && r.resumo).map((r) => r.resumo.split('\n')[0]).join(' '),
-    passos: [],
-    fontes: material.fontes,
-    cobertura: 'parcial',
-    origem: 'base',
-    modelo: null,
-    ia_motivo: motivo,
-  });
-  if (!chamarModelo) return doResumo('sem_modelo');
-
-  const r = await chamarModelo(prompt);
-  if (!r.resposta) return doResumo(r.motivo || 'falha');
-  const recusa = verificarConsultor(r.resposta, prompt, material.fontes.map((f) => f.id));
-  if (recusa) return { ...doResumo(`verificacao (${recusa})`), modelo: r.modelo };
-  if (r.resposta.cobertura === 'sem_base') {
-    return { ...comum, resposta: NAO_SEI, passos: [], fontes: [], cobertura: 'sem_base', origem: 'sem_base', modelo: r.modelo };
-  }
-  return {
-    ...comum,
-    resposta: r.resposta.resposta,
-    passos: r.resposta.passos,
-    fontes: material.fontes.filter((f) => r.resposta!.fontes.includes(f.id)),
-    cobertura: r.resposta.cobertura,
-    origem: 'ia',
-    modelo: r.modelo,
+  let usouWeb = false;
+  const irParaWeb = async (): Promise<boolean> => {
+    if (usouWeb || !deps.buscarWeb || pergunta.trim().length < 2) return false;
+    usouWeb = true;
+    const w = await executarFerramenta({ nome: 'buscar_web', entrada: { consulta: pergunta } }, deps);
+    resultados.push(w);
+    return w.ok;
   };
+  const passos = () => resultados.map((r) => ({ ferramenta: r.ferramenta, entrada: r.entrada, ok: r.ok, ...(r.erro ? { erro: r.erro } : {}) }));
+  const semSolucao = (modelo: string | null, motivo?: string): RespostaConsultor => ({
+    pergunta, erro: SEM_SOLUCAO, resposta: SEM_SOLUCAO, passos: [], fontes: [], cobertura: 'sem_base', origem: 'sem_solucao',
+    modelo, web: usouWeb, ferramentas: passos(), ...(motivo ? { ia_motivo: motivo } : {}),
+  });
+
+  if (semBase(resultados) && !(await irParaWeb())) return semSolucao(null);
+
+  let ultimoModelo: string | null = null;
+  for (let tentativa = 0; tentativa < 2; tentativa++) {
+    const material = materialDasFerramentas(resultados);
+    const prompt = montarPromptConsultor(pergunta, material.texto);
+    const doResumo = (motivo: string, modelo: string | null = null): RespostaConsultor => ({
+      pergunta,
+      resposta: resultados.filter((r) => r.ok && r.resumo).map((r) => r.resumo.split('\n')[0]).join(' '),
+      passos: [],
+      fontes: material.fontes,
+      cobertura: 'parcial',
+      origem: 'base',
+      modelo,
+      web: usouWeb,
+      ia_motivo: motivo,
+      ferramentas: passos(),
+    });
+    if (!chamarModelo) return doResumo('sem_modelo');
+
+    const r = await chamarModelo(prompt);
+    if (!r.resposta) return doResumo(r.motivo || 'falha');
+    ultimoModelo = r.modelo;
+    if (r.resposta.cobertura === 'sem_base') {
+      // O material não respondia: tenta a web uma vez, depois desiste.
+      if (await irParaWeb()) continue;
+      return semSolucao(r.modelo);
+    }
+    const recusa = verificarConsultor(r.resposta, prompt, material.fontes.map((f) => f.id));
+    if (recusa) return doResumo(`verificacao (${recusa})`, r.modelo);
+    return {
+      pergunta,
+      resposta: r.resposta.resposta,
+      passos: r.resposta.passos,
+      fontes: material.fontes.filter((f) => r.resposta!.fontes.includes(f.id)),
+      cobertura: r.resposta.cobertura,
+      origem: 'ia',
+      modelo: r.modelo,
+      web: usouWeb,
+      ferramentas: passos(),
+    };
+  }
+  return semSolucao(ultimoModelo);
 }

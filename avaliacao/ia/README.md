@@ -46,7 +46,7 @@ parecidas com o dia a dia, mais a nota diz.
 `--rota consultor` faz as mesmas perguntas ao consultor (`POST /v1/consultor`)
 e acrescenta as de `perguntas_consultor.json`: com XML (`xml_arquivo`, caminho
 a partir desta pasta), com cálculo e as que a base não cobre
-(`"nao_sei": true`, que só passa com "não sei"). No consultor, o campo tem de
+(`"nao_sei": true`, que só passa com o erro "Não foi possível encontrar soluções coerentes"). No consultor, o campo tem de
 aparecer no texto, com a tag entre parênteses, e toda resposta que não seja
 "não sei" precisa trazer ao menos uma fonte (`"fontes": 2` pede duas).
 
