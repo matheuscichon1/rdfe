@@ -359,7 +359,7 @@ export function preValidar(bruto: string): [unknown, number] {
       // deno-lint-ignore no-explicit-any
       correcoes: cor.mudancas.map((m: any) => ({ item: m.item, campo: m.campo, tag: m.tag, de: m.de, para: m.para, em_cascata: m.efeito })),
       passaria_depois_de_corrigir: cor.mudancas.length ? CorrecaoCore.simular(cor.xml).passaria : sim.passaria,
-      aviso: 'Confere as regras de negócio que o validador conhece; não substitui a validação da SEFAZ nem confere o schema e a assinatura.'
+      aviso: 'Confere as regras de negócio que o revisor automático conhece; não substitui a validação da SEFAZ nem confere o schema e a assinatura.'
     }, 200];
   } catch (err) {
     return [{ error: (err as Error).message }, 400];

@@ -28,7 +28,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 URL_NCM = 'https://portalunico.siscomex.gov.br/classif/api/publico/nomenclatura/download/json?perfil=PUBLICO'
 URL_MG = 'https://www.fazenda.mg.gov.br/empresas/legislacao_tributaria/ricms_2002_seco/anexoxv2002_{n}.html'
 PAGINAS_MG = range(6, 12)  # Parte 2, itens 1 a 28
-UA = {'user-agent': 'cavok-validador-tabelas/1.0', 'accept': 'application/json, text/html;q=0.9, */*;q=0.5'}
+UA = {'user-agent': 'kmm-sys-revisor-tabelas/1.0', 'accept': 'application/json, text/html;q=0.9, */*;q=0.5'}
 
 
 def baixar(url: str, tentativas: int = 4) -> bytes:

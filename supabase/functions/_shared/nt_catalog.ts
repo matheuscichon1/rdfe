@@ -72,7 +72,7 @@ export async function portalFetch(url: string, timeoutMs = 60000): Promise<Respo
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     const headers: Record<string, string> = {
-      'User-Agent': 'CAVOK-Validador-Fiscal/1.0 (catalogo de Notas Tecnicas)',
+      'User-Agent': 'KMM-Sys-Revisor-Automatico/1.0 (catalogo de Notas Tecnicas)',
       Accept: 'text/html,application/pdf,*/*',
     };
     if (cookies.size) headers.Cookie = Array.from(cookies.entries()).map(([k, v]) => `${k}=${v}`).join('; ');

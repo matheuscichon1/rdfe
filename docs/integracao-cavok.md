@@ -1,6 +1,6 @@
 # Conserto de rejeição dentro do CAVOK
 
-Quando a SEFAZ rejeita uma nota, o CAVOK chama o validador e mostra, na
+Quando a SEFAZ rejeita uma nota, o CAVOK chama o revisor automático e mostra, na
 própria tela de emissão:
 
 - o que a rejeição quer dizer;
@@ -124,19 +124,19 @@ O XML pode estar assinado ou não. Resposta:
 | `pode_transmitir` | `true` se passou em todas as regras conferidas |
 | `proxima_rejeicao` | a primeira pendência (código, campo, mensagem, como corrigir), ou `null` |
 | `pendencias` / `conferir` | o que impede a transmissão / o que vale conferir |
-| `correcoes` | valores que o validador sabe corrigir: `campo`, `item`, `tag`, `de`, `para`, `em_cascata` |
+| `correcoes` | valores que o revisor automático sabe corrigir: `campo`, `item`, `tag`, `de`, `para`, `em_cascata` |
 | `passaria_depois_de_corrigir` | se, aplicando `correcoes`, a nota passaria |
 
 No componente: `CavokConserto.preValidar(xml, { alvo: '#painel' })` devolve a mesma resposta e, com `alvo`, mostra o resultado.
 
 Sugestão de fluxo: se `pode_transmitir` for `false`, mostrar as pendências e só liberar o envio depois da correção, ou com uma justificativa registrada pelo usuário.
 
-A pré-validação confere as regras de negócio que o validador conhece. Ela não confere o schema nem a assinatura, e não substitui a validação da SEFAZ. A estrutura do XML (schema oficial) pode ser conferida no site, no painel "Corrigir esta nota".
+A pré-validação confere as regras de negócio que o revisor automático conhece. Ela não confere o schema nem a assinatura, e não substitui a validação da SEFAZ. A estrutura do XML (schema oficial) pode ser conferida no site, no painel "Corrigir esta nota".
 
-## 3. Atalho sem integração: abrir o validador já preenchido
+## 3. Atalho sem integração: abrir o revisor automático já preenchido
 
 Enquanto o componente não está na tela de emissão, um botão ou link no CAVOK
-pode abrir o validador com a rejeição pronta. Não precisa de login nem de API:
+pode abrir o revisor automático com a rejeição pronta. Não precisa de login nem de API:
 
 ```
 https://matheuscichon1.github.io/rdfe/#validar=<texto com encodeURIComponent>

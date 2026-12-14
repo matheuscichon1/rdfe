@@ -3,7 +3,7 @@
 50 perguntas com o que a resposta certa precisa conter. Roda todo dia às
 02:37 (horário de Brasília) pelo GitHub Actions ("Prova de qualidade da IA"),
 e quando alguém troca o modelo: em Actions, "Run workflow" com as listas de
-modelos a comparar. O resultado aparece no Painel do validador, em
+modelos a comparar. O resultado aparece no Painel do revisor automático, em
 "Prova de qualidade da IA", e no resumo da execução no GitHub.
 
 ## Formato de `perguntas.json`

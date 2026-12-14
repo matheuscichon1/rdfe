@@ -57,7 +57,7 @@ def baixar(url: str) -> str:
     erro = None
     for tentativa in range(3):
         try:
-            req = urllib.request.Request(url, headers={'User-Agent': 'cavok-validador/1.0', 'Accept': 'text/html'})
+            req = urllib.request.Request(url, headers={'User-Agent': 'kmm-sys-revisor/1.0', 'Accept': 'text/html'})
             with urllib.request.urlopen(req, timeout=60) as r:
                 bruto = r.read()
             for enc in ('utf-8', 'cp1252'):
