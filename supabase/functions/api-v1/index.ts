@@ -87,9 +87,10 @@ async function respostaDaIA(
   const modeloUsado = compativel ? modeloCompat! : IA_MODEL;
 
   const prompt = montarPromptIA(material, campos, resumo);
-  // "fmt2": formato com análise para o agente e resposta para o cliente; as
+  // "fmt3": formato com análise para o agente e resposta para o cliente (e
+  // campos só do documento da pergunta); as
   // respostas guardadas no formato antigo não servem mais.
-  const chave = await sha256Hex(`fmt2|${modeloUsado}|${material.docType || ''}|${prompt}`);
+  const chave = await sha256Hex(`fmt3|${modeloUsado}|${material.docType || ''}|${prompt}`);
   const montar = (r: any, modelo: string | null, cache: boolean) => ({
     resposta: r.resposta,
     passos: r.passos,
