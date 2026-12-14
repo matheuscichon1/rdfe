@@ -336,6 +336,11 @@ const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  // Cabeçalhos de segurança: o navegador não adivinha o tipo do conteúdo e
+  // as respostas (que podem trazer dados fiscais) não ficam em cache.
+  'X-Content-Type-Options': 'nosniff',
+  'Cache-Control': 'no-store',
+  'Referrer-Policy': 'no-referrer',
 };
 
 // Rotas de consulta que só respondem a quem entrou na conta.
