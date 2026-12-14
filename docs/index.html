@@ -5148,7 +5148,7 @@
       return respostaPadraoHtml({
         origem: 'web', titulo: 'Resposta da web', dataResumo: 'web-ia', cobertura: web.cobertura || '', certeza: 'web',
         origemTexto: 'Resposta da IA a partir das páginas encontradas e da base',
-        lead: web.texto, passos: web.passos, suporte: web.suporte,
+        lead: web.texto, passos: web.passos, suporte: web.suporte, camposSuporte: web.campos || [],
         campos: (web.campos || []).map((c) => ({ ...c, grau: c.grau || 'afetado' })),
         fontesHtml,
         limites: [web.cobertura === 'parcial' ? 'As páginas cobrem só parte da pergunta; confira o restante antes de aplicar.' : ''],
@@ -5341,14 +5341,38 @@
       return [...vistos.entries()].map(([menu, tela]) => ({ tela, menu: menu.split('>').map((x) => x.trim()).join(' > ') }));
     }
 
+    // Tags citadas no texto da IA ("Valor a receber (vRec)" → vRec).
+    function tagsCitadas(sup) {
+      const texto = [sup.analise, ...(sup.causas || []), sup.resposta_cliente, sup.localizacao,
+        ...(sup.preenchimento || []).flatMap((p) => [p.campo, p.instrucao]), sup.alternativa, sup.reenvio].join(' ');
+      return new Set([...texto.matchAll(/\(([a-zA-Z][A-Za-z0-9]{2,})\)/g)].map((m) => m[1]));
+    }
+
+    function camposDoSuporte(sup, campos) {
+      const citadas = tagsCitadas(sup);
+      return (campos || []).filter((c) => itensDoCampo(c).some((i) => citadas.has(i.tag)) || (c.tags || []).some((t) => citadas.has(t)));
+    }
+
     function suporteHtml(sup, r) {
-      const caminhos = caminhosDosCampos(r.campos);
+      // Só vale o caminho de menu de um campo que a resposta de fato cita. Sem
+      // isso (o dicionário do CAVOK não tem o campo), a resposta manda validar
+      // os campos relativos no próprio documento.
+      const citadas = tagsCitadas(sup);
+      const camposCitados = (r.camposSuporte || r.campos || []).filter((c) => itensDoCampo(c).some((i) => citadas.has(i.tag)) || (c.tags || []).some((t) => citadas.has(t)));
+      const caminhos = caminhosDosCampos(camposCitados);
+      const relativos = [...new Set([
+        ...(sup.preenchimento || []).map((p) => p.campo),
+        ...[...citadas].map((t) => (CAVOK_DIC.rotulos && CAVOK_DIC.rotulos[t] ? `${CAVOK_DIC.rotulos[t]} (${t})` : '')),
+      ].filter(Boolean))];
+      const comoCorrigir = caminhos.length
+        ? caminhos.map((c) => `<li>Para ${escapeHtml(c.tela)}: acesse <b>${escapeHtml(c.menu)}</b></li>`)
+        : (relativos.length ? [`<li>Abra o documento no CAVOK e valide os campos relativos: ${relativos.map((x) => `<b>${escapeHtml(comNomesAmigaveis(x))}</b>`).join(', ')}.</li>`] : []);
       const item = (rotulo, conteudo) => conteudo ? `<p class="sup-rotulo">${escapeHtml(rotulo)}</p>${conteudo}` : '';
       const lista = (xs) => xs.length ? `<ul class="sup-lista">${xs.join('')}</ul>` : '';
       const analise = sup.analise || '';
       const cliente = `
           <p class="resumo-lead">${escapeHtml(comNomesAmigaveis(sup.resposta_cliente || ''))}</p>
-          ${item('Como corrigir:', lista(caminhos.map((c) => `<li>Para ${escapeHtml(c.tela)}: acesse <b>${escapeHtml(c.menu)}</b></li>`)))}
+          ${item('Como corrigir:', lista(comoCorrigir))}
           ${item('Localização do grupo:', sup.localizacao ? lista([`<li>${escapeHtml(comNomesAmigaveis(sup.localizacao))}</li>`]) : '')}
           ${item('Preenchimento dos campos:', lista((sup.preenchimento || []).map((p) => `<li><b>${escapeHtml(p.campo)}:</b> ${escapeHtml(comNomesAmigaveis(p.instrucao))}</li>`)))}
           ${item('Opção alternativa:', sup.alternativa ? lista([`<li>${escapeHtml(comNomesAmigaveis(sup.alternativa))}</li>`]) : '')}
@@ -5391,7 +5415,7 @@
       if (sup) {
         return `<div class="resposta-padrao" data-formato="suporte" data-origem="${escapeHtml(r.origem || '')}">
           ${suporteHtml(sup, r)}
-          ${camposHtml(r.campos || [])}
+          ${camposHtml(camposDoSuporte(sup, r.camposSuporte || r.campos))}
           ${r.extraHtml || ''}
           ${r.fontesHtml ? baseLegalHtml(r.fontesHtml, 'Base legal e fontes') : ''}
           ${(r.limites || []).filter(Boolean).map((l) => `<p class="resumo-limite">${escapeHtml(l)}</p>`).join('')}
@@ -5459,6 +5483,9 @@
           // Fora do tema ou sem base: campos e fontes da busca seriam ruído.
           lead: ia.resposta, passos: ia.passos,
           suporte: ia.cobertura === 'sem_base' ? null : ia.suporte,
+          // No formato do suporte, só os campos que a IA trouxe (já filtrados
+          // pelo documento da pergunta no servidor).
+          camposSuporte: ia.campos || [],
           campos: ia.cobertura === 'sem_base' ? [] : campos,
           fontesHtml: ia.cobertura === 'sem_base' ? '' : fontes,
           extraHtml: res && res.calculo ? calcBlockHtml(res.calculo) : '',

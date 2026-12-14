@@ -25,8 +25,8 @@ import {
 } from './consultor_ferramentas.ts';
 import type { FormatoIA, ResultadoIA } from './ia_client.ts';
 import { verificarResposta } from './ia_tributaria.ts';
-import { type FormatoSuporte, lerFormatoSuporte, SUPORTE_EXEMPLO, SUPORTE_OBRIGATORIOS, SUPORTE_PROPRIEDADES, SUPORTE_REGRAS } from './formato_suporte.ts';
-import { camposAfetados, type CampoAfetado, type Material } from './resumo_base.ts';
+import { type FormatoSuporte, lerFormatoSuporte, SUPORTE_EXEMPLO, SUPORTE_OBRIGATORIOS, SUPORTE_PROPRIEDADES, SUPORTE_REGRAS, textoDoFormato } from './formato_suporte.ts';
+import { campoDoDocumento, camposAfetados, camposCitadosNaResposta, docCitado, type CampoAfetado, type Material } from './resumo_base.ts';
 
 export interface RespostaConsultorIA {
   resposta: string;
@@ -237,7 +237,11 @@ export async function consultar(
       modelo: r.modelo,
       web: usouWeb,
       ferramentas: passos(),
-      campos,
+      // Campos que a resposta cita pela tag entram também, só das telas do documento.
+      campos: [...campos, ...camposCitadosNaResposta(
+        [r.resposta.resposta, ...r.resposta.passos, textoDoFormato(r.resposta.suporte)].join(' '), docType || docCitado(pergunta) || null,
+      ).filter((c) => !campos.some((x) => x.tela === c.tela && x.campo === c.campo))]
+        .filter((c) => campoDoDocumento(c, docType || docCitado(pergunta) || null)).slice(0, 8),
       ...(r.resposta.suporte ? { suporte: r.resposta.suporte } : {}),
     };
   }
