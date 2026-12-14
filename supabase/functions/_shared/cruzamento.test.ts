@@ -94,3 +94,23 @@ Deno.test('cruzamento: rejeição → campo XML → Focus → tela do CAVOK', ()
   assertEquals(por.get('E0008')?.origem, 'anexo_vi');
   assertEquals(familiaDoc('nfce'), 'nfe');
 });
+
+Deno.test('cruzamento: campo da Reforma sem tag no dicionário cai no grupo IBS/CBS', () => {
+  const lay = new Map([['nfe', new Map(parseLayoutRows([
+    'UB12 IBSCBS Grupo IBS/CBS G UB01  0-1',
+    'UB15 gIBSCBS Grupo de informações do IBS e CBS G UB12  0-1',
+    'UB40 gDif Grupo de diferimento G UB15  0-1',
+    'UB41 pDif Percentual do diferimento E UB40 N 1-1 3v2-4',
+  ].join('\n')).map((r) => [r.id_campo, r]))]]);
+  const cavok: DicionarioCavok = {
+    telas: { tabela2: { menu: 'Parametrizações NFe', rota: '/cvk/contabil/tabela2/' } },
+    campos: [{ tela: 'tabela2', campo: 'IBS/CBS: Situação Tributária e cClassTrib', tags: ['cClassTrib', 'gIBSCBS', 'IBSCBS'] }],
+  };
+  const [l] = montarCruzamento({
+    regras: [{ codigo_rejeicao: '1120', doc_type: 'nfe', regra_validacao: 'UB41-10', descricao_regra: '', mensagem_oficial: 'x' }],
+    leiaute: lay, focus: [], cavok,
+  });
+  assertEquals(l.tag_xml, 'pDif');
+  assertEquals(l.cavok_rota, '/cvk/contabil/tabela2/');
+  assertEquals(l.cavok_confirmar, true);
+});

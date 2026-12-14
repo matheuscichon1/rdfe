@@ -110,7 +110,7 @@ function escolherFocus(cands: CampoFocus[], campo: { descricao: string | null; g
   return melhor;
 }
 
-function escolherCavok(dic: DicionarioCavok, docType: string, tag: string, grupo: string | null) {
+function escolherCavok(dic: DicionarioCavok, docType: string, tag: string, grupo: string | null, ancestrais: string[] = []) {
   const telas = TELAS_POR_DOC[docType] || [];
   const daqui = dic.campos.filter((c) => telas.includes(c.tela));
   const qualificada = grupo ? `${grupo}/${tag}` : null;
@@ -120,9 +120,33 @@ function escolherCavok(dic: DicionarioCavok, docType: string, tag: string, grupo
   const solta = daqui.find((c) => c.tags.includes(tag));
   const qualificadas = daqui.some((c) => c.tags.some((t) => t.endsWith(`/${tag}`)));
   const c = forte || (!qualificadas ? solta : undefined);
-  if (!c) return null;
-  const tela = dic.telas[c.tela];
-  return { tela: c.tela, campo: c.campo, rota: tela?.rota || null, menu: tela?.menu || null, confirmar: !!c.confirmar };
+  if (c) {
+    const tela = dic.telas[c.tela];
+    return { tela: c.tela, campo: c.campo, rota: tela?.rota || null, menu: tela?.menu || null, confirmar: !!c.confirmar };
+  }
+  // Sem a tag no dicionário: o grupo mais próximo que está nele (ex.: vDif dentro
+  // de gIBSCBS cai em "IBS/CBS" da Parametrização NFe). Fica para conferir.
+  for (const anc of ancestrais) {
+    const g = daqui.find((x) => x.tags.includes(anc));
+    if (g) {
+      const tela = dic.telas[g.tela];
+      return { tela: g.tela, campo: g.campo, rota: tela?.rota || null, menu: tela?.menu || null, confirmar: true };
+    }
+  }
+  return null;
+}
+
+/** Tags dos grupos acima do campo, do mais próximo ao mais distante. */
+function ancestraisDe(lay: Map<string, CampoLeiaute>, campo: CampoLeiaute | undefined): string[] {
+  const out: string[] = [];
+  let pai = campo?.pai || null;
+  for (let i = 0; pai && i < 12; i++) {
+    const g = lay.get(pai);
+    if (!g) break;
+    out.push(g.tag);
+    pai = g.pai;
+  }
+  return out;
 }
 
 /** Primeira tag citada no texto da regra ("tag:tpImp", "tag: finNFe"). */
@@ -155,6 +179,7 @@ export function montarCruzamento(opts: {
     let grupo: string | null = null;
     let descricao: string | null = null;
     let origem = 'texto';
+    let ancestrais: string[] = [];
 
     if (r.tag_xml) {
       tag = r.tag_xml;
@@ -163,6 +188,7 @@ export function montarCruzamento(opts: {
       id = r.caminho_xml ? `${r.caminho_xml}${tag}` : null;
       descricao = (id && lay.get(id)?.descricao) || null;
       origem = 'anexo_vi';
+      ancestrais = partes.slice().reverse();
     } else {
       id = idFromRegra(r.regra_validacao);
       const campo = id ? lay.get(id) : undefined;
@@ -170,6 +196,7 @@ export function montarCruzamento(opts: {
         tag = campo.tag;
         grupo = campo.pai ? lay.get(campo.pai)?.tag || null : null;
         descricao = campo.descricao;
+        ancestrais = ancestraisDe(lay, campo);
         origem = 'leiaute';
       } else {
         const par = parseIdTagPairs(r.descricao_regra || '').find((p) => !id || p.id_campo === id);
@@ -180,7 +207,7 @@ export function montarCruzamento(opts: {
     if (!tag) continue;
 
     const focus = escolherFocus(focusPorDocTag.get(`${r.doc_type}|${tag}`) || [], { descricao, grupo });
-    const cavok = escolherCavok(opts.cavok, r.doc_type, tag, grupo);
+    const cavok = escolherCavok(opts.cavok, r.doc_type, tag, grupo, ancestrais);
     out.push({
       codigo_rejeicao: r.codigo_rejeicao,
       doc_type: r.doc_type,
