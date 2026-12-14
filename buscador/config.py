@@ -45,7 +45,7 @@ class Settings:
     # URLs iniciais. São enfileiradas na primeira execução (e sempre que você
     # rodar `python crawler.py --seed URL`).
     # Padrão: fontes oficiais da legislação fiscal (o buscador alimenta a
-    # "Busca na web" do Validador Fiscal CAVOK). Troque à vontade.
+    # "Busca na web" do Revisor automático do KMM Sys). Troque à vontade.
     seeds: list[str] = field(default_factory=lambda: _env_list("SEEDS", [
         "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm",
         "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",

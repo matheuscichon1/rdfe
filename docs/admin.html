@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>CAVOK · Painel da equipe</title>
+  <title>KMM Sys · Painel da equipe</title>
+  <link rel="icon" type="image/svg+xml" href="marca/kmm-sys-icone.svg" />
   <meta name="theme-color" content="#F3F5F2" />
   <script>
-    // Tema antes do primeiro desenho, igual ao validador.
+    // Tema antes do primeiro desenho, igual ao revisor automático.
     (function () {
       let t = null;
       try { t = localStorage.getItem('cavok.tema'); } catch (_) {}
@@ -41,14 +42,26 @@
     .admin-voltar:hover { text-decoration: underline; }
   </style>
 </head>
-<body>
+<body class="com-trilho">
+  <nav id="trilho" class="trilho" aria-label="Ferramentas">
+    <a href="./#ir=validar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="m10 14 2 2 4-4"/></svg>Validar</a>
+    <a href="./#ir=perguntar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.5a2 2 0 1 1 2.5 1.9c-.4.1-.5.4-.5.8v.3"/><path d="M12 14.5h.01"/></svg>Perguntar</a>
+    <a href="./#ir=nts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg>Notas Técnicas</a>
+    <a href="./#ir=reforma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M6 15V9m4 6V6m4 9v-4m4 4V8"/></svg>Reforma</a>
+    <a href="./#ir=historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Histórico</a>
+    <a href="admin.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></svg>Painel</a>
+    <span class="trilho-sep"></span>
+    <button type="button" id="temaBtn" class="so-desktop" title="Alternar tema claro e escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Tema</button>
+  </nav>
+
   <header class="topo">
     <div class="marca">
-      <span class="marca-nome">CAVOK</span>
+      <svg class="marca-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" class="logo-fundo"/><path d="M10 8v16M21.5 8 13.5 16" class="logo-k"/><path d="m13.5 16 4.5 5 6.5-8.5" class="logo-check"/></svg>
+      <span class="marca-nome">KMM <span class="marca-sys">Sys</span></span>
       <span class="marca-produto">Painel da equipe</span>
     </div>
     <div class="topo-acoes">
-      <a class="admin-voltar" href="./">Voltar ao validador</a>
+      <a class="admin-voltar" href="./">Voltar ao revisor automático</a>
       <span id="authUserLabel" class="usuario hidden"></span>
       <button id="sairBtn" type="button" class="btn hidden">Sair</button>
     </div>
@@ -58,7 +71,7 @@
     <!-- Sem login: formulário de entrada. -->
     <form id="adminLogin" class="admin-cartao hidden">
       <h2>Entrar no Painel</h2>
-      <p class="painel-intro">Só revisores e admins acessam o Painel. Quem usa só o validador não precisa entrar aqui.</p>
+      <p class="painel-intro">Só revisores e admins acessam o Painel. Quem usa só o revisor automático não precisa entrar aqui.</p>
       <label class="sr-only" for="loginEmail">E-mail</label>
       <input id="loginEmail" type="email" required autocomplete="email" placeholder="E-mail" class="entrada" />
       <label class="sr-only" for="loginSenha">Senha</label>
@@ -71,12 +84,12 @@
     <section id="adminSemAcesso" class="admin-cartao hidden" role="alert">
       <h2>Sem acesso ao Painel</h2>
       <p class="painel-intro">Sua conta é de leitor. Peça a um admin para mudar o seu papel para revisor ou admin.</p>
-      <a class="btn" href="./">Voltar ao validador</a>
+      <a class="btn" href="./">Voltar ao revisor automático</a>
     </section>
 
     <section id="adminPainel" class="painel hidden" aria-labelledby="adminTitulo">
       <h1 id="adminTitulo">Painel da equipe</h1>
-      <p class="painel-intro">Como a equipe está usando o validador: o que mais aparece, o que a base ainda não cobre e quanto do diagnóstico resolve. Só revisores e admins veem; Equipe e Correções aparecem só para admin.</p>
+      <p class="painel-intro">Como a equipe está usando o revisor automático: o que mais aparece, o que a base ainda não cobre e quanto do diagnóstico resolve. Só revisores e admins veem; Equipe e Correções aparecem só para admin.</p>
       <div class="linha-busca">
         <select id="painelDias" class="seletor" aria-label="Período">
           <option value="7">Últimos 7 dias</option>
@@ -91,10 +104,19 @@
   </main>
 
   <script>
-    /* Painel da equipe, separado do validador (index.html).
+    /* Painel da equipe, separado do revisor automático (index.html).
        A página esconde o conteúdo de quem não é revisor/admin, mas quem barra
        de fato é o banco: cada função do painel checa is_reviewer_or_admin() ou
        is_admin(), as tabelas têm RLS e /v1/admin/equipe exige admin na api-v1. */
+    // Barra lateral: o Painel fica com a mesma barra do revisor automático.
+    // Os outros botões levam ao index.html, que abre a ferramenta pelo #ir=.
+    document.getElementById('temaBtn').addEventListener('click', () => {
+      const raiz = document.documentElement;
+      const t = raiz.getAttribute('data-tema') === 'escuro' ? 'claro' : 'escuro';
+      raiz.setAttribute('data-tema', t);
+      try { localStorage.setItem('cavok.tema', t); } catch (_) {}
+    });
+
     const CAVOK_CFG = window.CAVOK_CONFIG || {};
     const API_V1_BASE = window.CAVOK_API_V1_BASE ||
       (CAVOK_CFG.supabaseUrl ? `${CAVOK_CFG.supabaseUrl}/functions/v1/api-v1/v1` : '/functions/v1/api-v1/v1');
@@ -136,7 +158,7 @@
       return apiFetch('/ask', { method: 'POST', body: JSON.stringify(payload) });
     }
 
-    // Rastro local das correções feitas no validador (mesma chave do index.html).
+    // Rastro local das correções feitas no revisor automático (mesma chave do index.html).
     const RASTRO_KEY = 'cavok-rastro-correcoes';
     function lerRastro() {
       try { const v = JSON.parse(localStorage.getItem(RASTRO_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
@@ -239,7 +261,7 @@
         <section class="reforma-secao"><h3>Lacunas: rejeições sem regra na base</h3>
           <p class="painel-intro">Códigos que a equipe consultou e a base não explica. Cadastre a NT correspondente em "Ensinar norma".</p>
           ${tabela(p.lacunas, 'Nenhuma lacuna no período: todas as rejeições consultadas têm regra na base.')}</section>
-        <p class="laudo-nota">Período: últimos ${p.dias} dias. Os números vêm do histórico de quem usa o validador com login; consultas feitas sem login não entram.</p>
+        <p class="laudo-nota">Período: últimos ${p.dias} dias. Os números vêm do histórico de quem usa o revisor automático com login; consultas feitas sem login não entram.</p>
         <section class="reforma-secao" id="painelLacunas" aria-live="polite"><h3>Fila do que a base não sabe</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelAvaliacao" aria-live="polite"><h3>Prova de qualidade da IA</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelAnalista" aria-live="polite"><h3>Base de conhecimento do analista tributário</h3><p class="solucoes-nota">Carregando…</p></section>
@@ -473,7 +495,7 @@
             <p class="painel-intro">Contagem anônima: só o recurso e o dia, sem o texto consultado. Conta também quem usa sem login.</p>
             ${totalUso ? `<ul class="saude-lista">${uso.map(([tipo, v]) => `<li><span>${escapeHtml(NOMES_USO[tipo] || tipo)}</span><b>${Number(v).toLocaleString('pt-BR')}</b></li>`).join('')}</ul>
             <div class="saude-dias" role="img" aria-label="Uso por dia nos últimos 30 dias, total ${totalUso}">${dias.map((d) => `<span style="height:${Math.max(4, Math.round((100 * Number(d.n)) / maxDia))}%" title="${dataBr(d.dia)}: ${d.n}"></span>`).join('')}</div>`
-              : '<p class="solucoes-nota">Nenhum uso registrado ainda. A contagem começa assim que alguém usar o validador nesta versão.</p>'}
+              : '<p class="solucoes-nota">Nenhum uso registrado ainda. A contagem começa assim que alguém usar o revisor automático nesta versão.</p>'}
           </section>
         </div>`;
     }
@@ -490,7 +512,7 @@
       const pessoas = (res && res.pessoas) || [];
       const opcoes = (atual) => Object.entries(PAPEIS).map(([v, rot]) => `<option value="${v}"${v === atual ? ' selected' : ''}>${rot}</option>`).join('');
       alvo.innerHTML = `${titulo}
-        <p class="painel-intro">Convide quem vai usar o validador. Leitor consulta e registra histórico; revisor também aprova regras, refaz respostas e vê este Painel; admin gerencia a equipe.</p>
+        <p class="painel-intro">Convide quem vai usar o revisor automático. Leitor consulta e registra histórico; revisor também aprova regras, refaz respostas e vê este Painel; admin gerencia a equipe.</p>
         <form class="equipe-convite" data-equipe-convite>
           <label>E-mail<input type="email" name="email" required autocomplete="off" placeholder="pessoa@empresa.com.br"></label>
           <label>Papel<select name="papel">${opcoes('leitor')}</select></label>

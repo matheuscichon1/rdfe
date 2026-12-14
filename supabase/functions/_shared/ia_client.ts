@@ -97,7 +97,7 @@ async function perguntarUmModelo(baseUrl: string, apiKey: string, modelo: string
     try {
       return await fetch(url, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}`, 'x-title': 'CAVOK Validador Fiscal' },
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}`, 'x-title': 'KMM Sys Revisor automatico' },
         body: JSON.stringify(pedido(formato)),
         signal: ctrl.signal,
       });

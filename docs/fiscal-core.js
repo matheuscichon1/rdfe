@@ -1,5 +1,5 @@
 /*
- * Núcleo fiscal do CAVOK Validador.
+ * Núcleo fiscal do KMM Sys Revisor automático.
  *
  * Funções puras, sem dependência do navegador, usadas pela página (window.FiscalCore)
  * e pelos testes em Node (module.exports):

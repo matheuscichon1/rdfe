@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CAVOK · Validador Fiscal Inteligente</title>
+  <title>KMM Sys · Revisor automático</title>
   <meta name="description" content="Cole a rejeição da SEFAZ ou o JSON da nota e veja onde corrigir no CAVOK e qual regra oficial se aplica." />
+  <link rel="icon" type="image/svg+xml" href="marca/kmm-sys-icone.svg" />
   <meta name="theme-color" content="#F3F5F2" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
@@ -49,8 +50,9 @@
 
   <header class="topo">
     <div class="marca">
-      <span class="marca-nome">CAVOK</span>
-      <span class="marca-produto">Validador fiscal</span>
+      <svg class="marca-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" class="logo-fundo"/><path d="M10 8v16M21.5 8 13.5 16" class="logo-k"/><path d="m13.5 16 4.5 5 6.5-8.5" class="logo-check"/></svg>
+      <span class="marca-nome">KMM <span class="marca-sys">Sys</span></span>
+      <span class="marca-produto">Revisor automático</span>
     </div>
     <div class="topo-acoes">
       <button id="historyBtn" type="button" class="btn hidden" aria-controls="historyDrawer" tabindex="-1">Histórico</button>
@@ -5571,7 +5573,7 @@
       return `<a href="${escapeHtml(base + rota)}" target="_blank" rel="noopener"><b>${escapeHtml(rota)}</b></a>`;
     }
 
-    // Abrir o validador já preenchido, a partir do CAVOK ou do ERP:
+    // Abrir o revisor automático já preenchido, a partir do CAVOK ou do ERP:
     //   https://.../#validar=<texto da rejeição, JSON ou XML, com encodeURIComponent>
     //   https://.../#perguntar=<pergunta, com encodeURIComponent>
     function validarDoEndereco() {
@@ -7009,6 +7011,15 @@
       if (a === 'paleta') return abrirPaleta();
       ACOES[a] && ACOES[a].fazer();
     });
+    // Vindo do Painel (admin.html): #ir=<ação> abre a ferramenta pedida.
+    (function () {
+      const m = /^#ir=(\w+)$/.exec(window.location.hash || '');
+      if (!m) return;
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      const a = ACOES[m[1]];
+      if (a && m[1] !== 'painel') setTimeout(() => a.fazer(), 0);
+    })();
+
     function atualizarTrilho() {
       const m = ($('.modo-btn[aria-selected="true"]') || {}).dataset || {};
       $$('#trilho [data-acao="validar"], #trilho [data-acao="perguntar"]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.acao === m.mode)));

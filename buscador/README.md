@@ -109,9 +109,9 @@ Exemplo, para indexar só as leis complementares do Planalto com 4 conexões:
 BUSCADOR_SEEDS=https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm BUSCADOR_ALLOWED_DOMAINS=planalto.gov.br BUSCADOR_CONCURRENCY=4 python crawler.py
 ```
 
-## Ligar ao Validador Fiscal
+## Ligar ao Revisor automático
 
-O botão "Buscar na web" do modo Perguntar do validador pode usar este buscador em vez da busca com IA. Não precisa de chave nem tem cota.
+O botão "Buscar na web" do modo Perguntar do revisor automático pode usar este buscador em vez da busca com IA. Não precisa de chave nem tem cota.
 
 1. Publique a API do buscador num endereço que a função `api-v1` do Supabase alcance (um servidor com HTTPS, por exemplo `https://buscador.suaempresa.com.br`). O endereço `127.0.0.1` da sua máquina não serve: a função roda nos servidores do Supabase.
 2. No Supabase, em Edge Functions, Secrets, crie `BUSCADOR_URL` com esse endereço.

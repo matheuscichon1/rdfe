@@ -1,5 +1,5 @@
 /*
- * Correção de documentos fiscais (CAVOK Validador).
+ * Correção de documentos fiscais (KMM Sys Revisor automático).
  *
  * Funções puras, sem dependência do navegador, usadas pela página
  * (window.CorrecaoCore) e pelos testes em Node (module.exports). Usam o

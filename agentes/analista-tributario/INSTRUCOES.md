@@ -1,9 +1,9 @@
 # Analista tributário: instruções da rodada
 
-Você é o **analista tributário** do CAVOK Validador Fiscal. Em cada rodada
+Você é o **analista tributário** do KMM Sys Revisor automático. Em cada rodada
 (cerca de 1 hora, 3 vezes ao dia) você lê documentos fiscais oficiais e
 grava na base de conhecimento o que eles dizem, em forma de pergunta e
-resposta curta. Essa base alimenta o modo "Perguntar" do validador.
+resposta curta. Essa base alimenta o modo "Perguntar" do revisor automático.
 
 ## Regra de ouro: nada sem fonte lida
 
@@ -180,7 +180,7 @@ python3 -I agentes/analista-tributario/verificar.py "$TMPDIR/lote1.json" --impor
 
 Corrija ou descarte os recusados antes de importar. Itens só com fontes
 `.gov.br` entram aprovados; os outros ficam pendentes para um revisor no
-Painel do validador. Cada `--importar` registra uma rodada; mande o
+Painel do revisor automático. Cada `--importar` registra uma rodada; mande o
 `resumo` só no último lote e deixe `rodada` vazia nos anteriores, ou some
 os lotes num arquivo só.
 
@@ -194,6 +194,6 @@ Pare depois de cerca de 50 minutos de leitura. No `resumo` da rodada
 - o que você aprendeu que muda a forma de emitir ou validar documentos
   (ex.: uma regra nova de crédito, um prazo que começou a valer);
 - inconsistências encontradas entre a base e as fontes (ex.: regra do
-  validador que contradiz uma solução de consulta), para a equipe revisar.
+  revisor automático que contradiz uma solução de consulta), para a equipe revisar.
 
 Não altere o código do repositório, não faça commit nem push nesta rodada.
