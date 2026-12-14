@@ -368,12 +368,40 @@ body.com-resultados .dica-teclado { display: none; }
 .trecho-fonte b { color: var(--tinta); }
 
 /* Conferência do cruzamento: cada sinal do erro e onde foi encontrado. */
-.conferencia { width: 100%; margin-top: 0.6rem; border-collapse: collapse; font-size: var(--fs-13); }
-.conferencia th { padding: 0 0.6rem 0.35rem 0; text-align: left; font-size: var(--fs-12); font-weight: 400; color: var(--grafite); border-bottom: 1px solid var(--linha); }
-.conferencia td { padding: 0.5rem 0.6rem 0.5rem 0; vertical-align: top; border-bottom: 1px solid var(--linha-suave); }
-.conferencia tr:last-child td { border-bottom: 0; }
-.conferencia td:first-child { font-weight: 700; white-space: nowrap; }
-.conferencia td:last-child { width: 1%; white-space: nowrap; padding-right: 0; }
+/* ----- Componente: tabela ---------------------------------------------------
+   Toda tabela de dados usa este componente, nunca outra classe de layout:
+     <div class="tabela-wrap"><table class="tabela">…</table></div>
+   .tabela-wrap   rola na horizontal quando a tela é estreita (nada quebra).
+   .tabela-cartao moldura de cartão (painéis).
+   Colunas: a 1ª é texto à esquerda; em .painel-tabela as demais são números à
+   direita. .txt força texto à esquerda numa coluna qualquer.
+   Antes as tabelas usavam .conferencia, que também é a barra fixa do laudo
+   (display:flex; position:sticky) e desmontava thead/tbody lado a lado. */
+/* Filhos de colunas flex não podem crescer com a tabela: sem isto a página
+   inteira alarga no celular em vez de a tabela rolar. */
+.painel > *, .reforma-secao, .tabela-wrap { min-width: 0; }
+.tabela-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tabela-cartao { margin-top: 0.6rem; padding: 0.25rem 0.85rem; border: 1px solid var(--linha); border-radius: var(--r-folha); background: var(--folha); }
+.tabela-cartao > .tabela { margin-top: 0; }
+table.tabela { display: table; position: static; width: 100%; margin-top: 0.6rem; border-collapse: collapse; font-size: var(--fs-13); }
+.tabela thead { display: table-header-group; }
+.tabela tbody { display: table-row-group; }
+.tabela tr { display: table-row; }
+.tabela th, .tabela td { display: table-cell; }
+.tabela th { padding: 0.5rem 0.75rem 0.4rem 0; text-align: left; vertical-align: bottom; font-size: var(--fs-12); font-weight: 500; color: var(--grafite); white-space: nowrap; border-bottom: 1px solid var(--linha); }
+.tabela td { padding: 0.55rem 0.75rem 0.55rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linha-suave); }
+.tabela tr:last-child td { border-bottom: 0; }
+.tabela th:last-child, .tabela td:last-child { padding-right: 0; }
+.tabela td:first-child { font-weight: 700; white-space: nowrap; }
+.tabela td:last-child { width: 1%; white-space: nowrap; }
+.tabela .txt { text-align: left; }
+.painel-tabela { min-width: 28rem; }
+.painel-tabela th:not(:first-child), .painel-tabela td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.painel-tabela td:first-child { font-weight: 600; }
+.painel-tabela th.txt, .painel-tabela td.lacuna-pergunta, .painel-tabela td.txt { text-align: left; white-space: normal; overflow-wrap: anywhere; min-width: 14rem; max-width: 42ch; font-weight: 400; }
+#painelConteudo > .reforma-secao, #painelConteudo > .laudo-nota { margin-top: 1.75rem; }
+#painelConteudo .painel-acoes .seletor { width: auto; }
+.painel-tabela tbody tr:hover td { background: var(--folha-2, var(--papel)); }
 
 /* Memória de cálculo: livro-razão, valores alinhados à direita e o total
    com sublinhado duplo, como no fechamento de um demonstrativo. */
@@ -404,8 +432,7 @@ body.com-resultados .dica-teclado { display: none; }
 .aviso-prazo .encerrado { color: var(--carimbo); font-weight: 600; }
 .aviso-prazo .aberto { color: var(--aprovado); font-weight: 600; }
 .lote-resumo { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: var(--fs-13); margin: 0; }
-.lote-tabela-wrap { overflow-x: auto; }
-.lote-tabela td:first-child { font-weight: 400; max-width: 16rem; overflow-wrap: anywhere; white-space: normal; }
+.tabela.lote-tabela td:first-child { font-weight: 400; max-width: 16rem; overflow-wrap: anywhere; white-space: normal; }
 .lote-tabela .st-ok { color: var(--aprovado); font-weight: 600; }
 .lote-tabela .st-erro { color: var(--carimbo); font-weight: 600; }
 .lote-tabela .st-alerta { color: var(--atencao); font-weight: 600; }
@@ -577,14 +604,12 @@ body.com-resultados .dica-teclado { display: none; }
 .equipe-convite input, .equipe-convite select, [data-equipe-papel] { font: inherit; font-size: var(--fs-15); padding: 0.4rem 0.55rem; border: 1px solid var(--linha); border-radius: 6px; background: var(--folha); color: var(--tinta); }
 @media (max-width: 560px) { .equipe-convite input { min-width: 0; width: 100%; } .equipe-convite label { flex: 1 1 100%; } }
 .ajudou .ajudou-refazer { margin-left: auto; }
-.painel-tabela td.lacuna-pergunta { text-align: left; max-width: 34ch; }
 .painel-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0; }
 .painel-numeros div { border: 1px solid var(--linha); border-radius: var(--r-campo); background: var(--folha); padding: 0.6rem 0.75rem; }
 .painel-numeros dt { font-size: var(--fs-12); color: var(--grafite); }
 .painel-numeros dd { margin: 0.15rem 0 0; font-size: var(--fs-24); font-weight: 700; font-variant-numeric: tabular-nums; }
 .painel-numeros { margin-bottom: 1.25rem; }
 .painel-numeros dd small { display: block; margin-top: 0.15rem; font-size: var(--fs-12); font-weight: 400; line-height: 1.35; color: var(--grafite); }
-.painel-tabela td:nth-child(2), .painel-tabela th:nth-child(2), .painel-tabela td:nth-child(4), .painel-tabela th:nth-child(4) { text-align: right; font-variant-numeric: tabular-nums; }
 .reforma-secao { display: flex; flex-direction: column; gap: 0.6rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--linha-suave); }
 .reforma-secao:last-child { border-bottom: 0; }
 .reforma-secao h3 { margin: 0; font-size: var(--fs-15); }
@@ -683,7 +708,7 @@ body.com-resultados .dica-teclado { display: none; }
   .gaveta-topo { flex-wrap: wrap; }
   .resposta-topo { flex-direction: column-reverse; }
   .trecho { grid-template-columns: 2.5rem 1fr; gap: 0 0.6rem; }
-  .conferencia td:first-child { white-space: normal; }
+  .tabela td:first-child { white-space: normal; }
   .modo-btn { padding: 0.45rem 0.65rem 0.5rem; }
   #historyBtn { padding-inline: 0.6rem; }
 }
@@ -709,7 +734,6 @@ body.com-resultados .dica-teclado { display: none; }
 .simulacao.erro { color: var(--carimbo); }
 .link-botao { background: none; border: 0; padding: 0; color: var(--caneta); text-decoration: underline; cursor: pointer; font: inherit; }
 [data-sec="cce"] textarea { width: 100%; }
-.tabela-rolagem { max-width: 100%; overflow-x: auto; }
 .correcao-diff .conta { display: block; white-space: normal; color: var(--grafite); font-weight: 400; }
 .correcao-form label, .correcao-form select { max-width: 100%; min-width: 0; }
 .correcao-secao li, .correcao-secao p { overflow-wrap: anywhere; }
@@ -1038,8 +1062,6 @@ a:hover, .link:hover, .link-botao:hover { text-decoration-color: currentColor; }
 .nt-diff ins { color: var(--aprovado); background: var(--aprovado-clara); text-decoration: none; }
 .nt-diff del { background: var(--carimbo-clara); }
 
-/* A tabela de antes e depois herdava o estilo da barra de conferência. */
-table.correcao-diff { position: static; display: table; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; backdrop-filter: none; }
 table.correcao-diff th { text-align: left; font-weight: 500; color: var(--grafite); padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--linha); }
 table.correcao-diff td { padding: 0.55rem 0.5rem; vertical-align: top; border-bottom: 1px solid var(--linha-suave); }
 table.correcao-diff th:nth-child(n+2), table.correcao-diff td:nth-child(n+2) { text-align: right; white-space: nowrap; }

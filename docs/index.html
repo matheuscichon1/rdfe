@@ -319,7 +319,7 @@
             <label>Referência da CBS (%)<input id="simRefCbs" class="entrada" type="number" min="0" step="0.01" value="8.8"></label>
             <label>Referência do IBS (%)<input id="simRefIbs" class="entrada" type="number" min="0" step="0.01" value="17.7"></label>
           </div>
-          <div class="lote-tabela-wrap"><table class="conferencia lote-tabela sim-tabela" id="simTabela"></table></div>
+          <div class="tabela-wrap"><table class="tabela lote-tabela sim-tabela" id="simTabela"></table></div>
           <p class="laudo-nota">Cronograma da EC 132/2023 (ADCT, arts. 125 a 133) e da LC 214/2025 (arts. 343 a 346). Todos os tributos calculados sobre o mesmo valor, sem cálculo "por dentro": serve para comparar a carga entre os anos, não para emitir nota. Em 2026 a CBS e o IBS de teste aparecem à parte, porque são compensáveis com PIS/COFINS.</p>
         </section>
 
@@ -5468,7 +5468,7 @@
       return `
         <section class="bloco" data-cross-table>
           <h4 class="bloco-titulo"><span>Como cruzamos</span><small>o que foi tirado do erro e onde foi encontrado</small></h4>
-          <table class="conferencia">
+          <table class="tabela">
             <thead><tr><th scope="col">Sinal</th><th scope="col">Onde encontramos</th><th scope="col">Peso</th></tr></thead>
             <tbody>${rows.map(([a, b, c]) => `<tr><td>${escapeHtml(a)}</td><td>${escapeHtml(b)}</td><td>${escapeHtml(c)}</td></tr>`).join('')}</tbody>
           </table>
@@ -6021,8 +6021,8 @@
       }).join('');
       card.innerHTML = `
         <div class="laudo-cabecalho"><div class="campo"><span class="campo-rotulo">Retorno analisado</span><span class="campo-valor">${escapeHtml(retorno.raiz)}</span></div></div>
-        <div class="lote-tabela-wrap">
-          <table class="conferencia lote-tabela">
+        <div class="tabela-wrap">
+          <table class="tabela lote-tabela">
             <thead><tr><th>cStat</th><th>Sobre</th><th>O que significa</th><th>Situação</th></tr></thead>
             <tbody>${linhas || '<tr><td colspan="4">O retorno não traz nenhum cStat.</td></tr>'}</tbody>
           </table>
@@ -6135,8 +6135,8 @@
           </section>` : '';
         })()}
         <div class="lote-acoes"><button type="button" class="btn btn-pequeno" data-lote-csv>Baixar planilha (CSV)</button></div>
-        <div class="lote-tabela-wrap">
-          <table class="conferencia lote-tabela">
+        <div class="tabela-wrap">
+          <table class="tabela lote-tabela">
             <thead><tr><th>Arquivo</th><th>Nº</th><th>Pendências</th><th>Rejeições</th><th>Situação</th><th></th></tr></thead>
             <tbody>${linhas.map((l, i) => `
               <tr data-lote-linha="${i}">
@@ -6435,7 +6435,7 @@
         if (!ev.target.closest('[data-sec="devolucao"]') || box.innerHTML) return;
         const d = CorrecaoCore.devolucao(model);
         box.innerHTML = `<p>Finalidade 4, tipo entrada, referenciando a chave ${escapeHtml(d.campos.refNFe || 'da nota original')}.</p>
-          <div class="tabela-rolagem"><table class="conferencia"><thead><tr><th>Item</th><th>CFOP da venda</th><th>CFOP da devolução</th></tr></thead>
+          <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Item</th><th>CFOP da venda</th><th>CFOP da devolução</th></tr></thead>
           <tbody>${d.itens.map((i) => `<tr><td>${i.item}</td><td>${escapeHtml(i.cfopOriginal)}</td><td>${escapeHtml(i.cfopDevolucao || 'confira com a contabilidade')}</td></tr>`).join('')}</tbody></table></div>
           <p class="laudo-nota">${d.avisos.map(escapeHtml).join(' ')}</p>`;
       }, true);
@@ -6472,7 +6472,7 @@
           const sim = CorrecaoCore.simular(r.xml);
           const box = q('[data-cor-resultado]');
           box.innerHTML = r.mudancas.length ? `
-            <div class="tabela-rolagem"><table class="conferencia correcao-diff"><thead><tr><th>Campo</th><th>Item</th><th>Antes</th><th>Depois</th></tr></thead>
+            <div class="tabela-wrap"><table class="tabela correcao-diff"><thead><tr><th>Campo</th><th>Item</th><th>Antes</th><th>Depois</th></tr></thead>
               <tbody>${r.mudancas.map((m) => `<tr${m.efeito ? ' class="efeito"' : ''}><td>${escapeHtml(m.campo)} (${escapeHtml(m.tag)})${m.efeito ? ' <small>em cascata</small>' : ''}${m.conta ? `<br><small class="conta">${escapeHtml(m.conta)}</small>` : ''}</td><td>${m.item || 'Total'}</td><td>${escapeHtml(m.de)}</td><td><b>${escapeHtml(m.para)}</b></td></tr>`).join('')}</tbody></table></div>
             ${r.novosParaConferir.length ? `<p class="roteiro-alerta">Efeito da correção, confira: ${r.novosParaConferir.map((f) => escapeHtml(f.mensagem)).join(' ')}</p>` : ''}
             <p class="simulacao ${sim.passaria ? 'ok' : 'erro'}" data-simulacao>${sim.passaria
