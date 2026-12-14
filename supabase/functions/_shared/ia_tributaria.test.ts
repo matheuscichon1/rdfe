@@ -48,5 +48,23 @@ Deno.test('verificador: resposta não cita fonte', () => {
 Deno.test('lerRespostaIA tolera campos faltando e recusa JSON inválido', () => {
   assertEquals(lerRespostaIA('não é json'), null);
   const r = lerRespostaIA('{"resposta":" Sim. ","passos":["a", 3, " "],"campos":[1,"2"],"cobertura":"outra"}');
-  assertEquals(r, { resposta: 'Sim.', passos: ['a'], campos: [1], cobertura: 'parcial' });
+  assertEquals(r, {
+    resposta: 'Sim.', passos: ['a'], campos: [1], cobertura: 'parcial',
+    suporte: { analise: '', causas: [], resposta_cliente: '', localizacao: '', preenchimento: [], alternativa: '', reenvio: '' },
+  });
+});
+
+Deno.test('formato de suporte: lê as duas partes e confere os números delas também', () => {
+  const r = lerRespostaIA(JSON.stringify({
+    resposta: 'O Valor a Receber passou do Valor Total.', passos: [], campos: [], cobertura: 'completa',
+    analise: 'A SEFAZ exige Valor a Receber menor ou igual ao Valor Total.', causas: ['Campo editado à mão', ''],
+    resposta_cliente: 'O valor a receber está maior que o total.', localizacao: 'aba Valores',
+    preenchimento: [{ campo: 'Valor a Receber', instrucao: 'Ajuste para no máximo o Valor Total.' }, { campo: '', instrucao: 'x' }],
+    alternativa: '', reenvio: 'Salve e retransmita.',
+  }))!;
+  assertEquals(r.suporte!.causas, ['Campo editado à mão']);
+  assertEquals(r.suporte!.preenchimento, [{ campo: 'Valor a Receber', instrucao: 'Ajuste para no máximo o Valor Total.' }]);
+  assertEquals(verificarResposta(r, 'material sem números'), null);
+  r.suporte!.reenvio = 'Retransmita em até 24 horas.';
+  assertEquals(verificarResposta(r, 'material sem números'), 'número fora do material: 24');
 });

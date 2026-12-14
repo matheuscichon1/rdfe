@@ -5148,7 +5148,7 @@
       return respostaPadraoHtml({
         origem: 'web', titulo: 'Resposta da web', dataResumo: 'web-ia', cobertura: web.cobertura || '', certeza: 'web',
         origemTexto: 'Resposta da IA a partir das páginas encontradas e da base',
-        lead: web.texto, passos: web.passos,
+        lead: web.texto, passos: web.passos, suporte: web.suporte,
         campos: (web.campos || []).map((c) => ({ ...c, grau: c.grau || 'afetado' })),
         fontesHtml,
         limites: [web.cobertura === 'parcial' ? 'As páginas cobrem só parte da pergunta; confira o restante antes de aplicar.' : ''],
@@ -5330,9 +5330,74 @@
     //   4. Base legal e fontes — recolhido; normas, páginas da NT e da web
     //   5. Limites        — o que a resposta não cobre e o aviso de conferência
     // ---------------------------------------------------------------------
+    // Formato do suporte: 1) análise para o agente, 2) resposta para o
+    // cliente, pronta para copiar. O caminho de menu vem dos campos do CAVOK.
+    function caminhosDosCampos(campos) {
+      const vistos = new Map();
+      (campos || []).filter((c) => c.grau !== 'possivel').forEach((c) => {
+        const menu = String(c.menu || '').trim();
+        if (menu && !vistos.has(menu)) vistos.set(menu, (menu.split('>').pop() || c.tela || '').trim());
+      });
+      return [...vistos.entries()].map(([menu, tela]) => ({ tela, menu: menu.split('>').map((x) => x.trim()).join(' > ') }));
+    }
+
+    function suporteHtml(sup, r) {
+      const caminhos = caminhosDosCampos(r.campos);
+      const item = (rotulo, conteudo) => conteudo ? `<p class="sup-rotulo">${escapeHtml(rotulo)}</p>${conteudo}` : '';
+      const lista = (xs) => xs.length ? `<ul class="sup-lista">${xs.join('')}</ul>` : '';
+      const analise = sup.analise || '';
+      const cliente = `
+          <p class="resumo-lead">${escapeHtml(comNomesAmigaveis(sup.resposta_cliente || ''))}</p>
+          ${item('Como corrigir:', lista(caminhos.map((c) => `<li>Para ${escapeHtml(c.tela)}: acesse <b>${escapeHtml(c.menu)}</b></li>`)))}
+          ${item('Localização do grupo:', sup.localizacao ? lista([`<li>${escapeHtml(comNomesAmigaveis(sup.localizacao))}</li>`]) : '')}
+          ${item('Preenchimento dos campos:', lista((sup.preenchimento || []).map((p) => `<li><b>${escapeHtml(p.campo)}:</b> ${escapeHtml(comNomesAmigaveis(p.instrucao))}</li>`)))}
+          ${item('Opção alternativa:', sup.alternativa ? lista([`<li>${escapeHtml(comNomesAmigaveis(sup.alternativa))}</li>`]) : '')}
+          ${item('Reenvio:', sup.reenvio ? lista([`<li>${escapeHtml(comNomesAmigaveis(sup.reenvio))}</li>`]) : '')}
+          <p class="sup-fecho">Recomenda-se sempre a validação com a contabilidade responsável.</p>`;
+      return `
+        <section class="bloco resumo sup-analise" data-resumo="${escapeHtml(r.dataResumo || r.origem || '')}"${r.cobertura ? ` data-ia-cobertura="${escapeHtml(r.cobertura)}"` : ''}>
+          <h4 class="bloco-titulo"><span>${r.origem === 'web' ? 'Na web: ' : ''}1. Análise para o agente de suporte</span>${r.certeza ? certezaHtml(r.certeza) : ''}</h4>
+          ${r.origemTexto ? `<p class="resumo-origem">${escapeHtml(r.origemTexto)}</p>` : ''}
+          ${analise ? `<p class="resumo-lead">${escapeHtml(comNomesAmigaveis(analise))}</p>` : ''}
+          ${(sup.causas || []).length ? `${item('No CAVOK, isso costuma acontecer quando:', lista(sup.causas.map((c) => `<li>${escapeHtml(comNomesAmigaveis(c))}</li>`)))}` : ''}
+        </section>
+        ${sup.resposta_cliente ? `<section class="bloco resumo sup-cliente" data-sup-cliente>
+          <h4 class="bloco-titulo"><span>2. Resposta para o cliente</span>
+            <button type="button" class="btn btn-pequeno" data-copiar-cliente>Copiar resposta</button></h4>
+          <div class="sup-cliente-texto">${cliente}</div>
+        </section>` : ''}`;
+    }
+
+    // Copia a resposta para o cliente como texto simples (para colar no chamado).
+    conversationFeed.addEventListener('click', async (ev) => {
+      const b = ev.target.closest('[data-copiar-cliente]');
+      if (!b) return;
+      const alvo = b.closest('[data-sup-cliente]').querySelector('.sup-cliente-texto');
+      const linhas = [];
+      alvo.querySelectorAll('p, li').forEach((el) => linhas.push(el.tagName === 'LI' ? `* ${el.innerText.trim()}` : el.innerText.trim()));
+      try {
+        await navigator.clipboard.writeText(linhas.filter(Boolean).join('\n'));
+        b.textContent = 'Copiada';
+      } catch {
+        b.textContent = 'Não deu para copiar';
+      }
+      setTimeout(() => { b.textContent = 'Copiar resposta'; }, 2000);
+    });
+
     function respostaPadraoHtml(r) {
       const passos = (r.passos || []).filter(Boolean);
       const pontos = (r.pontos || []).filter(Boolean);
+      const sup = r.suporte && (r.suporte.analise || r.suporte.resposta_cliente) ? r.suporte : null;
+      if (sup) {
+        return `<div class="resposta-padrao" data-formato="suporte" data-origem="${escapeHtml(r.origem || '')}">
+          ${suporteHtml(sup, r)}
+          ${camposHtml(r.campos || [])}
+          ${r.extraHtml || ''}
+          ${r.fontesHtml ? baseLegalHtml(r.fontesHtml, 'Base legal e fontes') : ''}
+          ${(r.limites || []).filter(Boolean).map((l) => `<p class="resumo-limite">${escapeHtml(l)}</p>`).join('')}
+          ${r.avisoHtml || ''}
+        </div>`;
+      }
       return `<div class="resposta-padrao" data-formato="padrao" data-origem="${escapeHtml(r.origem || '')}">
         <section class="bloco resumo rp-resposta" data-resumo="${escapeHtml(r.dataResumo || r.origem || '')}"${r.cobertura ? ` data-ia-cobertura="${escapeHtml(r.cobertura)}"` : ''}>
           <h4 class="bloco-titulo"><span>${escapeHtml(r.titulo || 'Resposta')}</span>${r.certeza ? certezaHtml(r.certeza) : ''}</h4>
@@ -5393,6 +5458,7 @@
           origemTexto: 'Resposta da IA tributária, escrita só com o que está na base',
           // Fora do tema ou sem base: campos e fontes da busca seriam ruído.
           lead: ia.resposta, passos: ia.passos,
+          suporte: ia.cobertura === 'sem_base' ? null : ia.suporte,
           campos: ia.cobertura === 'sem_base' ? [] : campos,
           fontesHtml: ia.cobertura === 'sem_base' ? '' : fontes,
           extraHtml: res && res.calculo ? calcBlockHtml(res.calculo) : '',
