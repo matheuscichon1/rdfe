@@ -33,6 +33,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="estilo.css" />
+  <script src="avisos.js"></script>
 </head>
 <body>
 
@@ -172,10 +173,19 @@
         <p id="historyNote">Suas validações e perguntas, da mais recente para a mais antiga.</p>
       </div>
       <div class="gaveta-topo-acoes">
-        <button id="historyCloseBtn" type="button" class="btn-icone" aria-label="Fechar o histórico" title="Fechar o histórico">
+        <button id="historyPinBtn" type="button" class="btn-icone so-lateral" aria-label="Recolher o histórico" title="Recolher o histórico" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg>
+        </button>
+        <button id="historyCloseBtn" type="button" class="btn-icone so-gaveta" aria-label="Fechar o histórico" title="Fechar o histórico">
           <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
       </div>
+    </div>
+    <!-- Barra recolhida: passar o mouse expande -->
+    <div class="lateral-mini" aria-hidden="true">
+      <span class="lateral-mini-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span>
+      <span id="historyMiniCount" class="lateral-mini-num"></span>
+      <span class="lateral-mini-rotulo">Histórico</span>
     </div>
     <div class="historico-ferramentas">
       <button id="historyNewBtn" type="button" class="btn historico-nova">
@@ -400,28 +410,6 @@
       </div>
     </div>
   </aside>
-
-  <!-- Entrar (revisor/admin) -->
-  <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-    <form id="authForm" class="modal-folha">
-      <div class="modal-topo">
-        <h2 id="authTitle">Entrar</h2>
-        <button id="authCloseBtn" type="button" class="btn-icone" aria-label="Fechar">
-          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
-      </div>
-      <p class="modal-texto">A validação é livre. A conta serve para ensinar normas, revisar regras e disparar a varredura.</p>
-      <label class="sr-only" for="authEmail">E-mail</label>
-      <input id="authEmail" type="email" required autocomplete="email" placeholder="E-mail" class="entrada" />
-      <label class="sr-only" for="authPassword">Senha</label>
-      <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Senha" class="entrada" />
-      <div id="authFeedback" class="feedback" aria-live="polite"></div>
-      <div class="modal-rodape">
-        <button id="authToggleModeBtn" type="button" class="link">Criar conta</button>
-        <button id="authSubmitBtn" type="submit" class="btn btn-primario">Entrar</button>
-      </div>
-    </form>
-  </div>
 
   <!-- PDF das Notas Técnicas -->
   <div id="ntPdfModal" class="modal modal-pdf hidden" role="dialog" aria-modal="true" aria-labelledby="ntPdfTitle">
@@ -1642,6 +1630,12 @@
     async function applySession(session) {
       authState.session = session || null;
       authState.email = session && session.user ? session.user.email : null;
+      try {
+        if (session && sessionStorage.getItem('kmm.entrando')) {
+          sessionStorage.removeItem('kmm.entrando');
+          KMM.toast(`Você entrou como ${authState.email}. O histórico agora fica na sua conta.`, { tipo: 'ok' });
+        }
+      } catch (_) {}
       await refreshAuthRole();
       renderAuthUi();
       loadHistory();
@@ -3871,8 +3865,7 @@
     document.addEventListener('keydown', (ev) => {
       if (ev.key !== 'Escape' || !scraperDrawer.classList.contains('is-open')) return;
       const pdfOpen = !document.getElementById('ntPdfModal').classList.contains('hidden');
-      const authOpen = !document.getElementById('authModal').classList.contains('hidden');
-      if (!pdfOpen && !authOpen) closeScraperDrawer();
+      if (!pdfOpen && !document.querySelector('.popup-veu')) closeScraperDrawer();
     });
 
     function renderScraperModalContent() {
@@ -4322,7 +4315,7 @@
           await refreshEverything();
         } catch (err) {
           btn.disabled = false;
-          alert(`Não foi possível ${action === 'approve' ? 'aprovar' : 'rejeitar'}: ${err.message}`);
+          KMM.toast(`Não foi possível ${action === 'approve' ? 'aprovar' : 'rejeitar'}: ${err.message}`, { tipo: 'erro' });
         }
       });
     }
@@ -4791,96 +4784,27 @@
      * LOGIN (Supabase Auth)
      * ============================================================================
      */
-    const authModal = document.getElementById('authModal');
-    const authForm = document.getElementById('authForm');
-    let authMode = 'signin';
-
-    function setAuthMode(mode) {
-      authMode = mode;
-      document.getElementById('authTitle').textContent = mode === 'signin' ? 'Entrar' : 'Criar conta';
-      document.getElementById('authSubmitBtn').textContent = mode === 'signin' ? 'Entrar' : 'Criar conta';
-      document.getElementById('authToggleModeBtn').textContent = mode === 'signin' ? 'Criar conta' : 'Já tenho conta';
-      const senha = document.getElementById('authPassword');
-      senha.autocomplete = mode === 'signin' ? 'current-password' : 'new-password';
-      senha.minLength = mode === 'signin' ? 6 : 10;
-      senha.placeholder = mode === 'signin' ? 'Senha' : 'Senha: 10+ caracteres, com maiúscula, minúscula e número';
-    }
-
+    // O login tem tela própria (entrar.html). Quem chama openAuthModal passa o
+    // motivo, que aparece no topo do formulário; depois de entrar, a pessoa
+    // volta para cá.
     function openAuthModal(message) {
-      if (!sbClient) {
-        alert('Login indisponível: não foi possível carregar o cliente do Supabase.');
-        return;
-      }
-      setAuthMode('signin');
-      const fb = document.getElementById('authFeedback');
-      fb.className = 'feedback';
-      fb.textContent = message || '';
-      authModal.classList.remove('hidden');
-      authModal.classList.add('flex');
-      document.getElementById('authEmail').focus();
-    }
-
-    function closeAuthModal() {
-      authModal.classList.add('hidden');
-      authModal.classList.remove('flex');
+      const q = new URLSearchParams({ volta: 'index.html' });
+      if (message) q.set('motivo', message);
+      try { sessionStorage.setItem('kmm.entrando', '1'); } catch (_) {}
+      window.location.href = `entrar.html?${q.toString()}`;
     }
 
     document.getElementById('authBtn').addEventListener('click', async () => {
-      if (authState.session && sbClient) {
-        await sbClient.auth.signOut();
-        return;
-      }
-      openAuthModal();
+      if (!(authState.session && sbClient)) return openAuthModal();
+      const ok = await KMM.confirmar({
+        titulo: 'Sair da conta?',
+        texto: 'O histórico continua salvo na sua conta. Enquanto estiver sem login, as consultas novas ficam só neste navegador.',
+        confirmar: 'Sair'
+      });
+      if (!ok) return;
+      await sbClient.auth.signOut();
+      KMM.toast('Você saiu da conta.', { tipo: 'info' });
     });
-    document.getElementById('authCloseBtn').addEventListener('click', closeAuthModal);
-    authModal.addEventListener('click', (e) => { if (e.target === authModal) closeAuthModal(); });
-    document.getElementById('authToggleModeBtn').addEventListener('click', () =>
-      setAuthMode(authMode === 'signin' ? 'signup' : 'signin'));
-
-    authForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      const fb = document.getElementById('authFeedback');
-      const submitBtn = document.getElementById('authSubmitBtn');
-      submitBtn.disabled = true;
-      if (authMode === 'signup' && !(password.length >= 10 && /[a-z]/.test(password) && /[A-Z]/.test(password) && /\d/.test(password))) {
-        fb.className = 'feedback is-erro';
-        fb.textContent = 'Use uma senha com pelo menos 10 caracteres, incluindo letra maiúscula, minúscula e número.';
-        submitBtn.disabled = false;
-        return;
-      }
-      fb.className = 'feedback';
-      fb.textContent = authMode === 'signin' ? 'Entrando...' : 'Criando conta...';
-      try {
-        if (authMode === 'signin') {
-          const { error } = await sbClient.auth.signInWithPassword({ email, password });
-          if (error) throw error;
-          closeAuthModal();
-          authForm.reset();
-        } else {
-          const { data, error } = await sbClient.auth.signUp({
-            email,
-            password,
-            options: { emailRedirectTo: window.location.origin + window.location.pathname },
-          });
-          if (error) throw error;
-          fb.className = 'feedback is-ok';
-          fb.textContent = data.session
-            ? 'Conta criada. Peça a um admin para liberar o perfil revisor.'
-            : 'Conta criada. Confirme pelo link enviado ao seu e-mail e depois entre.';
-          if (data.session) { closeAuthModal(); authForm.reset(); }
-        }
-      } catch (err) {
-        fb.className = 'feedback is-erro';
-        fb.textContent = err && err.message === 'Invalid login credentials'
-          ? 'E-mail ou senha inválidos (ou e-mail ainda não confirmado).'
-          : (err && err.message) || 'Erro ao autenticar.';
-      } finally {
-        submitBtn.disabled = false;
-      }
-    });
-
 
     /**
      * ============================================================================
@@ -6758,7 +6682,11 @@
     const historyState = { items: [], source: 'local', loading: false, filtro: '', ativo: null };
     // Telas largas: o histórico vira barra lateral fixa (dá para recolher).
     // Telas estreitas: continua gaveta, aberta pelo botão Histórico.
-    const LATERAL_MQ = window.matchMedia('(min-width: 1100px)');
+    // A partir de 900px o histórico fica sempre na lateral: expandido por
+    // padrão (a partir de 1100px) ou recolhido numa faixa estreita que
+    // expande quando o mouse passa por cima. No celular continua gaveta.
+    const LATERAL_MQ = window.matchMedia('(min-width: 900px)');
+    const LATERAL_LARGA_MQ = window.matchMedia('(min-width: 1100px)');
     const LATERAL_PREF_KEY = 'cavok.historico.lateral';
     const historySearch = document.getElementById('historySearch');
     const historyDrawer = document.getElementById('historyDrawer');
@@ -6837,28 +6765,61 @@
     }
 
     async function deleteHistoryEntry(id) {
-      if (historyState.source === 'conta' && !String(id).startsWith('local-')) {
+      const pos = historyState.items.findIndex((it) => String(it.id) === String(id));
+      const item = historyState.items[pos];
+      if (!item) return;
+      const daConta = historyState.source === 'conta' && !String(id).startsWith('local-');
+      if (daConta) {
         const { error } = await sbClient.from('consultas').delete().eq('id', id);
-        if (error) return;
+        if (error) { KMM.toast('Não deu para apagar a consulta. Tente de novo.', { tipo: 'erro' }); return; }
       } else {
         writeLocalHistory(readLocalHistory().filter((it) => it.id !== id));
       }
       historyState.items = historyState.items.filter((it) => it.id !== id);
+      renderHistory();
+      KMM.toast('Consulta apagada do histórico.', {
+        tipo: 'ok',
+        acao: { rotulo: 'Desfazer', fazer: () => restoreHistoryEntry(item, pos, daConta) }
+      });
+    }
+
+    async function restoreHistoryEntry(item, pos, daConta) {
+      let volta = item;
+      if (daConta) {
+        const { id, ...row } = item;
+        const { data, error } = await sbClient.from('consultas').insert(row)
+          .select('id, modo, entrada, titulo, doc_type, resumo, created_at').single();
+        if (error || !data) { KMM.toast('Não deu para desfazer.', { tipo: 'erro' }); return; }
+        volta = data;
+      } else {
+        const local = readLocalHistory();
+        local.splice(Math.min(pos, local.length), 0, item);
+        writeLocalHistory(local);
+      }
+      historyState.items.splice(Math.min(pos, historyState.items.length), 0, volta);
       renderHistory();
     }
 
     async function clearHistory() {
       if (!historyState.items.length) return;
       const onde = historyState.source === 'conta' ? 'da sua conta' : 'deste navegador';
-      if (!window.confirm(`Apagar todo o histórico ${onde}? Não dá para desfazer.`)) return;
+      const n = historyState.items.length;
+      const ok = await KMM.confirmar({
+        titulo: 'Apagar todo o histórico?',
+        texto: `${n} ${n === 1 ? 'consulta' : 'consultas'} ${onde} vão ser apagadas. Não dá para desfazer.`,
+        confirmar: 'Apagar tudo',
+        perigo: true
+      });
+      if (!ok) return;
       if (historyState.source === 'conta') {
         const { error } = await sbClient.from('consultas').delete().eq('user_id', authState.session.user.id);
-        if (error) return;
+        if (error) { KMM.toast('Não deu para apagar o histórico. Tente de novo.', { tipo: 'erro' }); return; }
       } else {
         writeLocalHistory([]);
       }
       historyState.items = [];
       renderHistory();
+      KMM.toast('Histórico apagado.', { tipo: 'ok' });
     }
 
     function historyDayLabel(iso) {
@@ -6905,6 +6866,8 @@
           : 'Guardado só neste navegador. Entre para manter o histórico na sua conta.';
       }
       if (clearBtn) clearBtn.disabled = historyState.items.length === 0;
+      const mini = document.getElementById('historyMiniCount');
+      if (mini) mini.textContent = historyState.items.length ? String(Math.min(historyState.items.length, 99)) : '';
       if (!historyList) return;
       if (historySearch) historySearch.classList.toggle('hidden', historyState.items.length < 4);
       if (!historyState.items.length) {
@@ -6953,42 +6916,66 @@
       return LATERAL_MQ.matches;
     }
 
-    // Aplica o estado da barra lateral: aberta, a menos que a pessoa tenha recolhido.
+    function lateralRecolhida() {
+      let pref = null;
+      try { pref = localStorage.getItem(LATERAL_PREF_KEY); } catch (_) {}
+      if (pref === 'recolhida') return true;
+      if (pref === 'expandida') return false;
+      return !LATERAL_LARGA_MQ.matches;
+    }
+
+    // Aplica o estado da barra lateral (ou volta ao modo gaveta no celular).
     function syncHistoryLayout() {
       const lateral = historyIsLateral();
-      let recolhida = false;
-      try { recolhida = localStorage.getItem(LATERAL_PREF_KEY) === 'fechada'; } catch (_) {}
-      const aberta = lateral && !recolhida;
-      document.body.classList.toggle('com-lateral', aberta);
+      const recolhida = lateral && lateralRecolhida();
+      document.body.classList.toggle('com-lateral', lateral);
+      document.body.classList.toggle('lateral-recolhida', recolhida);
+      if (!recolhida) historyDrawer.classList.remove('espiando');
+      const pin = document.getElementById('historyPinBtn');
+      if (pin) {
+        pin.setAttribute('aria-pressed', String(!recolhida));
+        const r = recolhida ? 'Manter o histórico expandido' : 'Recolher o histórico';
+        pin.setAttribute('aria-label', r);
+        pin.title = r;
+      }
       if (lateral) {
         historyBackdrop.classList.add('hidden');
         historyDrawer.classList.remove('is-open');
-        historyDrawer.setAttribute('aria-hidden', aberta ? 'false' : 'true');
-        historyDrawer.removeAttribute('role');
-        historyDrawer.removeAttribute('aria-modal');
+        historyDrawer.setAttribute('aria-hidden', 'false');
       } else if (!historyDrawer.classList.contains('is-open')) {
         historyDrawer.setAttribute('aria-hidden', 'true');
       }
-      historyBtn.setAttribute('aria-expanded', String(aberta || historyDrawer.classList.contains('is-open')));
+      historyBtn.setAttribute('aria-expanded', String(lateral ? !recolhida : historyDrawer.classList.contains('is-open')));
       const trilhoBtn = document.querySelector('#trilho [data-acao="historico"]');
-      if (trilhoBtn) trilhoBtn.setAttribute('aria-pressed', String(aberta));
+      if (trilhoBtn) trilhoBtn.setAttribute('aria-pressed', String(lateral && !recolhida));
     }
 
-    function setLateralAberta(aberta) {
-      try { localStorage.setItem(LATERAL_PREF_KEY, aberta ? 'aberta' : 'fechada'); } catch (_) {}
+    function setLateralRecolhida(recolhida) {
+      try { localStorage.setItem(LATERAL_PREF_KEY, recolhida ? 'recolhida' : 'expandida'); } catch (_) {}
+      historyDrawer.classList.remove('espiando');
       syncHistoryLayout();
     }
+
+    // Recolhida: expande por cima do conteúdo com o mouse ou o foco, e volta
+    // ao sair. Um pequeno atraso evita abrir sem querer ao cruzar a tela.
+    let espiarTimer = null;
+    function espiar(abrir, atraso) {
+      clearTimeout(espiarTimer);
+      if (!document.body.classList.contains('lateral-recolhida')) return;
+      espiarTimer = setTimeout(() => historyDrawer.classList.toggle('espiando', abrir), atraso);
+    }
+    historyDrawer.addEventListener('mouseenter', () => espiar(true, 120));
+    historyDrawer.addEventListener('mouseleave', () => { if (!historyDrawer.contains(document.activeElement)) espiar(false, 220); });
+    historyDrawer.addEventListener('focusin', () => espiar(true, 0));
+    historyDrawer.addEventListener('focusout', (ev) => { if (!historyDrawer.contains(ev.relatedTarget) && !historyDrawer.matches(':hover')) espiar(false, 0); });
 
     let historyOpener = null;
     function openHistoryDrawer() {
       if (historyIsLateral()) {
-        // No desktop o botão Histórico abre e recolhe a barra lateral.
-        const aberta = document.body.classList.contains('com-lateral');
-        setLateralAberta(!aberta);
-        if (!aberta) {
-          loadHistory();
-          (historySearch && !historySearch.classList.contains('hidden') ? historySearch : document.getElementById('historyNewBtn')).focus();
-        }
+        // No desktop o botão Histórico expande e recolhe a barra lateral.
+        const recolhida = document.body.classList.contains('lateral-recolhida');
+        setLateralRecolhida(!recolhida);
+        if (recolhida) loadHistory();
         return;
       }
       historyOpener = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
@@ -7003,7 +6990,7 @@
 
     function closeHistoryDrawer({ restoreFocus = true } = {}) {
       if (historyIsLateral()) {
-        setLateralAberta(false);
+        setLateralRecolhida(true);
         if (restoreFocus) document.querySelector('#trilho [data-acao="historico"]')?.focus();
         return;
       }
@@ -7053,8 +7040,12 @@
         if (ev.key === 'Escape' && historySearch.value) { ev.stopPropagation(); historySearch.value = ''; historyState.filtro = ''; renderHistory(); }
       });
     }
-    if (LATERAL_MQ.addEventListener) LATERAL_MQ.addEventListener('change', syncHistoryLayout);
+    [LATERAL_MQ, LATERAL_LARGA_MQ].forEach((mq) => mq.addEventListener && mq.addEventListener('change', syncHistoryLayout));
     syncHistoryLayout();
+    document.getElementById('historyPinBtn').addEventListener('click', () => {
+      const recolhida = document.body.classList.contains('lateral-recolhida');
+      setLateralRecolhida(!recolhida);
+    });
     document.getElementById('historyCloseBtn').addEventListener('click', () => closeHistoryDrawer());
     historyBackdrop.addEventListener('click', () => closeHistoryDrawer());
     document.getElementById('historyClearBtn').addEventListener('click', clearHistory);
@@ -7171,13 +7162,8 @@
     if (window.ResizeObserver && topo) new ResizeObserver(medirTopo).observe(topo);
 
     // ---------- Aviso curto ----------
-    let avisoTimer = null;
-    function aviso(texto) {
-      let el = $('.aviso-curto');
-      if (!el) { el = document.createElement('div'); el.className = 'aviso-curto'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
-      el.textContent = texto;
-      clearTimeout(avisoTimer);
-      avisoTimer = setTimeout(() => el.remove(), 2200);
+    function aviso(texto, tipo = 'info') {
+      if (window.KMM && KMM.toast) return KMM.toast(texto, { tipo });
     }
 
     // ---------- Tema ----------
@@ -7348,8 +7334,8 @@
 
     // ---------- Laudo como lista de conferência ----------
     function copiar(texto) {
-      const ok = () => aviso(`Rota copiada: ${texto}`);
-      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(ok, () => aviso('Não foi possível copiar'));
+      const ok = () => aviso(`Rota copiada: ${texto}`, 'ok');
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(ok, () => aviso('Não foi possível copiar', 'erro'));
       else { const t = document.createElement('textarea'); t.value = texto; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (_) {} t.remove(); }
     }
     function atualizarConferencia(laudo) {

@@ -33,6 +33,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="estilo.css" />
+  <script src="avisos.js"></script>
   <style>
     .admin-principal { flex: 1 1 auto; width: 100%; min-width: 0; box-sizing: border-box; max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
     .admin-principal h1 { font-size: var(--fs-24); margin: 0 0 0.35rem; }
@@ -894,7 +895,12 @@
       sair.classList.toggle('hidden', !authState.session);
       document.getElementById('dashAbas').classList.toggle('hidden', !isAdmin());
       if (!isAdmin()) { dashState.seq++; agendarDashboard(false); document.getElementById('dashConteudo').innerHTML = ''; }
-      if (!authState.session) { painelState.seq++; document.getElementById('painelConteudo').innerHTML = ''; mostrar('adminLogin'); return; }
+      if (!authState.session) {
+        painelState.seq++; document.getElementById('painelConteudo').innerHTML = '';
+        // O login tem tela própria; depois de entrar a pessoa volta para o Painel.
+        window.location.replace('entrar.html?volta=admin.html&motivo=' + encodeURIComponent('Entre com uma conta de revisor ou admin para abrir o Painel.'));
+        return;
+      }
       if (!isReviewer()) { painelState.seq++; document.getElementById('painelConteudo').innerHTML = ''; mostrar('adminSemAcesso'); return; }
       mostrar('adminPainel');
       abrirAba(isAdmin() && window.location.hash === '#dashboard' ? 'dashboard' : 'painel', false);
@@ -912,7 +918,8 @@
       aviso.textContent = error ? `Não entrou: ${error.message}` : '';
     });
     document.getElementById('sairBtn').addEventListener('click', async () => {
-      if (sbClient) await sbClient.auth.signOut();
+      const ok = await KMM.confirmar({ titulo: 'Sair da conta?', texto: 'Para voltar ao Painel será preciso entrar de novo.', confirmar: 'Sair' });
+      if (ok && sbClient) await sbClient.auth.signOut();
     });
 
     (async function iniciar() {

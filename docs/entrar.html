@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KMM Sys · Entrar</title>
+  <meta name="description" content="Entre no KMM Sys para guardar o histórico na sua conta, buscar na web e revisar normas." />
+  <link rel="icon" type="image/svg+xml" href="marca/kmm-sys-icone.svg" />
+  <meta name="theme-color" content="#F3F5F2" />
+  <script>
+    (function () {
+      let t = null;
+      try { t = localStorage.getItem('cavok.tema'); } catch (_) {}
+      if (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) t = 'escuro';
+      document.documentElement.setAttribute('data-tema', t || 'claro');
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Backend de produção (Supabase). A anon key é pública por design: o
+    // acesso aos dados é controlado por RLS e pelas checagens da api-v1.
+    window.CAVOK_CONFIG = window.CAVOK_CONFIG || {
+      supabaseUrl: 'https://okgkebsridvnkyhewijk.supabase.co',
+      // Endereço do CAVOK (ex.: https://app.suaempresa.com.br). Com ele, a rota de
+      // cada pendência vira link para a tela certa. Vazio: a rota aparece como texto.
+      cavokBaseUrl: '',
+      supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9rZ2tlYnNyaWR2bmt5aGV3aWprIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4OTU3NjYsImV4cCI6MjExMjQ3MTc2Nn0.BUNA7HtRWcWzcElj80htywSE4uYsjcZw-BGhin3OMx8'
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="estilo.css" />
+  <script src="avisos.js"></script>
+</head>
+<body class="tela-entrar">
+  <main class="entrar">
+    <section class="entrar-lado" aria-label="Sobre o KMM Sys">
+      <a class="marca marca-link" href="./" aria-label="KMM Sys: ir para a tela inicial">
+        <svg class="marca-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" class="logo-fundo"/><path d="M10 8v16M21.5 8 13.5 16" class="logo-k"/><path d="m13.5 16 4.5 5 6.5-8.5" class="logo-check"/></svg>
+        <span class="marca-nome">KMM <span class="marca-sys">Sys</span></span>
+      </a>
+      <div class="entrar-chamada">
+        <h1>Revisor automático de documentos fiscais</h1>
+        <p>A validação é livre. Com a conta, o trabalho fica com você.</p>
+        <ul class="entrar-vantagens">
+          <li><b>Histórico na conta.</b> Suas consultas ficam salvas e abrem em qualquer computador.</li>
+          <li><b>Busca na web.</b> Complementa a resposta das normas quando a base não basta.</li>
+          <li><b>Equipe.</b> Revisores ensinam normas e acompanham o Painel.</li>
+        </ul>
+      </div>
+      <p class="entrar-rodape-lado">Só você vê o seu histórico. Consultas sem login ficam apenas neste navegador.</p>
+    </section>
+
+    <section class="entrar-form-area">
+      <!-- Entrar / criar conta -->
+      <form id="formEntrar" class="entrar-cartao" novalidate>
+        <div class="entrar-abas" role="tablist" aria-label="Acesso">
+          <button type="button" role="tab" id="abaEntrar" aria-selected="true" data-modo="entrar">Entrar</button>
+          <button type="button" role="tab" id="abaCriar" aria-selected="false" data-modo="criar">Criar conta</button>
+        </div>
+        <div class="entrar-cabeca">
+          <h2 id="tituloForm">Bom ter você de volta</h2>
+          <p id="motivo" class="entrar-motivo hidden" role="status"></p>
+        </div>
+        <label class="entrar-campo">
+          <span>E-mail</span>
+          <input id="email" type="email" required autocomplete="email" class="entrada" placeholder="voce@empresa.com.br" />
+        </label>
+        <label class="entrar-campo">
+          <span class="entrar-campo-topo">Senha <button type="button" id="esqueciBtn" class="link-botao">Esqueci a senha</button></span>
+          <span class="entrar-senha">
+            <input id="senha" type="password" required minlength="6" autocomplete="current-password" class="entrada" />
+            <button type="button" id="verSenha" class="btn-icone" aria-label="Mostrar a senha" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </span>
+          <small id="regraSenha" class="entrar-ajuda hidden">Pelo menos 10 caracteres, com letra maiúscula, minúscula e número.</small>
+        </label>
+        <p id="erroForm" class="entrar-erro hidden" role="alert"></p>
+        <button id="enviarBtn" type="submit" class="btn btn-primario entrar-enviar">Entrar</button>
+        <a id="semLogin" class="entrar-sem-login" href="./">Continuar sem login</a>
+      </form>
+
+      <!-- Recuperar senha -->
+      <form id="formRecuperar" class="entrar-cartao hidden" novalidate>
+        <div class="entrar-cabeca">
+          <h2>Recuperar a senha</h2>
+          <p class="entrar-texto">Mandamos um link para o seu e-mail. Abra o link neste navegador para criar a nova senha.</p>
+        </div>
+        <label class="entrar-campo">
+          <span>E-mail</span>
+          <input id="emailRecuperar" type="email" required autocomplete="email" class="entrada" />
+        </label>
+        <p class="entrar-erro hidden" role="alert"></p>
+        <button type="submit" class="btn btn-primario entrar-enviar">Enviar o link</button>
+        <button type="button" class="link-botao entrar-voltar" data-voltar>Voltar para entrar</button>
+      </form>
+
+      <!-- Nova senha (volta do link do e-mail) -->
+      <form id="formNovaSenha" class="entrar-cartao hidden" novalidate>
+        <div class="entrar-cabeca">
+          <h2>Criar nova senha</h2>
+          <p class="entrar-texto">Pelo menos 10 caracteres, com letra maiúscula, minúscula e número.</p>
+        </div>
+        <label class="entrar-campo">
+          <span>Nova senha</span>
+          <input id="novaSenha" type="password" required minlength="10" autocomplete="new-password" class="entrada" />
+        </label>
+        <p class="entrar-erro hidden" role="alert"></p>
+        <button type="submit" class="btn btn-primario entrar-enviar">Salvar a senha</button>
+      </form>
+
+      <!-- Já está com login -->
+      <section id="jaEntrou" class="entrar-cartao hidden">
+        <div class="entrar-cabeca">
+          <h2>Você já entrou</h2>
+          <p class="entrar-texto">Conectado como <b id="jaEmail"></b>.</p>
+        </div>
+        <a id="continuarBtn" class="btn btn-primario entrar-enviar" href="./">Continuar</a>
+        <button id="sairBtn" type="button" class="btn entrar-enviar">Sair desta conta</button>
+      </section>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    const $ = (s) => document.querySelector(s);
+    const CFG = window.CAVOK_CONFIG || {};
+    const sbClient = (window.supabase && CFG.supabaseUrl && CFG.supabaseAnonKey)
+      ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey)
+      : null;
+    const params = new URLSearchParams(window.location.search);
+    // Só volta para páginas do próprio site (evita redirecionar para fora).
+    const PAGINAS = { './': './', 'index.html': './', 'admin.html': 'admin.html' };
+    const volta = PAGINAS[params.get('volta') || './'] || './';
+    $('#continuarBtn').href = volta;
+    $('#semLogin').href = volta === 'admin.html' ? './' : volta;
+    if (params.get('motivo')) { $('#motivo').textContent = params.get('motivo').slice(0, 160); $('#motivo').classList.remove('hidden'); }
+
+    const formas = ['formEntrar', 'formRecuperar', 'formNovaSenha', 'jaEntrou'];
+    function mostrar(id) {
+      formas.forEach((f) => $('#' + f).classList.toggle('hidden', f !== id));
+      const primeiro = $('#' + id).querySelector('input, a.btn');
+      if (primeiro) primeiro.focus();
+    }
+    function erro(form, texto) {
+      const el = form.querySelector('.entrar-erro');
+      el.textContent = texto || '';
+      el.classList.toggle('hidden', !texto);
+    }
+    function ocupado(form, sim, rotulo) {
+      const b = form.querySelector('.entrar-enviar');
+      b.disabled = sim;
+      if (rotulo) b.textContent = rotulo;
+    }
+
+    let modo = 'entrar';
+    function setModo(m) {
+      modo = m;
+      document.querySelectorAll('.entrar-abas [role="tab"]').forEach((b) => {
+        const on = b.dataset.modo === m;
+        b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
+      });
+      $('#tituloForm').textContent = m === 'entrar' ? 'Bom ter você de volta' : 'Crie sua conta';
+      $('#enviarBtn').textContent = m === 'entrar' ? 'Entrar' : 'Criar conta';
+      $('#senha').autocomplete = m === 'entrar' ? 'current-password' : 'new-password';
+      $('#senha').minLength = m === 'entrar' ? 6 : 10;
+      $('#regraSenha').classList.toggle('hidden', m === 'entrar');
+      $('#esqueciBtn').classList.toggle('hidden', m !== 'entrar');
+      erro($('#formEntrar'), '');
+    }
+    document.querySelectorAll('.entrar-abas [role="tab"]').forEach((b) => {
+      b.addEventListener('click', () => { setModo(b.dataset.modo); $('#email').focus(); });
+      b.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const outro = modo === 'entrar' ? 'criar' : 'entrar';
+        setModo(outro);
+        document.querySelector(`[data-modo="${outro}"]`).focus();
+      });
+    });
+    if (params.get('modo') === 'criar') setModo('criar');
+
+    $('#verSenha').addEventListener('click', () => {
+      const s = $('#senha');
+      const ver = s.type === 'password';
+      s.type = ver ? 'text' : 'password';
+      $('#verSenha').setAttribute('aria-pressed', String(ver));
+      $('#verSenha').setAttribute('aria-label', ver ? 'Esconder a senha' : 'Mostrar a senha');
+    });
+
+    const senhaForte = (p) => p.length >= 10 && /[a-z]/.test(p) && /[A-Z]/.test(p) && /\d/.test(p);
+    const traduzir = (m) => ({
+      'Invalid login credentials': 'E-mail ou senha incorretos, ou o e-mail ainda não foi confirmado.',
+      'Email not confirmed': 'Confirme o e-mail pelo link que mandamos antes de entrar.',
+      'User already registered': 'Já existe uma conta com esse e-mail. Use a aba Entrar.',
+    }[m] || m || 'Não deu certo. Tente de novo.');
+
+    $('#formEntrar').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const email = $('#email').value.trim();
+      const senha = $('#senha').value;
+      if (!sbClient) return erro(form, 'O servidor de login não está disponível agora.');
+      if (!/^\S+@\S+\.\S+$/.test(email)) { $('#email').focus(); return erro(form, 'Digite um e-mail válido.'); }
+      if (modo === 'criar' && !senhaForte(senha)) { $('#senha').focus(); return erro(form, 'Use pelo menos 10 caracteres, com letra maiúscula, minúscula e número.'); }
+      if (!senha) { $('#senha').focus(); return erro(form, 'Digite a senha.'); }
+      erro(form, '');
+      ocupado(form, true, modo === 'entrar' ? 'Entrando…' : 'Criando a conta…');
+      try {
+        if (modo === 'entrar') {
+          const { error } = await sbClient.auth.signInWithPassword({ email, password: senha });
+          if (error) throw error;
+          window.location.replace(volta);
+          return;
+        }
+        const { data, error } = await sbClient.auth.signUp({
+          email, password: senha,
+          options: { emailRedirectTo: new URL('entrar.html', window.location.href).href },
+        });
+        if (error) throw error;
+        if (data.session) { window.location.replace(volta); return; }
+        await KMM.alertar({ tipo: 'ok', titulo: 'Conta criada', texto: `Mandamos um link de confirmação para ${email}. Confirme e depois entre aqui.` });
+        setModo('entrar');
+      } catch (err) {
+        erro(form, traduzir(err && err.message));
+      } finally {
+        ocupado(form, false, modo === 'entrar' ? 'Entrar' : 'Criar conta');
+      }
+    });
+
+    $('#esqueciBtn').addEventListener('click', () => {
+      $('#emailRecuperar').value = $('#email').value;
+      mostrar('formRecuperar');
+    });
+    document.querySelectorAll('[data-voltar]').forEach((b) => b.addEventListener('click', () => mostrar('formEntrar')));
+
+    $('#formRecuperar').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const email = $('#emailRecuperar').value.trim();
+      if (!/^\S+@\S+\.\S+$/.test(email)) return erro(form, 'Digite um e-mail válido.');
+      if (!sbClient) return erro(form, 'O servidor de login não está disponível agora.');
+      ocupado(form, true, 'Enviando…');
+      const { error } = await sbClient.auth.resetPasswordForEmail(email, { redirectTo: new URL('entrar.html', window.location.href).href });
+      ocupado(form, false, 'Enviar o link');
+      if (error) return erro(form, traduzir(error.message));
+      KMM.toast('Link enviado. Confira a caixa de entrada e o spam.', { tipo: 'ok' });
+      mostrar('formEntrar');
+    });
+
+    $('#formNovaSenha').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const p = $('#novaSenha').value;
+      if (!senhaForte(p)) return erro(form, 'Use pelo menos 10 caracteres, com letra maiúscula, minúscula e número.');
+      ocupado(form, true, 'Salvando…');
+      const { error } = await sbClient.auth.updateUser({ password: p });
+      ocupado(form, false, 'Salvar a senha');
+      if (error) return erro(form, traduzir(error.message));
+      KMM.toast('Senha alterada.', { tipo: 'ok' });
+      setTimeout(() => window.location.replace(volta), 900);
+    });
+
+    $('#sairBtn').addEventListener('click', async () => {
+      if (sbClient) await sbClient.auth.signOut();
+      KMM.toast('Você saiu da conta.', { tipo: 'info' });
+      mostrar('formEntrar');
+    });
+
+    (async function iniciar() {
+      if (!sbClient) { erro($('#formEntrar'), 'O servidor de login não está disponível agora. Dá para continuar sem login.'); return; }
+      let recuperando = false;
+      sbClient.auth.onAuthStateChange((evento) => {
+        if (evento === 'PASSWORD_RECOVERY') { recuperando = true; mostrar('formNovaSenha'); }
+      });
+      const { data } = await sbClient.auth.getSession();
+      if (recuperando) return;
+      if (data && data.session) {
+        $('#jaEmail').textContent = data.session.user.email || '';
+        mostrar('jaEntrou');
+      } else {
+        $('#email').focus();
+      }
+    })();
+  })();
+  </script>
+</body>
+</html>
