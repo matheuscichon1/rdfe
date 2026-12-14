@@ -7,6 +7,7 @@ import {
   parseFocusMunicipios,
   parseSvrsClassificacao,
   parseSvrsLocais,
+  parseOobjPost,
   parseWebmaniaArticle,
   parseWebmaniaCollection,
 } from './fontes_referencia.ts';
@@ -200,4 +201,38 @@ Deno.test('WebMania: artigo no formato antigo (sem "Motivo:", com "Correção Pr
   assert(a.motivo!.startsWith('Quando for solicitado um Cancelamento'));
   assertEquals(a.solucao, 'Entrar em contato com o Fisco e solicitar o cancelamento do Registro de Passagem.');
   assertEquals(a.referencia_normativa, 'Manual de Orientação ao Contribuinte (v. 6.00)');
+});
+
+Deno.test('parseOobjPost: seções novas (h2/h3 + tabela da regra) e antigas (<p><strong>)', () => {
+  const novo = parseOobjPost({
+    link: 'https://oobj.com.br/bc/rejeicao-835-como-resolver/',
+    title: { rendered: 'Rejeição 835: Não informado número da receita do defensivo agrícola - Como resolver?' },
+    content: { rendered: `<p>Ao emitir NF-e de defensivos é obrigatório informar a receita.</p>
+      <h2>Regra de validação da SEFAZ</h2>
+      <figure><table><tr><td><strong>Campo-Seq</strong></td><td>Modelo</td><td>Regra</td></tr>
+      <tr><td>ZF02-10</td><td>55</td><td>Defensivo sem Receita</td></tr></table>
+      <figcaption>Nota Técnica 2024.003</figcaption></figure>
+      <h3>Exceções e observações</h3><ol><li>Só quando finNFe = 1.</li></ol>
+      <h2>Como resolver a Rejeição 835</h2><ol><li>Insira o campo <strong>&lt;nReceituario></strong>.</li></ol>
+      <h2>Exemplo</h2><p>não entra</p>` },
+  })!;
+  assertEquals(novo.codigo_rejeicao, '835');
+  assertEquals(novo.doc_type, 'nfe');
+  assertEquals(novo.titulo, 'Rejeição 835: Não informado número da receita do defensivo agrícola');
+  assertEquals(novo.regra, 'ZF02-10 | 55 | Defensivo sem Receita');
+  assertEquals(novo.referencia_normativa, 'Nota Técnica 2024.003');
+  assert(novo.motivo!.includes('Só quando finNFe = 1.'));
+  assert(novo.solucao!.includes('nReceituario'));
+  assert(!JSON.stringify(novo).includes('não entra'));
+  assert(novo.tags_xml.includes('nReceituario'));
+
+  const antigo = parseOobjPost({
+    link: 'https://oobj.com.br/bc/rejeicao-901-como-resolver/',
+    title: { rendered: 'Rejeição 901: Valor do Desconto da Fatura maior - Como resolver?' },
+    content: { rendered: `<p>Quando vDesc for maior que vOrig.</p>
+      <p><strong><span style="color:#0196d8">Como resolver?</span></strong></p><p>Zere o desconto.</p>
+      <p>Referências</p><ul><li>Nota Técnica 2016.002</li></ul>` },
+  })!;
+  assertEquals(antigo.solucao, 'Zere o desconto.');
+  assertEquals(antigo.referencia_normativa, 'Nota Técnica 2016.002');
 });

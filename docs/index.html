@@ -5734,7 +5734,7 @@
           <li>
             <p><b>${escapeHtml(p.codigo_rejeicao)}</b>: ${escapeHtml(p.titulo || '')}</p>
             ${p.trecho ? `<p>${refTexto(p.trecho)}</p>` : ''}
-            <p class="ref-meta">${p.origem === 'webmania' ? refLink(p.url, 'Ver artigo (WebMania)') : `Regra oficial${p.doc_type ? ` (${escapeHtml(String(p.doc_type).toUpperCase())})` : ''}`}</p>
+            <p class="ref-meta">${p.origem === 'webmania' ? refLink(p.url, `Ver artigo (${/oobj\.com\.br/.test(p.url || '') ? 'Oobj' : 'WebMania'})`) : `Regra oficial${p.doc_type ? ` (${escapeHtml(String(p.doc_type).toUpperCase())})` : ''}`}</p>
           </li>`).join('')}</ul>`);
       }
       if (ref.rejeicoes && ref.rejeicoes.length) {
