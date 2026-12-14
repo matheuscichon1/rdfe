@@ -43,14 +43,14 @@
       </a>
       <div class="entrar-chamada">
         <h1>Revisor automático de documentos fiscais</h1>
-        <p>A validação é livre. Com a conta, o trabalho fica com você.</p>
+        <p>Entre na sua conta para validar retornos da SEFAZ, JSON e XML e perguntar às normas.</p>
         <ul class="entrar-vantagens">
           <li><b>Histórico na conta.</b> Suas consultas ficam salvas e abrem em qualquer computador.</li>
           <li><b>Busca na web.</b> Complementa a resposta das normas quando a base não basta.</li>
           <li><b>Equipe.</b> Revisores ensinam normas e acompanham o Painel.</li>
         </ul>
       </div>
-      <p class="entrar-rodape-lado">Só você vê o seu histórico. Consultas sem login ficam apenas neste navegador.</p>
+      <p class="entrar-rodape-lado">Só você vê o seu histórico.</p>
     </section>
 
     <section class="entrar-form-area">
@@ -80,7 +80,6 @@
         </label>
         <p id="erroForm" class="entrar-erro hidden" role="alert"></p>
         <button id="enviarBtn" type="submit" class="btn btn-primario entrar-enviar">Entrar</button>
-        <a id="semLogin" class="entrar-sem-login" href="./">Continuar sem login</a>
       </form>
 
       <!-- Recuperar senha -->
@@ -136,7 +135,7 @@
     const PAGINAS = { './': './', 'index.html': './', 'admin.html': 'admin.html' };
     const volta = PAGINAS[params.get('volta') || './'] || './';
     $('#continuarBtn').href = volta;
-    $('#semLogin').href = volta === 'admin.html' ? './' : volta;
+    if (params.get('saiu')) KMM.toast('Você saiu da conta.', { tipo: 'info' });
     if (params.get('motivo')) { $('#motivo').textContent = params.get('motivo').slice(0, 160); $('#motivo').classList.remove('hidden'); }
 
     const formas = ['formEntrar', 'formRecuperar', 'formNovaSenha', 'jaEntrou'];
@@ -271,7 +270,7 @@
     });
 
     (async function iniciar() {
-      if (!sbClient) { erro($('#formEntrar'), 'O servidor de login não está disponível agora. Dá para continuar sem login.'); return; }
+      if (!sbClient) { erro($('#formEntrar'), 'O servidor de login não está disponível agora. Tente de novo em instantes.'); return; }
       let recuperando = false;
       sbClient.auth.onAuthStateChange((evento) => {
         if (evento === 'PASSWORD_RECOVERY') { recuperando = true; mostrar('formNovaSenha'); }
