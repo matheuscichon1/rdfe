@@ -13,9 +13,10 @@
 // Uso:
 //   NODE_EXTRA_CA_CERTS=certs/le-root-yr-by-x1.pem \
 //   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... \
-//   node --experimental-strip-types sync-fontes-referencia.ts [--dry-run] [--only webmania] [--limit N]
+//   node --experimental-strip-types sync-fontes-referencia.ts [--dry-run] [--only webmania] [--except cruzamento] [--limit N]
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { createClient } from '@supabase/supabase-js';
 import { EnvHttpProxyAgent, setGlobalDispatcher } from 'undici';
 import {
@@ -25,11 +26,25 @@ import {
   parseWebmaniaArticle,
   parseWebmaniaCollection,
 } from '../functions/_shared/fontes_referencia.ts';
+import { portalFetch } from '../functions/_shared/nt_catalog.ts';
+import {
+  type CampoLeiaute,
+  parseIdTagPairs,
+  parseLayoutRows,
+  parseNfseLeiaute,
+  parseNfseRegras,
+} from '../functions/_shared/leiaute_nt.ts';
+import { type CampoFocus, type DicionarioCavok, montarCruzamento, type RegraCatalogo } from '../functions/_shared/cruzamento.ts';
+import { readXlsx } from './xlsx_min.ts';
+
+// pdf-parse/index.js roda um "modo debug" ao ser importado direto.
+const pdfParse = createRequire(import.meta.url)('pdf-parse/lib/pdf-parse.js');
 
 const args = process.argv.slice(2);
 const DRY_RUN = args.includes('--dry-run');
 const LIMIT = Number(args[args.indexOf('--limit') + 1]) || Infinity; // artigos WebMania por execução
 const ONLY = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
+const EXCEPT = args.includes('--except') ? args[args.indexOf('--except') + 1].split(',') : [];
 const DELAY_MS = 1500; // cortesia com os sites entre requisições
 const UA = 'CAVOK-Fiscal-Scraper/1.0 (+https://cavok.app)';
 
@@ -52,6 +67,11 @@ const URLS = {
   svrs_classificacao: 'https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria',
   svrs_locais: 'https://dfe-portal.svrs.rs.gov.br/CFF/TabelaIndicadoresDosLocaisDeOperacao',
   focus_municipios: 'https://focusnfe.com.br/guides/nfse/municipios-integrados/',
+  // Leiaute e regras (ID da NT → tag) e o cruzamento com Focus e CAVOK.
+  leiaute_nfe: 'https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=ndIjl+iEFdE=',
+  nfse_regras: 'https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc#anexo-vi',
+  cavok_dicionario: 'cavok://docs/data/cavok-campos.json',
+  cruzamento: 'cavok://rejeicao_cruzamento',
 } as const;
 type Fonte = keyof typeof URLS;
 
@@ -240,11 +260,229 @@ async function syncWebmania(): Promise<Resultado> {
   return r;
 }
 
+// ---------------------------------------------------------------------------
+// Leiaute, regras da NFS-e Nacional, dicionário do CAVOK e cruzamento
+// ---------------------------------------------------------------------------
+const CAVOK_JSON = new URL('../../docs/data/cavok-campos.json', import.meta.url);
+
+async function lerTudo<T>(tabela: string, colunas: string, filtro?: (q: any) => any): Promise<T[]> {
+  const out: T[] = [];
+  for (let from = 0; ; from += 1000) {
+    let q = supabase!.from(tabela).select(colunas);
+    if (filtro) q = filtro(q);
+    const { data, error } = await q.range(from, from + 999);
+    if (error) throw new Error(`${tabela}: ${error.message}`);
+    out.push(...((data || []) as T[]));
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
+
+async function gravarLeiaute(familia: string, campos: Array<CampoLeiaute & { fonte: string; fonte_url: string | null }>, r: Resultado) {
+  r.itens = campos.length;
+  if (DRY_RUN) return;
+  const atuais = new Set((await lerTudo<{ id_campo: string }>('nt_leiaute_campos', 'id_campo', (q) => q.eq('familia', familia)))
+    .map((x) => x.id_campo));
+  const agora = new Date().toISOString();
+  for (const c of campos) atuais.has(c.id_campo) ? r.inalterados++ : r.novos++;
+  for (let i = 0; i < campos.length; i += 500) {
+    const lote = campos.slice(i, i + 500).map((c) => ({ ...c, familia, atualizado_em: agora }));
+    const { error } = await supabase!.from('nt_leiaute_campos').upsert(lote, { onConflict: 'familia,id_campo' });
+    if (error) throw new Error(`nt_leiaute_campos: ${error.message}`);
+  }
+}
+
+/** NF-e/NFC-e: MOC Anexo I (base) + campos novos das NTs + pares "tag/id" citados nas regras. */
+async function syncLeiauteNfe(): Promise<Resultado> {
+  const r = vazio();
+  const lista = await (await portalFetch(URLS.leiaute_nfe)).text();
+  const m = lista.match(/href="(exibirArquivo\.aspx\?conteudo=[^"]+)"[^>]*>\s*<span[^>]*>[^<]*Anexo I - Leiaute[^<]*</i);
+  if (!m) throw new Error('Link do MOC Anexo I não encontrado (o portal mudou o layout?)');
+  const pdfUrl = new URL(m[1].replace(/&amp;/g, '&'), 'https://www.nfe.fazenda.gov.br/portal/').toString();
+  const resp = await portalFetch(pdfUrl, 180_000);
+  if (!resp.ok) throw new Error(`MOC Anexo I: HTTP ${resp.status}`);
+  const texto = (await pdfParse(Buffer.from(await resp.arrayBuffer()))).text as string;
+  const campos = new Map<string, CampoLeiaute & { fonte: string; fonte_url: string | null }>();
+  for (const c of parseLayoutRows(texto)) campos.set(c.id_campo, { ...c, fonte: 'moc', fonte_url: pdfUrl });
+  if (campos.size < 300) r.avisos.push(`Só ${campos.size} campos lidos do MOC (esperado 500+): o PDF mudou?`);
+
+  if (!DRY_RUN) {
+    // Campos que o MOC ainda não tem (ex.: grupos da Reforma Tributária nas NTs).
+    const nts = await lerTudo<{ url: string; texto_extraido: string }>('legal_sources', 'url, texto_extraido, data_publicacao',
+      (q) => q.eq('tipo_fonte', 'Notas Técnicas').eq('vigente', true).contains('doc_types', ['nfe']).order('data_publicacao'));
+    for (const nt of nts) {
+      for (const c of parseLayoutRows(nt.texto_extraido || '')) {
+        if (!campos.has(c.id_campo)) campos.set(c.id_campo, { ...c, fonte: 'nt', fonte_url: nt.url });
+      }
+    }
+    const regras = await lerTudo<{ descricao_regra: string | null }>('rejection_code_catalog', 'descricao_regra',
+      (q) => q.eq('vigente', true).in('doc_type', ['nfe', 'nfce']).not('descricao_regra', 'is', null));
+    for (const rg of regras) {
+      for (const p of parseIdTagPairs(rg.descricao_regra || '')) {
+        if (!campos.has(p.id_campo)) {
+          campos.set(p.id_campo, { id_campo: p.id_campo, tag: p.tag, ele: null, pai: null, tipo: null, ocorrencia: null,
+            tamanho: null, descricao: null, fonte: 'regra', fonte_url: null });
+        }
+      }
+    }
+  }
+  await gravarLeiaute('nfe', [...campos.values()], r);
+  return r;
+}
+
+/** NFS-e Nacional: planilha Anexo VI mais recente (leiaute + regras com código E1234). */
+async function syncNfseRegras(): Promise<Resultado> {
+  const r = vazio();
+  const pagina = await getHtml(URLS.nfse_regras.split('#')[0]);
+  const links = [...pagina.matchAll(/href="([^"]*anexovi[^"]*\.xlsx)"/gi)]
+    .map((x) => new URL(x[1], 'https://www.gov.br').toString())
+    .filter((u) => /\/rtc\//i.test(u) && !/producao-restrita/i.test(u));
+  const versao = (u: string) => (u.match(/v(\d+)-(\d+)(?:-(\d+))?/i) || []).slice(1).map((n) => Number(n || 0));
+  const cmp = (a: number[], b: number[]) => (a[0] - b[0]) || (a[1] - b[1]) || (a[2] - b[2]);
+  const xlsxUrl = [...new Set(links)].sort((a, b) => cmp(versao(b), versao(a)))[0];
+  if (!xlsxUrl) throw new Error('Planilha Anexo VI não encontrada na página RTC da NFS-e');
+  const resp = await fetch(xlsxUrl, { headers: { 'User-Agent': UA } });
+  if (!resp.ok) throw new Error(`Anexo VI: HTTP ${resp.status}`);
+  const bytes = Buffer.from(await resp.arrayBuffer());
+  const abas = readXlsx(bytes);
+  const regras = abas.filter((a) => /^RN/i.test(a.nome)).flatMap((a) => parseNfseRegras(a.linhas));
+  const leiaute = abas.filter((a) => /^LEIAUTE/i.test(a.nome)).flatMap((a) => parseNfseLeiaute(a.linhas));
+  if (regras.length < 100) r.avisos.push(`Só ${regras.length} regras lidas do Anexo VI: a planilha mudou?`);
+  await gravarLeiaute('nfse', leiaute.map((c) => ({ ...c, fonte: 'anexo_vi', fonte_url: xlsxUrl })), r);
+  r.itens += regras.length;
+  if (DRY_RUN) return r;
+
+  // Regras: uma fonte em legal_sources por versão da planilha; versão nova aposenta a anterior.
+  const texto = regras.map((g) => `${g.codigo_rejeicao} | ${g.caminho || ''}${g.tag || ''} | ${g.mensagem_oficial} | ${g.descricao_regra}`).join('\n');
+  const hash = sha256(texto);
+  const { data: atual } = await supabase!.from('legal_sources').select('id, texto_hash')
+    .eq('codigo_documento', 'Anexo VI').eq('vigente', true).contains('doc_types', ['nfse']);
+  if ((atual || []).some((a: any) => a.texto_hash === hash)) {
+    r.inalterados += regras.length;
+    return r;
+  }
+  const { data: src, error: srcErr } = await supabase!.from('legal_sources').insert({
+    url: xlsxUrl,
+    tipo_fonte: 'Notas Técnicas',
+    esfera: 'Nacional',
+    titulo: `NFS-e Nacional — Anexo VI: leiaute e regras de negócio (${xlsxUrl.split('/').pop()})`,
+    orgao_emissor: 'Receita Federal / CGNFS-e',
+    texto_extraido: texto,
+    texto_hash: hash,
+    coletado_por: 'fontes-referencia',
+    status_validacao: 'nao_revisado',
+    vigente: true,
+    codigo_documento: 'Anexo VI',
+    versao_documento: versao(xlsxUrl).join('.'),
+    doc_types: ['nfse'],
+    pii_review_status: 'clean',
+  }).select('id').single();
+  if (srcErr || !src) throw new Error(`legal_sources: ${srcErr?.message}`);
+  const vistos = new Set<string>();
+  const linhas = regras.filter((g) => {
+    const k = `${g.codigo_rejeicao}|${g.descricao_regra}`;
+    return !vistos.has(k) && vistos.add(k);
+  }).map((g) => ({
+    codigo_rejeicao: g.codigo_rejeicao,
+    doc_type: 'nfse',
+    mensagem_oficial: g.mensagem_oficial || g.descricao_regra.slice(0, 300),
+    descricao_regra: g.descricao_regra || null,
+    explicacao: g.descricao_regra ? g.descricao_regra.slice(0, 1000) : null,
+    aplicacao: [g.aplicacao, g.efeito].filter(Boolean).join(' · ') || null,
+    tag_xml: g.tag,
+    caminho_xml: g.caminho,
+    grupo_campo: g.caminho ? g.caminho.split('/').filter(Boolean).pop() : null,
+    source_id: src.id,
+    vigente: true,
+  }));
+  for (let i = 0; i < linhas.length; i += 500) {
+    const { error } = await supabase!.from('rejection_code_catalog').insert(linhas.slice(i, i + 500));
+    if (error) throw new Error(`rejection_code_catalog: ${error.message}`);
+  }
+  const antigos = (atual || []).map((a: any) => a.id);
+  if (antigos.length) {
+    await supabase!.from('legal_sources').update({ vigente: false, status_validacao: 'obsoleto' }).in('id', antigos);
+    await supabase!.from('rejection_code_catalog').update({ vigente: false }).in('source_id', antigos);
+  }
+  r.novos += linhas.length;
+  r.removidos += antigos.length;
+  return r;
+}
+
+function lerDicionarioCavok(): DicionarioCavok {
+  return JSON.parse(readFileSync(CAVOK_JSON, 'utf8'));
+}
+
+/** Copia o dicionário de campos do CAVOK (docs/data/cavok-campos.json) para o banco. */
+async function syncCavokDicionario(): Promise<Resultado> {
+  const r = vazio();
+  const dic = lerDicionarioCavok();
+  const linhas = dic.campos.flatMap((c) => c.tags.map((tag) => ({
+    tela: c.tela, campo: c.campo, tag,
+    rota: dic.telas[c.tela]?.rota || null, menu: dic.telas[c.tela]?.menu || null, confirmar: !!c.confirmar,
+  })));
+  r.itens = linhas.length;
+  if (DRY_RUN) return r;
+  const { error: delErr } = await supabase!.from('cavok_campos_tags').delete().neq('tela', '');
+  if (delErr) throw new Error(`cavok_campos_tags: ${delErr.message}`);
+  const { error } = await supabase!.from('cavok_campos_tags').insert(linhas);
+  if (error) throw new Error(`cavok_campos_tags: ${error.message}`);
+  r.novos = linhas.length;
+  return r;
+}
+
+/** Rejeição → campo do XML → campo da Focus → tela/campo/rota do CAVOK. Refeito do zero a cada execução. */
+async function syncCruzamento(): Promise<Resultado> {
+  const r = vazio();
+  if (DRY_RUN) {
+    r.avisos.push('cruzamento precisa ler o banco; nada feito em --dry-run');
+    return r;
+  }
+  const regras = await lerTudo<RegraCatalogo>('rejection_code_catalog',
+    'codigo_rejeicao, doc_type, regra_validacao, descricao_regra, mensagem_oficial, tag_xml, caminho_xml', (q) => q.eq('vigente', true));
+  const leiaute = new Map<string, Map<string, CampoLeiaute>>();
+  for (const c of await lerTudo<CampoLeiaute & { familia: string }>('nt_leiaute_campos', '*')) {
+    (leiaute.get(c.familia) || leiaute.set(c.familia, new Map()).get(c.familia)!).set(c.id_campo, c);
+  }
+  const focus = await lerTudo<CampoFocus>('focus_field_mapping',
+    'id, doc_type, focus_field_path, xml_tag_equivalente, descricao, mapping_confidence', (q) => q.is('vigencia_fim', null));
+  const linhas = montarCruzamento({ regras, leiaute, focus, cavok: lerDicionarioCavok() });
+  r.itens = linhas.length;
+  const { error: delErr } = await supabase!.from('rejeicao_cruzamento').delete().gte('id', 0);
+  if (delErr) throw new Error(`rejeicao_cruzamento: ${delErr.message}`);
+  for (let i = 0; i < linhas.length; i += 500) {
+    const { error } = await supabase!.from('rejeicao_cruzamento').insert(linhas.slice(i, i + 500));
+    if (error) throw new Error(`rejeicao_cruzamento: ${error.message}`);
+  }
+  r.novos = linhas.length;
+  const codigos = regras.map((x) => x.codigo_rejeicao);
+  r.avisos.push(`${new Set(linhas.map((l) => l.codigo_rejeicao)).size} de ${new Set(codigos).size} códigos com campo; ` +
+    `${linhas.filter((l) => l.focus_field_path).length} linhas com campo Focus; ${linhas.filter((l) => l.cavok_rota).length} com tela do CAVOK`);
+
+  // Códigos de rejeição em cada campo da Focus (o /v1/validate usa para apontar o campo suspeito).
+  const porCampo = new Map<string, Set<string>>();
+  for (const l of linhas) {
+    if (l.focus_mapping_id) (porCampo.get(l.focus_mapping_id) || porCampo.set(l.focus_mapping_id, new Set()).get(l.focus_mapping_id)!).add(l.codigo_rejeicao);
+  }
+  const itens = [...porCampo].map(([id, cods]) => ({ id, codigos: [...cods] }));
+  for (let i = 0; i < itens.length; i += 500) {
+    const { error } = await supabase!.rpc('aplicar_codigos_focus', { p_itens: itens.slice(i, i + 500) });
+    if (error) throw new Error(`aplicar_codigos_focus: ${error.message}`);
+  }
+  r.alterados = itens.length;
+  return r;
+}
+
+// A ordem importa: o cruzamento usa o leiaute, as regras da NFS-e e o dicionário.
 const FONTES: Record<Fonte, () => Promise<Resultado>> = {
   svrs_classificacao: syncSvrsClassificacao,
   svrs_locais: syncSvrsLocais,
   focus_municipios: syncFocusMunicipios,
   webmania: syncWebmania,
+  leiaute_nfe: syncLeiauteNfe,
+  nfse_regras: syncNfseRegras,
+  cavok_dicionario: syncCavokDicionario,
+  cruzamento: syncCruzamento,
 };
 
 async function registrar(fonte: Fonte, status: string, startedAt: string, r: Resultado | null, erro?: string) {
@@ -268,7 +506,7 @@ async function registrar(fonte: Fonte, status: string, startedAt: string, r: Res
 }
 
 async function main() {
-  const escolhidas = (Object.keys(FONTES) as Fonte[]).filter((f) => !ONLY || f === ONLY);
+  const escolhidas = (Object.keys(FONTES) as Fonte[]).filter((f) => (!ONLY || f === ONLY) && !EXCEPT.includes(f));
   if (escolhidas.length === 0) {
     console.error(`Fonte desconhecida: ${ONLY}. Use: ${Object.keys(FONTES).join(', ')}`);
     process.exit(2);

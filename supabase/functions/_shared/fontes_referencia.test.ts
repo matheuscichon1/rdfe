@@ -188,3 +188,16 @@ Deno.test('pistas do erro: número solto não vira cClassTrib nem IBGE', () => {
   assertEquals(p.cclasstrib, []);
   assertEquals(p.codigos_ibge, []);
 });
+
+Deno.test('WebMania: artigo no formato antigo (sem "Motivo:", com "Correção Proposta")', () => {
+  const html = `<h1>219 Rejeição: Circulação da NF-e verificada</h1><article>
+    <p>Quando for solicitado um Cancelamento para uma NF-e já registrada em uma barreira fiscal, será retornado a rejeição <b>"219 - Circulação da NF-e verificada"</b></p>
+    <p><b>Regra de Validação:</b></p>
+    <p><b>Correção Proposta:</b>Entrar em contato com o Fisco e solicitar o cancelamento do Registro de Passagem.</p>
+    <p>Regra disponível em:</p><li><p>Manual de Orientação ao Contribuinte (v. 6.00)</p></li></article>`;
+  const a = parseWebmaniaArticle(html)!;
+  assertEquals(a.codigo_rejeicao, '219');
+  assert(a.motivo!.startsWith('Quando for solicitado um Cancelamento'));
+  assertEquals(a.solucao, 'Entrar em contato com o Fisco e solicitar o cancelamento do Registro de Passagem.');
+  assertEquals(a.referencia_normativa, 'Manual de Orientação ao Contribuinte (v. 6.00)');
+});

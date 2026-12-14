@@ -72,3 +72,38 @@ Deno.test('buscarReferencias: cClassTrib e município da NFS-e citados no erro',
   assertEquals(ref.municipios_nfse[0].municipio, 'Curitiba');
   assertEquals(ref.municipios_nfse[0].url, 'https://focusnfe.com.br/guides/nfse/municipios-integrados/');
 });
+
+Deno.test('buscarReferencias: cruzamento e regra oficial quando não há artigo', async () => {
+  const db = fakeDb({
+    rejeicoes_explicadas: [],
+    rejeicao_cruzamento: [
+      { codigo_rejeicao: '207', doc_type: 'nfe', regra_validacao: 'E02-10', id_campo: 'E02', tag_xml: 'CNPJ', grupo_xml: 'dest',
+        descricao_campo: 'CNPJ do destinatário', focus_field_path: 'cnpj_destinatario', cavok_tela: 'cliente', cavok_campo: 'CNPJ/CPF',
+        cavok_rota: '/cvk/clientes/cliente/', cavok_menu: 'Clientes', cavok_confirmar: false },
+    ],
+    rejection_code_catalog: [
+      { codigo_rejeicao: '207', doc_type: 'nfe', vigente: true, regra_validacao: 'E02-10', mensagem_oficial: 'CNPJ do destinatário inválido',
+        descricao_regra: 'Dígito verificador inválido', aplicacao: 'Obrig.' },
+    ],
+    focus_field_mapping: [
+      { doc_type: 'nfce', focus_field_path: 'cnpj_destinatario', xml_tag_equivalente: 'CNPJ', descricao: 'CNPJ', obrigatorio: false,
+        status: 'approved', vigencia_fim: null },
+    ],
+  });
+  const ref = await buscarReferencias(db, { codigo: '207', docType: 'nfce', texto: 'Rejeição 207' });
+  assertEquals(ref.cruzamento.length, 1);
+  assertEquals(ref.cruzamento[0].cavok_rota, '/cvk/clientes/cliente/');
+  assertEquals(ref.regras_oficiais[0].descricao_regra, 'Dígito verificador inválido');
+  assertEquals(ref.campos_xml[0].campo_focus, 'cnpj_destinatario');
+});
+
+Deno.test('buscarReferencias: erro sem código busca por texto', async () => {
+  const db = fakeDb({});
+  db.rpc = (nome: string, args: any) => {
+    db.consultas.push(`rpc:${nome}:${args.p_doc_type}`);
+    return Promise.resolve({ data: [{ origem: 'webmania', codigo_rejeicao: '539', doc_type: 'nfe', titulo: 'Rejeição 539', trecho: 'Duplicidade', url: 'https://x' }] });
+  };
+  const ref = await buscarReferencias(db, { codigo: null, docType: 'nfe', texto: 'Duplicidade de NF-e com diferença na chave' });
+  assertEquals(ref.parecidos.map((p) => p.codigo_rejeicao), ['539']);
+  assertEquals(db.consultas.includes('rpc:buscar_referencia_texto:nfe'), true);
+});

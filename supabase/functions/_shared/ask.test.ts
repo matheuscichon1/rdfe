@@ -47,3 +47,10 @@ Deno.test('filterRelevantPassages: trecho que cita o código vem primeiro', () =
   const falso = { ...row(1, 1, 5), texto: 'valor 10370' };
   assertEquals(filterRelevantPassages([row(10, 5, 5), falso], 6, ['1037']).length, 1);
 });
+
+Deno.test('extractRejectionCodes: códigos E1234 da NFS-e Nacional', () => {
+  assertEquals(extractRejectionCodes('E0008 - A data de emissão da DPS não pode ser posterior'), ['E0008']);
+  assertEquals(extractRejectionCodes('Código: e1235. Mensagem: ...'), ['E1235']);
+  // ID de campo do leiaute (E02) não é código de erro.
+  assertEquals(extractRejectionCodes('Campo E02 inválido'), []);
+});

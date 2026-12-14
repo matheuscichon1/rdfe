@@ -26,7 +26,10 @@ export function decodeEntities(s: string): string {
 
 /** HTML → texto em uma linha (sem tags, entidades decodificadas). */
 export function cleanText(html: string): string {
-  return decodeEntities(String(html || '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(String(html || '').replace(/<[^>]+>/g, ' '))
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /** HTML → texto preservando itens de lista e parágrafos como linhas. */
@@ -229,8 +232,8 @@ export function parseWebmaniaArticle(html: string): RejeicaoExplicada | null {
   const LABELS: Array<[string, RegExp]> = [
     ['motivo', /^motivo\s*:?\s*/i],
     ['regra', /^(?:abaixo\s+)?(?:a\s+)?regra de valida[çc][ãa]o( da sefaz)?\s*:?\s*/i],
-    ['solucao', /^solu[çc][ãa]o\s*:?\s*/i],
-    ['fonte', /^fonte\s*:?\s*/i],
+    ['solucao', /^(?:solu[çc][ãa]o|corre[çc][ãa]o proposta)\s*:?\s*/i],
+    ['fonte', /^(?:fonte|regra dispon[íi]vel em)\s*:?\s*/i],
     ['emissor', /^verifique abaixo como corrigir|^no emissor|^clientes webmania/i],
   ];
   for (const p of paras) {
@@ -247,9 +250,11 @@ export function parseWebmaniaArticle(html: string): RejeicaoExplicada | null {
       continue;
     }
     if (atual && atual !== 'emissor') secoes[atual].push(p);
+    // Formato antigo: o motivo vem no primeiro parágrafo, sem rótulo.
+    else if (!atual) (secoes.intro = secoes.intro || []).push(p);
   }
   const join = (k: string) => (secoes[k] && secoes[k].length ? secoes[k].join('\n').slice(0, 4000) : null);
-  const motivo = join('motivo');
+  const motivo = join('motivo') || join('intro');
   return {
     codigo_rejeicao: codigoFromTitle(titulo),
     doc_type: docTypeFromTitle(titulo),
