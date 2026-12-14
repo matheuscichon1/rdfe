@@ -50,6 +50,11 @@ a partir desta pasta), com cálculo e as que a base não cobre
 aparecer no texto, com a tag entre parênteses, e toda resposta que não seja
 "não sei" precisa trazer ao menos uma fonte (`"fontes": 2` pede duas).
 
+Com `--gravar`, toda resposta nota 10 do consultor apoiada em página da web
+vai para a base de dúvidas como pendente (`importar_duvidas_lote`), e o
+analista aprova ou rejeita no Painel. Resposta tirada só das bases internas
+já está nelas e não entra de novo. Pergunta com XML também não entra.
+
 Em Actions, "Run workflow" com `rota = consultor`. A rodada do consultor fica
 gravada para comparar com a do Perguntar, mas não mexe na fila do analista.
 O consultor só deve substituir o Perguntar se tirar nota igual ou maior.

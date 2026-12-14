@@ -30,7 +30,7 @@ Deno.test('sem base: busca na web e responde citando a página', async () => {
     resposta: 'O prazo é de 24 horas após a autorização.', passos: [], fontes: ['F1'], cobertura: 'completa',
   }));
   assertEquals([r.origem, r.web, r.erro], ['ia', true, undefined]);
-  assertEquals(r.fontes, [{ id: 'F1', tipo: 'web', titulo: 'Prazo de cancelamento da NF-e (exemplo.gov.br)', url: pagina.url }]);
+  assertEquals(r.fontes, [{ id: 'F1', tipo: 'web', titulo: 'Prazo de cancelamento da NF-e (exemplo.gov.br)', url: pagina.url, trecho: pagina.trecho }]);
 });
 
 Deno.test('web sem páginas: erro', async () => {

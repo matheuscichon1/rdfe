@@ -118,6 +118,10 @@ def corrigir(pergunta: dict, r: dict) -> dict:
         'ia_motivo': r.get('ia_motivo'),
         'falhas': [c for c in checagens if not c['ok']],
         'texto': texto[:600],
+        # Fontes da web com link e trecho: a resposta nota 10 pode ir para a base.
+        'fontes_web': [{'url': f.get('url'), 'titulo': f.get('titulo') or f.get('url'), 'trecho': f.get('trecho')}
+                       for f in (r.get('fontes') or []) if consultor and (f or {}).get('tipo') == 'web'
+                       and str(f.get('url') or '').startswith('https://') and len(str(f.get('trecho') or '').strip()) >= 30],
     }
 
 
@@ -276,6 +280,31 @@ def atualizar_fila(base: str, chave: str, perguntas: list[dict], r: dict) -> tup
     return entraram, sairam
 
 
+def itens_para_base(perguntas: list[dict], r: dict) -> list[dict]:
+    """Respostas nota 10 do consultor apoiadas em página da web: entram na
+    base como dúvida pendente, para o analista aprovar. Resposta tirada só
+    das bases internas já está nelas e não entra de novo."""
+    por_id = {p['id']: p for p in perguntas}
+    itens = []
+    for d in r['detalhes']:
+        p = por_id.get(d['id']) or {}
+        if d.get('nota') != 10.0 or d.get('origem') != 'ia' or not d.get('fontes_web') or p.get('xml_arquivo'):
+            continue
+        if len(p.get('pergunta') or '') < 10 or len(d.get('texto') or '') < 40:
+            continue
+        itens.append({'pergunta': p['pergunta'][:500], 'resposta': d['texto'][:4000], 'fontes': d['fontes_web'],
+                      'doc_type': p.get('doc_type'), 'tema': 'consultor (prova nota 10)', 'publicar': False})
+    return itens
+
+
+def salvar_na_base(base: str, chave: str, itens: list[dict]) -> dict:
+    req = urllib.request.Request(
+        f'{base}/rest/v1/rpc/importar_duvidas_lote', data=json.dumps({'p_itens': itens}).encode(), method='POST',
+        headers={'content-type': 'application/json', 'apikey': chave, 'authorization': f'Bearer {chave}'})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return json.load(resp)
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--perguntas', default=str(AQUI / 'perguntas.json'))
@@ -323,6 +352,15 @@ def main(argv: list[str]) -> int:
             gravar(base, chave, r, a.origem)
             # Só a rodada com os modelos do servidor fala pela resposta que os
             # usuários recebem; comparação de modelos não mexe na fila.
+            if a.rota == 'consultor':
+                itens = itens_para_base(perguntas, r)
+                if itens:
+                    try:
+                        res = salvar_na_base(base, chave, itens)
+                        print(f"   base: {res.get('novas', 0)} respostas nota 10 enviadas ao analista"
+                              f" ({res.get('duplicadas', 0)} já estavam lá, {len(res.get('erros') or [])} com erro)")
+                    except urllib.error.URLError as e:
+                        print(f'   aviso: não salvou as respostas nota 10 ({e})', file=sys.stderr)
             if not modelo and a.rota == 'ask':
                 entraram, _ = atualizar_fila(base, chave, perguntas, r)
                 print(f'   fila do analista: {entraram} reprovadas registradas')
