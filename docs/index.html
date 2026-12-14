@@ -92,6 +92,9 @@
     <div id="conversationFeed" class="historico hidden" aria-live="polite"></div>
 
     <div id="composerWrapper">
+      <button id="feedFimBtn" type="button" class="feed-fim hidden" aria-label="Ir para a última resposta" title="Ir para a última resposta">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg>
+      </button>
       <div class="modos" role="tablist" aria-label="O que você quer fazer">
         <button type="button" role="tab" id="modeTabValidar" data-mode="validar" aria-selected="true" aria-controls="composerDropCard" class="modo-btn">Validar retorno ou JSON</button>
         <button type="button" role="tab" id="modeTabPerguntar" data-mode="perguntar" aria-selected="false" aria-controls="composerDropCard" class="modo-btn">Perguntar às normas</button>
@@ -3481,12 +3484,34 @@
     const validateBtn = document.getElementById('validateBtn');
     const clearInputBtn = document.getElementById('clearInputBtn');
 
+    // Com respostas na tela o campo fica compacto: texto de exemplo curto,
+    // para sobrar espaço às respostas (principalmente no celular).
+    function aplicarPlaceholder() {
+      const copy = MODE_COPY[appState.mode] || MODE_COPY.validar;
+      jsonPayloadInput.placeholder = document.body.classList.contains('com-resultados') ? copy.placeholderCurto : copy.placeholder;
+    }
+
     function activateConversationLayout() {
       if (conversationFeed.classList.contains('hidden')) {
         document.body.classList.add('com-resultados');
         conversationFeed.classList.remove('hidden');
+        aplicarPlaceholder();
       }
     }
+
+    // "Ir para a última resposta": aparece quando há conteúdo abaixo da área visível.
+    const feedFimBtn = document.getElementById('feedFimBtn');
+    function atualizarFeedFim() {
+      const resta = conversationFeed.scrollHeight - conversationFeed.scrollTop - conversationFeed.clientHeight;
+      feedFimBtn.classList.toggle('hidden', conversationFeed.classList.contains('hidden') || resta < 120);
+    }
+    conversationFeed.addEventListener('scroll', atualizarFeedFim, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(atualizarFeedFim).observe(conversationFeed);
+    new MutationObserver(atualizarFeedFim).observe(conversationFeed, { childList: true, subtree: true });
+    feedFimBtn.addEventListener('click', () => {
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      conversationFeed.scrollTo({ top: conversationFeed.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+    });
 
     // As respostas rolam dentro do próprio feed: leva a linha "Consulta das..."
     // da resposta nova para o alto da área. Uma consulta pode render vários
@@ -4841,6 +4866,7 @@
         texto: 'Cole a rejeição ou o JSON da nota. Mostramos onde corrigir no CAVOK e a regra oficial que se aplica.',
         rotulo: 'Retorno da SEFAZ ou JSON do documento',
         placeholder: 'Cole a rejeição (ex.: Rejeição 1037: Alíquota da CBS inválida), o JSON ou o XML da nota. Também dá para arrastar o arquivo.',
+        placeholderCurto: 'Nova consulta: cole a rejeição, o JSON ou o XML',
         botao: 'Validar',
         dica: 'Enter valida. Com JSON ou XML no campo, Enter quebra a linha e Ctrl + Enter valida. Também dá para arrastar um JSON, um XML ou um ZIP com várias notas para o campo.'
       },
@@ -4849,6 +4875,7 @@
         texto: 'Pergunte sobre uma tag, um grupo, uma rejeição ou uma regra. A resposta cita a Nota Técnica e a página de onde saiu.',
         rotulo: 'Sua pergunta',
         placeholder: 'Ex.: Quando o grupo gIBSCBS é obrigatório na NFC-e?',
+        placeholderCurto: 'Nova pergunta às normas',
         botao: 'Perguntar',
         dica: 'Enter pergunta. Shift + Enter quebra a linha. A resposta usa só o texto das Notas Técnicas e normas da base.'
       }
@@ -4870,7 +4897,7 @@
       document.getElementById('textoAbertura').textContent = copy.texto;
       document.getElementById('composerLabel').textContent = copy.rotulo;
       document.getElementById('dicaTeclado').textContent = copy.dica;
-      jsonPayloadInput.placeholder = copy.placeholder;
+      aplicarPlaceholder();
       validateBtn.textContent = copy.botao;
       document.querySelectorAll('[data-for-mode]').forEach((el) => {
         el.classList.toggle('hidden', el.getAttribute('data-for-mode') !== mode);
@@ -7045,6 +7072,8 @@
       conversationFeed.innerHTML = '';
       conversationFeed.classList.add('hidden');
       document.body.classList.remove('com-resultados');
+      aplicarPlaceholder();
+      atualizarFeedFim();
       historyState.ativo = null;
       renderHistory();
       clearComposer();

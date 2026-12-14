@@ -1096,6 +1096,9 @@ body.com-resultados #composerWrapper {
   width: 100%; max-width: var(--largura); margin: 0 auto; padding: 0 clamp(1rem, 3vw, 1.5rem);
 }
 body.com-resultados .compositor textarea { min-height: 3.25rem; }
+/* O feed é uma coluna flex de altura fixa: sem isto os cartões encolhem para
+   caber (cortando o conteúdo) em vez de a área rolar. */
+body.com-resultados #conversationFeed > * { flex-shrink: 0; }
 body.com-resultados .historico > *, body.com-resultados .achado { scroll-margin-top: 0.75rem; }
 body.com-resultados .conferencia { top: 0.25rem; }
 body.com-resultados .deteccao { margin-top: 0.35rem; min-height: 0; }
@@ -1570,4 +1573,21 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
     .achado-marca, .sinal { forced-color-adjust: none; }
     .contagem-pendencias:not(.zero) { border: 2px solid CanvasText; }
   }
+}
+
+/* Rolagem das respostas: botão "ir para a última resposta" e campo compacto. */
+#composerWrapper { position: relative; }
+.feed-fim {
+  position: absolute; z-index: 6; left: 50%; top: -3rem; transform: translateX(-50%);
+  display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem;
+  border: 1px solid var(--linha); border-radius: 50%; background: var(--folha); color: var(--tinta-2);
+  box-shadow: var(--sombra-flutua);
+}
+.feed-fim:hover { color: var(--caneta); border-color: var(--caneta-borda); }
+.feed-fim svg { width: 1rem; height: 1rem; }
+.feed-fim.hidden { display: none; }
+@media (max-width: 899px) {
+  body.com-resultados .compositor textarea { min-height: 2.75rem; }
+  body.com-resultados .compositor-rotulo { display: none; }
+  body.com-resultados .compositor textarea { padding-top: 0.65rem; }
 }
