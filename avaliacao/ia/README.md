@@ -41,6 +41,19 @@ As perguntas iniciais saíram do catálogo oficial de rejeições e de dúvidas
 já testadas. Troque e acrescente perguntas reais da equipe: quanto mais
 parecidas com o dia a dia, mais a nota diz.
 
+## Consultor fiscal
+
+`--rota consultor` faz as mesmas perguntas ao consultor (`POST /v1/consultor`)
+e acrescenta as de `perguntas_consultor.json`: com XML (`xml_arquivo`, caminho
+a partir desta pasta), com cálculo e as que a base não cobre
+(`"nao_sei": true`, que só passa com "não sei"). No consultor, o campo tem de
+aparecer no texto, com a tag entre parênteses, e toda resposta que não seja
+"não sei" precisa trazer ao menos uma fonte (`"fontes": 2` pede duas).
+
+Em Actions, "Run workflow" com `rota = consultor`. A rodada do consultor fica
+gravada para comparar com a do Perguntar, mas não mexe na fila do analista.
+O consultor só deve substituir o Perguntar se tirar nota igual ou maior.
+
 ## Rodar à mão
 
 ```bash

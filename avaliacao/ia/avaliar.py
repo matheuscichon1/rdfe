@@ -11,6 +11,7 @@ Uso:
   python3 avaliar.py --modelos "a:free" --modelos "b:free"   # compara modelos
   python3 avaliar.py --apenas rej-778,cbs-2026
   python3 avaliar.py --gravar --origem noturna
+  python3 avaliar.py --rota consultor      # consultor fiscal (POST /v1/consultor)
 
 Variáveis de ambiente:
   SUPABASE_URL                 projeto (padrão: produção)
@@ -51,6 +52,10 @@ def normalizar(t: str) -> str:
 
 def texto_da_resposta(r: dict) -> tuple[str, list[dict], str]:
     """Texto que o usuário lê, campos mostrados e de onde veio (ia ou resumo)."""
+    if 'ferramentas' in r:  # resposta do consultor
+        texto = ' '.join([str(r.get('resposta') or ''), *(r.get('passos') or [])])
+        origem = {'ia': 'ia', 'base': 'resumo'}.get(r.get('origem'), 'sem_base')
+        return texto, [], origem
     ia = r.get('ia') or None
     if ia and ia.get('resposta'):
         texto = ' '.join([ia['resposta'], *(ia.get('passos') or [])])
@@ -72,12 +77,24 @@ def corrigir(pergunta: dict, r: dict) -> dict:
     esp = pergunta.get('espera') or {}
     texto, campos, origem = texto_da_resposta(r)
     norm = normalizar(texto)
+    consultor = 'ferramentas' in r
     checagens = []
+    if esp.get('nao_sei'):
+        # A base não cobre: a resposta certa é "não sei", sem inventar.
+        ok = origem == 'sem_base' or ' nao sei ' in norm
+        checagens.append({'tipo': 'nao_sei', 'espera': ['não sei'], 'ok': ok})
     for grupo in esp.get('contem') or []:
         ok = any(normalizar(a).strip() in norm if not a.startswith(' ') else normalizar(a) in norm for a in grupo)
         checagens.append({'tipo': 'contem', 'espera': grupo, 'ok': ok})
     for grupo in esp.get('campos') or []:
-        checagens.append({'tipo': 'campo', 'espera': grupo, 'ok': campo_bate(campos, grupo)})
+        # O consultor não devolve a lista de campos: o campo tem de estar no
+        # texto, com a tag do XML entre parênteses.
+        ok = any(normalizar(a).strip() in norm for a in grupo) if consultor else campo_bate(campos, grupo)
+        checagens.append({'tipo': 'campo', 'espera': grupo, 'ok': ok})
+    if consultor and not esp.get('nao_sei'):
+        # O consultor sempre cita a fonte do que afirma.
+        n = int(esp.get('fontes') or 1)
+        checagens.append({'tipo': 'fontes', 'espera': [f'{n} fonte(s)'], 'ok': len(r.get('fontes') or []) >= n})
     proibidas = [p for p in esp.get('nao_contem') or [] if normalizar(p).strip() in norm]
     if esp.get('nao_contem'):
         checagens.append({'tipo': 'nao_contem', 'espera': esp['nao_contem'], 'ok': not proibidas, 'achou': proibidas})
@@ -91,7 +108,7 @@ def corrigir(pergunta: dict, r: dict) -> dict:
         'lacuna_conhecida': bool(pergunta.get('lacuna_conhecida')),
         'nota': round(nota, 2),
         'origem': origem,
-        'modelo': (r.get('ia') or {}).get('modelo'),
+        'modelo': r.get('modelo') if consultor else (r.get('ia') or {}).get('modelo'),
         'cache': (r.get('ia') or {}).get('cache'),
         'ia_motivo': r.get('ia_motivo'),
         'falhas': [c for c in checagens if not c['ok']],
@@ -99,8 +116,11 @@ def corrigir(pergunta: dict, r: dict) -> dict:
     }
 
 
-def perguntar(api: str, chave: str | None, p: dict, modelo: str | None, tentativas: int = 2) -> tuple[dict, float]:
+def perguntar(api: str, chave: str | None, p: dict, modelo: str | None, tentativas: int = 2,
+              rota: str = 'ask') -> tuple[dict, float]:
     corpo: dict = {'pergunta': p['pergunta']}
+    if rota == 'consultor' and p.get('xml_arquivo'):
+        corpo['xml'] = (AQUI / p['xml_arquivo']).read_text(encoding='utf-8')
     if p.get('doc_type'):
         corpo['doc_type'] = p['doc_type']
     if chave:
@@ -111,7 +131,7 @@ def perguntar(api: str, chave: str | None, p: dict, modelo: str | None, tentativ
     ultimo_erro = None
     for n in range(tentativas):
         ini = time.time()
-        req = urllib.request.Request(f'{api}/v1/ask', data=json.dumps(corpo).encode(), headers=cab, method='POST')
+        req = urllib.request.Request(f'{api}/v1/{rota}', data=json.dumps(corpo).encode(), headers=cab, method='POST')
         try:
             with urllib.request.urlopen(req, timeout=240) as resp:
                 return json.load(resp), time.time() - ini
@@ -125,10 +145,11 @@ def media(xs: list[float]) -> float | None:
     return round(sum(xs) / len(xs), 2) if xs else None
 
 
-def rodar(api: str, chave: str | None, perguntas: list[dict], modelo: str | None, pausa: float) -> dict:
+def rodar(api: str, chave: str | None, perguntas: list[dict], modelo: str | None, pausa: float,
+          rota: str = 'ask') -> dict:
     resultados, tempos = [], []
     for i, p in enumerate(perguntas, 1):
-        r, seg = perguntar(api, chave, p, modelo)
+        r, seg = perguntar(api, chave, p, modelo, rota=rota)
         if r.get('error'):
             res = {'id': p['id'], 'categoria': p.get('categoria'), 'lacuna_conhecida': bool(p.get('lacuna_conhecida')),
                    'nota': 0.0, 'origem': 'erro', 'erro': r['error'], 'falhas': [], 'texto': ''}
@@ -143,7 +164,8 @@ def rodar(api: str, chave: str | None, perguntas: list[dict], modelo: str | None
     notas = [r['nota'] for r in resultados]
     sem_lacunas = [r['nota'] for r in resultados if not r['lacuna_conhecida']]
     return {
-        'modelo': modelo or 'configurado no servidor',
+        'modelo': (f'consultor · {modelo}' if modelo else 'consultor') if rota == 'consultor'
+                  else (modelo or 'configurado no servidor'),
         'perguntas': len(resultados),
         'nota': media(notas) or 0.0,
         'nota_sem_lacunas': media(sem_lacunas),
@@ -252,6 +274,8 @@ def atualizar_fila(base: str, chave: str, perguntas: list[dict], r: dict) -> tup
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--perguntas', default=str(AQUI / 'perguntas.json'))
+    ap.add_argument('--rota', default='ask', choices=['ask', 'consultor'],
+                    help='ask: Perguntar; consultor: consultor fiscal, com as perguntas de perguntas_consultor.json a mais')
     ap.add_argument('--modelos', action='append', default=[],
                     help='lista de modelos (como no IA_MODELO) a testar; repita para comparar. Exige a chave de serviço.')
     ap.add_argument('--apenas', default='', help='ids separados por vírgula')
@@ -273,6 +297,10 @@ def main(argv: list[str]) -> int:
         return 2
 
     perguntas = json.loads(Path(a.perguntas).read_text(encoding='utf-8'))['perguntas']
+    if a.rota == 'consultor':
+        perguntas += json.loads((AQUI / 'perguntas_consultor.json').read_text(encoding='utf-8'))['perguntas']
+    else:
+        perguntas = [p for p in perguntas if not p.get('xml_arquivo')]
     if a.apenas:
         ids = {x.strip() for x in a.apenas.split(',') if x.strip()}
         perguntas = [p for p in perguntas if p['id'] in ids]
@@ -283,14 +311,14 @@ def main(argv: list[str]) -> int:
     rodadas = []
     for modelo in (a.modelos or [None]):
         print(f"\n== {modelo or 'modelos configurados no servidor'} ({len(perguntas)} perguntas)", flush=True)
-        r = rodar(api, chave, perguntas, modelo, a.pausa)
+        r = rodar(api, chave, perguntas, modelo, a.pausa, a.rota)
         print(f"   nota {r['nota']:.1f} | sem lacunas {r['nota_sem_lacunas']} | IA respondeu {r['respondidas_ia']}/{r['perguntas']}"
               f" | {r['segundos_medio']} s por pergunta")
         if a.gravar:
             gravar(base, chave, r, a.origem)
             # Só a rodada com os modelos do servidor fala pela resposta que os
             # usuários recebem; comparação de modelos não mexe na fila.
-            if not modelo:
+            if not modelo and a.rota == 'ask':
                 entraram, _ = atualizar_fila(base, chave, perguntas, r)
                 print(f'   fila do analista: {entraram} reprovadas registradas')
         rodadas.append(r)

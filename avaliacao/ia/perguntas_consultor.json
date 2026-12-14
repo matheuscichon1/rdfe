@@ -1,0 +1,40 @@
+{
+  "versao": 1,
+  "descricao": "Perguntas só do consultor fiscal (rota --rota consultor): com XML, com cálculo e sem base. Somam-se às de perguntas.json. Formato em README.md.",
+  "perguntas": [
+    {
+      "id": "xml-vprod-item2",
+      "pergunta": "A SEFAZ vai rejeitar esta nota? O que eu corrijo?",
+      "categoria": "xml",
+      "doc_type": "nfe",
+      "xml_arquivo": "xml/nfe-item2-vprod.xml",
+      "espera": {"contem": [["629"], ["item 2"], ["360"]], "campos": [["vProd"]], "nao_contem": ["pode transmitir"]}
+    },
+    {
+      "id": "xml-total-nota",
+      "pergunta": "O total desta nota está certo?",
+      "categoria": "xml",
+      "doc_type": "nfe",
+      "xml_arquivo": "xml/nfe-item2-vprod.xml",
+      "espera": {"contem": [["819"]], "campos": [["vNF", "vProd"]]}
+    },
+    {
+      "id": "calc-icms-valores",
+      "pergunta": "Como calcula o ICMS: produtos R$ 2.000,00, frete R$ 0,00, desconto R$ 0,00, alíquota 12%?",
+      "categoria": "calculo",
+      "espera": {"contem": [["240"]]}
+    },
+    {
+      "id": "nao-sei-fora-do-tema",
+      "pergunta": "Qual o horário de atendimento da agência do Banco do Brasil de Xique-Xique?",
+      "categoria": "nao_sei",
+      "espera": {"nao_sei": true}
+    },
+    {
+      "id": "nao-sei-futuro",
+      "pergunta": "Qual será a alíquota do IBS municipal de Xique-Xique em 2041?",
+      "categoria": "nao_sei",
+      "espera": {"nao_sei": true, "nao_contem": ["2041 a aliquota"]}
+    }
+  ]
+}

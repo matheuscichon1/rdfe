@@ -11,6 +11,12 @@ on:
       apenas:
         description: 'Só estas perguntas (ids separados por vírgula)'
         required: false
+      rota:
+        description: 'ask = Perguntar; consultor = consultor fiscal (com as perguntas de XML, cálculo e "não sei")'
+        required: false
+        default: ask
+        type: choice
+        options: [ask, consultor]
 
 permissions:
   contents: read
@@ -39,13 +45,14 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           MODELOS: ${{ inputs.modelos }}
           APENAS: ${{ inputs.apenas }}
+          ROTA: ${{ inputs.rota || 'ask' }}
           ORIGEM: ${{ github.event_name == 'schedule' && 'noturna' || 'manual' }}
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
             echo "::error::Faltam os secrets SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY (Settings > Secrets and variables > Actions)."
             exit 1
           fi
-          args=(--gravar --origem "$ORIGEM" --saida saida)
+          args=(--gravar --origem "$ORIGEM" --saida saida --rota "$ROTA")
           [ -n "$APENAS" ] && args+=(--apenas "$APENAS")
           if [ -n "$MODELOS" ]; then
             IFS='|' read -ra listas <<< "$MODELOS"
