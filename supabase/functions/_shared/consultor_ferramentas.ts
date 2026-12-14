@@ -54,6 +54,8 @@ export interface ResultadoFerramenta {
   resumo: string;
   fontes: Fonte[];
   erro?: string;
+  /** Dados crus (regras, trechos, respostas) para achar os campos do CAVOK. Não vai na resposta. */
+  dados?: { regras?: unknown[]; trechos?: string[]; duvidas?: { pergunta: string; resposta: string }[]; calculo?: string };
 }
 
 /** Acesso às bases. Em produção vem da api-v1; nos testes, de objetos fixos. */
@@ -230,7 +232,7 @@ async function rejeicao(e: Record<string, any>, deps: DepsConsultor): Promise<Pa
     vistos.add(t);
     fontes.push({ tipo: 'regra_oficial', titulo: t, url: src?.id ? `/v1/sources/${src.id}/file` : null });
   }
-  return { ok: true, resumo: linhas.join('\n'), fontes };
+  return { ok: true, resumo: linhas.join('\n'), fontes, dados: { regras: lista.map((r) => ({ ...r, codigo_rejeicao: e.codigo })) } };
 }
 
 // deno-lint-ignore no-explicit-any
@@ -248,7 +250,7 @@ async function normas(e: Record<string, any>, deps: DepsConsultor): Promise<Parc
       fontes.push({ tipo: 'nota_tecnica', titulo, url: r.tem_arquivo ? `/v1/sources/${r.source_id}/file` : null });
     }
   });
-  return { ok: true, resumo: textos.join('\n'), fontes };
+  return { ok: true, resumo: textos.join('\n'), fontes, dados: { trechos: bons.map((r) => String(r.texto || r.trecho || '')) } };
 }
 
 // deno-lint-ignore no-explicit-any
@@ -267,7 +269,7 @@ async function regrasPorTermo(e: Record<string, any>, deps: DepsConsultor): Prom
     if (!fontes.some((f) => f.titulo === titulo)) fontes.push({ tipo: 'regra_oficial', titulo, url: src?.id ? `/v1/sources/${src.id}/file` : null });
     return `Rejeição ${r.codigo_rejeicao}: ${r.mensagem_oficial || ''}. ${r.descricao_regra || ''}`.replace(/\s+/g, ' ').trim();
   });
-  return { ok: true, resumo: linhas.join('\n'), fontes };
+  return { ok: true, resumo: linhas.join('\n'), fontes, dados: { regras: lista } };
 }
 
 // deno-lint-ignore no-explicit-any
@@ -281,6 +283,7 @@ async function respostasVerificadas(e: Record<string, any>, deps: DepsConsultor)
     ok: true,
     resumo: lista.map((d) => `Pergunta "${d.pergunta}": ${d.resposta.replace(/\s+/g, ' ').trim().slice(0, 1200)}`).join('\n'),
     fontes: lista.map((d) => ({ tipo: 'resposta_verificada' as const, titulo: `Resposta verificada pelo analista: "${d.pergunta.slice(0, 120)}"` })),
+    dados: { duvidas: lista },
   };
 }
 
@@ -369,7 +372,7 @@ function calculo(e: Record<string, any>, deps: DepsConsultor): Parcial {
   ];
   const fontes: Fonte[] = [{ tipo: 'calculo', titulo: `Calculadora do revisor: ${ex.titulo}` }];
   for (const b of ex.base_legal || []) fontes.push({ tipo: 'regra_oficial', titulo: `${b.norma}, ${b.dispositivo}` });
-  return { ok: true, resumo: linhas.join('\n'), fontes };
+  return { ok: true, resumo: linhas.join('\n'), fontes, dados: { calculo: ex.resumo } };
 }
 
 /**

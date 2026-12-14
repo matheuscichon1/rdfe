@@ -25,6 +25,7 @@ import {
 } from './consultor_ferramentas.ts';
 import type { FormatoIA, ResultadoIA } from './ia_client.ts';
 import { verificarResposta } from './ia_tributaria.ts';
+import { camposAfetados, type CampoAfetado, type Material } from './resumo_base.ts';
 
 export interface RespostaConsultorIA {
   resposta: string;
@@ -57,7 +58,8 @@ Regras:
 - Você só responde sobre documentos fiscais, tributos e o uso do CAVOK. Pergunta de outro assunto (banco, horário, clima, pessoas) recebe cobertura "sem_base", mesmo que o material traga a resposta.
 - Páginas da web (bloco buscar_web) valem menos que a base oficial: use só o que elas afirmam com clareza e que não contradiz a base. Página que não trata do tema ou se contradiz não serve.
 - Se o material responde só parte, responda essa parte e diga em uma frase o que não dá para afirmar (cobertura "parcial"). Se não responde de forma coerente, use cobertura "sem_base" e escreva em "resposta" só o motivo.
-- Ao citar um campo da nota, use o nome amigável e, entre parênteses, a tag do XML: "Alíquota da CBS (pCBS)". Sempre que o material trouxer a tag, ela entra na resposta.
+- Ao citar um campo da nota, use o nome amigável e, entre parênteses, a tag do XML: "Alíquota da CBS (pCBS)". Sempre que o material ou a lista CAMPOS DO CAVOK trouxer a tag do campo que a resposta manda conferir, ela entra na resposta.
+- Não extrapole: se a pergunta pede um valor (alíquota, prazo, data, código) para um caso, ano ou lugar que o material não traz exatamente, não calcule nem suponha; use cobertura "sem_base".
 - Se o material trouxer um código de rejeição ligado à resposta (inclusive na validação do XML), diga o código: "rejeição 629".
 - Use as palavras da mensagem oficial da rejeição ao explicar a causa (por exemplo, "duplicidade").
 - "passos": ações concretas no CAVOK ou na nota, em ordem, no imperativo.
@@ -88,8 +90,33 @@ export const FORMATO_CONSULTOR: FormatoIA<RespostaConsultorIA> = {
   ler: lerRespostaConsultor,
 };
 
-export function montarPromptConsultor(pergunta: string, material: string): string {
-  return `PERGUNTA: ${pergunta}\n\nMATERIAL:\n${material}`;
+export function montarPromptConsultor(pergunta: string, material: string, campos: CampoAfetado[] = []): string {
+  const lista = campos.map((c, i) => {
+    const tags = c.itens?.length ? c.itens.map((x) => `${x.rotulo} (${x.tag})`).join('; ') : c.tags.join(', ');
+    return `${i + 1}. Tela ${c.menu} > ${c.campo}${tags ? ` — ${tags}` : ''}`;
+  });
+  return `PERGUNTA: ${pergunta}\n\nMATERIAL:\n${material}${lista.length ? `\n\nCAMPOS DO CAVOK:\n${lista.join('\n')}` : ''}`;
+}
+
+/** Campos do CAVOK que o material aponta, pela mesma regra do Perguntar. */
+export function camposDasFerramentas(pergunta: string, docType: string, resultados: ResultadoFerramenta[]): CampoAfetado[] {
+  // deno-lint-ignore no-explicit-any
+  const de = (nome: string) => resultados.filter((r) => r.ok && r.ferramenta === nome && r.dados) as any[];
+  const m: Material = {
+    pergunta,
+    docType: docType || null,
+    regrasDoCodigo: de('consultar_rejeicao').flatMap((r) => r.dados.regras || []),
+    regrasPorTermo: de('regras_por_termo').flatMap((r) => r.dados.regras || []),
+    regrasCavok: [],
+    trechos: de('buscar_normas').flatMap((r) => r.dados.trechos || []),
+    calculo: de('calcular_tributo').map((r) => r.dados.calculo).find(Boolean) || null,
+    duvidas: de('respostas_verificadas').flatMap((r) => r.dados.duvidas || []).map((d: { pergunta: string; resposta: string }) => ({ ...d, rank: 1 })),
+  };
+  try {
+    return camposAfetados(m);
+  } catch {
+    return [];
+  }
 }
 
 /** Motivo da recusa, ou null se a resposta passou. */
@@ -127,6 +154,8 @@ export interface RespostaConsultor {
   ia_motivo?: string;
   /** O que o consultor fez, para a tela mostrar. */
   ferramentas: PassoConsultor[];
+  /** Campos do CAVOK a conferir (tela, menu, rota e tags). */
+  campos: CampoAfetado[];
 }
 
 export const SEM_SOLUCAO = 'Não foi possível encontrar soluções coerentes para essa pergunta, nem na base nem na web.';
@@ -152,7 +181,7 @@ export async function consultar(
   const passos = () => resultados.map((r) => ({ ferramenta: r.ferramenta, entrada: r.entrada, ok: r.ok, ...(r.erro ? { erro: r.erro } : {}) }));
   const semSolucao = (modelo: string | null, motivo?: string): RespostaConsultor => ({
     pergunta, erro: SEM_SOLUCAO, resposta: SEM_SOLUCAO, passos: [], fontes: [], cobertura: 'sem_base', origem: 'sem_solucao',
-    modelo, web: usouWeb, ferramentas: passos(), ...(motivo ? { ia_motivo: motivo } : {}),
+    modelo, web: usouWeb, ferramentas: passos(), campos: [], ...(motivo ? { ia_motivo: motivo } : {}),
   });
 
   if (semBase(resultados) && !(await irParaWeb())) return semSolucao(null);
@@ -160,7 +189,8 @@ export async function consultar(
   let ultimoModelo: string | null = null;
   for (let tentativa = 0; tentativa < 2; tentativa++) {
     const material = materialDasFerramentas(resultados);
-    const prompt = montarPromptConsultor(pergunta, material.texto);
+    const campos = camposDasFerramentas(pergunta, docType, resultados);
+    const prompt = montarPromptConsultor(pergunta, material.texto, campos);
     const doResumo = (motivo: string, modelo: string | null = null): RespostaConsultor => ({
       pergunta,
       resposta: resultados.filter((r) => r.ok && r.resumo).map((r) => r.resumo.split('\n')[0]).join(' '),
@@ -172,6 +202,7 @@ export async function consultar(
       web: usouWeb,
       ia_motivo: motivo,
       ferramentas: passos(),
+      campos,
     });
     if (!chamarModelo) return doResumo('sem_modelo');
 
@@ -195,6 +226,7 @@ export async function consultar(
       modelo: r.modelo,
       web: usouWeb,
       ferramentas: passos(),
+      campos,
     };
   }
   return semSolucao(ultimoModelo);
