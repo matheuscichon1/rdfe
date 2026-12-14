@@ -34,6 +34,8 @@ export interface CampoFocus {
 export interface DicionarioCavok {
   telas: Record<string, { menu: string; rota: string }>;
   campos: Array<{ tela: string; campo: string; tags: string[]; confirmar?: boolean }>;
+  /** Campos do dicionário de dados do CAVOK ligados à tag pelo nome do campo na Focus. */
+  campos_dicionario?: Array<{ tela: string; campo: string; tags: string[]; confirmar?: boolean }>;
 }
 
 export interface LinhaCruzamento {
@@ -110,28 +112,57 @@ function escolherFocus(cands: CampoFocus[], campo: { descricao: string | null; g
   return melhor;
 }
 
+type CampoCavok = { tela: string; campo: string; tags: string[]; confirmar?: boolean };
+
+/**
+ * Tag do dicionário casa com o campo do XML: "CFOP" (solta) ou "grupo/.../tag"
+ * (forte), quando todos os grupos citados estão entre os grupos acima do campo.
+ * Devolve quantos grupos casaram (mais grupos = mais específico), 0 para solta.
+ */
+function casaTag(t: string, tag: string, cadeia: string[]): number | null {
+  const partes = t.split('/');
+  if (partes.pop() !== tag) return null;
+  if (!partes.length) return 0;
+  return partes.every((p) => cadeia.includes(p)) ? partes.length : null;
+}
+
+function escolherNaLista(lista: CampoCavok[], tag: string, cadeia: string[]): { forte?: CampoCavok; solta?: CampoCavok } {
+  let forte: CampoCavok | undefined;
+  let nota = 0;
+  let solta: CampoCavok | undefined;
+  let qualificadas = false;
+  for (const c of lista) {
+    for (const t of c.tags) {
+      if (t.endsWith(`/${tag}`)) qualificadas = true;
+      const n = casaTag(t, tag, cadeia);
+      if (n === null) continue;
+      if (n > nota) { forte = c; nota = n; }
+      else if (n === 0 && !solta) solta = c;
+    }
+  }
+  // Tag solta só vale se nenhum campo usa a forma qualificada dela
+  // (ex.: "CNPJ" sozinho não pode cair no cliente quando o erro é do emitente).
+  return { forte, solta: qualificadas ? undefined : solta };
+}
+
 function escolherCavok(dic: DicionarioCavok, docType: string, tag: string, grupo: string | null, ancestrais: string[] = []) {
   const telas = TELAS_POR_DOC[docType] || [];
-  const daqui = dic.campos.filter((c) => telas.includes(c.tela));
-  const qualificada = grupo ? `${grupo}/${tag}` : null;
-  const forte = qualificada ? daqui.find((c) => c.tags.includes(qualificada)) : undefined;
-  // Tag solta só vale se nenhum campo do CAVOK usa a forma qualificada dela
-  // (ex.: "CNPJ" sozinho não pode cair no cliente quando o erro é do emitente).
-  const solta = daqui.find((c) => c.tags.includes(tag));
-  const qualificadas = daqui.some((c) => c.tags.some((t) => t.endsWith(`/${tag}`)));
-  const c = forte || (!qualificadas ? solta : undefined);
-  if (c) {
-    const tela = dic.telas[c.tela];
-    return { tela: c.tela, campo: c.campo, rota: tela?.rota || null, menu: tela?.menu || null, confirmar: !!c.confirmar };
-  }
+  const curados = dic.campos.filter((c) => telas.includes(c.tela));
+  const doDicionario = (dic.campos_dicionario || []).filter((c) => telas.includes(c.tela));
+  const cadeia = [grupo, ...ancestrais].filter((g): g is string => !!g);
+  const a = escolherNaLista(curados, tag, cadeia);
+  const b = escolherNaLista(doDicionario, tag, cadeia);
+  const c = a.forte || b.forte || a.solta || b.solta;
+  const saida = (x: CampoCavok, confirmar: boolean) => {
+    const tela = dic.telas[x.tela];
+    return { tela: x.tela, campo: x.campo, rota: tela?.rota || null, menu: tela?.menu || null, confirmar };
+  };
+  if (c) return saida(c, !!c.confirmar);
   // Sem a tag no dicionário: o grupo mais próximo que está nele (ex.: vDif dentro
   // de gIBSCBS cai em "IBS/CBS" da Parametrização NFe). Fica para conferir.
   for (const anc of ancestrais) {
-    const g = daqui.find((x) => x.tags.includes(anc));
-    if (g) {
-      const tela = dic.telas[g.tela];
-      return { tela: g.tela, campo: g.campo, rota: tela?.rota || null, menu: tela?.menu || null, confirmar: true };
-    }
+    const g = curados.find((x) => x.tags.includes(anc)) || doDicionario.find((x) => x.tags.includes(anc));
+    if (g) return saida(g, true);
   }
   return null;
 }
