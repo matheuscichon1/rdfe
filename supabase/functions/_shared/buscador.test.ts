@@ -37,3 +37,22 @@ Deno.test('buscarNoBuscador: monta a URL, trata 400 e erro', async () => {
   await assertRejects(() => buscarNoBuscador('http://b', 'x', (async () => new Response('', { status: 500 })) as unknown as typeof fetch));
   await assertRejects(() => buscarNoBuscador('ftp://b', 'x', ok));
 });
+
+Deno.test('respostaDaTavily: monta trechos, fontes e base legal citada na página', async () => {
+  const { respostaDaTavily } = await import('./buscador.ts');
+  const r = respostaDaTavily('IBS na NF-e', [
+    { titulo: 'Reforma <b>tributária</b>', url: 'https://exemplo.gov.br/a', trecho: 'Conforme a Lei Complementar 214/2025, art. 1, o IBS...' },
+    { titulo: 'Sem url válida', url: 'ftp://x', trecho: 'ignorar' },
+  ]);
+  if (r.trechos.length !== 1) throw new Error('esperava 1 trecho, veio ' + r.trechos.length);
+  if (r.trechos[0].titulo !== 'Reforma <b>tributária</b>') throw new Error('título: ' + r.trechos[0].titulo);
+  if (r.modelo !== 'tavily') throw new Error('modelo');
+  if (!r.base_legal.some((b) => b.texto.startsWith('Lei Complementar 214/2025'))) throw new Error('base legal: ' + JSON.stringify(r.base_legal));
+  if (!r.texto.includes('1 página')) throw new Error(r.texto);
+});
+
+Deno.test('respostaDaTavily: sem resultados', async () => {
+  const { respostaDaTavily } = await import('./buscador.ts');
+  const r = respostaDaTavily('x', []);
+  if (r.trechos.length !== 0 || !r.sem_base_legal) throw new Error('vazio');
+});

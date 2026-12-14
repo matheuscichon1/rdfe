@@ -90,6 +90,30 @@ export function montarResposta(pergunta: string, json: { total?: number; results
   };
 }
 
+/** Resultados da Tavily (texto puro) no mesmo formato da resposta do buscador. */
+export function respostaDaTavily(
+  pergunta: string,
+  resultados: Array<{ titulo: string; url: string; trecho: string }>,
+): BuscadorResposta {
+  const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const r = montarResposta(pergunta, {
+    total: resultados.length,
+    results: resultados.map((x) => {
+      let host = '';
+      try { host = new URL(x.url).host; } catch (_) { /* url inválida: some no filtro */ }
+      return { url: x.url, title_html: esc(x.titulo), host, snippet_html: esc(x.trecho.slice(0, 600)) };
+    }),
+  });
+  const n = r.trechos.length;
+  return {
+    ...r,
+    texto: n
+      ? `A busca na web encontrou ${n} ${n === 1 ? 'página' : 'páginas'} sobre "${pergunta}". Os trechos mais relevantes estão abaixo, com o link para cada página. Confira na fonte antes de aplicar.`
+      : `A busca na web não encontrou páginas sobre "${pergunta}". Tente outras palavras.`,
+    modelo: 'tavily',
+  };
+}
+
 export class BuscadorError extends Error {
   constructor(message: string, public status = 502) {
     super(message);
