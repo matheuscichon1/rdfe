@@ -21,6 +21,13 @@ Deno.test('prompt leva pergunta, material numerado e campos do CAVOK', () => {
   assert(p.includes('1. Tela Tabela 2 > IBS/CBS: alíquotas e redução — Alíquota da CBS (%) (pCBS)'));
 });
 
+Deno.test('verificador: fator de porcentagem do material passa', () => {
+  const p = 'PERGUNTA: ICMS-ST\n\nMATERIAL:\n[1] MVA de 40% sobre a base.';
+  const r = { resposta: 'Multiplique a base por 1,4 (MVA de 40%).', passos: [], campos: [], cobertura: 'completa' as const };
+  assertEquals(verificarResposta(r, p), null);
+  assert(String(verificarResposta({ ...r, resposta: 'Multiplique a base por 1,7.' }, p)).startsWith('número fora do material'));
+});
+
 Deno.test('verificador: números do material passam, inventados não', () => {
   const p = montarPromptIA(material, campos, []);
   const ok = { resposta: 'Em 2026 a alíquota da CBS é 0,9%, compensada com PIS e Cofins.', passos: ['Informe a Alíquota da CBS (pCBS) com 0,90.'], campos: [1], cobertura: 'completa' as const };

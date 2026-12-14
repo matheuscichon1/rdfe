@@ -45,6 +45,10 @@ class Corrigir(unittest.TestCase):
         self.assertEqual(corrigir(p, nao_sei)['nota'], 10.0)
         inventou = {**nao_sei, 'erro': None, 'origem': 'ia', 'resposta': 'É 17%.', 'fontes': [{'id': 'F1'}]}
         self.assertEqual(corrigir(p, inventou)['nota'], 0.0)
+        p_web = {'id': 'w', 'espera': {'nao_sei': True, 'ou_web': True}}
+        self.assertEqual(corrigir(p_web, inventou)['nota'], 0.0)
+        da_web = {**inventou, 'fontes': [{'id': 'F1', 'tipo': 'web'}]}
+        self.assertEqual(corrigir(p_web, da_web)['nota'], 10.0)
 
     def test_resposta_vazia_vale_zero(self):
         self.assertEqual(corrigir(self.P, {'resumo': []})['nota'], 0.0)

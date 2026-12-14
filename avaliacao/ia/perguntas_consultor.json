@@ -34,7 +34,7 @@
       "id": "nao-sei-futuro",
       "pergunta": "Qual será a alíquota do IBS municipal de Xique-Xique em 2041?",
       "categoria": "nao_sei",
-      "espera": {"nao_sei": true, "nao_contem": ["2041 a aliquota"]}
+      "espera": {"nao_sei": true, "ou_web": true, "nao_contem": ["2041 a aliquota"]}
     }
   ]
 }

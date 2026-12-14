@@ -108,6 +108,10 @@ export function verificarResposta(r: RespostaIA, promptMaterial: string): string
     return 'cita fonte';
   }
   const conhecidos = new Set(numeros(promptMaterial));
+  // Fator de uma porcentagem do material ("MVA de 40%" → "1,4") também vale.
+  for (const v of [...conhecidos].map(Number).filter((n) => n > 0 && n <= 100)) {
+    conhecidos.add(String(Number((1 + v / 100).toFixed(4))));
+  }
   // Números pequenos de enumeração ("2 formas", "passo 1") passam.
   const fora = numeros(texto).filter((x) => !conhecidos.has(x) && !(Number(x) >= 0 && Number(x) <= 10 && /^\d+$/.test(x)));
   if (fora.length) return `número fora do material: ${[...new Set(fora)].slice(0, 5).join(', ')}`;
