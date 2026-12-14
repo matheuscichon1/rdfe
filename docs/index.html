@@ -29,6 +29,21 @@
       supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9rZ2tlYnNyaWR2bmt5aGV3aWprIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4OTU3NjYsImV4cCI6MjExMjQ3MTc2Nn0.BUNA7HtRWcWzcElj80htywSE4uYsjcZw-BGhin3OMx8'
     };
   </script>
+  <script>
+    // Consultar exige login. Sem sessão guardada neste navegador, vai direto
+    // para a tela de login, antes de desenhar a página. A sessão em si é
+    // conferida de novo quando o Supabase carrega (applySession).
+    window.irParaLogin = function (extra) {
+      const q = new URLSearchParams(Object.assign({ volta: 'index.html' }, extra || {}));
+      window.location.replace('entrar.html?' + q.toString());
+    };
+    (function () {
+      try {
+        const ref = new URL(window.CAVOK_CONFIG.supabaseUrl).hostname.split('.')[0];
+        if (!localStorage.getItem('sb-' + ref + '-auth-token')) window.irParaLogin();
+      } catch (_) { window.irParaLogin(); }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1477,6 +1492,8 @@
       let body = null;
       try { body = await resp.json(); } catch (_) {}
       if (!resp.ok) {
+        // Sessão vencida ou ausente numa rota que exige login: volta ao login.
+        if (resp.status === 401 && body && body.login) window.irParaLogin({ motivo: 'Sua sessão terminou. Entre de novo para continuar.' });
         const err = new Error((body && body.error) || `HTTP ${resp.status}`);
         err.status = resp.status;
         throw err;
@@ -1628,6 +1645,8 @@
     }
 
     async function applySession(session) {
+      // Sem conta não se consulta: sem sessão (ou ao sair), vai para o login.
+      if (!session) { window.irParaLogin(window.kmmSaindo ? { saiu: '1' } : null); return; }
       authState.session = session || null;
       authState.email = session && session.user ? session.user.email : null;
       try {
@@ -4798,12 +4817,13 @@
       if (!(authState.session && sbClient)) return openAuthModal();
       const ok = await KMM.confirmar({
         titulo: 'Sair da conta?',
-        texto: 'O histórico continua salvo na sua conta. Enquanto estiver sem login, as consultas novas ficam só neste navegador.',
+        texto: 'O histórico continua salvo na sua conta. Para consultar de novo será preciso entrar.',
         confirmar: 'Sair'
       });
       if (!ok) return;
+      window.kmmSaindo = true;
       await sbClient.auth.signOut();
-      KMM.toast('Você saiu da conta.', { tipo: 'info' });
+      window.irParaLogin({ saiu: '1' });
     });
 
     /**
@@ -7127,7 +7147,8 @@
         const { data } = await sbClient.auth.getSession();
         await applySession(data.session);
       } else {
-        await refreshEverything();
+        // Sem o cliente do Supabase não dá para conferir o login.
+        window.irParaLogin({ motivo: 'Não foi possível conectar ao servidor de login. Tente de novo.' });
       }
       validarDoEndereco();
     });

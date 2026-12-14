@@ -330,6 +330,13 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 };
 
+// Rotas de consulta que só respondem a quem entrou na conta.
+export function exigeLogin(method: string, path: string): boolean {
+  if (method === 'GET' && (path === '/v1/validate' || path === '/v1/referencias' || /^\/v1\/rejections\/[^/]+$/.test(path))) return true;
+  if (method === 'POST' && (path === '/v1/validate' || path === '/v1/ask' || path === '/v1/ask/web')) return true;
+  return false;
+}
+
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -544,6 +551,15 @@ Deno.serve(async (req) => {
   const path = rawPath.startsWith('/v1') ? rawPath : `/v1${rawPath}`;
 
   try {
+    // Consultas do revisor automático exigem login (sem conta não se consulta).
+    // Ficam de fora as rotas que o CAVOK chama por dentro do ERP (/v1/conserto,
+    // /v1/pre-validar, /v1/audit e o "Isso resolveu?" do widget), que não têm
+    // a sessão de uma pessoa, e a chave de serviço (rotinas internas e prova).
+    if (exigeLogin(req.method, path) && !ehChaveDeServico(req, serviceKey)) {
+      const { user } = await getAuthContext(req, supabaseUrl, anonKey);
+      if (!user) return jsonResponse({ error: 'Entre na sua conta para consultar.', login: true }, 401);
+    }
+
     // 1. GET /v1/validate
     if (req.method === 'GET' && path === '/v1/validate') {
       const campo = url.searchParams.get('campo') || '';
@@ -703,8 +719,7 @@ Deno.serve(async (req) => {
 
     // 1b. POST /v1/validate — SEFAZ raw error dilution + Focus payload inspection
     if (req.method === 'POST' && path === '/v1/validate') {
-      // Auth is optional here (attendants may call it unauthenticated), but when
-      // a user is present we record it as the owner of the resulting
+      // Login is required (checked above); we record the user as the owner of the resulting
       // validation_feedback row so /v1/validate/:id/client-summary can later
       // verify ownership instead of being open to anyone with the id.
       const { user: validateUser } = await getAuthContext(req, supabaseUrl, anonKey);
