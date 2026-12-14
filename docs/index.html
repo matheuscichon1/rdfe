@@ -1492,7 +1492,15 @@
       if (CAVOK_CFG.supabaseAnonKey) headers.apikey = CAVOK_CFG.supabaseAnonKey;
       const token = authState.session && authState.session.access_token;
       if (token) headers.Authorization = `Bearer ${token}`;
-      const resp = await fetch(`${API_V1_BASE}${path}`, { ...options, headers });
+      let resp;
+      try {
+        resp = await fetch(`${API_V1_BASE}${path}`, { ...options, headers });
+      } catch (_) {
+        // Sem rede ou servidor fora do ar: o navegador só diz "Failed to fetch".
+        const err = new Error('sem conexão com o servidor; confira a internet');
+        err.status = 0;
+        throw err;
+      }
       let body = null;
       try { body = await resp.json(); } catch (_) {}
       if (!resp.ok) {
@@ -7608,7 +7616,11 @@
         return;
       }
       if (!paleta.classList.contains('hidden') || ev.ctrlKey || ev.metaKey || ev.altKey || digitando(ev.target)) return;
-      if ($('.gaveta[aria-hidden="false"]') || $('.modal:not(.hidden)')) return;
+      // A barra lateral do histórico (desktop) fica sempre aria-hidden=false e não
+      // é sobreposição: só uma gaveta aberta por cima da tela bloqueia os atalhos.
+      const gavetaAberta = Array.from(document.querySelectorAll('.gaveta[aria-hidden="false"]'))
+        .some((g) => !(g === historyDrawer && document.body.classList.contains('com-lateral')));
+      if (gavetaAberta || $('.modal:not(.hidden)')) return;
       if (ev.key === '/') { ev.preventDefault(); focarEntrada(); }
       else if (ev.key === 'j') { ev.preventDefault(); moverFoco(1); }
       else if (ev.key === 'k') { ev.preventDefault(); moverFoco(-1); }

@@ -858,7 +858,7 @@ body { font-size: var(--t-corpo); }
 .trilho button svg, .trilho a svg { width: 1.25rem; height: 1.25rem; }
 .trilho button:hover, .trilho a:hover { background: var(--folha-2); color: var(--tinta); }
 .trilho button[aria-current="true"], .trilho a[aria-current="page"] { background: var(--caneta-clara); color: var(--caneta); }
-.trilho kbd { font: 500 var(--t-meta)/var(--lh-meta) ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: var(--apagado); }
+.trilho kbd { font: 500 var(--t-meta)/var(--lh-meta) ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: var(--grafite); }
 @media (min-width: 900px) {
   body.com-trilho { padding-left: var(--trilho); }
   body.com-trilho .topo { padding-left: 1.5rem; }
@@ -974,7 +974,8 @@ body.com-resultados .inicio { display: none; }
 .conferencia-filtros { display: inline-flex; gap: 0.25rem; }
 .conferencia-filtros button { padding: 0.15rem 0.55rem; border: 1px solid var(--linha); border-radius: 999px; background: var(--folha); color: var(--grafite); font-size: var(--t-meta); font-weight: 600; }
 .conferencia-filtros button[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--folha); }
-.conferencia-dica { width: 100%; font-size: var(--t-meta); color: var(--apagado); }
+.conferencia-dica { width: 100%; font-size: var(--t-meta); color: var(--grafite); }
+.conferencia-dica kbd { color: var(--grafite); }
 .laudo[data-filtro="ausente"] .achado:not(.achado-ausente),
 .laudo[data-filtro="alerta"] .achado:not(.achado-alerta),
 .laudo[data-filtro="aberto"] .achado.corrigido { display: none; }
@@ -1373,7 +1374,7 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
     view-transition-name: topo;
   }
   .marca { view-transition-name: marca; }
-  .marca-produto { color: var(--apagado); }
+  .marca-produto { color: var(--grafite); }
   .base-status {
     border-radius: 999px;
     &:hover { border-color: var(--caneta-borda); }
@@ -1501,7 +1502,7 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
     &:has(.achado-ausente:not(.corrigido)) .local-topo { box-shadow: inset 3px 0 0 var(--carimbo); }
   }
   .local-topo { background: var(--folha-2); }
-  .local-modulo { color: var(--apagado); }
+  .local-modulo { color: var(--grafite); }
 
   /* Achados: erro marcado pelo filete e pelo selo vermelhos; o fundo só ganha
      um tom quase neutro, para o vermelho não tomar a tela quando há várias
@@ -1668,3 +1669,7 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
   }
   .anexo { padding-top: 0; padding-bottom: 0; }
 }
+
+/* Alvos de toque/clique com no mínimo 24px (WCAG 2.5.8). */
+.copiar-rota, .btn-texto, .laudo-nota .link-botao { min-height: 24px; }
+.laudo-nota .link-botao { display: inline-flex; align-items: center; }
