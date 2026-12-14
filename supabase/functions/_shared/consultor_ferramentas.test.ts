@@ -52,6 +52,8 @@ Deno.test('plano: XML de NFC-e e CT-e definem o tipo do documento', () => {
 Deno.test('rejeição: traz a regra oficial e cita a NT', async () => {
   const r = await executarFerramenta({ nome: 'consultar_rejeicao', entrada: { codigo: '1037', doc_type: 'nfe' } }, deps);
   assert(r.ok);
+  const comFonte = { ...deps, consultarRejeicao: () => Promise.resolve({ regras: [{ mensagem_oficial: 'x', fonte: fonteNt }], error: null }) };
+  assertEquals((await executarFerramenta({ nome: 'consultar_rejeicao', entrada: { codigo: '1037' } }, comFonte)).fontes[0].url, '/v1/sources/src-1/file');
   assert(r.resumo.includes('0,90%'));
   assertEquals(r.fontes, [{ tipo: 'regra_oficial', titulo: 'NT 2025.002 v1.30, regra da rejeição 1037', url: '/v1/sources/src-1/file' }]);
 });

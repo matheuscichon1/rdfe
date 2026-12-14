@@ -1,8 +1,8 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.18.0';
 import { IA_MODEL, IA_SCHEMA, IA_SYSTEM, lerRespostaIA, RespostaIA } from './ia_tributaria.ts';
 
-export interface ResultadoIA {
-  resposta: RespostaIA | null;
+export interface ResultadoIA<T = RespostaIA> {
+  resposta: T | null;
   modelo: string | null;
   /** Por que não houve resposta (recusa, erro, saída inválida). */
   motivo?: string;
@@ -51,14 +51,38 @@ export async function perguntarIA(apiKey: string, prompt: string): Promise<Resul
  * Nem todo modelo gratuito aceita JSON Schema: se o pedido com schema voltar
  * 400, repete pedindo só "json_object" (o formato vai descrito no prompt).
  */
-export async function perguntarIACompativel(baseUrl: string, apiKey: string, modelos: string, prompt: string): Promise<ResultadoIA> {
+/** Formato pedido ao provedor compatível. O padrão é o do Perguntar. */
+export interface FormatoIA<T> {
+  system: string;
+  nome: string;
+  schema: unknown;
+  /** Exemplo do JSON, escrito no prompt para quem não aceita schema. */
+  exemplo: string;
+  ler: (texto: string) => T | null;
+}
+
+const FORMATO_PERGUNTAR: FormatoIA<RespostaIA> = {
+  system: IA_SYSTEM,
+  nome: 'resposta_tributaria',
+  schema: IA_SCHEMA,
+  exemplo: '{"resposta": "...", "passos": ["..."], "campos": [1], "cobertura": "completa" | "parcial" | "sem_base"}',
+  ler: lerRespostaIA,
+};
+
+export function perguntarIACompativel(baseUrl: string, apiKey: string, modelos: string, prompt: string): Promise<ResultadoIA> {
+  return perguntarCompativelComFormato(baseUrl, apiKey, modelos, prompt, FORMATO_PERGUNTAR);
+}
+
+export async function perguntarCompativelComFormato<T>(
+  baseUrl: string, apiKey: string, modelos: string, prompt: string, formato: FormatoIA<T>,
+): Promise<ResultadoIA<T>> {
   // IA_MODELO pode ser uma lista separada por vírgula: se um modelo gratuito
   // estiver no limite (429), fora do ar ou não existir, tenta o próximo.
   const lista = modelos.split(/[,;\n]/).map((m) => m.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
-  let ultimo: ResultadoIA = { resposta: null, modelo: null, motivo: 'nenhum modelo configurado' };
+  let ultimo: ResultadoIA<T> = { resposta: null, modelo: null, motivo: 'nenhum modelo configurado' };
   const falhas: string[] = [];
   for (const modelo of lista) {
-    ultimo = await perguntarUmModelo(baseUrl, apiKey, modelo, prompt);
+    ultimo = await perguntarUmModelo(baseUrl, apiKey, modelo, prompt, formato);
     if (ultimo.resposta || /chave da API inválida/.test(ultimo.motivo || '')) return ultimo;
     falhas.push(`${modelo}: ${ultimo.motivo}`);
   }
@@ -66,7 +90,7 @@ export async function perguntarIACompativel(baseUrl: string, apiKey: string, mod
   return falhas.length > 1 ? { ...ultimo, motivo: falhas.join(' | ') } : ultimo;
 }
 
-async function perguntarUmModelo(baseUrl: string, apiKey: string, modelo: string, prompt: string): Promise<ResultadoIA> {
+async function perguntarUmModelo<T>(baseUrl: string, apiKey: string, modelo: string, prompt: string, fmt: FormatoIA<T>): Promise<ResultadoIA<T>> {
   // Valor colado com espaço, aspas, "Bearer " ou o caminho completo também vale.
   let base = baseUrl.trim().replace(/^["']|["']$/g, '').replace(/\/chat\/completions\/?$/, '').replace(/\/+$/, '');
   apiKey = apiKey.trim().replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '');
@@ -78,14 +102,13 @@ async function perguntarUmModelo(baseUrl: string, apiKey: string, modelo: string
   }
   const url = `${base}/chat/completions`;
   modelo = modelo.trim().replace(/^["']|["']$/g, '');
-  const formatoNoPrompt = `\n\nResponda só com um objeto JSON, sem texto antes ou depois, no formato:\n` +
-    `{"resposta": "...", "passos": ["..."], "campos": [1], "cobertura": "completa" | "parcial" | "sem_base"}`;
+  const formatoNoPrompt = `\n\nResponda só com um objeto JSON, sem texto antes ou depois, no formato:\n${fmt.exemplo}`;
   const pedido = (formato: unknown) => ({
     model: modelo,
     // Modelos que raciocinam gastam parte do limite antes de responder.
     max_tokens: 4000,
     temperature: 0.1,
-    messages: [{ role: 'system', content: IA_SYSTEM }, { role: 'user', content: prompt + formatoNoPrompt }],
+    messages: [{ role: 'system', content: fmt.system }, { role: 'user', content: prompt + formatoNoPrompt }],
     response_format: formato,
     // OpenRouter: limita o raciocínio dos modelos que pensam antes de
     // responder, senão gastam todo o limite e devolvem a resposta vazia.
@@ -106,7 +129,7 @@ async function perguntarUmModelo(baseUrl: string, apiKey: string, modelo: string
     }
   };
   try {
-    let resp = await chamar({ type: 'json_schema', json_schema: { name: 'resposta_tributaria', strict: true, schema: IA_SCHEMA } });
+    let resp = await chamar({ type: 'json_schema', json_schema: { name: fmt.nome, strict: true, schema: fmt.schema } });
     if (resp.status === 400 || resp.status === 422) resp = await chamar({ type: 'json_object' });
     // O corpo é lido como texto: o OpenRouter pode mandar espaços ou linhas
     // ": OPENROUTER PROCESSING" antes do JSON, e às vezes devolve 200 com um
@@ -134,7 +157,7 @@ async function perguntarUmModelo(baseUrl: string, apiKey: string, modelo: string
     // Alguns modelos escrevem algo antes do JSON: pega o primeiro objeto.
     const ini = conteudo.indexOf('{');
     const fim = conteudo.lastIndexOf('}');
-    const r = ini >= 0 && fim > ini ? lerRespostaIA(conteudo.slice(ini, fim + 1)) : null;
+    const r = ini >= 0 && fim > ini ? fmt.ler(conteudo.slice(ini, fim + 1)) : null;
     const usado = String(j?.model || modelo);
     if (r) return { resposta: r, modelo: usado };
     const fim2 = j?.choices?.[0]?.finish_reason;
