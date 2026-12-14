@@ -32,19 +32,19 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="estilo.css" />
   <script src="avisos.js"></script>
   <style>
     .admin-principal { flex: 1 1 auto; width: 100%; min-width: 0; box-sizing: border-box; max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
-    .admin-principal h1 { font-size: var(--fs-24); margin: 0 0 0.35rem; }
+    .admin-principal h1 { font-size: var(--t-2); margin: 0 0 0.35rem; }
     .admin-cartao { max-width: 26rem; margin: 3rem auto; padding: 1.25rem; border: 1px solid var(--linha); border-radius: var(--r-folha); background: var(--folha); display: flex; flex-direction: column; gap: 0.6rem; }
-    .admin-cartao h2 { margin: 0; font-size: var(--fs-19); }
-    .admin-voltar { color: var(--caneta); text-decoration: none; font-size: var(--fs-13); }
+    .admin-cartao h2 { margin: 0; font-size: var(--t-1); }
+    .admin-voltar { color: var(--caneta); text-decoration: none; font-size: var(--t-sec); }
     .admin-voltar:hover { text-decoration: underline; }
     /* Abas do Painel: Dashboard de uso aparece só para admin. */
     .dash-abas { display: flex; gap: 0.25rem; margin: 0.75rem 0 1rem; border-bottom: 1px solid var(--linha); }
-    .dash-aba { appearance: none; border: 1px solid transparent; border-bottom: 0; background: none; color: var(--grafite); font: inherit; font-size: var(--fs-13); font-weight: 600; padding: 0.45rem 0.85rem; border-radius: var(--r-campo) var(--r-campo) 0 0; cursor: pointer; margin-bottom: -1px; }
+    .dash-aba { appearance: none; border: 1px solid transparent; border-bottom: 0; background: none; color: var(--grafite); font: inherit; font-size: var(--t-sec); font-weight: 600; padding: 0.45rem 0.85rem; border-radius: var(--r-campo) var(--r-campo) 0 0; cursor: pointer; margin-bottom: -1px; }
     .dash-aba:hover { color: var(--tinta); }
     .dash-aba[aria-selected="true"] { background: var(--folha); border-color: var(--linha); color: var(--tinta); }
     .dash-aba:focus-visible { outline: none; box-shadow: var(--foco); }
@@ -55,7 +55,7 @@
     .dash-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; }
     .dash-grade > .reforma-secao, #dashConteudo > .reforma-secao { margin-top: 1.5rem; min-width: 0; }
     .dash-online { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--aprovado); margin-right: 0.4rem; vertical-align: 0.05rem; box-shadow: 0 0 0 3px color-mix(in srgb, var(--aprovado) 18%, transparent); }
-    .dash-msg { display: block; color: var(--grafite); font-size: var(--fs-12); margin-top: 0.1rem; }
+    .dash-msg { display: block; color: var(--grafite); font-size: var(--t-meta); margin-top: 0.1rem; }
     .dash-barra { display: inline-block; height: 0.4rem; border-radius: 2px; background: var(--caneta); vertical-align: middle; margin-right: 0.45rem; min-width: 2px; }
     @media (max-width: 760px) {
       .dash-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-bottom: 1rem; }
