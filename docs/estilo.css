@@ -1,5 +1,5 @@
 /* ==========================================================================
-   KMM Sys: estilos compartilhados por index.html, admin.html e entrar.html.
+   KMM Tecnologia: estilos compartilhados por index.html, admin.html e entrar.html.
 
    Organização em camadas (cascade layers). A ordem abaixo decide quem vence,
    não a especificidade dos seletores nem a posição no arquivo:
@@ -1065,7 +1065,7 @@ table.correcao-diff th:nth-child(n+2), table.correcao-diff td:nth-child(n+2) { t
 
 }
 
-/* Marca KMM Sys: um K cuja perna vira o visto da revisão. */
+/* Marca KMM Tecnologia: um K cuja perna vira o visto da revisão. */
 @layer marca {
 .marca { align-items: center; }
 .marca-logo { width: 1.75rem; height: 1.75rem; flex: none; }
@@ -1075,6 +1075,9 @@ table.correcao-diff th:nth-child(n+2), table.correcao-diff td:nth-child(n+2) { t
 .marca-logo .logo-check { stroke: var(--logo-check); }
 .marca-nome { white-space: nowrap; }
 .marca-sys { font-weight: 500; }
+/* Nome empilhado: KMM em cima, TECNOLOGIA embaixo. */
+.marca-empilhada { display: inline-flex; flex-direction: column; line-height: 1; font-stretch: normal; font-variation-settings: normal; letter-spacing: -0.01em; font-weight: 700; }
+.marca-empilhada .marca-sys { margin-top: 2px; font-size: 0.5625rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--grafite); }
 .trilho a { text-decoration: none; }
 
 }

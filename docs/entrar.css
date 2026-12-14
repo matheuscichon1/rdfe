@@ -1,5 +1,5 @@
 /* ==========================================================================
-   KMM Sys · Tela de login (entrar.html)
+   KMM Tecnologia · Tela de login (entrar.html)
    Painel da marca à esquerda (sempre escuro), formulário à direita.
    As cores do formulário vêm dos tokens do estilo.css (--folha, --tinta,
    --linha…), então o tema claro/escuro segue o data-tema do sistema.
@@ -49,7 +49,8 @@
 
   .lg-marca-logo { display: inline-flex; align-self: flex-start; border-radius: 8px; }
   .lg-marca-logo img { height: 40px; width: auto; }
-  .lg-logo-fallback { font-size: 22px; font-weight: 700; color: #E6ECF2; letter-spacing: -0.02em; }
+  .lg-logo-fallback { display: flex; flex-direction: column; font-size: 22px; line-height: 1; font-weight: 700; color: #E6ECF2; letter-spacing: -0.02em; }
+  .lg-logo-fallback small { margin-top: 4px; font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--lg-azul); }
 
   .lg-marca-meio { max-width: 460px; }
   .lg-selo {
