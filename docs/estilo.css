@@ -604,7 +604,10 @@ table.tabela { display: table; position: static; width: 100%; margin-top: 0.6rem
 .segmentos button:last-child { border-right: 0; }
 .segmentos button:hover { color: var(--tinta); background: var(--papel); }
 .segmentos button[aria-pressed="true"] { background: var(--tinta); color: var(--folha); font-weight: 600; }
-.linha-busca { display: grid; grid-template-columns: minmax(9rem, 13rem) 1fr; gap: 0.5rem; }
+.linha-busca { display: grid; grid-template-columns: minmax(9rem, 13rem) 1fr; gap: 0.5rem; align-items: start; }
+.linha-busca > .alternador { align-self: end; padding-bottom: 0.55rem; }
+/* Rótulo visível sobre o campo: placeholder fica só para exemplo de formato. */
+.rotulado { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; font-size: var(--t-meta); color: var(--grafite); }
 .lista { display: flex; flex-direction: column; gap: 0.6rem; }
 .web-trechos li { margin-bottom: 0.6rem; }
 .web-trechos small { margin-left: 0.4rem; color: var(--grafite); }
@@ -741,7 +744,7 @@ table.tabela { display: table; position: static; width: 100%; margin-top: 0.6rem
 .nt-descricao { margin-top: 0.35rem; font-size: var(--t-sec); color: var(--tinta-2); max-width: 70ch; }
 .nt-item .etiquetas { margin-top: 0.45rem; }
 
-.ingestao-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.ingestao-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; align-items: end; }
 .pdf-import { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; padding: 0.75rem 0.9rem; border: 1px dashed var(--linha); border-radius: var(--r-folha); background: var(--folha); }
 .pdf-import strong { display: block; font-size: var(--t-sec); }
 .pdf-import span { font-size: var(--t-meta); color: var(--grafite); }

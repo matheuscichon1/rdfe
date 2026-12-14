@@ -48,7 +48,7 @@
     .dash-aba:hover { color: var(--tinta); }
     .dash-aba[aria-selected="true"] { background: var(--folha); border-color: var(--linha); color: var(--tinta); }
     .dash-aba:focus-visible { outline: none; box-shadow: var(--foco); }
-    .dash-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-bottom: 1rem; }
+    .dash-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 0.75rem; margin-bottom: 1rem; }
     .dash-filtros .seletor { width: auto; min-width: 11rem; }
     .dash-filtros .painel-intro { margin: 0; }
     .dash-numeros { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -58,7 +58,7 @@
     .dash-msg { display: block; color: var(--grafite); font-size: var(--t-meta); margin-top: 0.1rem; }
     .dash-barra { display: inline-block; height: 0.4rem; border-radius: 2px; background: var(--caneta); vertical-align: middle; margin-right: 0.45rem; min-width: 2px; }
     @media (max-width: 760px) {
-      .dash-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-bottom: 1rem; }
+      .dash-filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem 0.75rem; margin-bottom: 1rem; }
     .dash-filtros .seletor { width: auto; min-width: 11rem; }
     .dash-filtros .painel-intro { margin: 0; }
     .dash-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -96,10 +96,8 @@
     <form id="adminLogin" class="admin-cartao hidden">
       <h2>Entrar no Painel</h2>
       <p class="painel-intro">Só revisores e admins acessam o Painel. Quem usa só o revisor automático não precisa entrar aqui.</p>
-      <label class="sr-only" for="loginEmail">E-mail</label>
-      <input id="loginEmail" type="email" required autocomplete="email" placeholder="E-mail" class="entrada" />
-      <label class="sr-only" for="loginSenha">Senha</label>
-      <input id="loginSenha" type="password" required minlength="6" autocomplete="current-password" placeholder="Senha" class="entrada" />
+      <label class="rotulado"><span>E-mail</span><input id="loginEmail" type="email" required autocomplete="email" placeholder="voce@empresa.com.br" class="entrada" /></label>
+      <label class="rotulado"><span>Senha</span><input id="loginSenha" type="password" required minlength="6" autocomplete="current-password" class="entrada" /></label>
       <p id="loginAviso" class="solucoes-nota" role="status"></p>
       <button type="submit" class="btn btn-primario">Entrar</button>
     </form>
@@ -120,12 +118,12 @@
       <section id="dashSecao" class="hidden" role="tabpanel" aria-labelledby="abaDashboard">
         <p class="painel-intro">Quem mais usa o KMM Sys, os erros que mais aparecem, os que ainda não foram resolvidos e quem está online agora. Só admin vê; o banco também barra quem não é admin.</p>
         <div class="dash-filtros">
-          <select id="dashDias" class="seletor" aria-label="Período do dashboard">
+          <label class="rotulado"><span>Período</span><select id="dashDias" class="seletor">
             <option value="7">Últimos 7 dias</option>
             <option value="30" selected>Últimos 30 dias</option>
             <option value="90">Últimos 90 dias</option>
             <option value="365">Último ano</option>
-          </select>
+          </select></label>
           <button type="button" id="dashAtualizar" class="btn">Atualizar</button>
           <p id="dashStatus" class="painel-intro" aria-live="polite"></p>
         </div>
@@ -134,12 +132,12 @@
       <div id="abaPainelConteudo" role="tabpanel" aria-labelledby="abaPainel">
       <p class="painel-intro">Como a equipe está usando o revisor automático: o que mais aparece, o que a base ainda não cobre e quanto do diagnóstico resolve. Só revisores e admins veem; Equipe e Correções aparecem só para admin.</p>
       <div class="linha-busca">
-        <select id="painelDias" class="seletor" aria-label="Período">
+        <label class="rotulado"><span>Período</span><select id="painelDias" class="seletor">
           <option value="7">Últimos 7 dias</option>
           <option value="30" selected>Últimos 30 dias</option>
           <option value="90">Últimos 90 dias</option>
           <option value="365">Último ano</option>
-        </select>
+        </select></label>
         <p id="painelStatus" class="painel-intro" aria-live="polite"></p>
       </div>
       <div id="painelConteudo"></div>
@@ -372,7 +370,7 @@
         ${pend ? `<h4>Aprovar campos da Focus em lote</h4>
         <p class="painel-intro">Aprova os campos lidos da documentação da Focus que já têm tag do XML e confiança alta. Campos aprovados deixam de aparecer como "ainda não revisado" no diagnóstico.</p>
         <div class="painel-acoes" style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">
-          <select id="refAprovarDoc" class="seletor" aria-label="Documento"><option value="">Todos os documentos</option>${campos.filter((c) => c.pendentes).map((c) => `<option value="${escapeHtml(c.doc_type)}">${escapeHtml(String(c.doc_type).toUpperCase())} (${c.pendentes})</option>`).join('')}</select>
+          <label class="rotulado"><span>Documento</span><select id="refAprovarDoc" class="seletor"><option value="">Todos os documentos</option>${campos.filter((c) => c.pendentes).map((c) => `<option value="${escapeHtml(c.doc_type)}">${escapeHtml(String(c.doc_type).toUpperCase())} (${c.pendentes})</option>`).join('')}</select></label>
           <button type="button" class="btn btn-pequeno" id="refAprovarBtn">Aprovar com confiança de 90% ou mais</button>
           <span id="refAprovarStatus" class="solucoes-nota" role="status"></span>
         </div>` : ''}`;
