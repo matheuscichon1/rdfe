@@ -1,0 +1,98 @@
+name: Índice do buscador
+
+# Gera o índice estático da bancada do buscador (docs/buscador/indice.json),
+# que o GitHub Pages publica junto com a página. O Pages não roda Python, então
+# o crawler roda aqui: retoma a fila da execução anterior (banco guardado no
+# cache do Actions), visita até MAX_PAGES páginas, exporta o índice e grava
+# na main. Se a main não aceitar push do bot, abre um pull request.
+on:
+  schedule:
+    - cron: '23 8 * * *' # todo dia, 05:23 (BRT)
+  workflow_dispatch:
+    inputs:
+      max_pages:
+        description: 'Páginas a visitar nesta execução'
+        default: '800'
+  push:
+    branches: [main]
+    paths:
+      - 'buscador/*.py'
+      - 'buscador/requirements.txt'
+      - '.github/workflows/buscador-indice.yml'
+
+permissions:
+  contents: write
+  pull-requests: write
+  pages: write
+
+concurrency:
+  group: buscador-indice
+  cancel-in-progress: false
+
+jobs:
+  indice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BUSCADOR_DB_PATH: ${{ github.workspace }}/buscador-db/buscador.db
+      BUSCADOR_USER_AGENT: 'BuscadorLocalBot/1.0 (+https://github.com/${{ github.repository }})'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: buscador/requirements.txt
+      - run: pip install -r buscador/requirements.txt
+
+      # Cada execução salva um cache novo; a próxima restaura o mais recente.
+      - name: Restaurar o banco do crawler
+        uses: actions/cache/restore@v4
+        with:
+          path: buscador-db
+          key: buscador-db-${{ github.run_id }}
+          restore-keys: buscador-db-
+
+      - name: Rastrear
+        working-directory: buscador
+        run: |
+          mkdir -p "$(dirname "$BUSCADOR_DB_PATH")"
+          # timeout manda SIGTERM: o crawler termina as páginas em andamento e sai.
+          timeout --signal=TERM 25m python crawler.py --max-pages "${{ inputs.max_pages || '800' }}" || code=$?
+          if [ "${code:-0}" -ne 0 ] && [ "${code:-0}" -ne 124 ]; then exit "$code"; fi
+
+      - name: Salvar o banco do crawler
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: buscador-db
+          key: buscador-db-${{ github.run_id }}
+
+      - name: Exportar o índice
+        working-directory: buscador
+        run: python exportar.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- docs/buscador/indice.json && git ls-files --error-unmatch docs/buscador/indice.json >/dev/null 2>&1; then
+            echo "Índice sem mudanças." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/buscador/indice.json
+          git commit -m "Atualiza o índice do buscador ($(date +%d/%m/%Y))"
+          if git push origin HEAD:main; then
+            echo "Índice publicado na main." >> "$GITHUB_STEP_SUMMARY"
+            # Push feito com o token do Actions pode não disparar o Pages: pede o build.
+            gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null \
+              && echo "Build do Pages solicitado." >> "$GITHUB_STEP_SUMMARY" || true
+            exit 0
+          fi
+          ramo="buscador/indice-$(date +%Y%m%d-%H%M)"
+          git push origin "HEAD:refs/heads/$ramo"
+          gh api "repos/${{ github.repository }}/pulls" -f title="Atualiza o índice do buscador" \
+            -f head="$ramo" -f base=main -f body="Índice estático gerado pelo workflow Índice do buscador. A main não aceitou push direto do bot."
+          echo "A main não aceitou push direto; pull request aberto." >> "$GITHUB_STEP_SUMMARY"

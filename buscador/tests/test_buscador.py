@@ -299,3 +299,19 @@ def test_api_search_and_status(settings, site, monkeypatch):
         st = client.get("/status").json()
         assert st["documents_indexed"] == 4 and st["frontier"]["total"] > 4
         assert "Buscador local" in client.get("/").text
+
+
+def test_exportar_indice_estatico(settings, site):
+    import json
+
+    from exportar import exportar
+
+    crawler = crawl(settings)
+    dados = exportar(crawler.conn, max_chars=80)
+    json.dumps(dados, ensure_ascii=False)  # precisa ser serializável
+    assert dados["versao"] == 1
+    assert dados["stats"]["documents_exported"] == len(dados["docs"]) == 4
+    motor = next(d for d in dados["docs"] if d["u"].endswith("/motor"))
+    assert motor["t"] and motor["h"]
+    assert len(motor["b"]) <= 80, "o texto deveria ser cortado em max_chars"
+    assert "<script>" not in json.dumps(dados)
