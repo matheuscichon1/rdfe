@@ -1,4 +1,4 @@
-"""API de busca (FastAPI) e a bancada de busca (web/index.html).
+"""API de busca (FastAPI) e a bancada de busca (docs/buscador/index.html).
 
     GET /                   página de busca no navegador
     GET /search?q=...       resultados ranqueados por BM25 (título pesa mais)
@@ -11,6 +11,7 @@ Rodar:
 from __future__ import annotations
 
 import html
+import os
 import re
 import sqlite3
 import time
@@ -19,6 +20,7 @@ from pathlib import Path
 from typing import Iterator
 
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 
 import db
@@ -41,6 +43,22 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Buscador local", version="1.0", lifespan=lifespan)
+
+# Libera a bancada publicada no GitHub Pages a chamar esta API local.
+# BUSCADOR_CORS_ORIGINS aceita outras origens, separadas por vírgula.
+CORS_ORIGINS = [o.strip() for o in os.environ.get("BUSCADOR_CORS_ORIGINS", "https://matheuscichon1.github.io").split(",") if o.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_methods=["GET"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def private_network_access(request, call_next):
+    # O Chrome pede este cabeçalho antes de deixar um site público (o Pages)
+    # chamar um endereço local (localhost).
+    if request.method == "OPTIONS" and request.headers.get("access-control-request-private-network"):
+        response = await call_next(request)
+        response.headers["Access-Control-Allow-Private-Network"] = "true"
+        return response
+    return await call_next(request)
 
 
 def get_conn() -> Iterator[sqlite3.Connection]:
@@ -174,7 +192,9 @@ def status(conn: sqlite3.Connection = Depends(get_conn)) -> dict:
 # Página HTML
 # ---------------------------------------------------------------------------
 
-PAGE_PATH = Path(__file__).resolve().parent / "web" / "index.html"
+# A mesma página é publicada no GitHub Pages (docs/buscador); aqui ela é
+# servida pela própria API.
+PAGE_PATH = Path(__file__).resolve().parent.parent / "docs" / "buscador" / "index.html"
 
 
 @app.get("/", response_class=HTMLResponse)
