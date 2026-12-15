@@ -1,0 +1,280 @@
+// Auditoria automática do front (revisor e painel), em desktop e celular.
+//
+//   npm i --no-save playwright@1.63.0 && npx playwright install chromium
+//   node --test tests/e2e/auditoria.test.mjs
+//
+// Serve docs/ num servidor local e simula o Supabase: login, histórico, papéis,
+// RPCs e a api-v1 (com respostas fixas em fixtures/). Nada sai para a
+// produção. Falha se aparecer erro de JavaScript, a página estourar a largura,
+// o aviso (toast) cobrir o botão principal, ou a resposta ficar espremida no
+// celular. As capturas ficam em tests/e2e/capturas/ (o CI guarda como artefato).
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+// require resolve também um Playwright instalado de forma global (NODE_PATH).
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const AQUI = path.dirname(fileURLToPath(import.meta.url));
+const DOCS = path.resolve(AQUI, '../../docs');
+const CAPTURAS = path.join(AQUI, 'capturas');
+const fixture = (n) => JSON.parse(fs.readFileSync(path.join(AQUI, 'fixtures', n), 'utf8'));
+
+const TELAS = {
+  desktop: { viewport: { width: 1366, height: 820 } },
+  celular: { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true },
+};
+// Mínimos de área visível da resposta (px). Abaixo disso, ler no celular vira
+// rolar dentro de uma fresta.
+const MIN_RESPOSTA = { desktop: 450, celular: 430, teclado: 120 };
+const MAX_TOPO_CELULAR = 72;
+
+// ---------- Servidor estático de docs/ ----------
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm', '.xsd': 'application/xml', '.pdf': 'application/pdf' };
+let servidor; let BASE;
+function servir(req, res) {
+  const url = new URL(req.url, 'http://x');
+  let arq = path.normalize(path.join(DOCS, decodeURIComponent(url.pathname)));
+  if (!arq.startsWith(DOCS)) { res.writeHead(403); return res.end(); }
+  if (fs.existsSync(arq) && fs.statSync(arq).isDirectory()) arq = path.join(arq, 'index.html');
+  if (!fs.existsSync(arq)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': TIPOS[path.extname(arq)] || 'application/octet-stream' });
+  fs.createReadStream(arq).pipe(res);
+}
+
+// ---------- Supabase simulado ----------
+const agora = Date.now();
+const diasAtras = (d) => new Date(agora - d * 864e5).toISOString();
+const USUARIO = { id: '00000000-0000-0000-0000-0000000000e2', email: 'auditoria@teste.local', aud: 'authenticated', role: 'authenticated' };
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+const exp = Math.floor(agora / 1000) + 36000;
+const SESSAO = {
+  access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: USUARIO.id, email: USUARIO.email, exp, role: 'authenticated' })}.teste`,
+  refresh_token: 'teste', token_type: 'bearer', expires_in: 36000, expires_at: exp, user: USUARIO,
+};
+const HISTORICO = [
+  { id: 'h1', modo: 'perguntar', entrada: 'O que significa a rejeição 1037?', titulo: 'Rejeição 1037: Alíquota da CBS inválida', doc_type: 'nfe', resumo: {}, created_at: diasAtras(0.01) },
+  { id: 'h2', modo: 'validar', entrada: 'Rejeição 539: Duplicidade de NF-e com diferença na Chave de Acesso', titulo: 'Rejeição 539', doc_type: 'nfe', resumo: {}, created_at: diasAtras(0.2) },
+  ...Array.from({ length: 12 }, (_, i) => ({ id: `hx${i}`, modo: i % 2 ? 'validar' : 'perguntar', entrada: `Rejeição ${600 + i}`, titulo: `Rejeição ${600 + i}`, doc_type: 'cte', resumo: {}, created_at: diasAtras(2 + i) })),
+];
+const respostaAsk = (pergunta) => ({
+  pergunta, doc_type: 'nfe', cobertura: 'completa', trechos: [], calculo: null,
+  ia: { resposta: 'A rejeição 1037 ocorre quando a alíquota da CBS (pCBS) não corresponde à alíquota vigente. Em 2026 use 0,90%.', passos: ['Abra o item da nota no CAVOK.', 'Confira a Alíquota da CBS (pCBS) e informe 0,90.', 'Transmita de novo.'], fontes: ['F1'], cobertura: 'completa', modelo: 'teste' },
+  resumo: ['A alíquota da CBS deve corresponder à alíquota de referência vigente para o período (NT 2025.002, regra UB56-10).'],
+  campos: [{ campo: 'pCBS', rotulo: 'Alíquota da CBS', grau: 'afetado' }],
+  codigos: [{ codigo: '1037', regras: [{ regra_validacao: 'UB56-10', mensagem_oficial: 'Rejeição: Alíquota da CBS inválida', fonte: { codigo_documento: 'NT 2025.002', versao_documento: '1.61' } }] }],
+});
+const RPC = {
+  painel_gerencial: { dias: 30, consultas: 240, validacoes: 150, perguntas: 90, usuarios: 9, perguntas_sem_base: 12, feedback: { total: 40, resolveu: 31, mediana_minutos: 14 }, solucoes: { total: 22, novas: 5 }, top_rejeicoes: [{ cod: '1037', consultas: 31, tem_regra: true, solucoes: 3 }, { cod: '778', consultas: 9, tem_regra: false, solucoes: 0 }], lacunas: [{ cod: '778', consultas: 9, tem_regra: false, solucoes: 0 }] },
+  dashboard_uso: { gerado_em: new Date(agora).toISOString(), resumo: { online: 1, usuarios_ativos: 6, usuarios_total: 11, consultas: 240, erros: 51, erros_pendentes: 7 }, online: [{ email: 'ana@empresa.com.br', papel: 'revisor', pagina: 'revisor', visto_em: new Date(agora).toISOString() }], top_usuarios: [{ email: 'ana.maria.souza@empresa-transportes.com.br', papel: 'revisor', consultas: 80, validacoes: 50, perguntas: 30 }], erros_comuns: [{ cod: '1037', mensagem: 'Alíquota da CBS inválida', n: 20, tem_regra: true }], erros_pendentes: [{ cod: '778', n: 3, tem_regra: false }] },
+};
+const API = {
+  '/v1/scrape/status': { status: 'unchanged', last_run: diasAtras(0.1), active_targets: 186 },
+  '/v1/rules': { data: [], page: 1, limit: 100, total: 0 },
+  '/v1/notas-tecnicas': fixture('notas-tecnicas.json'),
+  '/v1/calendario': fixture('calendario.json'),
+  '/v1/referencias': { data: [], total: 0 },
+};
+
+async function novoContexto(navegador, tela, { papel = 'admin' } = {}) {
+  const ctx = await navegador.newContext({ ...TELAS[tela], locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+  await ctx.addInitScript(([s]) => {
+    localStorage.setItem('sb-okgkebsridvnkyhewijk-auth-token', s);
+    localStorage.setItem('kmm.cookies.v1', JSON.stringify({ preferencias: false, em: new Date().toISOString() }));
+  }, [JSON.stringify(SESSAO)]);
+  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  await ctx.route(/supabase\.co/, async (rota) => {
+    const req = rota.request(); const url = new URL(req.url()); const p = url.pathname; const m = req.method();
+    const json = (corpo, status = 200) => rota.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(corpo) });
+    if (m === 'OPTIONS') return rota.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+    if (p.startsWith('/auth/v1/user')) return json(USUARIO);
+    if (p.startsWith('/auth/v1/logout')) return rota.fulfill({ status: 204 });
+    if (p.startsWith('/auth/v1/')) return json(SESSAO);
+    if (p === '/rest/v1/user_roles') return json(papel ? { role: papel } : null);
+    if (p === '/rest/v1/consultas') {
+      if (m === 'GET') return json(HISTORICO);
+      if (m === 'POST') { const b = JSON.parse(req.postData() || '{}'); return json({ id: `n${Date.now()}`, created_at: new Date().toISOString(), ...(Array.isArray(b) ? b[0] : b) }, 201); }
+      return json([]);
+    }
+    if (p.startsWith('/rest/v1/rpc/')) { const n = p.split('/').pop(); return json(n in RPC ? RPC[n] : []); }
+    if (p.startsWith('/rest/v1/')) return json(m === 'GET' ? [] : {}, m === 'GET' ? 200 : 201);
+    if (p.startsWith('/functions/v1/api-v1')) {
+      const rotaApi = p.replace('/functions/v1/api-v1', '');
+      if (rotaApi === '/v1/ask') return json(respostaAsk(JSON.parse(req.postData() || '{}').pergunta || ''));
+      if (API[rotaApi]) return json(API[rotaApi]);
+      if (m === 'GET') return json({ data: [], total: 0 });
+      return json({ ok: true, data: [] });
+    }
+    return json({});
+  });
+  const pagina = await ctx.newPage();
+  const erros = [];
+  pagina.on('pageerror', (e) => erros.push(`erro de JavaScript: ${e.message}`));
+  pagina.on('console', (msg) => { if (msg.type() === 'error') erros.push(`console: ${msg.text().slice(0, 300)}`); });
+  return { ctx, pagina, erros };
+}
+
+const capturar = (pagina, nome) => pagina.screenshot({ path: path.join(CAPTURAS, `${nome}.png`) });
+const altura = (pagina, sel) => pagina.evaluate((s) => Math.round(document.querySelector(s).getBoundingClientRect().height), sel);
+
+async function semEstouro(pagina, onde) {
+  const r = await pagina.evaluate(() => ({ sw: document.documentElement.scrollWidth, w: document.documentElement.clientWidth }));
+  assert.ok(r.sw <= r.w, `${onde}: a página estoura a largura (${r.sw}px de conteúdo numa tela de ${r.w}px)`);
+}
+function sobrepoe(a, b) {
+  return a && b && !(a.x >= b.x + b.width || a.x + a.width <= b.x || a.y >= b.y + b.height || a.y + a.height <= b.y);
+}
+
+let navegador;
+before(async () => {
+  fs.mkdirSync(CAPTURAS, { recursive: true });
+  servidor = http.createServer(servir);
+  await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
+  BASE = `http://127.0.0.1:${servidor.address().port}/`;
+  navegador = await chromium.launch();
+});
+after(async () => {
+  await navegador?.close();
+  servidor?.close();
+});
+
+for (const tela of Object.keys(TELAS)) {
+  test(`${tela}: validar, perguntar, histórico e avisos`, async () => {
+    const { ctx, pagina, erros } = await novoContexto(navegador, tela);
+    try {
+      await pagina.goto(`${BASE}index.html`);
+      await pagina.waitForSelector('#authUserLabel:not(.hidden)', { state: 'attached', timeout: 15000 });
+      assert.match(pagina.url(), /index\.html/, 'com sessão, o revisor não deveria mandar para o login');
+      await capturar(pagina, `${tela}-01-inicio`);
+      await semEstouro(pagina, 'início');
+
+      if (tela === 'celular') {
+        const topo = await altura(pagina, '.topo');
+        assert.ok(topo <= MAX_TOPO_CELULAR, `topo do celular com ${topo}px (máximo ${MAX_TOPO_CELULAR}px)`);
+        assert.ok(await pagina.locator('#trilho [data-acao="painel"]').isVisible(), 'admin no celular deveria ver o Painel na barra de baixo');
+      }
+
+      // Validar uma rejeição
+      await pagina.fill('#jsonPayloadInput', 'Rejeição 1037: Alíquota da CBS inválida');
+      await pagina.click('#validateBtn');
+      await pagina.waitForSelector('#conversationFeed [data-answer]', { timeout: 15000 });
+      await pagina.waitForTimeout(600);
+      await capturar(pagina, `${tela}-02-validar`);
+      await semEstouro(pagina, 'laudo da rejeição');
+
+      // Validar o XML de exemplo (cálculo)
+      const exemplo = pagina.locator('[data-sample="nfe_xml_calc"]');
+      if (await exemplo.isVisible()) {
+        await exemplo.click();
+        if (await pagina.inputValue('#jsonPayloadInput')) await pagina.click('#validateBtn');
+        await pagina.waitForTimeout(1500);
+        await capturar(pagina, `${tela}-03-xml`);
+        await semEstouro(pagina, 'laudo do XML');
+      }
+
+      // Perguntar
+      await pagina.click('#modeTabPerguntar');
+      await pagina.fill('#jsonPayloadInput', 'O que significa a rejeição 1037?');
+      await pagina.click('#validateBtn');
+      await pagina.waitForSelector('[data-answer="perguntar"]', { timeout: 15000 });
+      await pagina.waitForTimeout(600);
+      await pagina.evaluate(() => document.activeElement && document.activeElement.blur());
+      await capturar(pagina, `${tela}-04-perguntar`);
+      await semEstouro(pagina, 'resposta do Perguntar');
+      const resposta = await altura(pagina, '#conversationFeed');
+      assert.ok(resposta >= MIN_RESPOSTA[tela], `área da resposta com ${resposta}px (mínimo ${MIN_RESPOSTA[tela]}px)`);
+
+      // Aviso (toast) não cobre o botão principal
+      await pagina.evaluate(() => window.KMM.toast('Consulta apagada do histórico.', { tipo: 'ok', acao: { rotulo: 'Desfazer', fazer: () => {} } }));
+      await pagina.waitForTimeout(400);
+      const caixaToast = await pagina.locator('.toast').last().boundingBox();
+      const caixaBotao = await pagina.locator('#validateBtn').boundingBox();
+      await capturar(pagina, `${tela}-05-aviso`);
+      assert.ok(!sobrepoe(caixaToast, caixaBotao), 'o aviso (toast) cobre o botão principal');
+      assert.ok(!sobrepoe(caixaToast, await pagina.locator('#jsonPayloadInput').boundingBox()), 'o aviso (toast) cobre o campo');
+
+      // Celular com teclado aberto: a resposta continua visível
+      if (tela === 'celular') {
+        await pagina.setViewportSize({ width: 375, height: 480 });
+        await pagina.focus('#jsonPayloadInput');
+        await pagina.waitForTimeout(400);
+        await capturar(pagina, `${tela}-06-teclado`);
+        const comTeclado = await altura(pagina, '#conversationFeed');
+        assert.ok(comTeclado >= MIN_RESPOSTA.teclado, `com o teclado aberto, a resposta fica com ${comTeclado}px (mínimo ${MIN_RESPOSTA.teclado}px)`);
+        await pagina.evaluate(() => document.activeElement.blur());
+        await pagina.setViewportSize(TELAS.celular.viewport);
+        await pagina.click('#trilho [data-acao="historico"]');
+      }
+
+      // Histórico: busca, vazio e apagar com Desfazer
+      await pagina.waitForSelector('#historyDrawer [data-history-open]', { state: 'visible', timeout: 10000 });
+      await pagina.fill('#historySearch', 'zzzz-nada');
+      await pagina.waitForTimeout(300);
+      await capturar(pagina, `${tela}-07-historico-vazio`);
+      await pagina.fill('#historySearch', '');
+      await pagina.locator('[data-history-delete]').first().click();
+      await pagina.waitForSelector('.toast', { timeout: 5000 });
+      await capturar(pagina, `${tela}-08-historico-apagar`);
+      await semEstouro(pagina, 'histórico');
+      if (tela === 'celular') await pagina.keyboard.press('Escape');
+
+      // Base normativa e suas abas
+      await pagina.click('#openScraperBtn');
+      for (const aba of ['rules', 'nts', 'reforma', 'ingest', 'logs']) {
+        await pagina.click(`.drawer-tab-btn[data-tab="${aba}"]`);
+        await pagina.waitForTimeout(500);
+        await capturar(pagina, `${tela}-09-base-${aba}`);
+        await semEstouro(pagina, `base normativa, aba ${aba}`);
+      }
+      await pagina.click('#closeScraperBtn');
+
+      // Apagar tudo: confirmação e Esc
+      if (tela === 'celular') await pagina.click('#trilho [data-acao="historico"]');
+      await pagina.click('#historyClearBtn');
+      await pagina.waitForSelector('.popup', { timeout: 5000 });
+      await capturar(pagina, `${tela}-10-confirmar`);
+      await pagina.keyboard.press('Escape');
+
+      assert.deepEqual(erros, [], 'erros no navegador');
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test(`${tela}: painel da equipe e dashboard`, async () => {
+    const { ctx, pagina, erros } = await novoContexto(navegador, tela);
+    try {
+      await pagina.goto(`${BASE}admin.html`);
+      await pagina.waitForSelector('.painel-numeros', { timeout: 15000 });
+      await pagina.waitForTimeout(800);
+      await capturar(pagina, `${tela}-20-painel`);
+      await semEstouro(pagina, 'painel');
+      await pagina.getByRole('tab', { name: 'Dashboard de uso' }).click();
+      await pagina.waitForSelector('.dash-numeros', { timeout: 15000 });
+      await capturar(pagina, `${tela}-21-dashboard`);
+      await semEstouro(pagina, 'dashboard');
+      if (tela === 'celular') {
+        const topo = await altura(pagina, '.topo');
+        assert.ok(topo <= MAX_TOPO_CELULAR, `topo do painel no celular com ${topo}px (máximo ${MAX_TOPO_CELULAR}px)`);
+      }
+      assert.deepEqual(erros, [], 'erros no navegador');
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test(`${tela}: leitor não entra no painel`, async () => {
+    const { ctx, pagina, erros } = await novoContexto(navegador, tela, { papel: null });
+    try {
+      await pagina.goto(`${BASE}admin.html`);
+      await pagina.getByText('Sem acesso ao Painel').waitFor({ timeout: 15000 });
+      await capturar(pagina, `${tela}-22-leitor`);
+      assert.deepEqual(erros, [], 'erros no navegador');
+    } finally {
+      await ctx.close();
+    }
+  });
+}

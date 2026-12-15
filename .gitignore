@@ -6,3 +6,4 @@ supabase/.branches/
 
 __pycache__/
 *.pyc
+tests/e2e/capturas/

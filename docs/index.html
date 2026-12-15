@@ -3493,6 +3493,16 @@
     const mainContainer = document.getElementById('mainContainer');
     const composerWrapper = document.getElementById('composerWrapper');
     const jsonPayloadInput = document.getElementById('jsonPayloadInput');
+    // Digitando no campo (teclado aberto no celular): o CSS tira a barra de
+    // baixo. Ao sair do campo, a barra só volta depois de um instante, para o
+    // toque que tirou o foco (no botão Perguntar/Validar) cair onde o dedo
+    // estava, sem a tela pular por baixo dele.
+    let digitandoTimer = 0;
+    jsonPayloadInput.addEventListener('focus', () => { clearTimeout(digitandoTimer); document.body.classList.add('digitando'); });
+    jsonPayloadInput.addEventListener('blur', () => {
+      clearTimeout(digitandoTimer);
+      digitandoTimer = setTimeout(() => document.body.classList.remove('digitando'), 350);
+    });
     const validateBtn = document.getElementById('validateBtn');
     const clearInputBtn = document.getElementById('clearInputBtn');
 

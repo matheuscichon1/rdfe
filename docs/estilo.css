@@ -774,9 +774,15 @@ table.tabela { display: table; position: static; width: 100%; margin-top: 0.6rem
 
 /* ---------- Responsivo e preferências ---------- */
 @media (max-width: 720px) {
-  .topo { flex-wrap: wrap; gap: 0.6rem; }
-  .topo-acoes { width: 100%; }
-  .base-status { flex: 1; max-width: none; }
+  /* Celular: o topo cabe numa linha só. O selo da base vira só a bolinha de
+     status (o texto continua para leitores de tela e na dica); tocar abre a
+     base normativa com tudo. Volta para o painel: a barra de baixo já leva. */
+  .topo { flex-wrap: nowrap; gap: 0.5rem; padding-block: 0.6rem; }
+  .topo-acoes { flex: none; gap: 0.4rem; }
+  .base-status { flex: none; width: 2.75rem; height: 2.75rem; padding: 0; justify-content: center; border-radius: 999px; }
+  .base-status #scraperPillText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  .admin-voltar { display: none; }
+  .marca-produto { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .usuario { display: none; }
   .laudo-topo { flex-direction: column; align-items: stretch; gap: 0.75rem; }
   .laudo-cabecalho { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -885,6 +891,8 @@ body { font-size: var(--t-corpo); }
   .modo-btn { padding-inline: 0.45rem; }
 }
 @media (max-width: 380px) { .modo-btn { padding-inline: 0.35rem; } }
+/* Telas bem estreitas: o nome do produto sai do topo para caber o resto. */
+@media (max-width: 420px) { .topo .marca-produto { display: none; } }
 
 /* O que foi colado: detectado enquanto se digita. */
 .deteccao {
@@ -1142,9 +1150,10 @@ body.com-resultados .deteccao { margin-top: 0.35rem; min-height: 0; }
   body.com-resultados .exemplos[data-for-mode="perguntar"] > span,
   body.com-resultados .exemplos[data-for-mode="perguntar"] .question-btn { display: none; }
   /* Teclado aberto (digitando no campo): a barra de baixo sai e a resposta
-     ganha a altura dela. Volta quando o campo perde o foco. */
-  body.com-resultados.com-trilho:has(#jsonPayloadInput:focus) { padding-bottom: 0; }
-  body.com-resultados:has(#jsonPayloadInput:focus) #trilho { display: none; }
+     ganha a altura dela. Volta logo depois que o campo perde o foco
+     (classe digitando, posta pelo index.html). */
+  body.com-resultados.com-trilho.digitando { padding-bottom: 0; }
+  body.com-resultados.digitando #trilho { display: none; }
 }
 /* Com respostas na tela, o campo e o botão principal ficam embaixo: os avisos
    (toasts) descem do topo para não cobrir o botão Validar/Perguntar. */

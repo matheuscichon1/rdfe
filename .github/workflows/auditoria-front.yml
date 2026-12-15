@@ -1,0 +1,48 @@
+name: Auditoria do front
+
+# Navega o revisor e o painel em desktop (1366px) e celular (375px) com o
+# Supabase simulado (nada vai para a produção) e falha se aparecer erro de
+# JavaScript, a página estourar a largura, um aviso cobrir o botão principal ou
+# a resposta ficar espremida no celular. Roda a cada pull request que mexe no
+# front e toda noite. As capturas de tela ficam como artefato da execução.
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'tests/e2e/**'
+      - '.github/workflows/auditoria-front.yml'
+  schedule:
+    - cron: '17 6 * * *' # todo dia, 03:17 (BRT)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auditoria-front-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar o Playwright e o Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Testes do núcleo fiscal
+        run: node --test tests/frontend/*.test.js
+      - name: Auditoria no navegador
+        run: node --test tests/e2e/auditoria.test.mjs
+      - name: Guardar as capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-auditoria
+          path: tests/e2e/capturas/
+          retention-days: 14

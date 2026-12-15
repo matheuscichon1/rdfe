@@ -1,0 +1,695 @@
+{
+    "eventos": [
+        {
+            "data": "2016-01-01",
+            "ambiente": "produção",
+            "nt": "NT 2015.002",
+            "versao": "1.41",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "660",
+                    "regra": "LA01-20"
+                },
+                {
+                    "codigo": "378",
+                    "regra": "LA11-10"
+                }
+            ]
+        },
+        {
+            "data": "2016-01-01",
+            "ambiente": "produção",
+            "nt": "NT 2015.003",
+            "versao": "1.94",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "699",
+                    "regra": "NA11-10"
+                },
+                {
+                    "codigo": "793",
+                    "regra": "NA13-10"
+                }
+            ]
+        },
+        {
+            "data": "2016-04-01",
+            "ambiente": "produção",
+            "nt": "NT 2015.002",
+            "versao": "1.41",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "766",
+                    "regra": "N12-30"
+                },
+                {
+                    "codigo": "383",
+                    "regra": "N12a-20"
+                },
+                {
+                    "codigo": "384",
+                    "regra": "N12a-30"
+                },
+                {
+                    "codigo": "388",
+                    "regra": "O09-10"
+                },
+                {
+                    "codigo": "496",
+                    "regra": "YA04a-10"
+                },
+                {
+                    "codigo": "392",
+                    "regra": "YA05-10"
+                },
+                {
+                    "codigo": "394",
+                    "regra": "ZX02-10"
+                }
+            ]
+        },
+        {
+            "data": "2016-07-01",
+            "ambiente": "produção",
+            "nt": "NT 2015.003",
+            "versao": "1.94",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "805",
+                    "regra": "E16a-35"
+                },
+                {
+                    "codigo": "508",
+                    "regra": "N12-70"
+                },
+                {
+                    "codigo": "529",
+                    "regra": "N12-80"
+                },
+                {
+                    "codigo": "600",
+                    "regra": "N12a-70"
+                },
+                {
+                    "codigo": "694",
+                    "regra": "NA01-20"
+                },
+                {
+                    "codigo": "695",
+                    "regra": "NA01-30"
+                },
+                {
+                    "codigo": "697",
+                    "regra": "NA09-10"
+                },
+                {
+                    "codigo": "697",
+                    "regra": "NA09-20"
+                },
+                {
+                    "codigo": "698",
+                    "regra": "NA09-30"
+                }
+            ]
+        },
+        {
+            "data": "2016-07-01",
+            "ambiente": "produção",
+            "nt": "NT 2016.002",
+            "versao": "1.61",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "529",
+                    "regra": "N12-80"
+                }
+            ]
+        },
+        {
+            "data": "2017-04-03",
+            "ambiente": "produção",
+            "nt": "NT 2015.002",
+            "versao": "1.41",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "813",
+                    "regra": "ZX02-22"
+                }
+            ]
+        },
+        {
+            "data": "2017-04-03",
+            "ambiente": "produção",
+            "nt": "NT 2016.002",
+            "versao": "1.61",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "813",
+                    "regra": "ZX02-22"
+                }
+            ]
+        },
+        {
+            "data": "2018-09-03",
+            "ambiente": "produção",
+            "nt": "NT 2016.002",
+            "versao": "1.61",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "905",
+                    "regra": "Y01-20"
+                }
+            ]
+        },
+        {
+            "data": "2021-09-01",
+            "ambiente": "homologação",
+            "nt": "NT 2020.006",
+            "versao": "1.31",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "434",
+                    "regra": "B25c-10"
+                },
+                {
+                    "codigo": "436",
+                    "regra": "YA02-50"
+                },
+                {
+                    "codigo": "436",
+                    "regra": "YA02-60"
+                },
+                {
+                    "codigo": "443",
+                    "regra": "YA06-10"
+                }
+            ]
+        },
+        {
+            "data": "2022-04-04",
+            "ambiente": "homologação",
+            "nt": "NT 2020.006",
+            "versao": "1.31",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "434",
+                    "regra": "B25c-10"
+                }
+            ]
+        },
+        {
+            "data": "2023-09-04",
+            "ambiente": "homologação",
+            "nt": "NT 2023.001",
+            "versao": "1.60",
+            "doc_types": [
+                "nfce",
+                "nfe"
+            ],
+            "regras": [
+                {
+                    "codigo": "966",
+                    "regra": "N45-10"
+                }
+            ]
+        },
+        {
+            "data": "2023-10-30",
+            "ambiente": "homologação",
+            "nt": "NT 2023.001",
+            "versao": "1.60",
+            "doc_types": [
+                "nfce",
+                "nfe"
+            ],
+            "regras": [
+                {
+                    "codigo": "962",
+                    "regra": "N39-10"
+                },
+                {
+                    "codigo": "854",
+                    "regra": "I13-20"
+                },
+                {
+                    "codigo": "907",
+                    "regra": "LA17-10"
+                },
+                {
+                    "codigo": "908",
+                    "regra": "LA17-20"
+                },
+                {
+                    "codigo": "909",
+                    "regra": "LA18-10"
+                },
+                {
+                    "codigo": "909",
+                    "regra": "LA18-20"
+                },
+                {
+                    "codigo": "747",
+                    "regra": "LA18-30"
+                },
+                {
+                    "codigo": "958",
+                    "regra": "LA21-10"
+                },
+                {
+                    "codigo": "958",
+                    "regra": "LA21-20"
+                },
+                {
+                    "codigo": "959",
+                    "regra": "N12-100"
+                },
+                {
+                    "codigo": "960",
+                    "regra": "N12-110"
+                },
+                {
+                    "codigo": "767",
+                    "regra": "N37a-10"
+                },
+                {
+                    "codigo": "768",
+                    "regra": "N39a-10"
+                },
+                {
+                    "codigo": "964",
+                    "regra": "N41-10"
+                },
+                {
+                    "codigo": "964",
+                    "regra": "N41-20"
+                },
+                {
+                    "codigo": "700",
+                    "regra": null
+                },
+                {
+                    "codigo": "967",
+                    "regra": "W06c-10"
+                },
+                {
+                    "codigo": "723",
+                    "regra": "W06c-10"
+                },
+                {
+                    "codigo": "968",
+                    "regra": "W06d-10"
+                },
+                {
+                    "codigo": "744",
+                    "regra": null
+                },
+                {
+                    "codigo": "969",
+                    "regra": "W06e-10"
+                }
+            ]
+        },
+        {
+            "data": "2024-04-01",
+            "ambiente": "homologação",
+            "nt": "NT 2023.001",
+            "versao": "1.60",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "769",
+                    "regra": "N43a-10"
+                }
+            ]
+        },
+        {
+            "data": "2024-10-01",
+            "ambiente": "homologação",
+            "nt": "NT 2018.005",
+            "versao": "1.52",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "976",
+                    "regra": null
+                },
+                {
+                    "codigo": "977",
+                    "regra": null
+                },
+                {
+                    "codigo": "978",
+                    "regra": null
+                }
+            ]
+        },
+        {
+            "data": "2024-10-01",
+            "ambiente": "produção",
+            "nt": "NT 2023.004",
+            "versao": "1.20",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "965",
+                    "regra": "YA09-20"
+                }
+            ]
+        },
+        {
+            "data": "2025-04-01",
+            "ambiente": "homologação",
+            "nt": "NT 2024.001",
+            "versao": "1.20",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "327",
+                    "regra": "I08-140"
+                },
+                {
+                    "codigo": "782",
+                    "regra": "N12a-80"
+                },
+                {
+                    "codigo": "782",
+                    "regra": "N12a-81"
+                },
+                {
+                    "codigo": "337",
+                    "regra": "N12a-90"
+                },
+                {
+                    "codigo": "337",
+                    "regra": "N12a-91"
+                }
+            ]
+        },
+        {
+            "data": "2025-05-01",
+            "ambiente": "homologação",
+            "nt": "NT 2018.005",
+            "versao": "1.52",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "974",
+                    "regra": null
+                }
+            ]
+        },
+        {
+            "data": "2025-10-01",
+            "ambiente": "homologação",
+            "nt": "NT 2023.001",
+            "versao": "1.60",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "909",
+                    "regra": "LA18-10"
+                }
+            ]
+        },
+        {
+            "data": "2026-01-05",
+            "ambiente": "produção",
+            "nt": "NT 2025.001",
+            "versao": "1.14b",
+            "doc_types": [
+                "cte"
+            ],
+            "regras": [
+                {
+                    "codigo": "380",
+                    "regra": null
+                }
+            ]
+        },
+        {
+            "data": "2026-02-23",
+            "ambiente": "homologação",
+            "nt": "NT 2018.005",
+            "versao": "1.52",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "975",
+                    "regra": "ZD07-10"
+                }
+            ]
+        },
+        {
+            "data": "2026-07-01",
+            "ambiente": "homologação",
+            "nt": "NT 2025.002",
+            "versao": "1.61",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "1115",
+                    "regra": "UB12-10"
+                }
+            ]
+        },
+        {
+            "data": "2026-07-01",
+            "ambiente": "homologação",
+            "nt": "NT 2026.002",
+            "versao": "1.01",
+            "doc_types": [
+                "cte",
+                "bpe"
+            ],
+            "regras": [
+                {
+                    "codigo": "310",
+                    "regra": null
+                }
+            ]
+        },
+        {
+            "data": "2026-10-05",
+            "ambiente": "produção",
+            "nt": "NT 2026.002",
+            "versao": "1.11",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "953",
+                    "regra": "I08-186"
+                }
+            ]
+        },
+        {
+            "data": "2026-12-14",
+            "ambiente": "produção",
+            "nt": "NT 2025.002",
+            "versao": "1.61",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "679",
+                    "regra": "VC02-40"
+                }
+            ]
+        },
+        {
+            "data": "2026-12-14",
+            "ambiente": "produção",
+            "nt": "NT 2026.002",
+            "versao": "1.11",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "375",
+                    "regra": "I08-180"
+                },
+                {
+                    "codigo": "679",
+                    "regra": "VC02-40"
+                }
+            ]
+        },
+        {
+            "data": "2027-02-01",
+            "ambiente": "homologação",
+            "nt": "NT 2026.004",
+            "versao": "1.02",
+            "doc_types": [
+                "cte"
+            ],
+            "regras": [
+                {
+                    "codigo": "1053",
+                    "regra": null
+                }
+            ]
+        },
+        {
+            "data": "2027-02-01",
+            "ambiente": "homologação",
+            "nt": "NT 2026.005",
+            "versao": "1.01",
+            "doc_types": [
+                "bpe"
+            ],
+            "regras": [
+                {
+                    "codigo": "1053",
+                    "regra": null
+                }
+            ]
+        },
+        {
+            "data": "2027-03-01",
+            "ambiente": "produção",
+            "nt": "NT 2026.004",
+            "versao": "1.02",
+            "doc_types": [
+                "cte"
+            ],
+            "regras": [
+                {
+                    "codigo": "1053",
+                    "regra": null
+                }
+            ]
+        },
+        {
+            "data": "2027-03-01",
+            "ambiente": "produção",
+            "nt": "NT 2026.005",
+            "versao": "1.01",
+            "doc_types": [
+                "bpe"
+            ],
+            "regras": [
+                {
+                    "codigo": "1053",
+                    "regra": null
+                }
+            ]
+        },
+        {
+            "data": "2027-03-29",
+            "ambiente": "homologação",
+            "nt": "NT 2025.002",
+            "versao": "1.61",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "1137",
+                    "regra": "VB01-05"
+                },
+                {
+                    "codigo": "1004",
+                    "regra": "W60-05"
+                },
+                {
+                    "codigo": "1094",
+                    "regra": "W60-10"
+                }
+            ]
+        },
+        {
+            "data": "2027-04-26",
+            "ambiente": "produção",
+            "nt": "NT 2025.002",
+            "versao": "1.61",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "regras": [
+                {
+                    "codigo": "1137",
+                    "regra": "VB01-05"
+                },
+                {
+                    "codigo": "1004",
+                    "regra": "W60-05"
+                },
+                {
+                    "codigo": "1094",
+                    "regra": "W60-10"
+                }
+            ]
+        }
+    ]
+}
