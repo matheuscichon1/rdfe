@@ -50,7 +50,7 @@ Deno.test('lerRespostaIA tolera campos faltando e recusa JSON inválido', () => 
   const r = lerRespostaIA('{"resposta":" Sim. ","passos":["a", 3, " "],"campos":[1,"2"],"cobertura":"outra"}');
   assertEquals(r, {
     resposta: 'Sim.', passos: ['a'], campos: [1], cobertura: 'parcial',
-    suporte: { cenario: 'solucao', erro: '', pergunta_triagem: '', causa_raiz: '', como_resolver: [], preenchimento: [], resumo_tecnico: '', ponto_atencao: '', proximo_passo: '' },
+    suporte: { cenario: 'solucao', erro: '', pergunta_triagem: '', causa_raiz: '', onde_ajustar: '', por_que_corrigir: '', como_resolver: [], preenchimento: [], resumo_tecnico: '', ponto_atencao: '', proximo_passo: '' },
   });
 });
 
@@ -105,4 +105,48 @@ Deno.test('SUPORTE_REGRAS cobre o escopo (NFC-e fora) e o escalonamento', async 
   const { SUPORTE_REGRAS } = await import('./formato_suporte.ts');
   assertEquals(SUPORTE_REGRAS.includes('NFC-e (modelo 65) está fora do escopo'), true);
   assertEquals(SUPORTE_REGRAS.includes('depois de 3 trocas'), true);
+});
+
+// Exemplos de calibragem do Copiloto (NF-e 55, CT-e OS 67, NFS-e e triagem).
+const exemplo = (o: Record<string, unknown>) => lerRespostaIA(JSON.stringify({ resposta: 'x', passos: [], campos: [], cobertura: 'completa', ...o }))!.suporte!;
+
+Deno.test('exemplo NF-e 55: rejeição 694, solução com onde ajustar e por que corrigir', () => {
+  const s = exemplo({
+    cenario: 'solucao',
+    causa_raiz: 'Em venda interestadual para consumidor final não contribuinte (<indIEDest> = 9, indicador da IE do destinatário), a SEFAZ exige os dados de ICMS interestadual de destino.',
+    onde_ajustar: 'No CAVOK (ou no sistema integrado), revise o cadastro do destinatário (indicador de contribuinte e consumidor final) e a parametrização fiscal da operação.',
+    por_que_corrigir: 'Sem o ajuste na origem do cálculo, a nota continua rejeitada e o faturamento fica travado.',
+    proximo_passo: 'Quer colar as tags do destinatário e do imposto do XML para eu conferir?',
+  });
+  assertEquals(s.cenario, 'solucao');
+  assertEquals(s.onde_ajustar.startsWith('No CAVOK'), true);
+  assertEquals(s.por_que_corrigir.includes('faturamento'), true);
+  assertEquals(s.como_resolver, []);
+});
+
+Deno.test('exemplo CT-e OS 67 e NFS-e: mesma estrutura de solução', () => {
+  const cte = exemplo({ cenario: 'solucao', causa_raiz: 'O tomador do serviço (<toma>) precisa bater com a operação.', onde_ajustar: 'Verifique a seleção do tomador no lançamento do CT-e OS.', por_que_corrigir: 'Impede a autorização e pode gerar ICMS incorreto.', proximo_passo: 'Mande o trecho do tomador.' });
+  const nfse = exemplo({ cenario: 'solucao', causa_raiz: 'A retenção de ISS (tpRetISSQN) depende do enquadramento e do local de incidência.', onde_ajustar: 'Confira o cadastro do serviço e o do tomador para o município de incidência.', por_que_corrigir: 'Evita nova rejeição e retenção indevida.', proximo_passo: 'É NFS-e Nacional ou ABRASF, e de qual município?' });
+  for (const s of [cte, nfse]) {
+    assertEquals(s.cenario, 'solucao');
+    assertEquals(!!s.onde_ajustar && !!s.por_que_corrigir, true);
+  }
+});
+
+Deno.test('exemplo de triagem: bloqueio e uma pergunta para apontar onde ajustar', () => {
+  const s = exemplo({
+    cenario: 'triagem',
+    erro: 'O código de serviço informado não está sendo aceito pelas regras do município ou pelo enquadramento do emitente.',
+    pergunta_triagem: 'A NFS-e é Padrão Nacional ou ABRASF (de qual município), e a informação vem do CAVOK ou de outro sistema integrado?',
+  });
+  assertEquals(s.cenario, 'triagem');
+  assertEquals(s.onde_ajustar, '');
+  assertEquals(s.pergunta_triagem.includes('CAVOK'), true);
+});
+
+Deno.test('regras do Copiloto: onde ajustar não inventa rótulo de tela e cita CAVOK ou sistema integrado', async () => {
+  const { SUPORTE_REGRAS } = await import('./formato_suporte.ts');
+  for (const trecho of ['"onde_ajustar"', '"por_que_corrigir"', 'sem inventar nome de tela', 'CAVOK ou do sistema integrado', 'Para apontar onde ajustar']) {
+    assertEquals(SUPORTE_REGRAS.includes(trecho), true, trecho);
+  }
 });

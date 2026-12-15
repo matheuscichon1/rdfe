@@ -1736,3 +1736,5 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
 .sup-pergunta .sup-pergunta-dica { margin-top: 6px; font-weight: 400; font-size: 13px; color: var(--apagado); }
 .sup-atencao { margin: 0 0 8px; padding: 8px 10px; border-left: 3px solid #d9a441; background: rgba(217, 164, 65, .12); border-radius: 4px; }
 .sup-proximo { margin: 10px 0 0; color: var(--apagado); }
+
+.sup-ajuste { margin: 0 0 8px; }
