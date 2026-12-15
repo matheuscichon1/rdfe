@@ -373,17 +373,6 @@ body.com-resultados .dica-teclado { display: none; }
 
 .aviso-erro { padding: 0.85rem 1rem; border: 1px solid var(--carimbo-borda); border-radius: var(--r-folha); background: var(--carimbo-clara); font-size: var(--t-sec); }
 .aviso-erro h3 { font-size: var(--t-corpo); color: var(--carimbo); margin-bottom: 0.2rem; }
-
-/* ---------- Abas de modo: orelhas de pasta presas ao compositor ---------- */
-.modos { display: flex; gap: 0.25rem; padding-left: 0.6rem; }
-.modo-btn {
-  position: relative; margin-bottom: -1px; padding: 0.45rem 0.9rem 0.5rem;
-  border: 1px solid transparent; border-bottom: 0; border-radius: var(--r-folha) var(--r-folha) 0 0;
-  background: transparent; color: var(--grafite); font-size: var(--t-sec); font-weight: 600;
-}
-.modo-btn:hover { color: var(--tinta); }
-.modo-btn[aria-selected="true"] { background: var(--folha); border-color: var(--linha); color: var(--tinta); z-index: 1; }
-.modo-btn[aria-selected="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--folha); }
 .compositor { position: relative; }
 .seletor-compacto { width: auto; padding: 0.25rem 0.5rem; font-size: var(--t-sec); }
 .exemplos .question-btn { border: 0; background: none; padding: 0.2rem 0; color: var(--caneta); font-weight: 600; font-size: var(--t-sec); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--marca-texto); }
@@ -815,7 +804,6 @@ html[data-tema="escuro"] .aviso-divergencia { background: #2a2314; border-color:
   .resposta-topo { flex-direction: column-reverse; }
   .trecho { grid-template-columns: 2.5rem 1fr; gap: 0 0.6rem; }
   .tabela td:first-child { white-space: normal; }
-  .modo-btn { padding: 0.45rem 0.65rem 0.5rem; }
   #historyBtn { padding-inline: 0.6rem; }
 }
 @media (hover: none) { .dica-teclado { display: none; } }
@@ -901,14 +889,7 @@ body { font-size: var(--t-corpo); }
 .abertura h1 { font-size: clamp(var(--t-3), 1.2rem + 2.4vw, var(--t-6)); font-weight: 600; letter-spacing: -0.02em; }
 .compositor { border-radius: var(--r-mesa); border-color: var(--linha); background: var(--folha); transition: border-color .15s, box-shadow .15s; }
 .compositor:focus-within { box-shadow: var(--foco), var(--sombra-campo); }
-.modos { gap: 0.15rem; padding-left: 0.4rem; }
-.modo-btn { border-radius: var(--r-campo) var(--r-campo) 0 0; }
-/* Celular: as duas abas cabem numa linha com o texto em 14px. */
-@media (max-width: 440px) {
-  .modos { gap: 0; padding-left: 0; }
-  .modo-btn { padding-inline: 0.45rem; }
-}
-@media (max-width: 380px) { .modo-btn { padding-inline: 0.35rem; } }
+
 /* Telas bem estreitas: o nome do produto sai do topo para caber o resto. */
 @media (max-width: 420px) { .topo .marca-produto { display: none; } }
 
@@ -1471,9 +1452,6 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
     background: color-mix(in oklab, var(--tinta) 82%, var(--folha));
     border-color: transparent;
   }
-  .modo-btn {
-    &[aria-selected="true"] { font-weight: 600; }
-  }
   .exemplos :is(.sample-btn, .question-btn) {
     color: var(--tinta-2); font-weight: 500;
     text-decoration-color: var(--linha);
@@ -1753,7 +1731,10 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
   .compositor-fontes { font-size: var(--t-meta); color: var(--grafite); font-variant-numeric: tabular-nums; }
   .compositor { border-color: var(--linha); box-shadow: var(--realce); }
   .compositor:hover:not(:focus-within) { border-color: var(--caneta-borda); }
-  .compositor:focus-within { border-color: var(--tinta); box-shadow: 0 0 0 1px var(--tinta), var(--sombra-campo); }
+  /* Foco discreto: o campo já é o centro da tela, não precisa de moldura
+     escura. A borda ganha um tom e o texto do campo fica sem contorno. */
+  .compositor:focus-within { border-color: var(--caneta-borda); box-shadow: var(--sombra-campo); }
+  .compositor textarea:focus, .compositor textarea:focus-visible { outline: none; box-shadow: none; }
   .compositor textarea {
     padding: 0.4rem 1rem 0.9rem;
     font-size: 1.0625rem; line-height: 1.6; letter-spacing: -0.003em;
@@ -1762,7 +1743,6 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
   .compositor textarea::placeholder { color: var(--apagado); opacity: 1; }
   .compositor.com-codigo textarea { font-size: var(--t-sec); letter-spacing: 0; }
   .compositor-rodape { padding: 0.5rem 0.5rem 0.5rem 1rem; background: var(--folha-2); border-top-color: var(--linha-suave); border-radius: 0 0 var(--r-mesa) var(--r-mesa); }
-  .modo-btn { font-weight: var(--peso-rotulo); letter-spacing: 0.005em; }
 
   /* Páginas oficiais indexadas, dentro da resposta do Perguntar. */
   .bloco-fontes { margin: 0 1rem 1rem; padding: 0.9rem 1rem 1rem; border: 1px solid var(--linha); border-left: 3px solid var(--tinta-2); border-radius: var(--r-folha); background: var(--folha); }

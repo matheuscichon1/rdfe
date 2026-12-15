@@ -89,7 +89,7 @@
 
   <main id="mainContainer" class="principal">
     <section class="abertura" aria-labelledby="tituloAbertura">
-      <h1 id="tituloAbertura">Qual foi a resposta da SEFAZ?</h1>
+      <h1 id="tituloAbertura">Cole a rejeição ou pergunte às normas</h1>
       <p id="textoAbertura">Cole a rejeição ou o JSON da nota. Mostramos onde corrigir no CAVOK e a regra oficial que se aplica.</p>
     </section>
 
@@ -99,11 +99,7 @@
       <button id="feedFimBtn" type="button" class="feed-fim hidden" aria-label="Ir para a última resposta">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
       </button>
-      <div class="modos" role="tablist" aria-label="O que você quer fazer">
-        <button type="button" role="tab" id="modeTabValidar" data-mode="validar" aria-selected="true" aria-controls="composerDropCard" class="modo-btn">Validar retorno ou JSON</button>
-        <button type="button" role="tab" id="modeTabPerguntar" data-mode="perguntar" aria-selected="false" aria-controls="composerDropCard" class="modo-btn">Perguntar às normas</button>
-      </div>
-      <div id="composerDropCard" class="compositor" role="tabpanel" aria-labelledby="modeTabValidar">
+      <div id="composerDropCard" class="compositor">
         <input id="jsonFileInput" type="file" accept=".json,.xml,.zip,.csv,.txt,application/json,text/json,application/xml,text/xml,application/zip,text/csv,text/plain" multiple class="hidden" />
         <div id="dropOverlayBadge" class="aviso-soltar hidden">Solte o arquivo .json para validar</div>
         <div id="attachedFilePill" class="anexo hidden">
@@ -134,7 +130,7 @@
             <button type="button" data-sample="cteos_warn" class="sample-btn">CT-e Aéreo</button>
             <button type="button" data-sample="cadastro_csv" class="sample-btn">Cadastro de produtos</button>
           </div>
-          <div class="exemplos hidden" data-for-mode="perguntar">
+          <div class="exemplos" data-for-mode="perguntar">
             <span>Exemplos</span>
             <button type="button" data-question="Quando o grupo gIBSCBS é obrigatório?" class="question-btn">grupo gIBSCBS</button>
             <button type="button" data-question="O que significa a rejeição 1037?" class="question-btn">rejeição 1037</button>
@@ -3944,6 +3940,7 @@
       // Documento citado na mensagem passa a valer para a conversa.
       const docCitado = rejectionDocTypeFor(rawText, '');
       if (docCitado) conversaCopiloto.docType = docCitado;
+      appState.mode = anexoAtivo() ? 'validar' : (rotaDoTexto(rawText) || 'validar');
       if (appState.mode === 'perguntar') {
         // Campo único: pergunta, erro, JSON ou texto com JSON, tudo no mesmo pedido.
         const sep = separarTextoEJson(rawText);
@@ -4644,7 +4641,7 @@
     let composerInfoTimer = null;
     function atualizarComposerInfo() {
       const text = jsonPayloadInput.value;
-      const kind = appState.mode === 'validar' ? composerCodeKind(text) : '';
+      const kind = composerCodeKind(text);
       composerDropCard.classList.toggle('com-codigo', Boolean(kind));
       jsonPayloadInput.spellcheck = !kind;
       if (!kind) {
@@ -4685,7 +4682,7 @@
         return;
       }
       // JSON/XML: Enter edita (quebra a linha); quem quer validar usa Ctrl + Enter.
-      if (appState.mode === 'validar' && composerCodeKind(jsonPayloadInput.value)) return;
+      if (composerCodeKind(jsonPayloadInput.value)) return;
       e.preventDefault();
       handleValidationSubmit();
     });
@@ -5004,26 +5001,43 @@
      * (regra oficial, mapeamento CAVOK, trechos das NTs) e diz de onde veio
      * cada parte e com que grau de certeza.
      */
+    // Um campo só: o texto decide o caminho (rotaDoTexto). Rejeição, JSON,
+    // XML, CSV ou arquivo vão para a validação; o resto é pergunta às normas.
     const MODE_COPY = {
-      validar: {
-        titulo: 'Qual foi a resposta da SEFAZ?',
-        texto: 'Cole a rejeição ou o JSON da nota. Mostramos onde corrigir no CAVOK e a regra oficial que se aplica.',
-        rotulo: 'Retorno da SEFAZ ou JSON do documento',
-        placeholder: 'Cole a rejeição (ex.: Rejeição 1037: Alíquota da CBS inválida), o JSON ou o XML da nota. Também dá para arrastar o arquivo.',
-        placeholderCurto: 'Nova consulta: cole a rejeição, o JSON ou o XML',
-        botao: 'Validar',
-        dica: 'Enter valida. Com JSON ou XML no campo, Enter quebra a linha e Ctrl + Enter valida. Também dá para arrastar um JSON, um XML ou um ZIP com várias notas para o campo.'
-      },
-      perguntar: {
-        titulo: 'O que dizem as normas?',
-        texto: 'Pergunte sobre uma tag, um grupo, uma rejeição ou uma regra. A resposta cita a Nota Técnica e a página de onde saiu, e traz as páginas oficiais que tratam do assunto.',
-        rotulo: 'Sua pergunta',
-        placeholder: 'Ex.: Quando o grupo gIBSCBS é obrigatório na NFC-e?',
-        placeholderCurto: 'Nova pergunta às normas',
-        botao: 'Perguntar',
-        dica: 'Enter pergunta. Shift + Enter quebra a linha. A resposta usa o texto das Notas Técnicas e normas da base; as páginas oficiais aparecem logo abaixo, com o trecho que combina.'
+      unico: {
+        titulo: 'Cole a rejeição ou pergunte às normas',
+        texto: 'Cole a rejeição, o JSON ou o XML da nota para ver onde corrigir no CAVOK. Ou pergunte sobre uma tag, um grupo ou uma regra: a resposta cita a Nota Técnica e as páginas oficiais.',
+        rotulo: 'Rejeição, JSON, XML ou pergunta',
+        placeholder: 'Cole a rejeição (ex.: Rejeição 1037: Alíquota da CBS inválida), o JSON ou o XML da nota, ou faça uma pergunta. Também dá para arrastar o arquivo.',
+        placeholderCurto: 'Nova consulta: rejeição, JSON, XML ou pergunta',
+        botao: 'Enviar',
+        dica: 'Enter envia e Shift + Enter quebra a linha. Com JSON ou XML no campo, Enter quebra a linha e Ctrl + Enter envia. Também dá para arrastar um JSON, um XML ou um ZIP com várias notas.'
       }
     };
+    MODE_COPY.validar = MODE_COPY.unico;
+    MODE_COPY.perguntar = MODE_COPY.unico;
+    // Pergunta: termina em "?", começa com palavra de pergunta ou pede
+    // explicação. Validação: código (JSON/XML), CSV ou retorno da SEFAZ
+    // ("Rejeição 539: ...", "cStat 225", "539 - Duplicidade").
+    function rotaDoTexto(text) {
+      const t = String(text || '').trim();
+      if (!t) return '';
+      if (composerCodeKind(t)) return 'validar';
+      if (/\?\s*$/.test(t)) return 'perguntar';
+      // Texto com JSON no meio ("Rejeição 539, o JSON segue: {...}"): o
+      // caminho da pergunta separa o texto do JSON e usa os dois.
+      if (/[{[]/.test(t) && /[}\]]\s*$/.test(t)) return 'perguntar';
+      if (/^(o que|oque|qual|quais|quando|como|onde|por ?qu[eê]|porque|quem|devo|posso|preciso|existe|h[aá] |explique|explica|me (diga|explique)|significado)/i.test(t)) return 'perguntar';
+      if (/rejei[cç][aã]o\s*(?::|\d{3,4})|\bcstat\b|\bxmotivo\b|^\d{3,4}\s*[-:–—]\s*\S/i.test(t)) return 'validar';
+      const linhas = t.split('\n');
+      if (linhas.length > 2 && /[;\t]|,.*,/.test(linhas[0])) return 'validar';
+      return 'perguntar';
+    }
+    window.rotaDoTexto = rotaDoTexto;
+    function anexoAtivo() {
+      const el = document.getElementById('attachedFilePill');
+      return Boolean(el && !el.classList.contains('hidden'));
+    }
     const appState = { mode: 'validar' };
     // Documento emitido. Quando o texto não diz qual é (e não veio XML nem
     // JSON), o revisor pergunta na conversa antes de buscar a regra: o mesmo
@@ -5068,30 +5082,21 @@
       });
     }
 
+    // O modo é só o caminho da consulta em andamento (histórico, endereço
+    // #perguntar=, exemplos); a tela é a mesma para os dois.
     function setAppMode(mode, { focus = false } = {}) {
-      if (!MODE_COPY[mode]) return;
+      if (mode !== 'validar' && mode !== 'perguntar') return;
       appState.mode = mode;
-      const copy = MODE_COPY[mode];
-      document.querySelectorAll('.modo-btn').forEach((b) => {
-        const on = b.getAttribute('data-mode') === mode;
-        b.setAttribute('aria-selected', on ? 'true' : 'false');
-        b.tabIndex = on ? 0 : -1;
-      });
-      composerDropCard.setAttribute('aria-labelledby', mode === 'perguntar' ? 'modeTabPerguntar' : 'modeTabValidar');
+      if (focus) jsonPayloadInput.focus();
+    }
+    function aplicarTextosDoCampo() {
+      const copy = MODE_COPY.unico;
       document.getElementById('tituloAbertura').textContent = copy.titulo;
       document.getElementById('textoAbertura').textContent = copy.texto;
       document.getElementById('composerLabel').textContent = copy.rotulo;
-      const fontesEl = document.getElementById('composerFontes');
-      if (fontesEl) fontesEl.hidden = mode !== 'perguntar' || !fontesEl.textContent;
       document.getElementById('dicaTeclado').textContent = copy.dica;
-      aplicarPlaceholder();
       validateBtn.textContent = copy.botao;
-      document.querySelectorAll('[data-for-mode]').forEach((el) => {
-        el.classList.toggle('hidden', el.getAttribute('data-for-mode') !== mode);
-      });
-      attachJsonBtn.classList.toggle('hidden', mode === 'perguntar');
-      atualizarComposerInfo();
-      if (focus) jsonPayloadInput.focus();
+      aplicarPlaceholder();
     }
 
     function clearComposer() {
@@ -5445,7 +5450,7 @@
       if (!el || !i || !i.paginas) return;
       el.textContent = `+ ${i.paginas.toLocaleString('pt-BR')} páginas oficiais indexadas`;
       el.title = `Índice atualizado em ${new Date(i.geradoEm * 1000).toLocaleDateString('pt-BR')}`;
-      el.hidden = appState.mode !== 'perguntar';
+      el.hidden = false;
     });
 
     // ---------- Modo "Perguntar às normas" ----------
@@ -7648,17 +7653,6 @@
       if (ev.key === 'Escape' && historyDrawer.classList.contains('is-open')) closeHistoryDrawer();
     });
 
-    // Abas de modo: clique e setas do teclado (padrão de tablist).
-    document.querySelectorAll('.modo-btn').forEach((btn) => {
-      btn.addEventListener('click', () => setAppMode(btn.getAttribute('data-mode'), { focus: true }));
-      btn.addEventListener('keydown', (ev) => {
-        if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
-        ev.preventDefault();
-        const next = appState.mode === 'validar' ? 'perguntar' : 'validar';
-        setAppMode(next);
-        document.querySelector(`.modo-btn[data-mode="${next}"]`).focus();
-      });
-    });
     document.querySelectorAll('.question-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const q = btn.getAttribute('data-question');
@@ -7697,6 +7691,7 @@
       });
     }
     setAppMode('validar');
+    aplicarTextosDoCampo();
     renderHistory();
 
     // Inicialização segura ao carregar a janela
@@ -7781,11 +7776,8 @@
       entrada.setSelectionRange(entrada.value.length, entrada.value.length);
       entrada.scrollIntoView({ block: 'nearest' });
     }
-    function modo(m) {
-      const b = $(`.modo-btn[data-mode="${m}"]`);
-      if (b && b.getAttribute('aria-selected') !== 'true') b.click();
-      focarEntrada();
-    }
+    // Campo único: Validar e Perguntar só levam ao campo; o texto decide.
+    function modo() { focarEntrada(); }
     function abrirBase(aba) {
       const drawer = $('#scraperDrawer');
       if (drawer && drawer.getAttribute('aria-hidden') !== 'false') $('#openScraperBtn').click();
@@ -7825,12 +7817,8 @@
       if (a && m[1] !== 'painel') setTimeout(() => a.fazer(), 0);
     })();
 
-    function atualizarTrilho() {
-      const m = ($('.modo-btn[aria-selected="true"]') || {}).dataset || {};
-      $$('#trilho [data-acao="validar"], #trilho [data-acao="perguntar"]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.acao === m.mode)));
-    }
-    new MutationObserver(atualizarTrilho).observe($('.modos'), { attributes: true, subtree: true, attributeFilter: ['aria-selected'] });
-    atualizarTrilho();
+    // Validar e Perguntar levam ao mesmo campo: os dois ficam marcados.
+    $$('#trilho [data-acao="validar"], #trilho [data-acao="perguntar"]').forEach((b) => b.setAttribute('aria-current', 'true'));
 
     // ---------- Detecção do que foi colado ----------
     const deteccao = $('#deteccao');
@@ -7858,27 +7846,20 @@
       const c = classificar(entrada.value);
       deteccao.innerHTML = '';
       if (!c) return;
-      const atual = (($('.modo-btn[aria-selected="true"]') || {}).dataset || {}).mode;
+      // O caminho é o mesmo que o envio vai usar (rotaDoTexto); a
+      // classificação acima só dá o nome do que foi colado.
+      const rota = typeof window.rotaDoTexto === 'function' ? window.rotaDoTexto(entrada.value) : c.modo;
       const tipo = document.createElement('span');
       tipo.className = 'deteccao-tipo';
       tipo.dataset.tipo = c.tipo;
       tipo.textContent = c.rotulo;
       deteccao.appendChild(tipo);
-      if (c.modo !== atual) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = c.modo === 'perguntar' ? 'Perguntar às normas' : 'Validar em vez de perguntar';
-        b.addEventListener('click', () => modo(c.modo));
-        deteccao.appendChild(b);
-      } else {
-        const d = document.createElement('span');
-        const atalho = c.tipo === 'documento' || /^\s*</.test(entrada.value) ? '<kbd>Ctrl</kbd> <kbd>Enter</kbd>' : '<kbd>Enter</kbd>';
-        d.innerHTML = `${atalho} ${c.modo === 'perguntar' ? 'pergunta' : 'valida'}${c.extra ? `, ${c.extra}` : ''}`;
-        deteccao.appendChild(d);
-      }
+      const d = document.createElement('span');
+      const atalho = /^\s*[<[{]/.test(entrada.value) ? '<kbd>Ctrl</kbd> <kbd>Enter</kbd>' : '<kbd>Enter</kbd>';
+      d.innerHTML = `${atalho} ${rota === 'perguntar' ? 'consulta as normas' : 'valida'}${c.extra ? `, ${c.extra}` : ''}`;
+      deteccao.appendChild(d);
     }
     entrada.addEventListener('input', () => { clearTimeout(detTimer); detTimer = setTimeout(atualizarDeteccao, 120); });
-    new MutationObserver(atualizarDeteccao).observe($('.modos'), { attributes: true, subtree: true, attributeFilter: ['aria-selected'] });
     // O valor também muda por código (exemplos, histórico): confere de tempos em tempos só quando muda.
     let ultimoValor = '';
     setInterval(() => { if (entrada.value !== ultimoValor) { ultimoValor = entrada.value; atualizarDeteccao(); } }, 400);
