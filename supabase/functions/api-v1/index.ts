@@ -42,7 +42,8 @@ import { detectarDivergencia, type Divergencia } from '../_shared/divergencia.ts
 import { BuscadorError, buscarNoBuscador, respostaDaTavily } from '../_shared/buscador.ts';
 import { buscarReferencias } from '../_shared/referencias.ts';
 import { campoDoDocumento, camposAfetados, camposCitadosNaResposta, docCitado, montarResumo, termosParaBusca, type CampoAfetado, type Material } from '../_shared/resumo_base.ts';
-import { IA_MODEL, montarPromptIA, verificarResposta } from '../_shared/ia_tributaria.ts';
+import { IA_MODEL, IA_SYSTEM, montarPromptIA, verificarResposta } from '../_shared/ia_tributaria.ts';
+import { SUPORTE_REGRAS } from '../_shared/formato_suporte.ts';
 import { perguntarCompativelComFormato, perguntarIA, perguntarIACompativel } from '../_shared/ia_client.ts';
 import { consultar, FORMATO_CONSULTOR } from '../_shared/consultor.ts';
 import { textoDoFormato } from '../_shared/formato_suporte.ts';
@@ -90,9 +91,11 @@ async function respostaDaIA(
   const modeloUsado = compativel ? modeloCompat! : IA_MODEL;
 
   const prompt = montarPromptIA(material, campos, resumo);
-  // "fmt4": formato do Copiloto Fiscal (triagem ou solução, com a conversa no
-  // prompt); as respostas guardadas no formato antigo não servem mais.
-  const chave = await sha256Hex(`fmt6|${modeloUsado}|${material.docType || ''}|${prompt}`);
+  // A chave leva o texto das instruções da IA: mudou o prompt, as respostas
+  // guardadas com o prompt antigo deixam de valer sozinhas. "fmt6" é o formato
+  // do Copiloto Fiscal (triagem ou solução, com a conversa no prompt).
+  const versaoPrompt = (await sha256Hex(IA_SYSTEM + SUPORTE_REGRAS)).slice(0, 12);
+  const chave = await sha256Hex(`fmt6|${versaoPrompt}|${modeloUsado}|${material.docType || ''}|${prompt}`);
   const montar = (r: any, modelo: string | null, cache: boolean) => ({
     resposta: r.resposta,
     passos: r.passos,
