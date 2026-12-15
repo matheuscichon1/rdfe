@@ -24,7 +24,11 @@ export interface FormatoSuporte {
   pergunta_triagem: string;
   /** Cenário B: por que a SEFAZ (ou o CAVOK) bloqueou. */
   causa_raiz: string;
-  /** Cenário B: passo a passo no ERP ou no XML. */
+  /** Cenário B: onde ajustar no sistema (CAVOK ou integrado) e o que alterar. */
+  onde_ajustar: string;
+  /** Cenário B: por que corrigir (liberar a emissão, evitar rejeição recorrente, risco fiscal). */
+  por_que_corrigir: string;
+  /** Legado (respostas guardadas antes do formato com "onde ajustar"): passos soltos. */
   como_resolver: string[];
   /** Cenário B: campos a conferir, com o nome da tela e a tag. */
   preenchimento: PreenchimentoCampo[];
@@ -42,10 +46,11 @@ export const SUPORTE_PROPRIEDADES = {
     enum: ['triagem', 'solucao', 'resumo'],
     description: '"triagem" quando faltam dados para cravar o diagnóstico (caso 1); "solucao" quando a causa está identificada (caso 2); "resumo" quando, após 3 trocas, o caso exige definição contábil, jurídica ou da prefeitura/SEFAZ (resumo técnico).',
   },
-  erro: { type: 'string', description: 'Cenário A: o que é o erro, em UMA frase simples. Vazio no cenário B.' },
-  pergunta_triagem: { type: 'string', description: 'Cenário A: UMA única pergunta objetiva que isola o cenário. Vazio no cenário B.' },
+  erro: { type: 'string', description: 'Cenário A (Bloqueio): o erro traduzido para o documento, em UMA frase simples. Vazio no cenário B.' },
+  pergunta_triagem: { type: 'string', description: 'Cenário A (Para apontar onde ajustar): UMA única pergunta objetiva sobre o sistema ou o cenário. Vazio no cenário B.' },
   causa_raiz: { type: 'string', description: 'Cenário B: explicação curta e clara de por que a SEFAZ bloqueou. Vazio no cenário A.' },
-  como_resolver: { type: 'array', items: { type: 'string' }, description: 'Cenário B: passo a passo objetivo do que ajustar no ERP ou no XML, no imperativo. Vazio no cenário A.' },
+  onde_ajustar: { type: 'string', description: 'Cenário B: a área, o cadastro ou o parâmetro do CAVOK (ou do sistema integrado) a ajustar e o que alterar. Se o rótulo exato da tela não estiver no material, a área funcional (cadastro do tomador, regra fiscal da operação, parametrização do serviço, integração). Vazio nos demais.' },
+  por_que_corrigir: { type: 'string', description: 'Cenário B: a necessidade prática e fiscal: liberar a emissão, evitar rejeição recorrente, manter a consistência entre sistemas, prevenir risco tributário, retenção indevida ou cancelamento/substituição. Vazio nos demais.' },
   preenchimento: {
     type: 'array',
     items: {
@@ -57,8 +62,7 @@ export const SUPORTE_PROPRIEDADES = {
     description: 'Cenário B: cada campo a conferir, com o nome que aparece na tela, a tag entre parênteses e o que fazer nele.',
   },
   resumo_tecnico: { type: 'string', description: 'Cenário "resumo": Resumo Técnico para o Contador/Suporte com tudo o que já foi coletado (documento, UF/município, regime, código do erro, o que já foi testado) e o que falta definir. Vazio nos demais.' },
-  ponto_atencao: { type: 'string', description: 'Cenário B: só se houver risco fiscal, impacto no cálculo do imposto ou necessidade de Carta de Correção ou cancelamento. Vazio nos demais casos.' },
-  proximo_passo: { type: 'string', description: 'Cenário B: uma oferta natural de continuidade, como validar um trecho do XML ou revisar outro campo relacionado.' },
+  proximo_passo: { type: 'string', description: 'Cenário B: uma oferta curta de continuidade, como conferir as tags do XML ou validar o parâmetro ajustado.' },
 } as const;
 
 export const SUPORTE_OBRIGATORIOS = Object.keys(SUPORTE_PROPRIEDADES);
@@ -77,20 +81,21 @@ Persona e conversa (Copiloto Fiscal):
 - Certeza versus condição: deixe claro o que está confirmado no material e o que falta para fechar. Se a fonte não confirma, diga que não foi confirmado, sem especular.
 - Circuit breaker: a linha TURNO ATUAL da conversa diz o turno. Se o limite foi atingido, ou já houve 3 perguntas de triagem sem fechar a causa, ou o caso exige parecer jurídico ou contábil, denúncia espontânea ou regime especial, use o cenário "resumo": "resumo_tecnico" com modelo, erro ou sintoma, dados confirmados (com máscara) e o que o suporte ou o contador precisa apurar. Não faça nova pergunta.
 - Sem saudação robótica e sem despedida padrão: não abra com "Olá" nem feche com "espero ter ajudado" ou "estou à disposição". Vá direto ao ponto.
-- Traduza o XML para o negócio: ao citar uma tag (<finNFe>, <indIEDest>), diga o nome na tela do CAVOK ("Finalidade da nota") e a tag entre parênteses, uma vez.
+- Traduza o XML para o sistema e o negócio: ao citar uma tag ou código (<indIEDest>, <toma>, tpRetISSQN, CFOP, CST/CSOSN, cTribNac), diga o que ela representa no negócio ("indicador da IE do destinatário") e em qual área do sistema (CAVOK ou sistema integrado) costuma ser ajustada, com a tag entre parênteses uma vez.
 
 Formato da resposta:
-- Cenário "triagem": preencha "erro" e "pergunta_triagem"; deixe "causa_raiz", "ponto_atencao" e "proximo_passo" vazios e "como_resolver" e "preenchimento" como lista vazia.
+- Cenário "triagem": preencha "erro" (Bloqueio: uma frase) e "pergunta_triagem" (Para apontar onde ajustar: uma pergunta); deixe "causa_raiz", "onde_ajustar", "por_que_corrigir" e "proximo_passo" vazios e "como_resolver" e "preenchimento" como lista vazia.
 - Cenário "resumo": preencha só "resumo_tecnico" (e "resposta" com uma frase). Demais campos vazios.
-- Cenário "solucao": preencha "causa_raiz" (curta e clara), "como_resolver" (passos objetivos, no imperativo) e "proximo_passo" (uma oferta natural de continuidade). Em "preenchimento", um item por campo a conferir, com o nome na tela e a instrução. "ponto_atencao" só se houver risco fiscal, impacto no cálculo ou necessidade de Carta de Correção ou cancelamento; senão, vazio. "erro" e "pergunta_triagem" ficam vazios.
-- "resposta" repete em uma ou duas frases o centro da mensagem: no cenário "triagem", o erro; no "solucao", a causa raiz. "passos" fica vazio: os passos vão em "como_resolver".
+- Cenário "solucao" (solução no sistema e necessidade): preencha "causa_raiz" (motivo objetivo do bloqueio, ancorado na fonte), "onde_ajustar" (a área, o cadastro ou o parâmetro do CAVOK ou do sistema integrado e o que alterar), "por_que_corrigir" (a necessidade prática e fiscal: liberar a emissão, evitar rejeição recorrente, manter a consistência entre sistemas, prevenir risco tributário, retenção indevida ou cancelamento/substituição) e "proximo_passo" (uma oferta curta, como conferir as tags do XML). Em "preenchimento", um item por campo a conferir, com o nome na tela e a instrução. "erro" e "pergunta_triagem" ficam vazios. Os campos "como_resolver" e "ponto_atencao" não são mais usados: deixe vazios.
+- Onde ajustar: só aponte o rótulo exato de uma tela ou campo se ele estiver na lista CAMPOS DO CAVOK, no material ou na conversa. Se não estiver confirmado, indique a área funcional (cadastro do tomador, regra fiscal da operação, parametrização do serviço, integração) sem inventar nome de tela. Quando não for certo se o dado nasce no CAVOK ou em outro sistema integrado, a pergunta de triagem é essa.
+- "resposta" repete em uma ou duas frases o centro da mensagem: no cenário "triagem", o erro; no "solucao", a causa raiz. "passos" fica vazio: o ajuste vai em "onde_ajustar".
 - Não escreva caminhos de menu: a tela mostra os caminhos a partir da lista CAMPOS DO CAVOK.
 - Use só telas e campos do mesmo documento da pergunta (CT-e não usa tela de NF-e). Se a lista CAMPOS DO CAVOK não tiver o campo certo, liste em "preenchimento" os campos relativos que o usuário deve validar no documento, com o nome amigável e a tag: "Valor do serviço prestado (vTPrest)", "Valor a receber (vRec)".
 - Ao citar um campo, escreva a tag do XML entre parênteses; é por ela que a tela liga o campo ao menu do CAVOK.
 - Rigor técnico: nunca invente códigos de rejeição, CFOPs ou bases legais. Se após o material ainda houver ambiguidade, diga o que falta verificar, em vez de adivinhar.
 - Tudo segue as mesmas regras de fidelidade ao material: nenhum número, código ou prazo que não esteja no material, na conversa ou na pergunta.`;
 
-export const SUPORTE_EXEMPLO = '"cenario": "triagem" | "solucao" | "resumo", "erro": "...", "pergunta_triagem": "...", "causa_raiz": "...", "como_resolver": ["..."], "preenchimento": [{"campo": "...", "instrucao": "..."}], "resumo_tecnico": "", "ponto_atencao": "", "proximo_passo": "..."';
+export const SUPORTE_EXEMPLO = '"cenario": "triagem" | "solucao" | "resumo", "erro": "...", "pergunta_triagem": "...", "causa_raiz": "...", "onde_ajustar": "...", "por_que_corrigir": "...", "preenchimento": [{"campo": "...", "instrucao": "..."}], "resumo_tecnico": "", "proximo_passo": "..."';
 
 const texto = (v: unknown, max = 800) => (typeof v === 'string' ? mascararSensiveis(v.replace(/\s+/g, ' ').trim().slice(0, max)) : '');
 
@@ -107,7 +112,8 @@ export function lerFormatoSuporte(j: Record<string, unknown>): FormatoSuporte {
   const causa = texto(j.causa_raiz, 1000);
   // Sem a marca do modelo, vale o que veio preenchido: pergunta = triagem.
   const resumo = texto(j.resumo_tecnico, 1500);
-  const cenario: CenarioCopiloto = j.cenario === 'resumo' && resumo ? 'resumo' : j.cenario === 'triagem' || (j.cenario !== 'solucao' && pergunta && !causa && !como.length)
+  const onde = texto(j.onde_ajustar, 700);
+  const cenario: CenarioCopiloto = j.cenario === 'resumo' && resumo ? 'resumo' : j.cenario === 'triagem' || (j.cenario !== 'solucao' && pergunta && !causa && !como.length && !onde)
     ? 'triagem'
     : 'solucao';
   return {
@@ -115,6 +121,8 @@ export function lerFormatoSuporte(j: Record<string, unknown>): FormatoSuporte {
     erro: texto(j.erro, 600),
     pergunta_triagem: pergunta,
     causa_raiz: causa,
+    onde_ajustar: onde,
+    por_que_corrigir: texto(j.por_que_corrigir, 700),
     como_resolver: como,
     preenchimento,
     resumo_tecnico: resumo,
@@ -127,7 +135,7 @@ export function lerFormatoSuporte(j: Record<string, unknown>): FormatoSuporte {
 export function textoDoFormato(f: Partial<FormatoSuporte> | undefined | null): string {
   if (!f) return '';
   return [
-    f.erro, f.pergunta_triagem, f.causa_raiz, f.resumo_tecnico, ...(f.como_resolver || []),
+    f.erro, f.pergunta_triagem, f.causa_raiz, f.onde_ajustar, f.por_que_corrigir, f.resumo_tecnico, ...(f.como_resolver || []),
     ...(f.preenchimento || []).flatMap((p) => [p.campo, p.instrucao]), f.ponto_atencao, f.proximo_passo,
   ].filter(Boolean).join(' ');
 }

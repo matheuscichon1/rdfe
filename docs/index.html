@@ -5467,7 +5467,7 @@
 
     // Tags citadas no texto da IA ("Valor a receber (vRec)" → vRec).
     function tagsCitadas(sup) {
-      const texto = [sup.erro, sup.pergunta_triagem, sup.causa_raiz, ...(sup.como_resolver || []),
+      const texto = [sup.erro, sup.pergunta_triagem, sup.causa_raiz, sup.onde_ajustar, sup.por_que_corrigir, ...(sup.como_resolver || []),
         ...(sup.preenchimento || []).flatMap((p) => [p.campo, p.instrucao]), sup.ponto_atencao, sup.proximo_passo].join(' ');
       return new Set([...texto.matchAll(/\(([a-zA-Z][A-Za-z0-9]{2,})\)/g)].map((m) => m[1]));
     }
@@ -5488,10 +5488,10 @@
       // Cenário A: faltam dados. Uma frase sobre o erro e uma pergunta só.
       if (sup.cenario === 'triagem') {
         return `<section class="bloco resumo sup-triagem" ${dados} data-cenario="triagem">
-          <h4 class="bloco-titulo"><span>${prefixo}O que significa o erro</span>${cert}</h4>
+          <h4 class="bloco-titulo"><span>${prefixo}Bloqueio</span>${cert}</h4>
           ${origem}
           <p class="resumo-lead">${escapeHtml(comNomesAmigaveis(sup.erro || ''))}</p>
-          ${sup.pergunta_triagem ? `<div class="sup-pergunta" role="note"><span class="sup-pergunta-rotulo">Para confirmar</span><p>${escapeHtml(comNomesAmigaveis(sup.pergunta_triagem))}</p><p class="sup-pergunta-dica">Responda aqui embaixo, na caixa de mensagem.</p></div>` : ''}
+          ${sup.pergunta_triagem ? `<div class="sup-pergunta" role="note"><span class="sup-pergunta-rotulo">Para apontar onde ajustar</span><p>${escapeHtml(comNomesAmigaveis(sup.pergunta_triagem))}</p><p class="sup-pergunta-dica">Responda aqui embaixo, na caixa de mensagem.</p></div>` : ''}
         </section>`;
       }
 
@@ -5527,9 +5527,11 @@
           ${origem}
           <div class="sup-cliente-texto">
             <p class="resumo-lead">${escapeHtml(comNomesAmigaveis(sup.causa_raiz || ''))}</p>
+            ${sup.onde_ajustar ? item('Onde ajustar no sistema:', `<p class="sup-ajuste">${escapeHtml(comNomesAmigaveis(sup.onde_ajustar))}</p>`) : ''}
             ${item('Como resolver agora:', lista(passos, true))}
             ${item('Onde fica no CAVOK:', lista(menus))}
             ${item('Campos a conferir:', lista(campos))}
+            ${sup.por_que_corrigir ? item('Por que corrigir:', `<p class="sup-ajuste">${escapeHtml(comNomesAmigaveis(sup.por_que_corrigir))}</p>`) : ''}
             ${sup.ponto_atencao ? `<p class="sup-rotulo sup-atencao-rotulo">Atenção fiscal:</p><p class="sup-atencao">${escapeHtml(comNomesAmigaveis(sup.ponto_atencao))}</p>` : ''}
             ${sup.proximo_passo ? `<p class="sup-proximo">${escapeHtml(comNomesAmigaveis(sup.proximo_passo))}</p>` : ''}
           </div>
@@ -5555,7 +5557,7 @@
     function respostaPadraoHtml(r) {
       const passos = (r.passos || []).filter(Boolean);
       const pontos = (r.pontos || []).filter(Boolean);
-      const sup = r.suporte && (r.suporte.erro || r.suporte.pergunta_triagem || r.suporte.causa_raiz || r.suporte.resumo_tecnico) ? r.suporte : null;
+      const sup = r.suporte && (r.suporte.erro || r.suporte.pergunta_triagem || r.suporte.causa_raiz || r.suporte.onde_ajustar || r.suporte.resumo_tecnico) ? r.suporte : null;
       if (sup) {
         return `<div class="resposta-padrao" data-formato="suporte" data-origem="${escapeHtml(r.origem || '')}">
           ${suporteHtml(sup, r)}

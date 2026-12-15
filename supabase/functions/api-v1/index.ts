@@ -92,7 +92,7 @@ async function respostaDaIA(
   const prompt = montarPromptIA(material, campos, resumo);
   // "fmt4": formato do Copiloto Fiscal (triagem ou solução, com a conversa no
   // prompt); as respostas guardadas no formato antigo não servem mais.
-  const chave = await sha256Hex(`fmt5|${modeloUsado}|${material.docType || ''}|${prompt}`);
+  const chave = await sha256Hex(`fmt6|${modeloUsado}|${material.docType || ''}|${prompt}`);
   const montar = (r: any, modelo: string | null, cache: boolean) => ({
     resposta: r.resposta,
     passos: r.passos,

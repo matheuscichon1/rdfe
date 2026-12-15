@@ -92,7 +92,7 @@ await item('Perguntar: rejeição 539 (NF-e) vem no formato do Copiloto', async 
   exige(r.status === 200, `status ${r.status}`);
   const sup = r.json.ia && r.json.ia.suporte;
   const ok = sup && (sup.cenario === 'triagem' ? sup.erro && sup.pergunta_triagem
-    : sup.cenario === 'resumo' ? sup.resumo_tecnico : sup.causa_raiz && (sup.como_resolver || []).length);
+    : sup.cenario === 'resumo' ? sup.resumo_tecnico : sup.causa_raiz && (sup.onde_ajustar || (sup.como_resolver || []).length));
   exige(ok, 'resposta fora do formato do Copiloto (triagem, solução ou resumo)');
   exige(Array.isArray(r.json.divergencias), 'a resposta não traz o campo "divergencias"');
   exige(r.json.divergencias.length === 0, 'avisou divergência onde a mensagem bate com o código');
