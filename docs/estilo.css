@@ -1137,6 +1137,20 @@ body.com-resultados .deteccao { margin-top: 0.35rem; min-height: 0; }
 @media (max-width: 899px) {
   body.com-resultados .exemplos[data-for-mode="validar"] { display: none; }
   body.com-resultados .compositor-rodape { justify-content: flex-end; }
+  /* Perguntar: depois da primeira resposta, os exemplos saem (como no Validar);
+     ficam só o documento e a busca na web, para sobrar espaço para a resposta. */
+  body.com-resultados .exemplos[data-for-mode="perguntar"] > span,
+  body.com-resultados .exemplos[data-for-mode="perguntar"] .question-btn { display: none; }
+  /* Teclado aberto (digitando no campo): a barra de baixo sai e a resposta
+     ganha a altura dela. Volta quando o campo perde o foco. */
+  body.com-resultados.com-trilho:has(#jsonPayloadInput:focus) { padding-bottom: 0; }
+  body.com-resultados:has(#jsonPayloadInput:focus) #trilho { display: none; }
+}
+/* Com respostas na tela, o campo e o botão principal ficam embaixo: os avisos
+   (toasts) descem do topo para não cobrir o botão Validar/Perguntar. */
+body.com-resultados .toasts { top: 4.75rem; bottom: auto; }
+@media (max-width: 899px) {
+  body.com-resultados .toasts { top: calc(0.75rem + env(safe-area-inset-top)); }
 }
 
 /* ---------- Histórico: lista (gaveta e barra lateral) ---------- */

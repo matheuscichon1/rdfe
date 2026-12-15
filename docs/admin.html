@@ -284,6 +284,11 @@
         alvo.innerHTML = '';
         return;
       }
+      if (!data) {
+        status.textContent = 'O painel voltou vazio. Recarregue a página; se continuar, confira se a sua conta ainda é de revisor ou admin.';
+        alvo.innerHTML = '';
+        return;
+      }
       status.textContent = '';
       const p = data;
       const fb = p.feedback || {};
@@ -302,12 +307,12 @@
           <div><dt>Diagnóstico resolveu</dt><dd>${taxa == null ? '–' : `${taxa}%`}<small>${fb.total ? `${fb.resolveu} de ${fb.total} respostas` : 'sem respostas ainda'}</small></dd></div>
           <div><dt>Tempo até resolver</dt><dd>${tempo}<small>mediana, da consulta ao "resolveu"</small></dd></div>
           <div><dt>Perguntas sem resposta na base</dt><dd>${p.perguntas_sem_base}</dd></div>
-          <div><dt>Soluções registradas</dt><dd>${p.solucoes.total}<small>${p.solucoes.novas} no período</small></dd></div>
+          <div><dt>Soluções registradas</dt><dd>${(p.solucoes || {}).total ?? 0}<small>${(p.solucoes || {}).novas ?? 0} no período</small></dd></div>
         </dl>
-        <section class="reforma-secao"><h3>Rejeições mais consultadas</h3>${tabela(p.top_rejeicoes, 'Nenhuma rejeição consultada no período.')}</section>
+        <section class="reforma-secao"><h3>Rejeições mais consultadas</h3>${tabela(p.top_rejeicoes || [], 'Nenhuma rejeição consultada no período.')}</section>
         <section class="reforma-secao"><h3>Lacunas: rejeições sem regra na base</h3>
           <p class="painel-intro">Códigos que a equipe consultou e a base não explica. Cadastre a NT correspondente em "Ensinar norma".</p>
-          ${tabela(p.lacunas, 'Nenhuma lacuna no período: todas as rejeições consultadas têm regra na base.')}</section>
+          ${tabela(p.lacunas || [], 'Nenhuma lacuna no período: todas as rejeições consultadas têm regra na base.')}</section>
         <p class="laudo-nota">Período: últimos ${p.dias} dias. Os números vêm do histórico de quem usa o revisor automático com login; consultas feitas sem login não entram.</p>
         <section class="reforma-secao" id="painelLacunas" aria-live="polite"><h3>Fila do que a base não sabe</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelAvaliacao" aria-live="polite"><h3>Prova de qualidade da IA</h3><p class="solucoes-nota">Carregando…</p></section>
