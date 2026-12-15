@@ -41,6 +41,8 @@ export interface Material {
   calculo?: string | null;
   /** Respostas das dúvidas fiscais aprovadas que casam com a pergunta. */
   duvidas?: (string | DuvidaAprovada)[];
+  /** Turnos anteriores da conversa ('Cliente: ...' / 'Copiloto: ...'), do mais antigo ao mais novo. */
+  conversa?: string[];
 }
 
 export interface CampoAfetado {

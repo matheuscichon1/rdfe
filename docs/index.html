@@ -5133,6 +5133,28 @@
         : `<b>${escapeHtml(nt)}</b>`;
     }
 
+    // Memória da conversa (Copiloto Fiscal): os turnos desta conversa seguem
+    // junto com cada mensagem nova, para a IA não perguntar de novo o que já
+    // foi respondido. "Nova consulta" zera. Código de rejeição diferente na
+    // mensagem é assunto novo.
+    const conversaCopiloto = { turnos: [], docType: '', codigo: '', aguardando: false };
+    const codigoDaMensagem = (t) => (String(t).match(/\b([A-Z]?\d{3,4})\b/) || [])[1] || '';
+    function zerarConversa() { conversaCopiloto.turnos = []; conversaCopiloto.docType = ''; conversaCopiloto.codigo = ''; conversaCopiloto.aguardando = false; }
+    function seguimentoDaConversa(pergunta) {
+      const cod = codigoDaMensagem(pergunta);
+      if (cod && conversaCopiloto.codigo && cod !== conversaCopiloto.codigo) zerarConversa();
+      // A conversa só segue enquanto o Copiloto espera a resposta de uma triagem;
+      // depois de uma solução, a próxima mensagem é um assunto novo.
+      if (!conversaCopiloto.aguardando) zerarConversa();
+      return conversaCopiloto.turnos.length > 0;
+    }
+    function resumoParaConversa(res) {
+      const sup = res && res.ia && res.ia.suporte;
+      if (sup && sup.cenario === 'triagem') return `${sup.erro || ''} Pergunta: ${sup.pergunta_triagem || ''}`.trim();
+      if (sup && sup.causa_raiz) return sup.causa_raiz;
+      return (res && res.ia && res.ia.resposta) || '';
+    }
+
     async function askApi(pergunta, docType, extra = {}) {
       const payload = { pergunta: pergunta.slice(0, 2000), ...extra };
       if (docType) payload.doc_type = docType;
@@ -5311,7 +5333,7 @@
       try {
         const web = await apiFetch('/ask/web', {
           method: 'POST',
-          body: JSON.stringify({ pergunta: pergunta.slice(0, 2000), normas: normsForWeb(card.__res), ...(card.__docType ? { doc_type: card.__docType } : {}) })
+          body: JSON.stringify({ pergunta: pergunta.slice(0, 2000), normas: normsForWeb(card.__res), conversa: card.__conversa || [], ...(card.__docType ? { doc_type: card.__docType } : {}) })
         });
         slot.innerHTML = webAnswerHtml(web);
         slot.setAttribute('data-web', 'ok');
@@ -5445,8 +5467,8 @@
 
     // Tags citadas no texto da IA ("Valor a receber (vRec)" → vRec).
     function tagsCitadas(sup) {
-      const texto = [sup.analise, ...(sup.causas || []), sup.resposta_cliente, sup.localizacao,
-        ...(sup.preenchimento || []).flatMap((p) => [p.campo, p.instrucao]), sup.alternativa, sup.reenvio].join(' ');
+      const texto = [sup.erro, sup.pergunta_triagem, sup.causa_raiz, ...(sup.como_resolver || []),
+        ...(sup.preenchimento || []).flatMap((p) => [p.campo, p.instrucao]), sup.ponto_atencao, sup.proximo_passo].join(' ');
       return new Set([...texto.matchAll(/\(([a-zA-Z][A-Za-z0-9]{2,})\)/g)].map((m) => m[1]));
     }
 
@@ -5456,9 +5478,37 @@
     }
 
     function suporteHtml(sup, r) {
-      // Só vale o caminho de menu de um campo que a resposta de fato cita. Sem
-      // isso (o dicionário do CAVOK não tem o campo), a resposta manda validar
-      // os campos relativos no próprio documento.
+      const item = (rotulo, conteudo) => conteudo ? `<p class="sup-rotulo">${escapeHtml(rotulo)}</p>${conteudo}` : '';
+      const lista = (xs, ordenada) => xs.length ? `<${ordenada ? 'ol' : 'ul'} class="sup-lista">${xs.join('')}</${ordenada ? 'ol' : 'ul'}>` : '';
+      const dados = `data-resumo="${escapeHtml(r.dataResumo || r.origem || '')}"${r.cobertura ? ` data-ia-cobertura="${escapeHtml(r.cobertura)}"` : ''}`;
+      const prefixo = r.origem === 'web' ? 'Na web: ' : '';
+      const cert = r.certeza ? certezaHtml(r.certeza) : '';
+      const origem = r.origemTexto ? `<p class="resumo-origem">${escapeHtml(r.origemTexto)}</p>` : '';
+
+      // Cenário A: faltam dados. Uma frase sobre o erro e uma pergunta só.
+      if (sup.cenario === 'triagem') {
+        return `<section class="bloco resumo sup-triagem" ${dados} data-cenario="triagem">
+          <h4 class="bloco-titulo"><span>${prefixo}O que significa o erro</span>${cert}</h4>
+          ${origem}
+          <p class="resumo-lead">${escapeHtml(comNomesAmigaveis(sup.erro || ''))}</p>
+          ${sup.pergunta_triagem ? `<div class="sup-pergunta" role="note"><span class="sup-pergunta-rotulo">Para confirmar</span><p>${escapeHtml(comNomesAmigaveis(sup.pergunta_triagem))}</p><p class="sup-pergunta-dica">Responda aqui embaixo, na caixa de mensagem.</p></div>` : ''}
+        </section>`;
+      }
+
+      // Cenário C: depois de 3 trocas o caso pede definição do contador, da
+      // prefeitura ou da SEFAZ. Entrega o resumo técnico, com botão de copiar.
+      if (sup.cenario === 'resumo') {
+        return `<section class="bloco resumo sup-solucao sup-resumo" ${dados} data-cenario="resumo" data-sup-cliente>
+          <h4 class="bloco-titulo"><span>${prefixo}Resumo técnico para o contador ou o suporte</span>${cert}
+            <button type="button" class="btn btn-pequeno" data-copiar-cliente>Copiar resumo</button></h4>
+          ${origem}
+          <p class="sup-rotulo">Status: encerrado para escalonamento humano ou contábil.</p>
+          <div class="sup-cliente-texto"><p class="resumo-lead" style="white-space:pre-line">${escapeHtml(comNomesAmigaveis(sup.resumo_tecnico || ''))}</p></div>
+        </section>`;
+      }
+
+      // Cenário B: causa identificada. Só vale o caminho de menu de um campo
+      // que a resposta de fato cita; sem isso, manda validar os campos relativos.
       const citadas = tagsCitadas(sup);
       const camposCitados = (r.camposSuporte || r.campos || []).filter((c) => itensDoCampo(c).some((i) => citadas.has(i.tag)) || (c.tags || []).some((t) => citadas.has(t)));
       const caminhos = caminhosDosCampos(camposCitados);
@@ -5466,32 +5516,24 @@
         ...(sup.preenchimento || []).map((p) => p.campo),
         ...[...citadas].map((t) => (CAVOK_DIC.rotulos && CAVOK_DIC.rotulos[t] ? `${CAVOK_DIC.rotulos[t]} (${t})` : '')),
       ].filter(Boolean))];
-      const comoCorrigir = caminhos.length
+      const menus = caminhos.length
         ? caminhos.map((c) => `<li>Para ${escapeHtml(c.tela)}: acesse <b>${escapeHtml(c.menu)}</b></li>`)
         : (relativos.length ? [`<li>Abra o documento no CAVOK e valide os campos relativos: ${relativos.map((x) => `<b>${escapeHtml(comNomesAmigaveis(x))}</b>`).join(', ')}.</li>`] : []);
-      const item = (rotulo, conteudo) => conteudo ? `<p class="sup-rotulo">${escapeHtml(rotulo)}</p>${conteudo}` : '';
-      const lista = (xs) => xs.length ? `<ul class="sup-lista">${xs.join('')}</ul>` : '';
-      const analise = sup.analise || '';
-      const cliente = `
-          <p class="resumo-lead">${escapeHtml(comNomesAmigaveis(sup.resposta_cliente || ''))}</p>
-          ${item('Como corrigir:', lista(comoCorrigir))}
-          ${item('Localização do grupo:', sup.localizacao ? lista([`<li>${escapeHtml(comNomesAmigaveis(sup.localizacao))}</li>`]) : '')}
-          ${item('Preenchimento dos campos:', lista((sup.preenchimento || []).map((p) => `<li><b>${escapeHtml(p.campo)}:</b> ${escapeHtml(comNomesAmigaveis(p.instrucao))}</li>`)))}
-          ${item('Opção alternativa:', sup.alternativa ? lista([`<li>${escapeHtml(comNomesAmigaveis(sup.alternativa))}</li>`]) : '')}
-          ${item('Reenvio:', sup.reenvio ? lista([`<li>${escapeHtml(comNomesAmigaveis(sup.reenvio))}</li>`]) : '')}
-          <p class="sup-fecho">Recomenda-se sempre a validação com a contabilidade responsável.</p>`;
-      return `
-        <section class="bloco resumo sup-analise" data-resumo="${escapeHtml(r.dataResumo || r.origem || '')}"${r.cobertura ? ` data-ia-cobertura="${escapeHtml(r.cobertura)}"` : ''}>
-          <h4 class="bloco-titulo"><span>${r.origem === 'web' ? 'Na web: ' : ''}1. Análise para o agente de suporte</span>${r.certeza ? certezaHtml(r.certeza) : ''}</h4>
-          ${r.origemTexto ? `<p class="resumo-origem">${escapeHtml(r.origemTexto)}</p>` : ''}
-          ${analise ? `<p class="resumo-lead">${escapeHtml(comNomesAmigaveis(analise))}</p>` : ''}
-          ${(sup.causas || []).length ? `${item('No CAVOK, isso costuma acontecer quando:', lista(sup.causas.map((c) => `<li>${escapeHtml(comNomesAmigaveis(c))}</li>`)))}` : ''}
-        </section>
-        ${sup.resposta_cliente ? `<section class="bloco resumo sup-cliente" data-sup-cliente>
-          <h4 class="bloco-titulo"><span>2. Resposta para o cliente</span>
+      const passos = (sup.como_resolver || []).map((p) => `<li>${escapeHtml(comNomesAmigaveis(p))}</li>`);
+      const campos = (sup.preenchimento || []).map((p) => `<li><b>${escapeHtml(p.campo)}:</b> ${escapeHtml(comNomesAmigaveis(p.instrucao))}</li>`);
+      return `<section class="bloco resumo sup-solucao" ${dados} data-cenario="solucao" data-sup-cliente>
+          <h4 class="bloco-titulo"><span>${prefixo}Causa raiz</span>${cert}
             <button type="button" class="btn btn-pequeno" data-copiar-cliente>Copiar resposta</button></h4>
-          <div class="sup-cliente-texto">${cliente}</div>
-        </section>` : ''}`;
+          ${origem}
+          <div class="sup-cliente-texto">
+            <p class="resumo-lead">${escapeHtml(comNomesAmigaveis(sup.causa_raiz || ''))}</p>
+            ${item('Como resolver agora:', lista(passos, true))}
+            ${item('Onde fica no CAVOK:', lista(menus))}
+            ${item('Campos a conferir:', lista(campos))}
+            ${sup.ponto_atencao ? `<p class="sup-rotulo sup-atencao-rotulo">Atenção fiscal:</p><p class="sup-atencao">${escapeHtml(comNomesAmigaveis(sup.ponto_atencao))}</p>` : ''}
+            ${sup.proximo_passo ? `<p class="sup-proximo">${escapeHtml(comNomesAmigaveis(sup.proximo_passo))}</p>` : ''}
+          </div>
+        </section>`;
     }
 
     // Copia a resposta para o cliente como texto simples (para colar no chamado).
@@ -5513,7 +5555,7 @@
     function respostaPadraoHtml(r) {
       const passos = (r.passos || []).filter(Boolean);
       const pontos = (r.pontos || []).filter(Boolean);
-      const sup = r.suporte && (r.suporte.analise || r.suporte.resposta_cliente) ? r.suporte : null;
+      const sup = r.suporte && (r.suporte.erro || r.suporte.pergunta_triagem || r.suporte.causa_raiz || r.suporte.resumo_tecnico) ? r.suporte : null;
       if (sup) {
         return `<div class="resposta-padrao" data-formato="suporte" data-origem="${escapeHtml(r.origem || '')}">
           ${suporteHtml(sup, r)}
@@ -5704,6 +5746,9 @@
       contarUso('perguntar');
       pedeBaseLegal = PEDE_BASE.test(pergunta);
       appendUserSubmissionBubble('', pergunta, 'pergunta');
+      const seguimento = save && seguimentoDaConversa(pergunta);
+      // Dentro de uma conversa, o documento já escolhido continua valendo.
+      if (seguimento && docType === null) docType = conversaCopiloto.docType || '';
       const escolheu = docType === null;
       if (escolheu) docType = await perguntarDocumento();
       usarDocumentoNosNomes(docType);
@@ -5719,20 +5764,35 @@
       let res = null;
       let err = null;
       try {
-        res = await askApi(pergunta, docType);
+        res = await askApi(pergunta, docType, seguimento ? { conversa: conversaCopiloto.turnos.slice(-4) } : {});
       } catch (e) {
         err = e;
       }
+      card.__conversa = seguimento ? conversaCopiloto.turnos.slice(-4) : [];
       card.innerHTML = (card.dataset.entrada ? documentoBuscadoHtml(docType) : '') + askCardHtml(pergunta, docType, res, err);
       card.setAttribute('aria-busy', 'false');
       card.setAttribute('data-cobertura', res ? res.cobertura : 'erro');
       card.__pergunta = pergunta;
       card.__docType = docType || null;
       card.__res = res;
-      // Busca na web sozinha quando a base não responde a uma dúvida fiscal;
-      // assunto fora do tema não gasta a cota de buscas.
-      const semBase = !!res && (res.cobertura === 'nada' || (res.ia && res.ia.cobertura === 'sem_base'));
-      if ((web || (semBase && PARECE_FISCAL.test(pergunta))) && authState.session && card.querySelector('[data-web-search]')) runWebAnswer(card);
+      // Busca na web sozinha, na ordem do Copiloto: primeiro a base; a web entra
+      // se a base não responde com alta confiança, ou se a pergunta é sobre NT
+      // recente ou reforma tributária. Pergunta de triagem não busca (a próxima
+      // resposta do cliente decide) e assunto fora do tema não gasta a cota.
+      const supIA = res && res.ia && res.ia.suporte;
+      const iaCob = res && res.ia ? res.ia.cobertura : '';
+      const semBase = !!res && (res.cobertura === 'nada' || iaCob === 'sem_base');
+      const triagem = !!(supIA && supIA.cenario === 'triagem');
+      const recente = /\b(nt\s*\d|nota t[eé]cnica|reforma|ibs|cbs|imposto seletivo|cclasstrib)\b/i.test(pergunta);
+      const precisaWeb = semBase || (!triagem && (iaCob === 'parcial' || (recente && iaCob !== 'completa')));
+      if ((web || (precisaWeb && PARECE_FISCAL.test(pergunta))) && authState.session && card.querySelector('[data-web-search]')) runWebAnswer(card);
+      if (save && res) {
+        conversaCopiloto.turnos.push({ pergunta, resposta: resumoParaConversa(res) });
+        if (conversaCopiloto.turnos.length > 8) conversaCopiloto.turnos.shift();
+        conversaCopiloto.docType = docType || '';
+        conversaCopiloto.aguardando = !!(res && res.ia && res.ia.suporte && res.ia.suporte.cenario === 'triagem');
+        conversaCopiloto.codigo = codigoDaMensagem(pergunta) || conversaCopiloto.codigo;
+      }
 
       if (save) {
         saveHistoryEntry({
@@ -7437,6 +7497,7 @@
     function startNewConsulta() {
       if (!historyIsLateral() && historyDrawer.classList.contains('is-open')) closeHistoryDrawer({ restoreFocus: false });
       conversationFeed.innerHTML = '';
+      zerarConversa();
       conversationFeed.classList.add('hidden');
       document.body.classList.remove('com-resultados');
       aplicarPlaceholder();

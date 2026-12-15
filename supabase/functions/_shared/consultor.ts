@@ -13,6 +13,7 @@
 //     meio do texto (as fontes vão na lista "Base", à parte).
 // Recusada ou sem modelo, vale o resumo das ferramentas, com as fontes.
 
+import { linhaDeTurno } from './conversa.ts';
 import {
   type ChamadaFerramenta,
   type DepsConsultor,
@@ -57,7 +58,7 @@ O MATERIAL traz o resultado das ferramentas que já rodaram: regras oficiais de 
 
 Regras:
 - Use SOMENTE o material. Todo número, alíquota, prazo, código ou data da resposta tem de estar no material ou na pergunta.
-- Comece pela resposta direta. Se houver validação do XML, diga o que está errado na nota e o valor certo.
+- Se houver validação do XML, diga o que está errado na nota e o valor certo. Com a causa clara, comece por ela; faltando dado, siga o cenário de triagem.
 - Em "fontes", liste os ids dos blocos que sustentam a resposta. Não escreva nomes de NT, artigos ou leis no texto: a tela mostra as fontes à parte.
 - Você só responde sobre documentos fiscais, tributos e o uso do CAVOK. Pergunta de outro assunto (banco, horário, clima, pessoas) recebe cobertura "sem_base", mesmo que o material traga a resposta.
 - Páginas da web (bloco buscar_web) valem menos que a base oficial: use só o que elas afirmam com clareza e que não contradiz a base. Página que não trata do tema ou se contradiz não serve.
@@ -96,12 +97,13 @@ export const FORMATO_CONSULTOR: FormatoIA<RespostaConsultorIA> = {
   ler: lerRespostaConsultor,
 };
 
-export function montarPromptConsultor(pergunta: string, material: string, campos: CampoAfetado[] = []): string {
+export function montarPromptConsultor(pergunta: string, material: string, campos: CampoAfetado[] = [], conversa: string[] = []): string {
   const lista = campos.map((c, i) => {
     const tags = c.itens?.length ? c.itens.map((x) => `${x.rotulo} (${x.tag})`).join('; ') : c.tags.join(', ');
     return `${i + 1}. Tela ${c.menu} > ${c.campo}${tags ? ` — ${tags}` : ''}`;
   });
-  return `PERGUNTA: ${pergunta}\n\nMATERIAL:\n${material}${lista.length ? `\n\nCAMPOS DO CAVOK:\n${lista.join('\n')}` : ''}`;
+  const historico = conversa.length ? `CONVERSA ATÉ AQUI (do mais antigo ao mais novo):\n${conversa.join('\n')}\n${linhaDeTurno(conversa)}\n\n` : '';
+  return `${historico}${conversa.length ? 'MENSAGEM ATUAL DO CLIENTE' : 'PERGUNTA'}: ${pergunta}\n\nMATERIAL:\n${material}${lista.length ? `\n\nCAMPOS DO CAVOK:\n${lista.join('\n')}` : ''}`;
 }
 
 /** Campos do CAVOK que o material aponta, pela mesma regra do Perguntar. */
@@ -176,7 +178,7 @@ export async function consultar(
   /** null quando não há modelo configurado. */
   chamarModelo: ((prompt: string) => Promise<ResultadoIA<RespostaConsultorIA>>) | null,
   /** forcarWeb: busca na web já na primeira volta (botão "Buscar na web"). */
-  opcoes: { forcarWeb?: boolean } = {},
+  opcoes: { forcarWeb?: boolean; conversa?: string[]; consultaWeb?: string } = {},
 ): Promise<RespostaConsultor> {
   const plano: ChamadaFerramenta[] = planejarFerramentas(pergunta, xml, docType);
   const resultados: ResultadoFerramenta[] = await Promise.all(plano.map((c) => executarFerramenta(c, deps)));
@@ -184,7 +186,7 @@ export async function consultar(
   const irParaWeb = async (): Promise<boolean> => {
     if (usouWeb || !deps.buscarWeb || pergunta.trim().length < 2) return false;
     usouWeb = true;
-    const w = await executarFerramenta({ nome: 'buscar_web', entrada: { consulta: pergunta } }, deps);
+    const w = await executarFerramenta({ nome: 'buscar_web', entrada: { consulta: opcoes.consultaWeb || pergunta } }, deps);
     resultados.push(w);
     return w.ok;
   };
@@ -201,7 +203,7 @@ export async function consultar(
   for (let tentativa = 0; tentativa < 2; tentativa++) {
     const material = materialDasFerramentas(resultados);
     const campos = camposDasFerramentas(pergunta, docType, resultados);
-    const prompt = montarPromptConsultor(pergunta, material.texto, campos);
+    const prompt = montarPromptConsultor(pergunta, material.texto, campos, opcoes.conversa || []);
     const doResumo = (motivo: string, modelo: string | null = null): RespostaConsultor => ({
       pergunta,
       resposta: resultados.filter((r) => r.ok && r.resumo).map((r) => r.resumo.split('\n')[0]).join(' '),

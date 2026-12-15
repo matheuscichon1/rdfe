@@ -11,6 +11,7 @@
 //  2. verificarResposta() recusa a resposta se ela trouxer um número que não
 //     aparece no material nem na pergunta. Recusada, vale o resumo extrativo.
 
+import { linhaDeTurno } from './conversa.ts';
 import { semReferencias, type CampoAfetado, type Material } from './resumo_base.ts';
 
 import { type FormatoSuporte, lerFormatoSuporte, SUPORTE_OBRIGATORIOS, SUPORTE_PROPRIEDADES, SUPORTE_REGRAS, textoDoFormato } from './formato_suporte.ts';
@@ -44,7 +45,7 @@ export const IA_SYSTEM = `Você é o consultor tributário do CAVOK, um ERP bras
 Responda usando SOMENTE o MATERIAL enviado. Ele vem da base normativa da empresa: regras oficiais de validação, trechos de Notas Técnicas, respostas verificadas e cálculos de exemplo.
 
 Regras:
-- Comece pela resposta direta. Seja objetivo: quem lê está com uma nota rejeitada ou uma dúvida e quer saber o que fazer.
+- Seja objetivo: quem lê está com uma nota rejeitada ou uma dúvida e quer saber o que fazer. Com a causa clara, comece por ela; faltando dado, siga o cenário de triagem.
 - Não cite fontes, números de NT, artigos, leis ou nomes de documentos. Não diga "segundo o material" nem "a base diz".
 - Não use conhecimento de fora do material. Todo número, alíquota, prazo, código ou data da resposta tem de estar no material ou na pergunta.
 - Se o material responde só parte, responda essa parte e diga em uma frase o que não dá para afirmar (cobertura "parcial"). Se não responde, diga isso em uma frase e não tente adivinhar (cobertura "sem_base").
@@ -56,7 +57,9 @@ ${SUPORTE_REGRAS}`;
 
 /** Material em texto, com limites para caber num pedido barato. */
 export function montarPromptIA(m: Material, campos: CampoAfetado[], resumoExtrativo: string[]): string {
-  const partes: string[] = [`PERGUNTA: ${m.pergunta}`, '', 'MATERIAL:'];
+  const partes: string[] = [];
+  if (m.conversa?.length) partes.push('CONVERSA ATÉ AQUI (do mais antigo ao mais novo):', ...m.conversa, linhaDeTurno(m.conversa), '');
+  partes.push(`${m.conversa?.length ? 'MENSAGEM ATUAL DO CLIENTE' : 'PERGUNTA'}: ${m.pergunta}`, '', 'MATERIAL:');
   let n = 0;
   const item = (rotulo: string, texto: string, max = 1500) => {
     // Sem marcadores do leiaute ([chNFe: 999…], [nItem: 999]) nem ids de regra.

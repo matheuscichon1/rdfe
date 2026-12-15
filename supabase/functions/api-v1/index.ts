@@ -37,6 +37,7 @@ import tabelaUf from '../_shared/uf.json' with { type: 'json' };
 (globalThis as any).FiscalCore.setTabelaUf(tabelaUf);
 import { montarCalendario } from '../_shared/vigencias.ts';
 import { diffRegras, escolherAnterior, type FonteNt, type RegraNt } from '../_shared/nt_diff.ts';
+import { lerConversa } from '../_shared/conversa.ts';
 import { detectarDivergencia, type Divergencia } from '../_shared/divergencia.ts';
 import { BuscadorError, buscarNoBuscador, respostaDaTavily } from '../_shared/buscador.ts';
 import { buscarReferencias } from '../_shared/referencias.ts';
@@ -88,10 +89,9 @@ async function respostaDaIA(
   const modeloUsado = compativel ? modeloCompat! : IA_MODEL;
 
   const prompt = montarPromptIA(material, campos, resumo);
-  // "fmt3": formato com análise para o agente e resposta para o cliente (e
-  // campos só do documento da pergunta); as
-  // respostas guardadas no formato antigo não servem mais.
-  const chave = await sha256Hex(`fmt3|${modeloUsado}|${material.docType || ''}|${prompt}`);
+  // "fmt4": formato do Copiloto Fiscal (triagem ou solução, com a conversa no
+  // prompt); as respostas guardadas no formato antigo não servem mais.
+  const chave = await sha256Hex(`fmt5|${modeloUsado}|${material.docType || ''}|${prompt}`);
   const montar = (r: any, modelo: string | null, cache: boolean) => ({
     resposta: r.resposta,
     passos: r.passos,
@@ -196,6 +196,9 @@ interface OpcoesPergunta {
   isReviewer: boolean;
   userId: string | null;
   iaDesligada: boolean;
+  /** Turnos anteriores da conversa (linhas 'Cliente:'/'Copiloto:') e o que o cliente disse neles. */
+  conversa?: string[];
+  perguntasAnteriores?: string[];
   avaliacao: OpcoesAvaliacao | null;
   /** Conserto: a nota real já tem os valores; o exemplo genérico confunde. */
   semExemploDeCalculo?: boolean;
@@ -206,9 +209,11 @@ async function responderPergunta(
   o: OpcoesPergunta,
 ): Promise<{ status: number; body: any }> {
   const { pergunta, docType, limite, isReviewer } = o;
-  let docBusca = docType || docCitado(pergunta);
+  // Numa conversa, o código e o documento podem ter vindo em mensagens anteriores.
+  const perguntaBusca = [...(o.perguntasAnteriores || []), pergunta].join(' ').slice(-1500);
+  let docBusca = docType || docCitado(perguntaBusca);
   const codigos = [];
-  for (const codigo of extractRejectionCodes(pergunta)) {
+  for (const codigo of extractRejectionCodes(perguntaBusca)) {
     const { regras: todas, error } = await lookupRejectionRules(adminClient, codigo, docBusca, isReviewer);
     if (error) return { status: 500, body: { error } };
     let regras = todas;
@@ -226,7 +231,7 @@ async function responderPergunta(
   }
 
   const { data: rows, error: searchError } = await adminClient.rpc('search_passages', {
-    p_q: pergunta,
+    p_q: perguntaBusca,
     p_doc_type: docBusca,
     p_include_pending: isReviewer,
     p_limit: 20,
@@ -297,6 +302,7 @@ async function responderPergunta(
   const material = {
     pergunta,
     docType: docBusca,
+    conversa: o.conversa || [],
     duvidas,
     regrasDoCodigo: codigos.flatMap((c) => c.regras.map((r: any) => ({ ...r, codigo_rejeicao: c.codigo }))),
     regrasPorTermo,
@@ -1370,6 +1376,7 @@ Deno.serve(async (req) => {
       // (ex.: 684 é de MDF-e). Evita regras de BP-e/CT-e numa dúvida de NF-e.
       const limite = Math.min(10, Math.max(1, Number(body.limite) || 6));
 
+      const conv = lerConversa(body.conversa);
       const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
       const isReviewer = !!user && ['revisor', 'admin'].includes(role);
       // A prova de qualidade (avaliacao/ia) escolhe o modelo e pula o cache.
@@ -1391,6 +1398,7 @@ Deno.serve(async (req) => {
       const opcoesIA = avaliacao || (body.refazer === true ? { semCache: true, semCota: false } : null);
       const r = await responderPergunta(adminClient, {
         pergunta, docType, limite, isReviewer, userId: user?.id || null, iaDesligada: body.ia === false, avaliacao: opcoesIA,
+        conversa: conv.linhas, perguntasAnteriores: conv.perguntas,
       });
       if (r.status === 200 && !avaliacao) await registrarSeSemBase(adminClient, r.body);
       if (r.status === 200 && body.refazer === true) r.body.refeita = { apagadas: refeitas };
@@ -1590,6 +1598,7 @@ Deno.serve(async (req) => {
       const pergunta = typeof body.pergunta === 'string' ? body.pergunta.trim() : '';
       if (pergunta.length < 2) return jsonResponse({ error: 'Escreva a pergunta (pelo menos 2 caracteres).' }, 400);
       if (pergunta.length > 2000) return jsonResponse({ error: 'Pergunta longa demais (máximo de 2.000 caracteres).' }, 400);
+      const conv = lerConversa(body.conversa);
 
       const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
       const buscadorUrl = Deno.env.get('BUSCADOR_URL');
@@ -1634,7 +1643,7 @@ Deno.serve(async (req) => {
               cotaIa = true;
             }
             return perguntarCompativelComFormato(urlCompat, keyCompat, modelos, prompt, FORMATO_CONSULTOR);
-          }, { forcarWeb: true });
+          }, { forcarWeb: true, conversa: conv.linhas, consultaWeb: [...conv.perguntas, pergunta].join(' ').slice(-400) });
           if (r.origem === 'ia') {
             const urlsUsadas = new Set(r.fontes.map((f) => f.url).filter(Boolean));
             return jsonResponse({
