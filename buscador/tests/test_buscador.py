@@ -309,9 +309,20 @@ def test_exportar_indice_estatico(settings, site):
     crawler = crawl(settings)
     dados = exportar(crawler.conn, max_chars=80)
     json.dumps(dados, ensure_ascii=False)  # precisa ser serializável
-    assert dados["versao"] == 1
+    assert dados["versao"] == 2
     assert dados["stats"]["documents_exported"] == len(dados["docs"]) == 4
     motor = next(d for d in dados["docs"] if d["u"].endswith("/motor"))
     assert motor["t"] and motor["h"]
-    assert len(motor["b"]) <= 80, "o texto deveria ser cortado em max_chars"
+    assert sum(len(p) for p in motor["p"]) <= 80, "o texto deveria ser cortado em max_chars"
     assert "<script>" not in json.dumps(dados)
+
+
+def test_trechos_cortam_em_frase():
+    from exportar import trechos
+
+    texto = "Primeira frase do texto. " * 100
+    ps = trechos(texto, 6000, tam=300)
+    assert len(ps) > 1
+    assert all(len(p) <= 300 for p in ps)
+    assert all(p.endswith(".") for p in ps)
+    assert " ".join(ps) == " ".join(texto.split())

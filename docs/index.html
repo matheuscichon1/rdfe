@@ -5462,6 +5462,10 @@
       slot.hidden = false;
     }
 
+    // O índice das páginas oficiais só é baixado quando o campo recebe foco
+    // (ou na primeira pergunta): abrir o revisor fica leve.
+    if (window.BuscadorLocal) jsonPayloadInput.addEventListener('focus', () => window.BuscadorLocal.preparar(), { once: true });
+
     // Quantas páginas oficiais o índice cobre, ao lado do rótulo do campo.
     if (window.BuscadorLocal) window.BuscadorLocal.info().then((i) => {
       const el = document.getElementById('composerFontes');

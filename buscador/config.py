@@ -53,6 +53,9 @@ class Settings:
         "https://www.gov.br/receitafederal/pt-br/assuntos/orientacao-tributaria",
         "https://www.nfe.fazenda.gov.br/portal/principal.aspx",
         "https://dfe-portal.svrs.rs.gov.br/Nfe",
+        "https://dfe-portal.svrs.rs.gov.br/Cte",
+        "https://dfe-portal.svrs.rs.gov.br/Mdfe",
+        "https://www.gov.br/nfse/pt-br",
     ]))
     # Se não estiver vazio, só segue links destes domínios (e subdomínios).
     # Vazio = segue para qualquer domínio (a web inteira, com cuidado).
@@ -76,6 +79,11 @@ class Settings:
         r"/(login|logout|signin|signup|entrar|sair|cadastro|carrinho|cart|checkout)(/|$|\?)",
         r"[?&](sort|order|orderby|replytocom)=",
         r"/(calendar|calendario)/\d{4}",
+        # Documentos que o CAVOK não emite (só NF-e, CT-e, MDF-e e NFS-e): as
+        # seções deles no portal da SVRS só tomariam tempo e espaço no índice.
+        r"dfe-portal\.svrs\.rs\.gov\.br/(BPE|NFCOM|NF3E|NFGAS|NFAG|NFABI|NFCE|DCE|CFF|NFF)(/|$|\?)",
+        # Catálogo genérico de serviços do gov.br (não é legislação fiscal).
+        r"www\.gov\.br/pt-br/categorias/",
     ]))
     # Links seguidos por página (evita explosão em páginas-índice gigantes).
     max_links_per_page: int = field(default_factory=lambda: _env_int("MAX_LINKS_PER_PAGE", 200))
