@@ -1,4 +1,4 @@
-"""API de busca (FastAPI) e a bancada de busca (docs/buscador/index.html).
+"""API de busca (FastAPI). A busca para pessoas fica no modo Perguntar do revisor.
 
     GET /                   página de busca no navegador
     GET /search?q=...       resultados ranqueados por BM25 (título pesa mais)
@@ -16,7 +16,6 @@ import re
 import sqlite3
 import time
 from contextlib import asynccontextmanager
-from pathlib import Path
 from typing import Iterator
 
 from fastapi import Depends, FastAPI, HTTPException, Query
@@ -192,12 +191,14 @@ def status(conn: sqlite3.Connection = Depends(get_conn)) -> dict:
 # Página HTML
 # ---------------------------------------------------------------------------
 
-# A mesma página é publicada no GitHub Pages (docs/buscador); aqui ela é
-# servida pela própria API.
-PAGE_PATH = Path(__file__).resolve().parent.parent / "docs" / "buscador" / "index.html"
+# A busca para pessoas fica no modo Perguntar do revisor (docs/index.html),
+# que lê o índice exportado. Aqui a raiz só aponta para lá e para a API.
+PAGE = """<!doctype html><meta charset="utf-8"><title>Buscador local</title>
+<p>Buscador local. A busca fica no modo Perguntar do revisor
+(<a href="https://matheuscichon1.github.io/rdfe/">matheuscichon1.github.io/rdfe</a>).
+API: <a href="/search?q=nota+fiscal">/search?q=</a> e <a href="/status">/status</a>.</p>"""
 
 
 @app.get("/", response_class=HTMLResponse)
 def home() -> str:
-    # Lido a cada requisição: editar o HTML não exige reiniciar a API.
-    return PAGE_PATH.read_text(encoding="utf-8")
+    return PAGE

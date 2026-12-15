@@ -92,7 +92,10 @@
     --lh-titulo: 1.2;
     --lh-corpo: 1.55;
     --lh-meta: 1.4;
-    --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+    /* IBM Plex: desenhada para documentação técnica, números tabulares de
+       largura fixa e a Mono da mesma família para tags, códigos e chaves. */
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
 
     /* Raios em três degraus: campo < folha < mesa. Discretos de propósito. */
     --r-campo: 6px;
@@ -119,7 +122,7 @@ body {
   flex-direction: column;
   background: var(--papel);
   color: var(--tinta);
-  font-family: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: var(--sans);
   font-size: var(--t-corpo);
   line-height: 1.55;
   font-variant-numeric: tabular-nums;
@@ -407,13 +410,13 @@ body.com-resultados .dica-teclado { display: none; }
 .tela-caminho { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.35rem; font-size: var(--t-sec); font-weight: 600; color: var(--tinta); }
 .caminho-sep { color: var(--apagado); font-weight: 400; }
 .tela-rota { margin-top: 0.1rem; font-size: var(--t-meta); color: var(--grafite); }
-.tela-rota b { font-weight: 500; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.tela-rota b { font-weight: 500; font-family: var(--mono); }
 .campos-lista { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.35rem; }
 .campo-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'nome grau' 'tags tags'; align-items: center; gap: 0.25rem 0.75rem; padding: 0.55rem 0.75rem; border: 1px solid var(--linha-suave); border-radius: 6px; background: var(--folha); }
 .campo-nome { grid-area: nome; font-weight: 600; font-size: var(--t-corpo); }
 .campo-tags { grid-area: tags; display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .campo-tag { font-size: var(--t-sec); padding: 0.1rem 0.5rem; border-radius: 4px; background: var(--caneta-clara); color: var(--caneta-escura); }
-.campo-tag code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: var(--t-meta); opacity: 0.8; }
+.campo-tag code { font-family: var(--mono); font-size: var(--t-meta); opacity: 0.8; }
 .grau { grid-area: grau; font-size: var(--t-meta); font-weight: 600; padding: 0.15rem 0.55rem; border-radius: 999px; white-space: nowrap; }
 .grau-afetado { border-color: var(--carimbo-borda); }
 .grau-afetado .grau { background: var(--carimbo-clara); color: var(--carimbo); }
@@ -879,7 +882,7 @@ body { font-size: var(--t-corpo); }
 .trilho button svg, .trilho a svg { width: 1.25rem; height: 1.25rem; }
 .trilho button:hover, .trilho a:hover { background: var(--folha-2); color: var(--tinta); }
 .trilho button[aria-current="true"], .trilho a[aria-current="page"] { background: var(--caneta-clara); color: var(--caneta); }
-.trilho kbd { font: 500 var(--t-meta)/var(--lh-meta) ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: var(--grafite); }
+.trilho kbd { font: 500 var(--t-meta)/var(--lh-meta) var(--mono); color: var(--grafite); }
 @media (min-width: 900px) {
   body.com-trilho { padding-left: var(--trilho); }
   body.com-trilho .topo { padding-left: 1.5rem; }
@@ -926,7 +929,7 @@ body { font-size: var(--t-corpo); }
 .deteccao button { padding: 0.15rem 0.55rem; border: 1px solid var(--caneta-borda); border-radius: 999px; background: var(--caneta-clara); color: var(--caneta); font-size: var(--t-sec); font-weight: 600; }
 .deteccao kbd, .atalhos kbd, .paleta kbd {
   display: inline-block; min-width: 1.35rem; padding: 0 0.3rem; border: 1px solid var(--linha); border-bottom-width: 2px; border-radius: 4px;
-  background: var(--folha-2); color: var(--tinta-2); font: 500 var(--t-meta)/var(--lh-meta) ui-monospace, 'SF Mono', Menlo, Consolas, monospace; text-align: center;
+  background: var(--folha-2); color: var(--tinta-2); font: 500 var(--t-meta)/var(--lh-meta) var(--mono); text-align: center;
 }
 
 /* ---------- Começo rápido ---------- */
@@ -1120,7 +1123,7 @@ table.correcao-diff th:nth-child(n+2), table.correcao-diff td:nth-child(n+2) { t
 /* ---------- Área de inserção ---------- */
 .compositor textarea { min-height: 7.5rem; }
 .compositor.com-codigo textarea {
-  font: var(--t-sec)/1.55 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font: var(--t-sec)/1.6 var(--mono);
   white-space: pre-wrap; word-break: break-all; tab-size: 2;
 }
 .compositor-info {
@@ -1394,7 +1397,8 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
   body {
     font-optical-sizing: auto;
     text-rendering: optimizeLegibility;
-    font-feature-settings: 'ss01', 'cv11';
+    /* Plex: zero cortado em números e códigos fiscais (0 x O). */
+    font-feature-settings: 'zero';
   }
   h1, h2, h3, h4, .regra-mensagem, .resposta-titulo, .popup h2 { text-wrap: balance; }
   p, li, .achado-texto, .sugestao, .trecho-texto { text-wrap: pretty; }
@@ -1695,7 +1699,7 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
   padding: 0 0.3rem; border-radius: 4px;
   background: color-mix(in oklab, var(--folha) 18%, transparent);
   color: color-mix(in oklab, var(--folha) 80%, transparent);
-  font: 500 0.6875rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font: 500 0.6875rem var(--mono);
 }
 @keyframes dica-entra { from { opacity: 0; } to { opacity: 1; } }
 
@@ -1738,3 +1742,36 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
 .sup-proximo { margin: 10px 0 0; color: var(--apagado); }
 
 .sup-ajuste { margin: 0 0 8px; }
+
+/* ---------- Caixa de pesquisa e páginas oficiais (2026-12) ----------
+   O campo é a mesa de trabalho: borda que escurece no foco em vez do anel
+   duplo, texto um degrau maior para ler a pergunta inteira e rótulo com o
+   que o campo alcança (normas + páginas oficiais indexadas). */
+@layer acabamento {
+  .compositor-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; flex-wrap: wrap; padding: 0.7rem 1rem 0; }
+  .compositor-topo .compositor-rotulo { padding: 0; font-weight: var(--peso-rotulo); color: var(--tinta-2); letter-spacing: 0.005em; }
+  .compositor-fontes { font-size: var(--t-meta); color: var(--grafite); font-variant-numeric: tabular-nums; }
+  .compositor { border-color: var(--linha); box-shadow: var(--realce); }
+  .compositor:hover:not(:focus-within) { border-color: var(--caneta-borda); }
+  .compositor:focus-within { border-color: var(--tinta); box-shadow: 0 0 0 1px var(--tinta), var(--sombra-campo); }
+  .compositor textarea {
+    padding: 0.4rem 1rem 0.9rem;
+    font-size: 1.0625rem; line-height: 1.6; letter-spacing: -0.003em;
+    caret-color: var(--tinta);
+  }
+  .compositor textarea::placeholder { color: var(--apagado); opacity: 1; }
+  .compositor.com-codigo textarea { font-size: var(--t-sec); letter-spacing: 0; }
+  .compositor-rodape { padding: 0.5rem 0.5rem 0.5rem 1rem; background: var(--folha-2); border-top-color: var(--linha-suave); border-radius: 0 0 var(--r-mesa) var(--r-mesa); }
+  .modo-btn { font-weight: var(--peso-rotulo); letter-spacing: 0.005em; }
+
+  /* Páginas oficiais indexadas, dentro da resposta do Perguntar. */
+  .bloco-fontes { margin: 0 1rem 1rem; padding: 0.9rem 1rem 1rem; border: 1px solid var(--linha); border-left: 3px solid var(--tinta-2); border-radius: var(--r-folha); background: var(--folha); }
+  .bloco + .bloco-fontes, .bloco-fontes:first-child { margin-top: 1rem; }
+  .fontes-lista { margin: 0.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
+  .fontes-lista li { padding-top: 0.75rem; border-top: 1px solid var(--linha-suave); overflow-wrap: anywhere; }
+  .fontes-lista li:first-child { padding-top: 0; border-top: 0; }
+  .fontes-lista a { font-weight: var(--peso-rotulo); }
+  .fontes-lista small { display: block; margin-top: 0.1rem; font-family: var(--mono); font-size: var(--t-meta); color: var(--grafite); }
+  .fontes-lista p { margin-top: 0.3rem; font-size: var(--t-sec); color: var(--tinta-2); max-width: 72ch; }
+  .fontes-lista mark { background: var(--marca-texto); color: inherit; border-radius: 1px; }
+}

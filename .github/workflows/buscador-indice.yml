@@ -1,6 +1,6 @@
 name: Índice do buscador
 
-# Gera o índice estático da bancada do buscador (docs/buscador/indice.json),
+# Gera o índice estático da bancada do buscador (docs/data/buscador.json),
 # que o GitHub Pages publica junto com a página. O Pages não roda Python, então
 # o crawler roda aqui: retoma a fila da execução anterior (banco guardado no
 # cache do Actions), visita até MAX_PAGES páginas, exporta o índice e grava
@@ -76,13 +76,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- docs/buscador/indice.json && git ls-files --error-unmatch docs/buscador/indice.json >/dev/null 2>&1; then
+          if git diff --quiet -- docs/data/buscador.json && git ls-files --error-unmatch docs/data/buscador.json >/dev/null 2>&1; then
             echo "Índice sem mudanças." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/buscador/indice.json
+          git add docs/data/buscador.json
           git commit -m "Atualiza o índice do buscador ($(date +%d/%m/%Y))"
           if git push origin HEAD:main; then
             echo "Índice publicado na main." >> "$GITHUB_STEP_SUMMARY"

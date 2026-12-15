@@ -21,6 +21,7 @@
   <script src="fiscal-core.js"></script>
   <script src="cadastro-core.js"></script>
   <script src="correcao-core.js"></script>
+  <script src="buscador-core.js"></script>
   <script>
     // Backend de produção (Supabase). A anon key é pública por design: o
     // acesso aos dados é controlado por RLS e pelas checagens da api-v1.
@@ -49,7 +50,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="estilo.css" />
   <script src="avisos.js"></script>
   <script src="cookies.js"></script>
@@ -109,7 +110,10 @@
           <span id="attachedFileName">arquivo.json</span>
           <button id="removeAttachedFileBtn" type="button" class="btn-icone" aria-label="Remover o arquivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
-        <label for="jsonPayloadInput" id="composerLabel" class="compositor-rotulo">Retorno da SEFAZ ou JSON do documento</label>
+        <div class="compositor-topo">
+          <label for="jsonPayloadInput" id="composerLabel" class="compositor-rotulo">Retorno da SEFAZ ou JSON do documento</label>
+          <span id="composerFontes" class="compositor-fontes" hidden></span>
+        </div>
         <textarea
           id="jsonPayloadInput"
           rows="3"
@@ -5012,12 +5016,12 @@
       },
       perguntar: {
         titulo: 'O que dizem as normas?',
-        texto: 'Pergunte sobre uma tag, um grupo, uma rejeição ou uma regra. A resposta cita a Nota Técnica e a página de onde saiu.',
+        texto: 'Pergunte sobre uma tag, um grupo, uma rejeição ou uma regra. A resposta cita a Nota Técnica e a página de onde saiu, e traz as páginas oficiais que tratam do assunto.',
         rotulo: 'Sua pergunta',
         placeholder: 'Ex.: Quando o grupo gIBSCBS é obrigatório na NFC-e?',
         placeholderCurto: 'Nova pergunta às normas',
         botao: 'Perguntar',
-        dica: 'Enter pergunta. Shift + Enter quebra a linha. A resposta usa só o texto das Notas Técnicas e normas da base.'
+        dica: 'Enter pergunta. Shift + Enter quebra a linha. A resposta usa o texto das Notas Técnicas e normas da base; as páginas oficiais aparecem logo abaixo, com o trecho que combina.'
       }
     };
     const appState = { mode: 'validar' };
@@ -5077,6 +5081,8 @@
       document.getElementById('tituloAbertura').textContent = copy.titulo;
       document.getElementById('textoAbertura').textContent = copy.texto;
       document.getElementById('composerLabel').textContent = copy.rotulo;
+      const fontesEl = document.getElementById('composerFontes');
+      if (fontesEl) fontesEl.hidden = mode !== 'perguntar' || !fontesEl.textContent;
       document.getElementById('dicaTeclado').textContent = copy.dica;
       aplicarPlaceholder();
       validateBtn.textContent = copy.botao;
@@ -5412,6 +5418,36 @@
       slot.setAttribute('aria-busy', 'false');
     }
 
+    // ---------- Páginas oficiais indexadas (buscador-core.js) ----------
+    // Busca no índice publicado das fontes oficiais, no navegador: sem login,
+    // sem cota e sem IA. Mostra as páginas que mais combinam com a pergunta.
+    async function preencherFontesIndexadas(card, pergunta) {
+      const slot = card.querySelector('[data-buscador-slot]');
+      if (!slot || !window.BuscadorLocal) return;
+      let r;
+      try { r = await window.BuscadorLocal.buscar(pergunta, { limite: 4 }); } catch (_) { return; }
+      if (!r.resultados.length) return;
+      const lista = r.resultados.map((x) => {
+        const href = safeUrl(x.url);
+        if (!href) return '';
+        return `<li><a class="link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${x.tituloHtml}</a>
+          <small>${escapeHtml(x.host)}</small><p>${x.trechoHtml}</p></li>`;
+      }).join('');
+      slot.innerHTML = `<h4 class="bloco-titulo"><span>Nas páginas oficiais</span></h4>
+        <ol class="fontes-lista">${lista}</ol>
+        <p class="web-aviso">${r.total} página${r.total === 1 ? '' : 's'} do índice de fontes oficiais ${r.modo === 'todos' ? 'com todos os termos' : 'com parte dos termos'}. Trechos copiados das páginas, sem IA.</p>`;
+      slot.hidden = false;
+    }
+
+    // Quantas páginas oficiais o índice cobre, ao lado do rótulo do campo.
+    if (window.BuscadorLocal) window.BuscadorLocal.info().then((i) => {
+      const el = document.getElementById('composerFontes');
+      if (!el || !i || !i.paginas) return;
+      el.textContent = `+ ${i.paginas.toLocaleString('pt-BR')} páginas oficiais indexadas`;
+      el.title = `Índice atualizado em ${new Date(i.geradoEm * 1000).toLocaleDateString('pt-BR')}`;
+      el.hidden = appState.mode !== 'perguntar';
+    });
+
     // ---------- Modo "Perguntar às normas" ----------
     // A resposta é o conteúdo, não a bibliografia: um resumo do que a base diz
     // e os campos do CAVOK que a pergunta toca. As fontes ficam no servidor.
@@ -5728,6 +5764,7 @@
           extraHtml: res && res.calculo ? calcBlockHtml(res.calculo) : '',
         }));
       }
+      blocos.push('<section class="bloco-fontes" data-buscador-slot aria-live="polite" hidden></section>');
       blocos.push(`<section class="bloco-web" data-web-slot aria-live="polite">${webPromptHtml()}</section>`);
       if (res) blocos.push(`<div class="ajudou" data-ajudou role="group" aria-label="Avaliar a resposta">
           <span>Isso ajudou?</span>
@@ -5801,6 +5838,7 @@
       card.setAttribute('aria-busy', 'false');
       card.setAttribute('data-cobertura', res.cobertura);
       card.__res = res;
+      preencherFontesIndexadas(card, pergunta);
       const st = card.querySelector('[data-ajudou-status]');
       if (st) st.textContent = res.ia && res.ia.resposta ? 'Resposta refeita.' : `Resposta refeita sem a IA (${res.ia_motivo || 'indisponível'}).`;
     });
@@ -5843,6 +5881,7 @@
       card.__pergunta = pergunta;
       card.__docType = docType || null;
       card.__res = res;
+      preencherFontesIndexadas(card, pergunta);
       // Busca na web sozinha, na ordem do Copiloto: primeiro a base; a web entra
       // se a base não responde com alta confiança, ou se a pergunta é sobre NT
       // recente ou reforma tributária. Pergunta de triagem não busca (a próxima
