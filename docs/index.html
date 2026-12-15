@@ -5042,7 +5042,8 @@
       // Texto com JSON no meio ("Rejeição 539, o JSON segue: {...}"): o
       // caminho da pergunta separa o texto do JSON e usa os dois.
       if (/[{[]/.test(t) && /[}\]]\s*$/.test(t)) return 'perguntar';
-      if (/^(o que|oque|qual|quais|quando|como|onde|por ?qu[eê]|porque|quem|devo|posso|preciso|existe|h[aá] |explique|explica|me (diga|explique)|significado)/i.test(t)) return 'perguntar';
+      // Palavra inteira: "Devolução…" ou "Comodato…" não são pergunta.
+      if (/^(?:(?:o que|oque|qual|quais|quando|como|onde|por ?qu[eê]|porque|quem|devo|posso|preciso|existe|explique|explica|me (?:diga|explique)|significado)(?![a-zà-ÿ])|h[aá]\s)/i.test(t)) return 'perguntar';
       if (/rejei[cç][aã]o\s*(?::|\d{3,4})|\bcstat\b|\bxmotivo\b|^\d{3,4}\s*[-:–—]\s*\S/i.test(t)) return 'validar';
       const linhas = t.split('\n');
       if (linhas.length > 2 && /[;\t]|,.*,/.test(linhas[0])) return 'validar';
