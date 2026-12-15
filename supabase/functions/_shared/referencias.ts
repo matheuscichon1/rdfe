@@ -2,7 +2,7 @@
 // gravaram (WebMania, campos XML da Focus, tabelas SVRS de cClassTrib e de
 // locais de operação, municípios da NFS-e) e devolve com o link de cada fonte.
 // Usado por GET /v1/referencias e por POST /v1/validate (api-v1).
-import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.120.0';
 import { extractPistasErro, extractTagsXml } from './fontes_referencia.ts';
 
 export const NOMES_FONTES: Record<string, string> = { webmania: 'WebMania', oobj: 'Oobj' };
