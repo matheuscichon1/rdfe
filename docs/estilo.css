@@ -884,6 +884,8 @@ body { font-size: var(--t-corpo); }
   .trilho button, .trilho a { flex: 1; min-width: 0; padding: 0.4rem 0.1rem; }
   body.com-trilho { padding-bottom: 4.2rem; }
 }
+/* Telas largas: o histórico já é a barra de conversas ao lado */
+@media (min-width: 900px) { .trilho .so-celular { display: none; } }
 
 /* ---------- Abertura e compositor ---------- */
 .abertura h1 { font-size: clamp(var(--t-3), 1.2rem + 2.4vw, var(--t-6)); font-weight: 600; letter-spacing: -0.02em; }
