@@ -50,21 +50,59 @@ Deno.test('lerRespostaIA tolera campos faltando e recusa JSON inválido', () => 
   const r = lerRespostaIA('{"resposta":" Sim. ","passos":["a", 3, " "],"campos":[1,"2"],"cobertura":"outra"}');
   assertEquals(r, {
     resposta: 'Sim.', passos: ['a'], campos: [1], cobertura: 'parcial',
-    suporte: { analise: '', causas: [], resposta_cliente: '', localizacao: '', preenchimento: [], alternativa: '', reenvio: '' },
+    suporte: { cenario: 'solucao', erro: '', pergunta_triagem: '', causa_raiz: '', como_resolver: [], preenchimento: [], resumo_tecnico: '', ponto_atencao: '', proximo_passo: '' },
   });
 });
 
-Deno.test('formato de suporte: lê as duas partes e confere os números delas também', () => {
+Deno.test('formato do Copiloto: cenário B lê a causa e os passos e confere os números', () => {
   const r = lerRespostaIA(JSON.stringify({
     resposta: 'O Valor a Receber passou do Valor Total.', passos: [], campos: [], cobertura: 'completa',
-    analise: 'A SEFAZ exige Valor a Receber menor ou igual ao Valor Total.', causas: ['Campo editado à mão', ''],
-    resposta_cliente: 'O valor a receber está maior que o total.', localizacao: 'aba Valores',
+    cenario: 'solucao', erro: '', pergunta_triagem: '',
+    causa_raiz: 'A SEFAZ exige Valor a Receber menor ou igual ao Valor Total.',
+    como_resolver: ['Ajuste o Valor a Receber (vRec).', ''],
     preenchimento: [{ campo: 'Valor a Receber', instrucao: 'Ajuste para no máximo o Valor Total.' }, { campo: '', instrucao: 'x' }],
-    alternativa: '', reenvio: 'Salve e retransmita.',
+    ponto_atencao: '', proximo_passo: 'Quer que eu confira o total do XML?',
   }))!;
-  assertEquals(r.suporte!.causas, ['Campo editado à mão']);
+  assertEquals(r.suporte!.cenario, 'solucao');
+  assertEquals(r.suporte!.como_resolver, ['Ajuste o Valor a Receber (vRec).']);
   assertEquals(r.suporte!.preenchimento, [{ campo: 'Valor a Receber', instrucao: 'Ajuste para no máximo o Valor Total.' }]);
   assertEquals(verificarResposta(r, 'material sem números'), null);
-  r.suporte!.reenvio = 'Retransmita em até 24 horas.';
+  r.suporte!.ponto_atencao = 'Retransmita em até 24 horas.';
   assertEquals(verificarResposta(r, 'material sem números'), 'número fora do material: 24');
+});
+
+Deno.test('formato do Copiloto: cenário A traz o erro e uma pergunta de triagem', () => {
+  const r = lerRespostaIA(JSON.stringify({
+    resposta: 'Já existe uma nota com esse número e série.', passos: [], campos: [], cobertura: 'completa',
+    cenario: 'triagem', erro: 'Já existe uma nota com esse número e série.',
+    pergunta_triagem: 'Você está reenviando uma nota que falhou ou emitindo uma nova?',
+    causa_raiz: '', como_resolver: [], preenchimento: [], ponto_atencao: '', proximo_passo: '',
+  }))!;
+  assertEquals(r.suporte!.cenario, 'triagem');
+  assertEquals(r.suporte!.pergunta_triagem, 'Você está reenviando uma nota que falhou ou emitindo uma nova?');
+  assertEquals(r.suporte!.como_resolver, []);
+});
+
+Deno.test('formato do Copiloto: sem a marca do cenário, pergunta sem causa vira triagem', () => {
+  const r = lerRespostaIA(JSON.stringify({ resposta: 'Erro de duplicidade na nota.', cobertura: 'parcial', pergunta_triagem: 'É reenvio?' }))!;
+  assertEquals(r.suporte!.cenario, 'triagem');
+});
+
+Deno.test('prompt com conversa traz os turnos antes da mensagem atual', () => {
+  const material = { pergunta: 'Reenviando uma nota que falhou', regrasDoCodigo: [], regrasPorTermo: [], regrasCavok: [], trechos: [], conversa: ['Cliente: Deu rejeição 539', 'Copiloto: É reenvio?'] };
+  const p = montarPromptIA(material, [], []);
+  assertEquals(p.indexOf('CONVERSA ATÉ AQUI') < p.indexOf('MENSAGEM ATUAL DO CLIENTE'), true);
+  assertEquals(p.includes('Cliente: Deu rejeição 539'), true);
+});
+
+Deno.test('lerRespostaIA: cenário resumo traz o resumo técnico', () => {
+  const r = lerRespostaIA(JSON.stringify({ resposta: 'Precisa do contador.', passos: [], campos: [], cobertura: 'parcial', cenario: 'resumo', resumo_tecnico: 'NFS-e ABRASF, município X, regime Simples. Falta confirmar o código de tributação.' }));
+  assertEquals(r?.suporte?.cenario, 'resumo');
+  assertEquals(r?.suporte?.resumo_tecnico.startsWith('NFS-e ABRASF'), true);
+});
+
+Deno.test('SUPORTE_REGRAS cobre o escopo (NFC-e fora) e o escalonamento', async () => {
+  const { SUPORTE_REGRAS } = await import('./formato_suporte.ts');
+  assertEquals(SUPORTE_REGRAS.includes('NFC-e (modelo 65) está fora do escopo'), true);
+  assertEquals(SUPORTE_REGRAS.includes('depois de 3 trocas'), true);
 });

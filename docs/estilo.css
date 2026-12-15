@@ -1728,3 +1728,11 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
 
 .historico-legal { margin-left: auto; font-size: 12px; color: var(--apagado); }
 .historico-legal a { color: inherit; text-underline-offset: 2px; }
+
+/* Copiloto Fiscal: triagem, ponto de atenção e próximo passo */
+.sup-pergunta { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--linha); border-left: 3px solid var(--carimbo, #3b4fc4); border-radius: 6px; background: var(--papel-suave, transparent); }
+.sup-pergunta-rotulo { display: block; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--apagado); margin-bottom: 4px; }
+.sup-pergunta p { margin: 0; font-weight: 500; }
+.sup-pergunta .sup-pergunta-dica { margin-top: 6px; font-weight: 400; font-size: 13px; color: var(--apagado); }
+.sup-atencao { margin: 0 0 8px; padding: 8px 10px; border-left: 3px solid #d9a441; background: rgba(217, 164, 65, .12); border-radius: 4px; }
+.sup-proximo { margin: 10px 0 0; color: var(--apagado); }
