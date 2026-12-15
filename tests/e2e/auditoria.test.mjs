@@ -201,7 +201,6 @@ for (const tela of Object.keys(TELAS)) {
       await pagina.click('#modeTabPerguntar');
       await pagina.fill('#jsonPayloadInput', 'O que significa a rejeição 1037?');
       await pagina.click('#validateBtn');
-      await escolherDocumento(pagina, 'nfe');
       await pagina.waitForSelector('[data-answer="perguntar"]', { timeout: 15000 });
       await pagina.waitForTimeout(600);
       await pagina.evaluate(() => document.activeElement && document.activeElement.blur());
@@ -313,12 +312,10 @@ for (const tela of Object.keys(TELAS)) {
       assert.equal(await ultimaBusca(1), 'mdfe');
       assert.match(await pagina.locator('[data-busca-doc]').last().innerText(), /MDF-e/);
       assert.equal(await pagina.locator('.escolha-doc').count(), 0, 'a pergunta some depois da escolha');
-      // A próxima pergunta destaca o último usado.
+      // O documento escolhido vale para as mensagens seguintes: não pergunta de novo.
       await enviar('Rejeição 611: Chave de acesso inválida');
-      await pagina.locator('.escolha-doc').waitFor({ timeout: 10000 });
-      assert.match(await pagina.locator('.escolha-doc .btn-primario').innerText(), /MDF-e/);
-      await escolherDocumento(pagina, 'nfe');
-      assert.equal(await ultimaBusca(2), 'nfe');
+      assert.equal(await ultimaBusca(2), 'mdfe');
+      assert.equal(await pagina.locator('.escolha-doc').count(), 0, 'perguntou o documento de novo na mesma conversa');
       // Trocar o documento: pergunta de novo e refaz.
       await pagina.locator('[data-trocar-doc]').last().click();
       await escolherDocumento(pagina, 'cte');
@@ -332,7 +329,6 @@ for (const tela of Object.keys(TELAS)) {
       // casando por "total" e "pagamentos").
       await pagina.click('#modeTabValidar');
       await enviar('Rejeição: Ausência de troco quando o valor dos pagamentos informados for maior que o total da nota');
-      await escolherDocumento(pagina, 'nfe');
       await ultimaBusca(5);
       const laudo = await pagina.locator('[data-answer="diagnostico"]').last().innerText();
       await pagina.locator('[data-answer="diagnostico"]').last().screenshot({ path: path.join(CAPTURAS, `${tela}-13-troco-nfe.png`) });
@@ -342,7 +338,6 @@ for (const tela of Object.keys(TELAS)) {
       // aparece com o nome do campo na tela do CAVOK.
       await pagina.click('#modeTabPerguntar');
       await enviar('Como resolvo o troco na nota?');
-      await escolherDocumento(pagina, 'nfe');
       assert.equal(await ultimaBusca(6), 'nfe');
       const resposta = pagina.locator('article.resposta').last();
       await resposta.getByText('forma_pagamento', { exact: false }).first().waitFor();
@@ -351,8 +346,7 @@ for (const tela of Object.keys(TELAS)) {
       assert.match(textoResposta, /Valor Total \(valor_total\)/, 'chave do JSON sem o nome do campo do CAVOK');
       assert.match(textoResposta, /Aba Formas de pagamento \(formas_pagamento\)/, 'coleção do JSON sem o nome da aba');
       // Na NFS-e a mesma chave tem outro sentido: vale o mapeamento da NFS-e Nacional.
-      await enviar('Como resolvo o troco na nota de serviço?');
-      await escolherDocumento(pagina, 'nfse');
+      await enviar('Como resolvo o troco na NFS-e?');
       assert.equal(await ultimaBusca(7), 'nfse');
       const respostaNfse = pagina.locator('article.resposta').last();
       await respostaNfse.getByText('forma_pagamento', { exact: false }).first().waitFor();
@@ -360,9 +354,22 @@ for (const tela of Object.keys(TELAS)) {
       assert.doesNotMatch(textoNfse, /Forma de Pagamento \(forma_pagamento\)|Aba Formas/, 'NFS-e usou o nome do campo da NF-e');
       assert.match(textoNfse, /Valor monetário do serviço \(valor_servico\)/, 'chave do JSON da NFS-e sem o nome do campo');
       assert.match(textoNfse, /Código de tributação nacional do ISSQN \(codigo_tributacao_nacional_iss, vem do cadastro de Serviço\)/, 'não disse que o campo vem do cadastro de Serviço');
+      // Nova consulta zera a conversa: aí o revisor pergunta o documento outra vez.
+      await pagina.evaluate(() => document.getElementById('historyNewBtn').click());
       await enviar('Qual o prazo para encerrar?');
       await escolherDocumento(pagina, 'mdfe');
-      assert.equal(await ultimaBusca(8), 'mdfe');
+      assert.equal(await ultimaBusca(1), 'mdfe'); // a conversa nova recomeça a contagem
+      // Campo único: texto com JSON válido segue com o resumo do JSON; JSON quebrado
+      // avisa o erro sem consultar nada.
+      await enviar('Rejeição 539 na NF-e, o JSON segue: {"uf": "PR", "modelo": 55, "cnpj": "12.345.678/0001-90"}');
+      assert.equal(await ultimaBusca(2), 'nfe');
+      assert.match(perguntas[perguntas.length - 1].json_resumo || '', /uf: PR/);
+      assert.doesNotMatch(perguntas[perguntas.length - 1].json_resumo || '', /pergunta/);
+      const antes = perguntas.length;
+      await enviar('Rejeição 539 {"uf": "PR", "modelo": }');
+      await pagina.locator('[data-cenario="json_invalido"]').waitFor({ timeout: 10000 });
+      assert.match(await pagina.locator('[data-cenario="json_invalido"]').innerText(), /Erro no JSON[\s\S]*Como continuar/i);
+      assert.equal(perguntas.length, antes, 'JSON inválido não deveria consultar a API');
       assert.deepEqual(erros, [], 'erros no navegador');
     } finally {
       await ctx.close();

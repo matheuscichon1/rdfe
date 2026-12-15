@@ -146,7 +146,7 @@ Deno.test('exemplo de triagem: bloqueio e uma pergunta para apontar onde ajustar
 
 Deno.test('regras do Copiloto: onde ajustar não inventa rótulo de tela e cita CAVOK ou sistema integrado', async () => {
   const { SUPORTE_REGRAS } = await import('./formato_suporte.ts');
-  for (const trecho of ['"onde_ajustar"', '"por_que_corrigir"', 'sem inventar nome de tela', 'CAVOK ou do sistema integrado', 'Para apontar onde ajustar', 'Triagem de serviço (NFS-e)', 'Padrão Nacional ou por layout ABRASF']) {
+  for (const trecho of ['"onde_ajustar"', '"por_que_corrigir"', 'sem inventar nome de tela', 'CAVOK ou do sistema integrado', 'Para confirmar', 'Campo único', 'JSON enviado pelo cliente', 'Triagem de serviço (NFS-e)', 'Padrão Nacional ou por layout ABRASF']) {
     assertEquals(SUPORTE_REGRAS.includes(trecho), true, trecho);
   }
 });
