@@ -1,0 +1,112 @@
+{
+    "data": [
+        {
+            "id": "959f1b88-abc0-4f2d-845c-5fabd0cfacaf",
+            "titulo": "Nota Técnica 2025.002 v.1.61 - Publicada em 09/12/2026",
+            "codigo_documento": "NT 2025.002",
+            "versao_documento": "1.61",
+            "data_publicacao": "2026-12-09",
+            "descricao": "Nota técnica de adequação dos leiautes da NF-e e da NFC-e para inclusão dos campos e das regras de validação referentes à Reforma Tributária do Consumo - RTC",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "orgao_emissor": "Portal Nacional da NF-e (ENCAT/RFB)",
+            "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=YtdheW9Fohk=",
+            "vigente": true,
+            "arquivo_bytes": 2098041,
+            "data_coletada": "2026-12-10T17:11:40.985369+00:00",
+            "arquivo": "/v1/sources/959f1b88-abc0-4f2d-845c-5fabd0cfacaf/file"
+        },
+        {
+            "id": "7e6e51b1-9b80-453a-8a04-992229c508bb",
+            "titulo": "Nota Técnica 2026.011 v.1.00 - Publicada em 07/12/2026",
+            "codigo_documento": "NT 2026.011",
+            "versao_documento": "1.00",
+            "data_publicacao": "2026-12-07",
+            "descricao": "Divulga os eventos da Reforma Tributária do Consumo para NF-e/NFC-e",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "orgao_emissor": "Portal Nacional da NF-e (ENCAT/RFB)",
+            "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=lCYgbVn2A/A=",
+            "vigente": true,
+            "arquivo_bytes": 1296303,
+            "data_coletada": "2026-12-10T17:12:16.954288+00:00",
+            "arquivo": "/v1/sources/7e6e51b1-9b80-453a-8a04-992229c508bb/file"
+        },
+        {
+            "id": "910593a9-c7ed-422f-a9ec-deef282ed053",
+            "titulo": "Nota Técnica 2026.010 v.1.10 - Publicada em 07/12/2026",
+            "codigo_documento": "NT 2026.010",
+            "versao_documento": "1.10",
+            "data_publicacao": "2026-12-07",
+            "descricao": "Divulga modelo do Danfe(modelo 55) pra RTC",
+            "doc_types": [
+                "nfe",
+                "nfce"
+            ],
+            "orgao_emissor": "Portal Nacional da NF-e (ENCAT/RFB)",
+            "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=bKlqICSxX2g=",
+            "vigente": true,
+            "arquivo_bytes": 927808,
+            "data_coletada": "2026-12-10T17:12:09.07445+00:00",
+            "arquivo": "/v1/sources/910593a9-c7ed-422f-a9ec-deef282ed053/file"
+        },
+        {
+            "id": "285a946a-2eeb-4915-9683-aa5f92fdd40d",
+            "titulo": "Nota Técnica BP-e 2026.006 v1.00 - Publicada em 07/12/2026",
+            "codigo_documento": "NT 2026.006",
+            "versao_documento": "1.00",
+            "data_publicacao": "2026-12-07",
+            "descricao": "Criação dos eventos de Confirmação de embarque e seu cancelamento, além de alteração em regras de validação",
+            "doc_types": [
+                "bpe"
+            ],
+            "orgao_emissor": "Portal Nacional do CT-e (ENCAT/RFB)",
+            "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=41lDzlbw3co=",
+            "vigente": true,
+            "arquivo_bytes": 446326,
+            "data_coletada": "2026-12-10T17:07:07.273062+00:00",
+            "arquivo": "/v1/sources/285a946a-2eeb-4915-9683-aa5f92fdd40d/file"
+        },
+        {
+            "id": "e1961757-d555-445b-89f5-3ddf9c27494f",
+            "titulo": "Nota Técnica CT-e 2026.005_v1.01 - Publicada em 03/12/2026",
+            "codigo_documento": "NT 2026.005",
+            "versao_documento": "1.01",
+            "data_publicacao": "2026-12-03",
+            "descricao": "Atualizações para o Simples Nacional no CT-e.",
+            "doc_types": [
+                "cte"
+            ],
+            "orgao_emissor": "Portal Nacional do CT-e (ENCAT/RFB)",
+            "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=U8zlPsEGk4o=",
+            "vigente": true,
+            "arquivo_bytes": 942717,
+            "data_coletada": "2026-12-10T17:07:18.434406+00:00",
+            "arquivo": "/v1/sources/e1961757-d555-445b-89f5-3ddf9c27494f/file"
+        },
+        {
+            "id": "ef40aa1f-8622-4bf4-88d9-03c13d76b020",
+            "titulo": "Nota Técnica BP-e 2026.005_v1.01 - Publicada em 03/12/2026",
+            "codigo_documento": "NT 2026.005",
+            "versao_documento": "1.01",
+            "data_publicacao": "2026-12-03",
+            "descricao": "Atualizações para o Simples Nacional no BP-e.",
+            "doc_types": [
+                "bpe"
+            ],
+            "orgao_emissor": "Portal Nacional do CT-e (ENCAT/RFB)",
+            "url": "https://www.cte.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=s0ZQrpjTnbQ=",
+            "vigente": true,
+            "arquivo_bytes": 1200905,
+            "data_coletada": "2026-12-10T17:07:28.600072+00:00",
+            "arquivo": "/v1/sources/ef40aa1f-8622-4bf4-88d9-03c13d76b020/file"
+        }
+    ],
+    "page": 1,
+    "limit": 6,
+    "total": 149
+}
