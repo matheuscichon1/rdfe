@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.120.0';
 import { parseFocusCamposHtml } from '../_shared/fontes_referencia.ts';
 import { looksLikeHasCpf } from '../_shared/nt_catalog.ts';
 import { extrairTextoDeHtmlComLinhas, sha256Hex } from '../_shared/pdf_extractor.ts';
