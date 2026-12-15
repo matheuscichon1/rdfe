@@ -4,7 +4,7 @@ O Pages não roda Python, então a página publicada busca direto neste arquivo,
 no navegador (BM25 em JavaScript). Cada documento leva o título e o começo do
 texto, o bastante para ranquear e mostrar o trecho.
 
-    python exportar.py                       # grava ../docs/buscador/indice.json
+    python exportar.py                       # grava ../docs/data/buscador.json
     python exportar.py --saida outro.json --max-docs 2000 --max-chars 1500
 """
 
@@ -18,7 +18,7 @@ from pathlib import Path
 import db
 from config import load_settings
 
-PADRAO_SAIDA = Path(__file__).resolve().parent.parent / "docs" / "buscador" / "indice.json"
+PADRAO_SAIDA = Path(__file__).resolve().parent.parent / "docs" / "data" / "buscador.json"
 
 
 def exportar(conn, *, max_docs: int = 4000, max_chars: int = 1500) -> dict:
