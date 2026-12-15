@@ -1,0 +1,493 @@
+{
+ "versao": 1,
+ "tela": "servico",
+ "rota": "/cvk/stock/servico/",
+ "observacao": "Cadastro de Serviço do CAVOK. Não tem JSON próprio: os parâmetros fiscais podem ser copiados para a NFS-e, a NFS-e Nacional, o CT-e OS ou a NF de entrada quando a emissão importa os parâmetros do serviço, e a chave do JSON depende do documento de destino (\"usado_em\"). O nome editável é normalizado para o nome interno. Quando o item da lista de serviço ou o código tributário municipal estão vazios, podem ser derivados da classificação ISSQN conforme as regras fiscais ativas.",
+ "campos": [
+  {
+   "campo": "_nome",
+   "rotulo": "Nome"
+  },
+  {
+   "campo": "nome",
+   "rotulo": "Nome"
+  },
+  {
+   "campo": "descricao_servico",
+   "rotulo": "Descrição completa do serviço prestado",
+   "usado_em": {
+    "nfse": [
+     "descricao_servico"
+    ],
+    "cteos": [
+     "descricao_servico"
+    ]
+   }
+  },
+  {
+   "campo": "issqn",
+   "rotulo": "Classificação ISSQN"
+  },
+  {
+   "campo": "cnae",
+   "rotulo": "CNAE"
+  },
+  {
+   "campo": "codigo_nbs",
+   "rotulo": "Código NBS",
+   "usado_em": {
+    "nfse": [
+     "codigo_nbs"
+    ]
+   }
+  },
+  {
+   "campo": "pis_situacao_tributaria",
+   "rotulo": "CST PIS"
+  },
+  {
+   "campo": "cofins_situacao_tributaria",
+   "rotulo": "CST COFINS"
+  },
+  {
+   "campo": "icms_situacao_tributaria",
+   "rotulo": "CST ICMS",
+   "usado_em": {
+    "cteos": [
+     "icms_situacao_tributaria"
+    ]
+   }
+  },
+  {
+   "campo": "conta_contabil",
+   "rotulo": "Conta Contábil"
+  },
+  {
+   "campo": "tipo_base_csll",
+   "rotulo": "Tipo dedução CSLL"
+  },
+  {
+   "campo": "csll_aliquota",
+   "rotulo": "Alíquota CSLL(%)"
+  },
+  {
+   "campo": "inss_aliquota",
+   "rotulo": "Alíquota INSS(%)"
+  },
+  {
+   "campo": "irrf_aliquota",
+   "rotulo": "Alíquota IRRF(%)"
+  },
+  {
+   "campo": "iss_aliquota",
+   "rotulo": "Alíquota ISS(%)"
+  },
+  {
+   "campo": "cofins_aliquota",
+   "rotulo": "Alíquota COFINS(%)"
+  },
+  {
+   "campo": "pis_aliquota",
+   "rotulo": "Alíquota PIS(%)"
+  },
+  {
+   "campo": "icms_aliquota",
+   "rotulo": "Alíquota ICMS",
+   "usado_em": {
+    "cteos": [
+     "icms_aliquota"
+    ]
+   }
+  },
+  {
+   "campo": "carga_tributaria_porcentagem",
+   "rotulo": "% Carga tributária"
+  },
+  {
+   "campo": "sede",
+   "rotulo": "Sede"
+  },
+  {
+   "campo": "tributacao_iss",
+   "rotulo": "Tributação do ISSQN sobre o serviço prestado",
+   "usado_em": {
+    "nfse": [
+     "tributacao_iss"
+    ]
+   }
+  },
+  {
+   "campo": "codigo_tributacao_nacional_iss",
+   "rotulo": "Código de tributação nacional do ISSQN",
+   "usado_em": {
+    "nfse": [
+     "codigo_tributacao_nacional_iss"
+    ]
+   }
+  },
+  {
+   "campo": "codigo_tributacao_municipal_iss",
+   "rotulo": "Código de tributação municipal do ISSQN",
+   "usado_em": {
+    "nfse": [
+     "codigo_tributacao_municipal_iss"
+    ]
+   }
+  },
+  {
+   "campo": "tipo_exigibilidade_suspensa",
+   "rotulo": "Opção para Exigibilidade Suspensa",
+   "usado_em": {
+    "nfse": [
+     "tipo_exigibilidade_suspensa"
+    ]
+   }
+  },
+  {
+   "campo": "tipo_imunidade",
+   "rotulo": "Tipos de Imunidades",
+   "usado_em": {
+    "nfse": [
+     "tipo_imunidade"
+    ]
+   }
+  },
+  {
+   "campo": "tipo_retencao_iss",
+   "rotulo": "Tipo de retenção do ISSQN",
+   "usado_em": {
+    "nfse": [
+     "tipo_retencao_iss"
+    ]
+   }
+  },
+  {
+   "campo": "situacao_tributaria_pis_cofins",
+   "rotulo": "Código de Situação Tributária do PIS/COFINS (CST)",
+   "usado_em": {
+    "nfse": [
+     "situacao_tributaria_pis_cofins"
+    ]
+   }
+  },
+  {
+   "campo": "tipo_retencao_pis_cofins",
+   "rotulo": "Tipo de retenção do PIS/COFINS",
+   "usado_em": {
+    "nfse": [
+     "tipo_retencao_pis_cofins"
+    ]
+   }
+  },
+  {
+   "campo": "percentual_reducao_base_calculo",
+   "rotulo": "Valor percentual redução BC do ISSQN Municipal (%)",
+   "usado_em": {
+    "nfse": [
+     "percentual_reducao_base_calculo"
+    ]
+   }
+  },
+  {
+   "campo": "tipo_operacao_governamental",
+   "rotulo": "Tipo de Operação com Entes Governamentais",
+   "usado_em": {
+    "nfse": [
+     "tipo_operacao_governamental"
+    ]
+   }
+  },
+  {
+   "campo": "tipo_ente_governamental",
+   "rotulo": "Tipo de ente governamental",
+   "usado_em": {
+    "nfse": [
+     "tipo_ente_governamental"
+    ]
+   }
+  },
+  {
+   "campo": "indicador_destinatario",
+   "rotulo": "Destinatário dos serviços",
+   "usado_em": {
+    "nfse": [
+     "indicador_destinatario"
+    ]
+   }
+  },
+  {
+   "campo": "iss_retido_focus",
+   "rotulo": "Tipo de Retenção de ISS"
+  },
+  {
+   "campo": "consumidor_final",
+   "rotulo": "Indicador de consumidor final",
+   "usado_em": {
+    "nfse": [
+     "consumidor_final"
+    ]
+   }
+  },
+  {
+   "campo": "finalidade_emissao",
+   "rotulo": "Indicador da finalidade da emissão de NFS-e"
+  },
+  {
+   "campo": "valor_total_tributos_federais",
+   "rotulo": "Valor monetário total aproximado dos tributos federais (R$)",
+   "usado_em": {
+    "nfse": [
+     "valor_total_tributos_federais"
+    ]
+   }
+  },
+  {
+   "campo": "valor_total_tributos_estaduais",
+   "rotulo": "Valor monetário total aproximado dos tributos estaduais (R$)",
+   "usado_em": {
+    "nfse": [
+     "valor_total_tributos_estaduais"
+    ]
+   }
+  },
+  {
+   "campo": "valor_total_tributos_municipais",
+   "rotulo": "Valor monetário total aproximado dos tributos municipais (R$)",
+   "usado_em": {
+    "nfse": [
+     "valor_total_tributos_municipais"
+    ]
+   }
+  },
+  {
+   "campo": "percentual_total_tributos_federais",
+   "rotulo": "Valor percentual total aproximado dos tributos federais (%)",
+   "usado_em": {
+    "nfse": [
+     "percentual_total_tributos_federais"
+    ]
+   }
+  },
+  {
+   "campo": "percentual_total_tributos_estaduais",
+   "rotulo": "Valor percentual total aproximado dos tributos estaduais (%)",
+   "usado_em": {
+    "nfse": [
+     "percentual_total_tributos_estaduais"
+    ]
+   }
+  },
+  {
+   "campo": "percentual_total_tributos_municipais",
+   "rotulo": "Valor percentual total aproximado dos tributos municipais (%)",
+   "usado_em": {
+    "nfse": [
+     "percentual_total_tributos_municipais"
+    ]
+   }
+  },
+  {
+   "campo": "indicador_total_tributacao",
+   "rotulo": "Indicador de informação de valor total de tributos",
+   "usado_em": {
+    "nfse": [
+     "indicador_total_tributacao"
+    ]
+   }
+  },
+  {
+   "campo": "percentual_total_tributos_simples_nacional",
+   "rotulo": "Valor percentual aproximado do total do Simples Nacional (%)",
+   "usado_em": {
+    "nfse": [
+     "percentual_total_tributos_simples_nacional"
+    ]
+   }
+  },
+  {
+   "campo": "codigo_indicador_operacao",
+   "rotulo": "Código indicador da operação",
+   "usado_em": {
+    "nfse": [
+     "codigo_indicador_operacao"
+    ]
+   }
+  },
+  {
+   "campo": "ibs_cbs_situacao_tributaria",
+   "rotulo": "IBS CBS situação tributária",
+   "usado_em": {
+    "nfse": [
+     "ibs_cbs_situacao_tributaria"
+    ],
+    "cteos": [
+     "ibs_cbs_situacao_tributaria"
+    ]
+   }
+  },
+  {
+   "campo": "ibs_cbs_classificacao_tributaria",
+   "rotulo": "IBS CBS classificação tributária",
+   "usado_em": {
+    "nfse": [
+     "ibs_cbs_classificacao_tributaria"
+    ],
+    "cteos": [
+     "ibs_cbs_classificacao_tributaria"
+    ]
+   }
+  },
+  {
+   "campo": "ibs_cbs_credito_codigo_classificacao",
+   "rotulo": "Código de Classificação do Crédito Presumido",
+   "usado_em": {
+    "nfse": [
+     "ibs_cbs_credito_codigo_classificacao"
+    ]
+   }
+  },
+  {
+   "campo": "ibs_cbs_situacao_tributaria_regular",
+   "rotulo": "IBS CBS situação tributária regular",
+   "usado_em": {
+    "nfse": [
+     "ibs_cbs_situacao_tributaria_regular"
+    ],
+    "cteos": [
+     "ibs_cbs_situacao_tributaria_regular"
+    ]
+   }
+  },
+  {
+   "campo": "ibs_cbs_classificacao_tributaria_regular",
+   "rotulo": "IBS CBS classificação tributária regular",
+   "usado_em": {
+    "nfse": [
+     "ibs_cbs_classificacao_tributaria_regular"
+    ],
+    "cteos": [
+     "ibs_cbs_classificacao_tributaria_regular"
+    ]
+   }
+  },
+  {
+   "campo": "ibs_uf_aliquota",
+   "rotulo": "Alíquota da UF para IBS da localidade de incidência",
+   "usado_em": {
+    "cteos": [
+     "ibs_uf_aliquota"
+    ]
+   }
+  },
+  {
+   "campo": "ibs_mun_aliquota",
+   "rotulo": "Alíquota do Município para IBS da localidade de incidência",
+   "usado_em": {
+    "cteos": [
+     "ibs_mun_aliquota"
+    ]
+   }
+  },
+  {
+   "campo": "cbs_aliquota",
+   "rotulo": "Alíquota da União para CBS",
+   "usado_em": {
+    "cteos": [
+     "cbs_aliquota"
+    ]
+   }
+  },
+  {
+   "campo": "perc_reducao_aliquota_compra_governamental",
+   "rotulo": "Percentual de redução de alíquota em compra governamental",
+   "usado_em": {
+    "cteos": [
+     "perc_reducao_aliquota_compra_governamental"
+    ]
+   }
+  },
+  {
+   "campo": "ibs_uf_valor_total_diferimento",
+   "rotulo": "Valor total IBS do diferimento UF"
+  },
+  {
+   "campo": "ibs_uf_aliquota_efetiva",
+   "rotulo": "Alíquota Efetiva do IBS da UF",
+   "usado_em": {
+    "cteos": [
+     "ibs_uf_aliquota_efetiva"
+    ]
+   }
+  },
+  {
+   "campo": "ibs_mun_valor_total_diferimento",
+   "rotulo": "Valor total IBS do diferimento município"
+  },
+  {
+   "campo": "ibs_mun_aliquota_efetiva",
+   "rotulo": "Alíquota efetiva do IBS do município",
+   "usado_em": {
+    "cteos": [
+     "ibs_mun_aliquota_efetiva"
+    ]
+   }
+  },
+  {
+   "campo": "ibs_mun_valor_diferimento",
+   "rotulo": "Total IBS do diferimento do município"
+  },
+  {
+   "campo": "cbs_valor_diferimento",
+   "rotulo": "Valor CBS diferimento"
+  },
+  {
+   "campo": "base_calculo_pis_cofins_unificada",
+   "rotulo": "BC PIS/COFINS unificada"
+  },
+  {
+   "campo": "item_lista_servico",
+   "rotulo": "Item Lista Serviço (NFSe)"
+  },
+  {
+   "campo": "codigo_tributario_municipio",
+   "rotulo": "Código Tributário Município (NFSe)"
+  },
+  {
+   "campo": "csrf_aliquota",
+   "rotulo": "Alíquota CSRF"
+  },
+  {
+   "campo": "ativo",
+   "rotulo": "Ativo"
+  },
+  {
+   "campo": "nfse",
+   "rotulo": "Disponível na NFS-e"
+  },
+  {
+   "campo": "nfse_nacional",
+   "rotulo": "Disponível na NFS-e Nacional"
+  },
+  {
+   "campo": "cte_os",
+   "rotulo": "Disponível no CT-e OS"
+  },
+  {
+   "campo": "nfentrada",
+   "rotulo": "Disponível na NF de entrada"
+  },
+  {
+   "campo": "informacoes_adicionais_fisco",
+   "rotulo": "Informações Adicionais Fisco - CT-e OS",
+   "usado_em": {
+    "cteos": [
+     "informacoes_adicionais_fisco"
+    ]
+   }
+  },
+  {
+   "campo": "search_index",
+   "rotulo": "Índice interno de busca"
+  }
+ ]
+}

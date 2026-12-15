@@ -81,3 +81,19 @@ test('CT-e OS: o que vai no JSON, os blocos e o que fica de fora', () => {
 test('palavras comuns não viram nome de campo', () => {
   for (const m of [mapa, nfse, cteos]) for (const k of Object.keys(m.rotulos_json)) assert.ok(k.includes('_'), k);
 });
+
+const servico = require(path.join(__dirname, '../../docs/data/cavok-servico.json'));
+const tabela2 = require(path.join(__dirname, '../../docs/data/cavok-tabela2.json'));
+
+test('Serviço e Parametrização não têm JSON próprio, mas apontam para os campos que preenchem', () => {
+  const nfsePor = Object.fromEntries(nfse.campos.map((c) => [c.campo, c]));
+  assert.ok(nfsePor.codigo_tributacao_nacional_iss.vem_do_servico);
+  const s = servico.campos.find((c) => c.campo === 'codigo_tributacao_nacional_iss');
+  assert.deepEqual(s.usado_em.nfse, ['codigo_tributacao_nacional_iss']);
+  assert.ok(!nfsePor.sede.vem_do_servico);
+  const nfePor = Object.fromEntries(mapa.campos.map((c) => [c.campo, c]));
+  assert.ok(nfePor.natureza_operacao.vem_da_parametrizacao);
+  assert.ok(nfePor.obs_fisco.vem_da_parametrizacao);
+  const principal = tabela2.blocos.find((b) => b.bloco === 'Campos principais');
+  assert.deepEqual(principal.campos.find((c) => c.campo === 'obs_fisco').na_nfe.json, ['informacoes_adicionais_fisco']);
+});

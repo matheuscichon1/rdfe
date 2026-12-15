@@ -1,0 +1,305 @@
+{
+ "versao": 1,
+ "tela": "tabela2",
+ "rota": "/cvk/contabil/tabela2/",
+ "nome": "Parametrizações NFe",
+ "observacao": "Parametrização fiscal da NF-e por sede, CFOP, NCM, tipo de documento e consumidor final. Não tem JSON próprio: as regras são reaproveitadas na emissão da NF-e e aparecem no JSON conforme o tipo de NF-e e o bloco tributário. Há também os blocos IBS CBS regular e ICMS ST, com os mesmos campos tributários dos seus nomes. \"na_nfe\": campo da tela de NF-e (e chave do JSON) que a parametrização preenche.",
+ "blocos": [
+  {
+   "bloco": "Campos principais",
+   "campos": [
+    {
+     "campo": "id",
+     "rotulo": "ID"
+    },
+    {
+     "campo": "sedes",
+     "rotulo": "Sede"
+    },
+    {
+     "campo": "cfop",
+     "rotulo": "CFOP"
+    },
+    {
+     "campo": "ncm",
+     "rotulo": "NCM"
+    },
+    {
+     "campo": "ncm_m2m",
+     "rotulo": "NCM"
+    },
+    {
+     "campo": "tipo",
+     "rotulo": "Tipo"
+    },
+    {
+     "campo": "consumidor_final",
+     "rotulo": "Consumidor Final",
+     "na_nfe": {
+      "campo": "consumidor_final",
+      "json": [
+       "consumidor_final"
+      ]
+     }
+    },
+    {
+     "campo": "ie_tipo",
+     "rotulo": "Contribuinte ICMS"
+    },
+    {
+     "campo": "obs_fisco",
+     "rotulo": "Informações adicionais (Fisco)",
+     "na_nfe": {
+      "campo": "obs_fisco",
+      "json": [
+       "informacoes_adicionais_fisco"
+      ]
+     }
+    },
+    {
+     "campo": "obs_contribuinte",
+     "rotulo": "Informações adicionais (Contribuinte)",
+     "na_nfe": {
+      "campo": "obs_contribuinte",
+      "json": [
+       "informacoes_adicionais_contribuinte"
+      ]
+     }
+    },
+    {
+     "campo": "ii_base_calculo",
+     "rotulo": "II/BC"
+    },
+    {
+     "campo": "finalidade_emissao",
+     "rotulo": "Finalidade",
+     "na_nfe": {
+      "campo": "finalidade_emissao",
+      "json": [
+       "finalidade_emissao"
+      ]
+     }
+    },
+    {
+     "campo": "tipo_nota_debito",
+     "rotulo": "Tipo de Nota de Débito",
+     "na_nfe": {
+      "campo": "tipo_nota_debito",
+      "json": [
+       "tipo_nota_debito"
+      ]
+     }
+    },
+    {
+     "campo": "tipo_nota_credito",
+     "rotulo": "Tipo de Nota de Crédito",
+     "na_nfe": {
+      "campo": "tipo_nota_credito",
+      "json": [
+       "tipo_nota_credito"
+      ]
+     }
+    },
+    {
+     "campo": "natureza_operacao",
+     "rotulo": "Natureza",
+     "na_nfe": {
+      "campo": "natureza_operacao",
+      "json": [
+       "natureza_operacao"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "bloco": "ICMS",
+   "campos": [
+    {
+     "campo": "tabela2",
+     "rotulo": "Tabela"
+    },
+    {
+     "campo": "st",
+     "rotulo": "Situação Tributária"
+    },
+    {
+     "campo": "uf_destino",
+     "rotulo": "UF Destino"
+    },
+    {
+     "campo": "codigo_cest",
+     "rotulo": "Código CEST"
+    },
+    {
+     "campo": "aliquota",
+     "rotulo": "Alíquota (%)"
+    },
+    {
+     "campo": "reducao",
+     "rotulo": "Redução BC (%)"
+    },
+    {
+     "campo": "divisor",
+     "rotulo": "Divisor"
+    },
+    {
+     "campo": "origem",
+     "rotulo": "ICMS Origem"
+    },
+    {
+     "campo": "multiplicador",
+     "rotulo": "Multiplicador"
+    },
+    {
+     "campo": "modalidade_bc",
+     "rotulo": "Modalidade BC"
+    },
+    {
+     "campo": "icms_uf_st",
+     "rotulo": "ICMS UF ST"
+    },
+    {
+     "campo": "icms_motivo_desoneracao",
+     "rotulo": "ICMS/Motivo Desoneração"
+    },
+    {
+     "campo": "icms_deducao_desoneracao",
+     "rotulo": "ICMS/Dedução Desoneração"
+    },
+    {
+     "campo": "calcula_icms_desonerado",
+     "rotulo": "Calcula ICMS desonerado"
+    },
+    {
+     "campo": "zerar_valores_bc",
+     "rotulo": "Zerar BC"
+    }
+   ]
+  },
+  {
+   "bloco": "ICMS Interestadual",
+   "campos": [
+    {
+     "campo": "origem",
+     "rotulo": "UF/Origem"
+    },
+    {
+     "campo": "destino",
+     "rotulo": "UF/Destino"
+    },
+    {
+     "campo": "reducao",
+     "rotulo": "Redução BC (%)"
+    },
+    {
+     "campo": "aliquota_interestadual",
+     "rotulo": "Alíquota Interestadual (%)"
+    },
+    {
+     "campo": "aliquota_interna",
+     "rotulo": "Alíquota Interna da UF de Destino (%)"
+    },
+    {
+     "campo": "tipo_calculo_difal",
+     "rotulo": "Tipo cálculo DIFAL"
+    }
+   ]
+  },
+  {
+   "bloco": "PIS, COFINS, IPI e benefício fiscal",
+   "campos": [
+    {
+     "campo": "tabela2",
+     "rotulo": "Tabela"
+    },
+    {
+     "campo": "st",
+     "rotulo": "Situação Tributária"
+    },
+    {
+     "campo": "aliquota",
+     "rotulo": "Alíquota (%)"
+    },
+    {
+     "campo": "codigo_enquadramento_legal",
+     "rotulo": "Código de Enquadramento Legal"
+    },
+    {
+     "campo": "soma_bc_icms",
+     "rotulo": "Somar IPI na ICMS/BC"
+    },
+    {
+     "campo": "uf",
+     "rotulo": "UF de origem"
+    },
+    {
+     "campo": "cbnef",
+     "rotulo": "Código de Benefício Fiscal"
+    }
+   ]
+  },
+  {
+   "bloco": "IS e IBS/CBS",
+   "campos": [
+    {
+     "campo": "tabela2",
+     "rotulo": "Tabela"
+    },
+    {
+     "campo": "classificacao_tributaria",
+     "rotulo": "Classificação Tributária"
+    },
+    {
+     "campo": "is_aliquota",
+     "rotulo": "Alíquota IS (%)"
+    },
+    {
+     "campo": "cbs_aliquota",
+     "rotulo": "Alíquota CBS (%)"
+    },
+    {
+     "campo": "ibs_uf_aliquota",
+     "rotulo": "Alíquota IBS UF (%)"
+    },
+    {
+     "campo": "ibs_mun_aliquota",
+     "rotulo": "Alíquota IBS municipal (%)"
+    }
+   ]
+  },
+  {
+   "bloco": "Combustível",
+   "campos": [
+    {
+     "campo": "tabela2",
+     "rotulo": "Tabela"
+    },
+    {
+     "campo": "combustivel_codigo_anp",
+     "rotulo": "Código de produto da ANP"
+    },
+    {
+     "campo": "combustivel_descricao_anp",
+     "rotulo": "Descrição do produto conforme ANP"
+    },
+    {
+     "campo": "combustivel_sigla_uf",
+     "rotulo": "Sigla da UF de consumo"
+    },
+    {
+     "campo": "icms_aliquota_retido",
+     "rotulo": "ICMS/Alíquota ad rem"
+    },
+    {
+     "campo": "icms_base_calculo_mono_retido",
+     "rotulo": "ICMS/BC/Mono/Retido"
+    },
+    {
+     "campo": "icms_valor_mono_retido",
+     "rotulo": "ICMS/Valor/Mono/Retido"
+    }
+   ]
+  }
+ ]
+}

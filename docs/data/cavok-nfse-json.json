@@ -1,7 +1,7 @@
 {
  "versao": 1,
  "tela": "nfsenacional",
- "observacao": "Campos da tela de NFS-e Nacional do CAVOK e a chave do JSON enviado ao emissor fiscal. \"enviado\": false = o campo existe na tela mas não vai no JSON. A Sede vira o bloco do prestador; o Cliente vira o bloco do tomador (o e-mail do cliente não é enviado como e-mail do tomador; vão telefone e dados cadastrais). Forma de pagamento, faturas, rateios, responsável e serviço ajudam o processo interno, mas não vão no JSON. Campos vazios são omitidos. rotulos_json: nome do campo no CAVOK para cada chave do JSON. Chaves de uma palavra só (cfop, email, quantidade...) ficam fora de rotulos_json para não trocar palavras comuns do texto.",
+ "observacao": "Campos da tela de NFS-e Nacional do CAVOK e a chave do JSON enviado ao emissor fiscal. \"enviado\": false = o campo existe na tela mas não vai no JSON. A Sede vira o bloco do prestador; o Cliente vira o bloco do tomador (o e-mail do cliente não é enviado como e-mail do tomador; vão telefone e dados cadastrais). Forma de pagamento, faturas, rateios, responsável e serviço ajudam o processo interno, mas não vão no JSON. Campos vazios são omitidos. \"vem_do_servico\": o valor pode ser copiado do cadastro de Serviço (/cvk/stock/servico/) quando a emissão importa os parâmetros do serviço; corrija também lá. rotulos_json: nome do campo no CAVOK para cada chave do JSON. Chaves de uma palavra só (cfop, email, quantidade...) ficam fora de rotulos_json para não trocar palavras comuns do texto.",
  "campos": [
   {
    "campo": "numero",
@@ -285,7 +285,8 @@
    "json": [
     "codigo_tributacao_nacional_iss"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "codigo_tributacao_municipal_iss",
@@ -294,7 +295,8 @@
    "json": [
     "codigo_tributacao_municipal_iss"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "descricao_servico",
@@ -303,7 +305,8 @@
    "json": [
     "descricao_servico"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "codigo_nbs",
@@ -312,7 +315,8 @@
    "json": [
     "codigo_nbs"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "codigo_interno_contribuinte",
@@ -926,7 +930,8 @@
    "json": [
     "consumidor_final"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "codigo_indicador_operacao",
@@ -936,7 +941,8 @@
     "codigo_indicador_operacao"
    ],
    "enviado": true,
-   "obs": "Com o código do cadastro."
+   "obs": "Com o código do cadastro.",
+   "vem_do_servico": true
   },
   {
    "campo": "tipo_operacao_governamental",
@@ -945,7 +951,8 @@
    "json": [
     "tipo_operacao_governamental"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "tipo_ente_governamental",
@@ -954,7 +961,8 @@
    "json": [
     "tipo_ente_governamental"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "indicador_destinatario",
@@ -963,7 +971,8 @@
    "json": [
     "indicador_destinatario"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "ibs_cbs_situacao_tributaria",
@@ -973,7 +982,8 @@
     "ibs_cbs_situacao_tributaria"
    ],
    "enviado": true,
-   "obs": "Com o código do cadastro."
+   "obs": "Com o código do cadastro.",
+   "vem_do_servico": true
   },
   {
    "campo": "ibs_cbs_classificacao_tributaria",
@@ -983,7 +993,8 @@
     "ibs_cbs_classificacao_tributaria"
    ],
    "enviado": true,
-   "obs": "Com o código do cadastro."
+   "obs": "Com o código do cadastro.",
+   "vem_do_servico": true
   },
   {
    "campo": "ibs_cbs_credito_codigo_classificacao",
@@ -992,7 +1003,8 @@
    "json": [
     "ibs_cbs_credito_codigo_classificacao"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "ibs_cbs_situacao_tributaria_regular",
@@ -1002,7 +1014,8 @@
     "ibs_cbs_situacao_tributaria_regular"
    ],
    "enviado": true,
-   "obs": "Com o código do cadastro."
+   "obs": "Com o código do cadastro.",
+   "vem_do_servico": true
   },
   {
    "campo": "ibs_cbs_classificacao_tributaria_regular",
@@ -1012,7 +1025,8 @@
     "ibs_cbs_classificacao_tributaria_regular"
    ],
    "enviado": true,
-   "obs": "Com o código do cadastro."
+   "obs": "Com o código do cadastro.",
+   "vem_do_servico": true
   },
   {
    "campo": "ibs_uf_percentual_diferimento",
@@ -1110,7 +1124,8 @@
    "json": [
     "tributacao_iss"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "pais_exportacao",
@@ -1146,7 +1161,8 @@
    "json": [
     "percentual_reducao_base_calculo"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "tipo_exigibilidade_suspensa",
@@ -1155,7 +1171,8 @@
    "json": [
     "tipo_exigibilidade_suspensa"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "numero_processo_suspensao",
@@ -1173,7 +1190,8 @@
    "json": [
     "tipo_imunidade"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "percentual_aliquota_relativa_municipio",
@@ -1191,7 +1209,8 @@
    "json": [
     "tipo_retencao_iss"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "base_calculo_iss",
@@ -1224,7 +1243,8 @@
    "json": [
     "situacao_tributaria_pis_cofins"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "base_calculo_pis_cofins",
@@ -1278,7 +1298,8 @@
    "json": [
     "tipo_retencao_pis_cofins"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "valor_cp",
@@ -1315,7 +1336,8 @@
    "json": [
     "valor_total_tributos_federais"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "valor_total_tributos_estaduais",
@@ -1324,7 +1346,8 @@
    "json": [
     "valor_total_tributos_estaduais"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "valor_total_tributos_municipais",
@@ -1333,7 +1356,8 @@
    "json": [
     "valor_total_tributos_municipais"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "percentual_total_tributos_federais",
@@ -1342,7 +1366,8 @@
    "json": [
     "percentual_total_tributos_federais"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "percentual_total_tributos_estaduais",
@@ -1351,7 +1376,8 @@
    "json": [
     "percentual_total_tributos_estaduais"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "percentual_total_tributos_municipais",
@@ -1360,7 +1386,8 @@
    "json": [
     "percentual_total_tributos_municipais"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "indicador_total_tributacao",
@@ -1369,7 +1396,8 @@
    "json": [
     "indicador_total_tributacao"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "percentual_total_tributos_simples_nacional",
@@ -1378,7 +1406,8 @@
    "json": [
     "percentual_total_tributos_simples_nacional"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_do_servico": true
   },
   {
    "campo": "justificativa",

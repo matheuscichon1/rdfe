@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "observacao": "Campos da tela de NF-e do CAVOK e a chave do JSON da emissão (Focus NFe v2) em que cada um vira. \"enviado\": false = o campo existe na tela mas não vai no JSON (retorno da SEFAZ, controle interno ou só para a carta de correção/cancelamento). Blocos: a Sede vira os dados do emitente; a Empresa vira o destinatário; o Transportador vira o bloco do transportador. Campos vazios normalmente são omitidos do JSON. A presença de alguns campos depende de preenchimento, da configuração fiscal e da opção \"Enviar Valores Totais da Nota Fiscal\". rotulos_json: nome do campo no CAVOK para cada chave do JSON, usado nas respostas do revisor. Chaves de uma palavra só (cfop, email, quantidade...) ficam fora de rotulos_json para não trocar palavras comuns do texto.",
+ "observacao": "Campos da tela de NF-e do CAVOK e a chave do JSON da emissão (Focus NFe v2) em que cada um vira. \"enviado\": false = o campo existe na tela mas não vai no JSON (retorno da SEFAZ, controle interno ou só para a carta de correção/cancelamento). Blocos: a Sede vira os dados do emitente; a Empresa vira o destinatário; o Transportador vira o bloco do transportador. Campos vazios normalmente são omitidos do JSON. A presença de alguns campos depende de preenchimento, da configuração fiscal e da opção \"Enviar Valores Totais da Nota Fiscal\". \"vem_da_parametrizacao\": o valor costuma vir da Parametrização fiscal da NF-e (/cvk/contabil/tabela2/, data/cavok-tabela2.json); corrija também lá. rotulos_json: nome do campo no CAVOK para cada chave do JSON, usado nas respostas do revisor. Chaves de uma palavra só (cfop, email, quantidade...) ficam fora de rotulos_json para não trocar palavras comuns do texto.",
  "tela": "nfe",
  "campos": [
   {
@@ -162,7 +162,8 @@
    "json": [
     "natureza_operacao"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_da_parametrizacao": true
   },
   {
    "campo": "local_destino",
@@ -207,7 +208,8 @@
    "json": [
     "finalidade_emissao"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_da_parametrizacao": true
   },
   {
    "campo": "tipo_nota_debito",
@@ -216,7 +218,8 @@
    "json": [
     "tipo_nota_debito"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_da_parametrizacao": true
   },
   {
    "campo": "tipo_nota_credito",
@@ -225,7 +228,8 @@
    "json": [
     "tipo_nota_credito"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_da_parametrizacao": true
   },
   {
    "campo": "forma_pagamento",
@@ -250,7 +254,8 @@
    "json": [
     "consumidor_final"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_da_parametrizacao": true
   },
   {
    "campo": "presenca_comprador",
@@ -918,7 +923,8 @@
    "json": [
     "informacoes_adicionais_fisco"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_da_parametrizacao": true
   },
   {
    "campo": "obs_contribuinte",
@@ -927,7 +933,8 @@
    "json": [
     "informacoes_adicionais_contribuinte"
    ],
-   "enviado": true
+   "enviado": true,
+   "vem_da_parametrizacao": true
   },
   {
    "campo": "correcao",

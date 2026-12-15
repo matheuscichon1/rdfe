@@ -543,7 +543,13 @@
         Object.keys(DIC_JSON_DOC).forEach((doc, i) => {
           const m = porDoc[i];
           if (!m || !m.rotulos_json) return;
-          CAVOK_DIC.porDoc[doc] = { mapa: m, ...montarDicionario({ ...m.rotulos_json, ...d.rotulos }, m.rotulos_json) };
+          // Chave cujo valor vem de outro cadastro: diz onde corrigir também.
+          const origem = {};
+          (m.campos || []).forEach((c) => (c.json || []).forEach((k) => {
+            if (c.vem_do_servico) origem[k] = 'vem do cadastro de Serviço';
+            else if (c.vem_da_parametrizacao) origem[k] = 'vem da Parametrização fiscal';
+          }));
+          CAVOK_DIC.porDoc[doc] = { mapa: m, origem, ...montarDicionario({ ...m.rotulos_json, ...d.rotulos }, m.rotulos_json) };
         });
       })
       .catch(() => {});
@@ -578,7 +584,8 @@
         const rotulo = dic.rotulos[tag].replace(/\s*\(%\)$/, '');
         if (vistas.has(tag)) return rotulo;
         vistas.add(tag);
-        return `${rotulo} (${tag})`;
+        const origem = dic.origem && dic.origem[tag];
+        return origem ? `${rotulo} (${tag}, ${origem})` : `${rotulo} (${tag})`;
       };
       // "o pCBS" perde o artigo; "grupo gIBSCBS" perde a palavra repetida no rótulo.
       return src.replace(dic.re, (todo, antes, tag, pos, s) => {

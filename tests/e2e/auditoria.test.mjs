@@ -71,7 +71,7 @@ const respostaAsk = (pergunta) => ({
 // como ruído, a um campo da tela do MDF-e.
 const respostaTroco = (pergunta, docType) => ({
   pergunta, doc_type: docType || 'nfe', cobertura: 'parcial', trechos: [], calculo: null, ia: null, codigos: [],
-  resumo: ['Confira se a soma de formas_pagamento bate com o valor_total e o campo forma_pagamento. Na nota de serviço, veja valor_servico.'],
+  resumo: ['Confira se a soma de formas_pagamento bate com o valor_total e o campo forma_pagamento. Na nota de serviço, veja valor_servico e codigo_tributacao_nacional_iss.'],
   campos: [
     { tela: 'mdfe', menu: 'Financeiro > Notas fiscais > MDF-e', rota: '/cvk/contabil/mdfe/', campo: 'Valor Total da Carga', grau: 'afetado', tags: ['vCarga'] },
     { tela: 'nfe', menu: 'Financeiro > Notas fiscais > NF-e', rota: '/cvk/contabil/nfe/', campo: 'Forma de pagamento', grau: 'afetado', tags: ['detPag', 'tPag', 'vPag'] },
@@ -359,6 +359,7 @@ for (const tela of Object.keys(TELAS)) {
       const textoNfse = await respostaNfse.innerText();
       assert.doesNotMatch(textoNfse, /Forma de Pagamento \(forma_pagamento\)|Aba Formas/, 'NFS-e usou o nome do campo da NF-e');
       assert.match(textoNfse, /Valor monetário do serviço \(valor_servico\)/, 'chave do JSON da NFS-e sem o nome do campo');
+      assert.match(textoNfse, /Código de tributação nacional do ISSQN \(codigo_tributacao_nacional_iss, vem do cadastro de Serviço\)/, 'não disse que o campo vem do cadastro de Serviço');
       await enviar('Qual o prazo para encerrar?');
       await escolherDocumento(pagina, 'mdfe');
       assert.equal(await ultimaBusca(8), 'mdfe');
