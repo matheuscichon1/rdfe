@@ -3938,7 +3938,9 @@
       try { atualizarFeedFim(); } catch (_) {}
     }
 
-    function handleValidationSubmit() {
+    // modo: caminho já decidido por quem chamou (link #validar= / #perguntar=);
+    // sem ele, o texto decide.
+    function handleValidationSubmit({ modo } = {}) {
       const rawText = jsonPayloadInput.value.trim();
       if (!rawText) {
         jsonPayloadInput.focus();
@@ -3948,7 +3950,7 @@
       // Documento citado na mensagem passa a valer para a conversa.
       const docCitado = rejectionDocTypeFor(rawText, '');
       if (docCitado) conversaCopiloto.docType = docCitado;
-      appState.mode = anexoAtivo() ? 'validar' : (rotaDoTexto(rawText) || 'validar');
+      appState.mode = modo === 'validar' || modo === 'perguntar' ? modo : (anexoAtivo() ? 'validar' : (rotaDoTexto(rawText) || 'validar'));
       if (appState.mode === 'perguntar') {
         // Campo único: pergunta, erro, JSON ou texto com JSON, tudo no mesmo pedido.
         const sep = separarTextoEJson(rawText);
@@ -4709,7 +4711,7 @@
       jsonPayloadInput.focus();
     });
 
-    validateBtn.addEventListener('click', handleValidationSubmit);
+    validateBtn.addEventListener('click', () => handleValidationSubmit());
 
     document.querySelectorAll('.sample-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -6247,12 +6249,12 @@
         if (texto.length > 2000) return;
         setAppMode('perguntar');
         jsonPayloadInput.value = texto;
-        handleValidationSubmit();
+        handleValidationSubmit({ modo: 'perguntar' });
         return;
       }
       setAppMode('validar');
       jsonPayloadInput.value = texto;
-      handleValidationSubmit();
+      handleValidationSubmit({ modo: 'validar' });
     }
 
     // ---------- Referências das bases externas ----------
