@@ -521,12 +521,17 @@
     // Nome amigável de cada tag do XML (data/cavok-campos.json). Nas respostas
     // nenhuma tag aparece sozinha: sempre "Nome no CAVOK (tag)".
     const CAVOK_DIC = { rotulos: {}, re: null };
-    fetch('data/cavok-campos.json')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
+    // Chaves do JSON da NF-e (data/cavok-nfe-json.json) também viram o nome do
+    // campo na tela do CAVOK: "forma_pagamento" → "Forma de Pagamento (forma_pagamento)".
+    const jsonDoc = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    Promise.all([jsonDoc('data/cavok-campos.json'), jsonDoc('data/cavok-nfe-json.json')])
+      .then(([d, nfeJson]) => {
         if (!d || !d.rotulos) return;
+        CAVOK_DIC.nfeJson = nfeJson;
+        if (nfeJson && nfeJson.rotulos_json) d = { ...d, rotulos: { ...nfeJson.rotulos_json, ...d.rotulos } };
         const norm = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
-        const tags = Object.keys(d.rotulos).filter((t) => norm(d.rotulos[t]) !== norm(t)).sort((a, b) => b.length - a.length);
+        const doJson = (nfeJson && nfeJson.rotulos_json) || {};
+        const tags = Object.keys(d.rotulos).filter((t) => t in doJson || norm(d.rotulos[t]) !== norm(t)).sort((a, b) => b.length - a.length);
         CAVOK_DIC.rotulos = d.rotulos;
         CAVOK_DIC.re = tags.length ? new RegExp(`(?:(?<![A-Za-zÀ-ú])([oaOA]|[Gg]rupo|[Cc]ampo|[Tt]ag|[Aa]o|[àÀ]|[DdNn][oa]|[Pp]el[oa])\\s+)?(?<![A-Za-z0-9_])(${tags.join('|')})(?![A-Za-z0-9_])`, 'g') : null;
       })
