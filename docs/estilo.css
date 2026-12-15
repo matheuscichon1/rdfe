@@ -574,6 +574,10 @@ table.tabela { display: table; position: static; width: 100%; margin-top: 0.6rem
   transform: translateX(100%); visibility: hidden;
   transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .28s;
 }
+
+.aviso-divergencia { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--aviso-borda, #d9a441); border-left-width: 3px; border-radius: 6px; background: var(--aviso-fundo, #fff8e8); color: var(--tinta, #1a2230); font-size: 14px; display: grid; gap: 4px; }
+.aviso-divergencia q { font-style: normal; font-weight: 500; }
+html[data-tema="escuro"] .aviso-divergencia { background: #2a2314; border-color: #8a6a22; color: #f1e7cf; }
 .gaveta.is-open { transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
 .gaveta-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.25rem 0.9rem; background: var(--folha); border-bottom: 1px solid var(--linha); }
 .gaveta-topo h2 { font-size: var(--t-2); font-weight: 600; font-stretch: 75%; font-variation-settings: 'wdth' 75; }

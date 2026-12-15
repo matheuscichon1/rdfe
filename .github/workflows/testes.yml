@@ -1,0 +1,35 @@
+name: Testes
+
+# Roda a cada PR e a cada push na main: testes do servidor (Deno) e do front (Node).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tipos das funções
+        run: |
+          deno check supabase/functions/api-v1/index.ts
+          deno check supabase/functions/scrape-normatives/index.ts
+      - name: Testes do servidor (Deno)
+        run: deno test -A supabase/functions/
+      - name: Testes do front (Node)
+        run: node --test tests/frontend/*.test.js

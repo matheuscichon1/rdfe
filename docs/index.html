@@ -5219,6 +5219,8 @@
         });
         slot.innerHTML = webAnswerHtml(web);
         slot.setAttribute('data-web', 'ok');
+        // Já buscou na web: o aviso "a base não cobre" deixa de fazer sentido.
+        card.querySelectorAll('.resumo-limite').forEach((el) => { if (/base ainda não cobre/.test(el.textContent)) el.remove(); });
       } catch (e) {
         slot.innerHTML = `<div class="web-acao"><p>A busca na web não deu certo: ${escapeHtml(e.message)}</p>
           ${e.status === 429 || e.status === 401 ? '' : '<button type="button" class="btn btn-pequeno" data-web-search>Tentar de novo</button>'}</div>`;
@@ -5459,6 +5461,17 @@
     }
 
 
+    // A mensagem digitada não parece ser a do código: avisa antes de a pessoa
+    // corrigir o erro errado.
+    function divergenciaHtml(res) {
+      const lista = (res && res.divergencias) || [];
+      if (!lista.length) return '';
+      return lista.map((d) => `<div class="aviso-divergencia" role="note">
+          <strong>Confira o código ${escapeHtml(d.codigo)}.</strong>
+          <span>Na base, a rejeição ${escapeHtml(d.codigo)} é: <q>${escapeHtml(d.mensagem_base)}</q>. A sua mensagem diz: <q>${escapeHtml(d.mensagem_digitada)}</q>. A resposta abaixo segue o código da base; se o erro for o da sua mensagem, confirme o número na SEFAZ.</span>
+        </div>`).join('');
+    }
+
     function askCardHtml(pergunta, docType, res, err) {
       const codes = res ? (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => c.codigo) : [];
       const filtro = docType ? `Pergunta sobre ${DOC_TYPE_LABELS[docType] || docType}` : 'Pergunta';
@@ -5519,7 +5532,7 @@
           <span data-ajudou-status aria-live="polite"></span>
           ${isReviewer() ? '<button type="button" class="btn btn-pequeno ajudou-refazer" data-refazer title="Apaga a resposta guardada e pede uma nova à IA">Refazer resposta</button>' : ''}
         </div>`);
-      return topo + blocos.join('');
+      return topo + divergenciaHtml(res) + blocos.join('');
     }
 
     // "Isso ajudou? Não": a pergunta entra na fila do que a base não sabe, que
@@ -5588,6 +5601,8 @@
       if (st) st.textContent = res.ia && res.ia.resposta ? 'Resposta refeita.' : `Resposta refeita sem a IA (${res.ia_motivo || 'indisponível'}).`;
     });
 
+    const PARECE_FISCAL = /\b(nf-?e|nfc-?e|ct-?e|mdf-?e|nfs-?e|bp-?e|icms|ipi|pis|cofins|iss|ibs|cbs|cfop|ncm|cest|cst|csosn|difal|sefaz|cstat|xmotivo|rejei[cç][aã]o|tribut\w*|fiscal|fiscais|imposto|al[ií]quota|cancelament\w*|inutiliza\w*|escritura\w*|sped|reforma|split|substitui[cç][aã]o|nota\s+t[eé]cnica|\d{3,4})\b/i;
+
     async function runAsk(pergunta, docType, { save = true, web = false } = {}) {
       contarUso('perguntar');
       pedeBaseLegal = PEDE_BASE.test(pergunta);
@@ -5613,7 +5628,10 @@
       card.__pergunta = pergunta;
       card.__docType = docType || null;
       card.__res = res;
-      if (web && authState.session && card.querySelector('[data-web-search]')) runWebAnswer(card);
+      // Busca na web sozinha quando a base não responde a uma dúvida fiscal;
+      // assunto fora do tema não gasta a cota de buscas.
+      const semBase = !!res && (res.cobertura === 'nada' || (res.ia && res.ia.cobertura === 'sem_base'));
+      if ((web || (semBase && PARECE_FISCAL.test(pergunta))) && authState.session && card.querySelector('[data-web-search]')) runWebAnswer(card);
 
       if (save) {
         saveHistoryEntry({
