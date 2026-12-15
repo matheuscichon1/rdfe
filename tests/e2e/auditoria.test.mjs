@@ -305,7 +305,7 @@ for (const tela of Object.keys(TELAS)) {
       await pagina.locator('.escolha-doc').waitFor({ timeout: 10000 });
       assert.equal(perguntas.length, 0, 'não deveria buscar antes de saber o documento');
       const opcoes = await pagina.$$eval('.escolha-doc [data-escolher-doc]', (b) => b.map((x) => x.getAttribute('data-escolher-doc')));
-      assert.deepEqual(opcoes, ['nfe', 'cte', 'mdfe', 'bpe', 'nfse']);
+      assert.deepEqual(opcoes, ['nfe', 'cte', 'mdfe', 'nfse']);
       await capturar(pagina, `${tela}-11-qual-documento`);
       await escolherDocumento(pagina, 'mdfe');
       assert.equal(await ultimaBusca(1), 'mdfe');

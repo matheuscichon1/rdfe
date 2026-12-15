@@ -308,7 +308,7 @@
       </div>
 
       <div id="tabPanelNts" class="painel hidden" role="tabpanel">
-        <p class="painel-intro">Notas Técnicas vigentes dos portais nacionais da NF-e/NFC-e, do CT-e/CT-e OS/BP-e e do MDF-e, atualizadas toda semana. Clique numa nota para abrir o PDF oficial.</p>
+        <p class="painel-intro">Notas Técnicas vigentes dos portais nacionais da NF-e/NFC-e, do CT-e/CT-e OS e do MDF-e, atualizadas toda semana. Clique numa nota para abrir o PDF oficial.</p>
         <div class="linha-busca">
           <label class="rotulado"><span>Documento</span><select id="ntDocTypeSelect" class="seletor">
             <option value="">Todos os documentos</option>
@@ -316,7 +316,6 @@
             <option value="nfce">NFC-e</option>
             <option value="cte">CT-e</option>
             <option value="cteos">CT-e OS</option>
-            <option value="bpe">BP-e</option>
             <option value="mdfe">MDF-e</option>
           </select></label>
           <label class="rotulado"><span>Buscar Notas Técnicas</span><input id="ntSearchInput" type="search" class="entrada" placeholder="Ex.: 2025.002, título ou assunto" /></label>
@@ -338,7 +337,6 @@
               <option value="NFCe">NFC-e</option>
               <option value="CTe">CT-e</option>
               <option value="CTeOS">CT-e OS</option>
-              <option value="BPe">BP-e</option>
               <option value="NFSe">NFS-e</option>
               <option value="NF3e">NF3e</option>
               <option value="NFCom">NFCom</option>
@@ -373,7 +371,6 @@
               <option value="nfe">NF-e</option>
               <option value="nfce">NFC-e</option>
               <option value="cte">CT-e</option>
-              <option value="bpe">BP-e</option>
               <option value="mdfe">MDF-e</option>
             </select></label>
             <label class="alternador"><input type="checkbox" id="calPassadas"> Mostrar datas que já passaram</label>
@@ -2409,7 +2406,7 @@
       const v = String(doc || '').toLowerCase();
       if (/^(nfe|nfce)$/.test(v)) return 'nfe';
       if (/^cte/.test(v)) return 'cte';
-      if (v === 'mdfe' || v === 'bpe') return v;
+      if (v === 'mdfe') return v;
       if (/^nfse/.test(v)) return 'nfse';
       return '';
     }
@@ -3248,9 +3245,16 @@
           }
         }
 
+        // NFS-e municipal importada por JSON: prestador, tomador e município
+        // vêm dos cadastros do CAVOK (Sede, Cliente) na emissão, então a
+        // ausência no JSON não é pendência. Só um valor presente e com o
+        // tamanho errado é apontado.
+        const ignorarAusente = !isNacional;
         const cnpjPrest = digitsOnly(flat.cnpj_prestador || flat.cnpj);
         const cpfPrest = digitsOnly(flat.cpf_prestador);
-        if (cnpjPrest.length !== 14 && cpfPrest.length !== 11) {
+        if (ignorarAusente && !cnpjPrest && !cpfPrest) {
+          // sem pendência
+        } else if (cnpjPrest.length !== 14 && cpfPrest.length !== 11) {
           addFinding('sede', 'ausente', 'CNPJ/CPF', 'Obrigatório informar CNPJ (14 dígitos) ou CPF (11 dígitos) do prestador.');
         } else {
           addFinding('sede', 'valido', 'CNPJ/CPF', 'Documento fiscal da Sede prestadora válido.');
@@ -3274,14 +3278,18 @@
         const cpfTom = digitsOnly(flat.cpf_tomador);
         const nifTom = String(flat.nif_tomador || '').trim();
         const naoNifTom = String(flat.motivo_ausencia_nif_tomador ?? '').trim();
-        if (cnpjTom.length !== 14 && cpfTom.length !== 11 && !nifTom && !['0', '1', '2'].includes(naoNifTom)) {
+        if (ignorarAusente && !cnpjTom && !cpfTom && !nifTom && !naoNifTom) {
+          // sem pendência
+        } else if (cnpjTom.length !== 14 && cpfTom.length !== 11 && !nifTom && !['0', '1', '2'].includes(naoNifTom)) {
           addFinding('cliente', 'ausente', 'CNPJ/CPF', 'Obrigatório informar CNPJ (14 dígitos), CPF (11 dígitos) ou NIF/Motivo de ausência do tomador.');
         } else {
           addFinding('cliente', 'valido', 'CNPJ/CPF', 'Identificação fiscal do tomador válida.');
         }
 
         const cLocPrest = digitsOnly(flat.codigo_municipio_prestacao || flat.municipio_prestacao || flat.municipio);
-        if (cLocPrest.length !== 7) {
+        if (ignorarAusente && !cLocPrest) {
+          // sem pendência
+        } else if (cLocPrest.length !== 7) {
           addFinding(mainScreen, 'ausente', isNacional ? 'Município prestação do serviço' : 'Município de prestação do serviço', 'Obrigatório informar o código IBGE de 7 dígitos do local da prestação.');
         } else {
           addFinding(mainScreen, 'valido', isNacional ? 'Município prestação do serviço' : 'Município de prestação do serviço', 'Código IBGE de 7 dígitos da prestação válido.');
@@ -4226,6 +4234,14 @@
       more.classList.toggle('hidden', ntState.loading || ntState.items.length >= ntState.total);
     }
 
+    // O CAVOK não emite BP-e: NT só de BP-e não aparece e o BP-e sai da
+    // lista de documentos das demais.
+    function semBpe(item) {
+      const docs = Array.isArray(item.doc_types) ? item.doc_types : [];
+      if (!docs.some((d) => /^bpe/i.test(d))) return item;
+      const resto = docs.filter((d) => !/^bpe/i.test(d));
+      return Object.assign({}, item, { doc_types: resto, __soBpe: resto.length === 0 });
+    }
     async function loadNotasTecnicas(reset = false) {
       const seq = ++ntState.seq;
       if (reset) { ntState.page = 1; ntState.items = []; }
@@ -4239,7 +4255,7 @@
       try {
         const res = await apiFetch(`/notas-tecnicas?${qs.toString()}`);
         if (seq !== ntState.seq) return; // resposta de uma busca antiga
-        ntState.items = ntState.items.concat(res.data || []);
+        ntState.items = ntState.items.concat((res.data || []).map(semBpe).filter((nt) => !nt.__soBpe));
         ntState.total = res.total || 0;
       } catch (err) {
         if (seq !== ntState.seq) return;
@@ -4351,7 +4367,6 @@
     // Tipo de documento para a busca da regra: o que o texto diz, senão o detectado no JSON.
     function rejectionDocTypeFor(text, detected) {
       const t = String(text || '');
-      if (/\bBP-?e\b/i.test(t)) return 'bpe';
       if (/\bMDF-?e\b/i.test(t)) return 'mdfe';
       if (/\bCT-?e\s*OS\b/i.test(t)) return 'cte'; // o catálogo de rejeições do CT-e OS fica junto do CT-e
       if (/\bCT-?e\b/i.test(t)) return 'cte';
@@ -5044,8 +5059,8 @@
     // código de rejeição tem significados diferentes em NF-e, CT-e e MDF-e.
     // O CAVOK não emite NFC-e, por isso ela não está entre as opções.
     const DOC_PREF_KEY = 'cavok.documento';
-    const NOMES_DOC = { nfe: 'NF-e', cte: 'CT-e', mdfe: 'MDF-e', bpe: 'BP-e', nfse: 'NFS-e' };
-    const ORDEM_DOC = ['nfe', 'cte', 'mdfe', 'bpe', 'nfse'];
+    const NOMES_DOC = { nfe: 'NF-e', cte: 'CT-e', mdfe: 'MDF-e', nfse: 'NFS-e' };
+    const ORDEM_DOC = ['nfe', 'cte', 'mdfe', 'nfse'];
     let escolhaPendente = null;
     function ultimoDocumento() {
       try { const d = localStorage.getItem(DOC_PREF_KEY); return NOMES_DOC[d] ? d : ''; } catch (_) { return ''; }
@@ -6150,7 +6165,7 @@
     // documento citado no texto; o tipo do XML/JSON colado; o "Documento
     // emitido" escolhido no campo. Assim um código que existe em mais de um
     // documento (NF-e e MDF-e, por exemplo) não cai no catálogo errado.
-    const DOC_DETECTADO = { nfe: 'nfe', nfce: 'nfe', nfse: 'nfse', nfsenacional: 'nfse', mdfe: 'mdfe', cte: 'cte', cteos: 'cte', cteaero: 'cte', bpe: 'bpe' };
+    const DOC_DETECTADO = { nfe: 'nfe', nfce: 'nfe', nfse: 'nfse', nfsenacional: 'nfse', mdfe: 'mdfe', cte: 'cte', cteos: 'cte', cteaero: 'cte' };
     function documentoDaBusca(errorText, docType, textoPuro) {
       return rejectionDocTypeFor(errorText, '') || (textoPuro ? '' : (DOC_DETECTADO[docType] || ''));
     }
@@ -6244,7 +6259,7 @@
     // GET /v1/referencias: o que WebMania, Focus NFe (campos XML) e as tabelas
     // SVRS (cClassTrib, locais de operação) e de municípios da NFS-e dizem
     // sobre o erro. Público; se nada casar, o bloco não aparece.
-    const REF_DOC_TYPES = new Set(['nfe', 'nfce', 'cte', 'cteos', 'bpe', 'gtve', 'mdfe', 'nfse']);
+    const REF_DOC_TYPES = new Set(['nfe', 'nfce', 'cte', 'cteos', 'gtve', 'mdfe', 'nfse']);
     const refTexto = (t) => escapeHtml(String(t || '')).replace(/\n/g, '<br>');
     const refLink = (url, rotulo) => url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(rotulo)}</a>` : '';
     const refPct = (v) => (v === null || v === undefined ? '-' : `${Number(v).toLocaleString('pt-BR')}%`);
@@ -6611,7 +6626,7 @@
         reformaState.calLoaded = true;
         const hoje = new Date().toISOString().slice(0, 10);
         const passadas = document.getElementById('calPassadas').checked;
-        const eventos = (res.eventos || []).filter((e) => passadas || e.data >= hoje);
+        const eventos = (res.eventos || []).map(semBpe).filter((e) => !e.__soBpe && (passadas || e.data >= hoje));
         const NOMES = { nfe: 'NF-e', nfce: 'NFC-e', cte: 'CT-e', cteos: 'CT-e OS', bpe: 'BP-e', mdfe: 'MDF-e', gtve: 'GTV-e', nfse: 'NFS-e' };
         status.textContent = eventos.length
           ? `${eventos.length} ${eventos.length === 1 ? 'data' : 'datas'}${passadas ? '' : ' a partir de hoje'}.`
@@ -6678,7 +6693,7 @@
       revealInFeed(card);
       const errorText = rejeicoes.map((i) => `Rejeição ${i.cStat}: ${String(i.xMotivo || '').replace(/^Rejei[cç][aã]o:\s*/i, '')}`).join(' | ');
       const raiz = String(retorno.raiz || '');
-      const docRetorno = /MDFe/i.test(raiz) ? 'mdfe' : /BPe/i.test(raiz) ? 'bpe' : /CTe/i.test(raiz) ? 'cte' : '';
+      const docRetorno = /MDFe/i.test(raiz) ? 'mdfe' : /CTe/i.test(raiz) ? 'cte' : '';
       const diagnosis = !errorText ? Promise.resolve(null)
         : (docRetorno || rejectionDocTypeFor(errorText, '') ? Promise.resolve('') : documentoDaConversa())
           .then((escolhido) => runErrorDiagnosis(errorText, 'Retorno da SEFAZ', docRetorno, {}, { textoPuro: !docRetorno, doc: escolhido }));
