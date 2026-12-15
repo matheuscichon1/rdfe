@@ -1,0 +1,1394 @@
+{
+ "versao": 1,
+ "observacao": "Campos da tela de NF-e do CAVOK e a chave do JSON da emissão (Focus NFe v2) em que cada um vira. \"enviado\": false = o campo existe na tela mas não vai no JSON (retorno da SEFAZ, controle interno ou só para a carta de correção/cancelamento). Blocos: a Sede vira os dados do emitente; a Empresa vira o destinatário; o Transportador vira o bloco do transportador. Campos vazios normalmente são omitidos do JSON. A presença de alguns campos depende de preenchimento, da configuração fiscal e da opção \"Enviar Valores Totais da Nota Fiscal\". \"vem_da_parametrizacao\": o valor costuma vir da Parametrização fiscal da NF-e (/cvk/contabil/tabela2/, data/cavok-tabela2.json); corrija também lá. rotulos_json: nome do campo no CAVOK para cada chave do JSON, usado nas respostas do revisor. Chaves de uma palavra só (cfop, email, quantidade...) ficam fora de rotulos_json para não trocar palavras comuns do texto.",
+ "tela": "nfe",
+ "campos": [
+  {
+   "campo": "serie",
+   "rotulo": "Série",
+   "secao": "Retorno e origem",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "numero",
+   "rotulo": "Número",
+   "secao": "Retorno e origem",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "chave",
+   "rotulo": "Chave",
+   "secao": "Retorno e origem",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "status",
+   "rotulo": "Status",
+   "secao": "Retorno e origem",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "mensagem_sefaz",
+   "rotulo": "Mensagem SEFAZ",
+   "secao": "Retorno e origem",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "data_autorizacao",
+   "rotulo": "Data de Autorização",
+   "secao": "Retorno e origem",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "status_sefaz",
+   "rotulo": "Status SEFAZ",
+   "secao": "Retorno e origem",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "url_xml",
+   "rotulo": "URL/XML",
+   "secao": "Retorno e origem",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "url_danfe",
+   "rotulo": "URL/DANFE",
+   "secao": "Retorno e origem",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "url_danfe_cancelamento",
+   "rotulo": "URL/DANFE Cancelamento",
+   "secao": "Retorno e origem",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "url_xml_cancelamento",
+   "rotulo": "URL/XML/Cancelamento",
+   "secao": "Retorno e origem",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "url_xml_correcao",
+   "rotulo": "URL/XML Correção",
+   "secao": "Retorno e origem",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "url_pdf_correcao",
+   "rotulo": "URL/PDF Correção",
+   "secao": "Retorno e origem",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "sede",
+   "rotulo": "Sede",
+   "secao": "Cadastro e documento",
+   "enviado": true,
+   "json": [
+    "cnpj_emitente",
+    "nome_emitente",
+    "nome_fantasia",
+    "logradouro_emitente",
+    "numero_emitente",
+    "bairro_emitente",
+    "municipio_emitente",
+    "uf_emitente",
+    "cep_emitente",
+    "inscricao_estadual_emitente",
+    "inscricao_estadual_st_emitente",
+    "inscricao_municipal_emitente",
+    "cnae_fiscal_emitente",
+    "codigo_regime_especial_tributacao",
+    "regime_tributario_emitente"
+   ],
+   "bloco": "sede"
+  },
+  {
+   "campo": "content_type",
+   "rotulo": "Tipo",
+   "secao": "Cadastro e documento",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "object_id",
+   "rotulo": "ID",
+   "secao": "Cadastro e documento",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "empresa",
+   "rotulo": "Empresa",
+   "secao": "Cadastro e documento",
+   "enviado": true,
+   "json": [],
+   "bloco": "destinatario",
+   "obs": "Vira o bloco do destinatário (cnpj/cpf, nome, endereço, IE...)."
+  },
+  {
+   "campo": "doc_content_type",
+   "rotulo": "Tipo do documento de origem",
+   "secao": "Cadastro e documento",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "doc_object_id",
+   "rotulo": "ID do documento de origem",
+   "secao": "Cadastro e documento",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "natureza_operacao",
+   "rotulo": "Natureza",
+   "secao": "Cadastro e documento",
+   "json": [
+    "natureza_operacao"
+   ],
+   "enviado": true,
+   "vem_da_parametrizacao": true
+  },
+  {
+   "campo": "local_destino",
+   "rotulo": "Tipo de Operação",
+   "secao": "Cadastro e documento",
+   "json": [
+    "local_destino"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "data_emissao",
+   "rotulo": "Data de Emissão",
+   "secao": "Cadastro e documento",
+   "json": [
+    "data_emissao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "data_entrada_saida",
+   "rotulo": "Data de Entrada/Saída",
+   "secao": "Cadastro e documento",
+   "json": [
+    "data_entrada_saida"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "tipo_documento",
+   "rotulo": "Tipo de Documento",
+   "secao": "Cadastro e documento",
+   "json": [
+    "tipo_documento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "finalidade_emissao",
+   "rotulo": "Finalidade",
+   "secao": "Cadastro e documento",
+   "json": [
+    "finalidade_emissao"
+   ],
+   "enviado": true,
+   "vem_da_parametrizacao": true
+  },
+  {
+   "campo": "tipo_nota_debito",
+   "rotulo": "Tipo de Nota de Débito",
+   "secao": "Cadastro e documento",
+   "json": [
+    "tipo_nota_debito"
+   ],
+   "enviado": true,
+   "vem_da_parametrizacao": true
+  },
+  {
+   "campo": "tipo_nota_credito",
+   "rotulo": "Tipo de Nota de Crédito",
+   "secao": "Cadastro e documento",
+   "json": [
+    "tipo_nota_credito"
+   ],
+   "enviado": true,
+   "vem_da_parametrizacao": true
+  },
+  {
+   "campo": "forma_pagamento",
+   "rotulo": "Forma de Pagamento (NFe)",
+   "secao": "Cadastro e documento",
+   "json": [
+    "forma_pagamento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "forma_pagamento_titulo",
+   "rotulo": "Forma de Pagamento (Título)",
+   "secao": "Cadastro e documento",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "consumidor_final",
+   "rotulo": "Consumidor Final",
+   "secao": "Cadastro e documento",
+   "json": [
+    "consumidor_final"
+   ],
+   "enviado": true,
+   "vem_da_parametrizacao": true
+  },
+  {
+   "campo": "presenca_comprador",
+   "rotulo": "Presença do Comprador",
+   "secao": "Cadastro e documento",
+   "json": [
+    "presenca_comprador"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cfop",
+   "rotulo": "CFOP",
+   "secao": "Cadastro e documento",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado no nível da NFE."
+  },
+  {
+   "campo": "importacao",
+   "rotulo": "Documento Importação",
+   "secao": "Cadastro e documento",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado no nível da NFE."
+  },
+  {
+   "campo": "staff",
+   "rotulo": "Responsável",
+   "secao": "Cadastro e documento",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "modalidade_frete",
+   "rotulo": "Modalidade do Frete",
+   "secao": "Transporte e comércio exterior",
+   "json": [
+    "modalidade_frete"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "transportador",
+   "rotulo": "Transportador",
+   "secao": "Transporte e comércio exterior",
+   "enviado": true,
+   "json": [
+    "nome_transportador",
+    "inscricao_estadual_transportador",
+    "endereco_transportador",
+    "municipio_transportador",
+    "uf_transportador",
+    "cnpj_transportador",
+    "cpf_transportador"
+   ],
+   "bloco": "transportador"
+  },
+  {
+   "campo": "transporte_icms_servico",
+   "rotulo": "Valor do Serviço",
+   "secao": "Transporte e comércio exterior",
+   "json": [
+    "transporte_icms_servico"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "transporte_icms_base_calculo",
+   "rotulo": "ICMS/BC",
+   "secao": "Transporte e comércio exterior",
+   "json": [
+    "transporte_icms_base_calculo"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "transporte_icms_aliquota",
+   "rotulo": "ICMS/Alíquota",
+   "secao": "Transporte e comércio exterior",
+   "json": [
+    "transporte_icms_aliquota"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "transporte_icms_valor",
+   "rotulo": "ICMS/Valor",
+   "secao": "Transporte e comércio exterior",
+   "json": [
+    "transporte_icms_valor"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "transporte_icms_cfop",
+   "rotulo": "CFOP",
+   "secao": "Transporte e comércio exterior",
+   "json": [
+    "transporte_icms_cfop"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "transporte_icms_codigo_municipio",
+   "rotulo": "Código do Município",
+   "secao": "Transporte e comércio exterior",
+   "json": [
+    "transporte_icms_codigo_municipio"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "veiculo_placa",
+   "rotulo": "Placa",
+   "secao": "Transporte e comércio exterior",
+   "json": [
+    "veiculo_placa"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "veiculo_uf",
+   "rotulo": "UF",
+   "secao": "Transporte e comércio exterior",
+   "json": [
+    "veiculo_uf"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "veiculo_rntc",
+   "rotulo": "RNTC",
+   "secao": "Transporte e comércio exterior",
+   "json": [
+    "veiculo_rntc"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "veiculo_identificacao_vagao",
+   "rotulo": "Vagão",
+   "secao": "Transporte e comércio exterior",
+   "json": [
+    "veiculo_identificacao_vagao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "veiculo_identificacao_balsa",
+   "rotulo": "Balsa",
+   "secao": "Transporte e comércio exterior",
+   "json": [
+    "veiculo_identificacao_balsa"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "uf_local_embarque",
+   "rotulo": "UF Embarque (Saída do País)",
+   "secao": "Transporte e comércio exterior",
+   "json": [
+    "uf_local_embarque"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "local_embarque",
+   "rotulo": "Local de Embarque (Saída do País)",
+   "secao": "Transporte e comércio exterior",
+   "json": [
+    "local_embarque"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "local_despacho",
+   "rotulo": "Local de Despacho",
+   "secao": "Transporte e comércio exterior",
+   "json": [
+    "local_despacho"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "icms_base_calculo",
+   "rotulo": "ICMS/BC",
+   "secao": "Tributos",
+   "json": [
+    "icms_base_calculo"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "icms_valor_total",
+   "rotulo": "ICMS/Total",
+   "secao": "Tributos",
+   "json": [
+    "icms_valor_total"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "icms_base_calculo_st",
+   "rotulo": "ICMS/BC/ST",
+   "secao": "Tributos",
+   "json": [
+    "icms_base_calculo_st"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "icms_valor_total_st",
+   "rotulo": "ICMS/Total/ST",
+   "secao": "Tributos",
+   "json": [
+    "icms_valor_total_st"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_ipi",
+   "rotulo": "Valor IPI",
+   "secao": "Tributos",
+   "json": [
+    "valor_ipi"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_pis",
+   "rotulo": "Valor PIS",
+   "secao": "Tributos",
+   "json": [
+    "valor_pis"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_cofins",
+   "rotulo": "Valor COFINS",
+   "secao": "Tributos",
+   "json": [
+    "valor_cofins"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "icms_valor_total_desonerado",
+   "rotulo": "ICMS/Total Desonerado",
+   "secao": "Tributos",
+   "json": [
+    "icms_valor_total_desonerado"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "icms_valor_total_fcp",
+   "rotulo": "ICMS/Total FCP",
+   "secao": "Tributos",
+   "json": [
+    "icms_valor_total_fcp"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "icms_valor_total_uf_destino",
+   "rotulo": "ICMS/Total UF Destino",
+   "secao": "Tributos",
+   "json": [
+    "icms_valor_total_uf_destino"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "icms_valor_total_uf_remetente",
+   "rotulo": "ICMS/Total UF Remetente",
+   "secao": "Tributos",
+   "json": [
+    "icms_valor_total_uf_remetente"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_total_ii",
+   "rotulo": "II/Total",
+   "secao": "Tributos",
+   "json": [
+    "valor_total_ii"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "pis_valor_retido",
+   "rotulo": "PIS/Valor Retido",
+   "secao": "Tributos",
+   "json": [
+    "pis_valor_retido"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cofins_valor_retido",
+   "rotulo": "COFINS/Valor Retido",
+   "secao": "Tributos",
+   "json": [
+    "cofins_valor_retido"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "csll_valor_retido",
+   "rotulo": "CSLL/Valor Retido",
+   "secao": "Tributos",
+   "json": [
+    "csll_valor_retido"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "irrf_base_calculo",
+   "rotulo": "IRRF/BC",
+   "secao": "Tributos",
+   "json": [
+    "irrf_base_calculo"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "irrf_valor_retido",
+   "rotulo": "IRRF/Valor Retido",
+   "secao": "Tributos",
+   "json": [
+    "irrf_valor_retido"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "prev_social_base_calculo",
+   "rotulo": "INSS/BC",
+   "secao": "Tributos",
+   "json": [
+    "prev_social_base_calculo"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "prev_social_valor_retido",
+   "rotulo": "INSS/Valor Retido",
+   "secao": "Tributos",
+   "json": [
+    "prev_social_valor_retido"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_total_tributos",
+   "rotulo": "Valor Total Tributos",
+   "secao": "Tributos",
+   "json": [
+    "valor_total_tributos"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "ibs_cbs_base_calculo",
+   "rotulo": "BC do IBS e da CBS",
+   "secao": "Tributos",
+   "json": [
+    "ibs_cbs_base_calculo"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "ibs_uf_valor_total_diferimento",
+   "rotulo": "Total IBS do diferimento UF",
+   "secao": "Tributos",
+   "json": [
+    "ibs_uf_valor_total_diferimento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "ibs_uf_valor_total_devolucao",
+   "rotulo": "Total IBS de devolução UF",
+   "secao": "Tributos",
+   "json": [
+    "ibs_uf_valor_total_devolucao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "ibs_uf_valor_total",
+   "rotulo": "Total do IBS da UF",
+   "secao": "Tributos",
+   "json": [
+    "ibs_uf_valor_total"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "ibs_mun_valor_total_diferimento",
+   "rotulo": "Total IBS do diferimento município",
+   "secao": "Tributos",
+   "json": [
+    "ibs_mun_valor_total_diferimento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "ibs_mun_valor_total_devolucao",
+   "rotulo": "Total IBS de devolução município",
+   "secao": "Tributos",
+   "json": [
+    "ibs_mun_valor_total_devolucao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "ibs_mun_valor_total",
+   "rotulo": "Total IBS do município",
+   "secao": "Tributos",
+   "json": [
+    "ibs_mun_valor_total"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "ibs_valor_total",
+   "rotulo": "Total do IBS",
+   "secao": "Tributos",
+   "json": [
+    "ibs_valor_total"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "ibs_valor_total_credito_presumido",
+   "rotulo": "Total IBS do crédito presumido",
+   "secao": "Tributos",
+   "json": [
+    "ibs_valor_total_credito_presumido"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "ibs_valor_total_condicao_suspensiva",
+   "rotulo": "Total IBS condição suspensiva",
+   "secao": "Tributos",
+   "json": [
+    "ibs_valor_total_condicao_suspensiva"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cbs_valor_total_diferimento",
+   "rotulo": "Total CBS do diferimento",
+   "secao": "Tributos",
+   "json": [
+    "cbs_valor_total_diferimento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cbs_valor_total_devolucao",
+   "rotulo": "Total CBS de devolução",
+   "secao": "Tributos",
+   "json": [
+    "cbs_valor_total_devolucao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cbs_valor_total",
+   "rotulo": "Total da CBS",
+   "secao": "Tributos",
+   "json": [
+    "cbs_valor_total"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cbs_valor_total_credito_presumido",
+   "rotulo": "Total CBS do crédito presumido",
+   "secao": "Tributos",
+   "json": [
+    "cbs_valor_total_credito_presumido"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cbs_valor_total_condicao_suspensiva",
+   "rotulo": "Total CBS condição suspensiva",
+   "secao": "Tributos",
+   "json": [
+    "cbs_valor_total_condicao_suspensiva"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "ibs_valor_total_monofasico",
+   "rotulo": "Total do IBS monofásico",
+   "secao": "Tributos",
+   "json": [
+    "ibs_valor_total_monofasico"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cbs_valor_total_monofasico",
+   "rotulo": "Total da CBS monofásica",
+   "secao": "Tributos",
+   "json": [
+    "cbs_valor_total_monofasico"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "ibs_valor_total_monofasico_retencao",
+   "rotulo": "Total IBS monofásico sujeito a retenção",
+   "secao": "Tributos",
+   "json": [
+    "ibs_valor_total_monofasico_retencao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cbs_valor_total_monofasico_retencao",
+   "rotulo": "Total CBS monofásica sujeita a retenção",
+   "secao": "Tributos",
+   "json": [
+    "cbs_valor_total_monofasico_retencao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "ibs_valor_total_monofasico_retido",
+   "rotulo": "Total IBS monofásico retido anteriormente",
+   "secao": "Tributos",
+   "json": [
+    "ibs_valor_total_monofasico_retido"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cbs_valor_total_monofasico_retido",
+   "rotulo": "Total CBS monofásica retida anteriormente",
+   "secao": "Tributos",
+   "json": [
+    "cbs_valor_total_monofasico_retido"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "is_valor_total",
+   "rotulo": "Total do IS",
+   "secao": "Tributos",
+   "json": [
+    "is_valor_total"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "ibs_cbs_is_valor_total",
+   "rotulo": "Total da NF considerando os impostos por fora IBS, CBS e IS",
+   "secao": "Tributos",
+   "json": [
+    "ibs_cbs_is_valor_total"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "numero_fatura",
+   "rotulo": "Número da Fatura",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "valor_original_fatura",
+   "rotulo": "Valor Original",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "valor_desconto_fatura",
+   "rotulo": "Desconto",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "valor_liquido_fatura",
+   "rotulo": "Valor Líquido",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "valor_produtos",
+   "rotulo": "Valor Produtos",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "valor_produtos"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_liquido_produtos",
+   "rotulo": "Valor Líquido dos Produtos",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "valor_frete",
+   "rotulo": "Valor Frete",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "valor_frete"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_seguro",
+   "rotulo": "Valor Seguro",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "valor_seguro"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_outras",
+   "rotulo": "Outras Despesas",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "valor_outras_despesas"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_desconto",
+   "rotulo": "Valor Desconto",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "valor_desconto"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_total",
+   "rotulo": "Valor Total",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "valor_total"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "obs_fisco",
+   "rotulo": "Informações adicionais (Fisco)",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "informacoes_adicionais_fisco"
+   ],
+   "enviado": true,
+   "vem_da_parametrizacao": true
+  },
+  {
+   "campo": "obs_contribuinte",
+   "rotulo": "Informações adicionais (Contribuinte)",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "informacoes_adicionais_contribuinte"
+   ],
+   "enviado": true,
+   "vem_da_parametrizacao": true
+  },
+  {
+   "campo": "correcao",
+   "rotulo": "Carta de Correção",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado no JSON da emissão."
+  },
+  {
+   "campo": "justificativa",
+   "rotulo": "Justificativa para Cancelamento",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado no JSON da emissão."
+  },
+  {
+   "campo": "titulo_gerado",
+   "rotulo": "Título Gerado",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "cnpj_entrega",
+   "rotulo": "CNPJ",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "cnpj_entrega"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cpf_entrega",
+   "rotulo": "CPF",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "cpf_entrega"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "nome_entrega",
+   "rotulo": "Nome/Razão social",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "nome_entrega"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "logradouro_entrega",
+   "rotulo": "Logradouro",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "logradouro_entrega"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "numero_entrega",
+   "rotulo": "Nº",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "numero_entrega"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "complemento_entrega",
+   "rotulo": "Complemento",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "complemento_entrega"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "bairro_entrega",
+   "rotulo": "Bairro",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "bairro_entrega"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "municipio_entrega",
+   "rotulo": "Município",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "codigo_municipio_entrega",
+    "municipio_entrega",
+    "uf_entrega"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cnpj_retirada",
+   "rotulo": "CNPJ",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "cnpj_retirada"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cpf_retirada",
+   "rotulo": "CPF",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "cpf_retirada"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "nome_retirada",
+   "rotulo": "Nome/Razão social",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "nome_retirada"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "logradouro_retirada",
+   "rotulo": "Logradouro",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "logradouro_retirada"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "numero_retirada",
+   "rotulo": "Nº",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "numero_retirada"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "complemento_retirada",
+   "rotulo": "Complemento",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "complemento_retirada"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "bairro_retirada",
+   "rotulo": "Bairro",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "bairro_retirada"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "municipio_retirada",
+   "rotulo": "Município",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "codigo_municipio_retirada",
+    "municipio_retirada",
+    "uf_retirada"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "enviar_totais_da_nota",
+   "rotulo": "Enviar Valores Totais da Nota Fiscal",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [],
+   "enviado": false,
+   "obs": "Não é enviado: controla se os totais e bases são incluídos."
+  },
+  {
+   "campo": "indicador_intermediario",
+   "rotulo": "Indicador intermediário",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "indicador_intermediario"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "id_intermediario",
+   "rotulo": "Intermediário",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "id_intermediario"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cnpj_intermediario",
+   "rotulo": "CNPJ Intermediário",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "cnpj_intermediario"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "importar_parametrizacao",
+   "rotulo": "Importar Parametrização (TODOS)",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "discriminar_impostos",
+   "rotulo": "Discriminar impostos",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [
+    "discrimina_impostos"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "nfe_original",
+   "rotulo": "NFE Original",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "ocs",
+   "rotulo": "Ordens de Compra",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "import_produto",
+   "rotulo": "Importar produtos",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "zerar_bc_itens",
+   "rotulo": "Zerar BC nos itens",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "considerar_ipi_em_ibs_cbs",
+   "rotulo": "Considerar IPI na BC de IBS/CBS",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "considerar_icms_em_pis_cofins",
+   "rotulo": "Considerar ICMS na BC de PIS/COFINS",
+   "secao": "Fatura, valores, entrega e controle",
+   "json": [],
+   "enviado": false
+  }
+ ],
+ "colecoes": [
+  {
+   "json": "items",
+   "rotulo": "Itens"
+  },
+  {
+   "json": "formas_pagamento",
+   "rotulo": "Formas de pagamento"
+  },
+  {
+   "json": "duplicatas",
+   "rotulo": "Duplicatas"
+  },
+  {
+   "json": "volumes",
+   "rotulo": "Volumes"
+  },
+  {
+   "json": "reboques",
+   "rotulo": "Reboques"
+  },
+  {
+   "json": "notas_referenciadas",
+   "rotulo": "Notas referenciadas"
+  }
+ ],
+ "opcoes_total": {
+  "campos": [
+   "incluir_icms_valor_total",
+   "incluir_icms_valor_total_st",
+   "incluir_valor_produtos_total",
+   "incluir_valor_frete_total",
+   "incluir_valor_seguro_total",
+   "incluir_valor_ii_total",
+   "incluir_valor_outras_total",
+   "incluir_valor_ipi_total",
+   "incluir_valor_pis_total",
+   "incluir_valor_cofins_total",
+   "incluir_valor_desconto_total",
+   "incluir_valor_ipi_devolvido"
+  ],
+  "obs": "Opções de composição do total da nota: não são enviadas no JSON."
+ },
+ "rotulos_json": {
+  "cnpj_emitente": "CNPJ da Sede",
+  "nome_emitente": "Nome da Sede",
+  "nome_fantasia": "Nome fantasia da Sede",
+  "logradouro_emitente": "Logradouro da Sede",
+  "numero_emitente": "Número da Sede",
+  "bairro_emitente": "Bairro da Sede",
+  "municipio_emitente": "Município da Sede",
+  "uf_emitente": "UF da Sede",
+  "cep_emitente": "CEP da Sede",
+  "inscricao_estadual_emitente": "Inscrição estadual da Sede",
+  "inscricao_estadual_st_emitente": "Inscrição estadual ST da Sede",
+  "inscricao_municipal_emitente": "Inscrição municipal da Sede",
+  "cnae_fiscal_emitente": "CNAE fiscal da Sede",
+  "codigo_regime_especial_tributacao": "Regime especial de tributação da Sede",
+  "regime_tributario_emitente": "Regime tributário da Sede",
+  "natureza_operacao": "Natureza",
+  "local_destino": "Tipo de Operação",
+  "data_emissao": "Data de Emissão",
+  "data_entrada_saida": "Data de Entrada/Saída",
+  "tipo_documento": "Tipo de Documento",
+  "finalidade_emissao": "Finalidade",
+  "tipo_nota_debito": "Tipo de Nota de Débito",
+  "tipo_nota_credito": "Tipo de Nota de Crédito",
+  "forma_pagamento": "Forma de Pagamento",
+  "consumidor_final": "Consumidor Final",
+  "presenca_comprador": "Presença do Comprador",
+  "modalidade_frete": "Modalidade do Frete",
+  "nome_transportador": "Nome do Transportador",
+  "inscricao_estadual_transportador": "Inscrição estadual do Transportador",
+  "endereco_transportador": "Endereço do Transportador",
+  "municipio_transportador": "Município do Transportador",
+  "uf_transportador": "UF do Transportador",
+  "cnpj_transportador": "CNPJ do Transportador",
+  "cpf_transportador": "CPF do Transportador",
+  "transporte_icms_servico": "Transporte: Valor do Serviço",
+  "transporte_icms_base_calculo": "Transporte: ICMS/BC",
+  "transporte_icms_aliquota": "Transporte: ICMS/Alíquota",
+  "transporte_icms_valor": "Transporte: ICMS/Valor",
+  "transporte_icms_cfop": "Transporte: CFOP",
+  "transporte_icms_codigo_municipio": "Transporte: Código do Município",
+  "veiculo_placa": "Placa do veículo",
+  "veiculo_uf": "UF do veículo",
+  "veiculo_rntc": "RNTC",
+  "veiculo_identificacao_vagao": "Vagão",
+  "veiculo_identificacao_balsa": "Balsa",
+  "uf_local_embarque": "UF Embarque (Saída do País)",
+  "local_embarque": "Local de Embarque (Saída do País)",
+  "local_despacho": "Local de Despacho",
+  "icms_base_calculo": "ICMS/BC",
+  "icms_valor_total": "ICMS/Total",
+  "icms_base_calculo_st": "ICMS/BC/ST",
+  "icms_valor_total_st": "ICMS/Total/ST",
+  "valor_ipi": "Valor IPI",
+  "valor_pis": "Valor PIS",
+  "valor_cofins": "Valor COFINS",
+  "icms_valor_total_desonerado": "ICMS/Total Desonerado",
+  "icms_valor_total_fcp": "ICMS/Total FCP",
+  "icms_valor_total_uf_destino": "ICMS/Total UF Destino",
+  "icms_valor_total_uf_remetente": "ICMS/Total UF Remetente",
+  "valor_total_ii": "II/Total",
+  "pis_valor_retido": "PIS/Valor Retido",
+  "cofins_valor_retido": "COFINS/Valor Retido",
+  "csll_valor_retido": "CSLL/Valor Retido",
+  "irrf_base_calculo": "IRRF/BC",
+  "irrf_valor_retido": "IRRF/Valor Retido",
+  "prev_social_base_calculo": "INSS/BC",
+  "prev_social_valor_retido": "INSS/Valor Retido",
+  "valor_total_tributos": "Valor Total Tributos",
+  "ibs_cbs_base_calculo": "BC do IBS e da CBS",
+  "ibs_uf_valor_total_diferimento": "Total IBS do diferimento UF",
+  "ibs_uf_valor_total_devolucao": "Total IBS de devolução UF",
+  "ibs_uf_valor_total": "Total do IBS da UF",
+  "ibs_mun_valor_total_diferimento": "Total IBS do diferimento município",
+  "ibs_mun_valor_total_devolucao": "Total IBS de devolução município",
+  "ibs_mun_valor_total": "Total IBS do município",
+  "ibs_valor_total": "Total do IBS",
+  "ibs_valor_total_credito_presumido": "Total IBS do crédito presumido",
+  "ibs_valor_total_condicao_suspensiva": "Total IBS condição suspensiva",
+  "cbs_valor_total_diferimento": "Total CBS do diferimento",
+  "cbs_valor_total_devolucao": "Total CBS de devolução",
+  "cbs_valor_total": "Total da CBS",
+  "cbs_valor_total_credito_presumido": "Total CBS do crédito presumido",
+  "cbs_valor_total_condicao_suspensiva": "Total CBS condição suspensiva",
+  "ibs_valor_total_monofasico": "Total do IBS monofásico",
+  "cbs_valor_total_monofasico": "Total da CBS monofásica",
+  "ibs_valor_total_monofasico_retencao": "Total IBS monofásico sujeito a retenção",
+  "cbs_valor_total_monofasico_retencao": "Total CBS monofásica sujeita a retenção",
+  "ibs_valor_total_monofasico_retido": "Total IBS monofásico retido anteriormente",
+  "cbs_valor_total_monofasico_retido": "Total CBS monofásica retida anteriormente",
+  "is_valor_total": "Total do IS",
+  "ibs_cbs_is_valor_total": "Total da NF considerando os impostos por fora IBS, CBS e IS",
+  "valor_produtos": "Valor Produtos",
+  "valor_frete": "Valor Frete",
+  "valor_seguro": "Valor Seguro",
+  "valor_outras_despesas": "Outras Despesas",
+  "valor_desconto": "Valor Desconto",
+  "valor_total": "Valor Total",
+  "informacoes_adicionais_fisco": "Informações adicionais (Fisco)",
+  "informacoes_adicionais_contribuinte": "Informações adicionais (Contribuinte)",
+  "cnpj_entrega": "CNPJ (local de entrega)",
+  "cpf_entrega": "CPF (local de entrega)",
+  "nome_entrega": "Nome/Razão social (local de entrega)",
+  "logradouro_entrega": "Logradouro (local de entrega)",
+  "numero_entrega": "Nº (local de entrega)",
+  "complemento_entrega": "Complemento (local de entrega)",
+  "bairro_entrega": "Bairro (local de entrega)",
+  "codigo_municipio_entrega": "Código do município (local de entrega)",
+  "municipio_entrega": "Município (local de entrega)",
+  "uf_entrega": "UF (local de entrega)",
+  "cnpj_retirada": "CNPJ (local de retirada)",
+  "cpf_retirada": "CPF (local de retirada)",
+  "nome_retirada": "Nome/Razão social (local de retirada)",
+  "logradouro_retirada": "Logradouro (local de retirada)",
+  "numero_retirada": "Nº (local de retirada)",
+  "complemento_retirada": "Complemento (local de retirada)",
+  "bairro_retirada": "Bairro (local de retirada)",
+  "codigo_municipio_retirada": "Código do município (local de retirada)",
+  "municipio_retirada": "Município (local de retirada)",
+  "uf_retirada": "UF (local de retirada)",
+  "indicador_intermediario": "Indicador intermediário",
+  "id_intermediario": "Intermediário",
+  "cnpj_intermediario": "CNPJ Intermediário",
+  "discrimina_impostos": "Discriminar impostos",
+  "cnpj_destinatario": "CNPJ do cliente (Empresa)",
+  "cpf_destinatario": "CPF do cliente (Empresa)",
+  "id_estrangeiro_destinatario": "ID estrangeiro do cliente (Empresa)",
+  "nome_destinatario": "Nome do cliente (Empresa)",
+  "logradouro_destinatario": "Logradouro do cliente (Empresa)",
+  "numero_destinatario": "Número do cliente (Empresa)",
+  "complemento_destinatario": "Complemento do cliente (Empresa)",
+  "bairro_destinatario": "Bairro do cliente (Empresa)",
+  "municipio_destinatario": "Município do cliente (Empresa)",
+  "codigo_municipio_destinatario": "Código do município do cliente (Empresa)",
+  "uf_destinatario": "UF do cliente (Empresa)",
+  "cep_destinatario": "CEP do cliente (Empresa)",
+  "pais_destinatario": "País do cliente (Empresa)",
+  "codigo_pais_destinatario": "Código do país do cliente (Empresa)",
+  "telefone_destinatario": "Telefone do cliente (Empresa)",
+  "email_destinatario": "E-mail do cliente (Empresa)",
+  "inscricao_estadual_destinatario": "Inscrição estadual do cliente (Empresa)",
+  "indicador_inscricao_estadual_destinatario": "Indicador da IE do cliente (Empresa)",
+  "inscricao_municipal_destinatario": "Inscrição municipal do cliente (Empresa)",
+  "inscricao_suframa_destinatario": "Inscrição SUFRAMA do cliente (Empresa)",
+  "formas_pagamento": "Aba Formas de pagamento",
+  "notas_referenciadas": "Aba Notas referenciadas"
+ }
+}

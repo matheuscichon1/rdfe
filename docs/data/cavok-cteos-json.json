@@ -1,0 +1,1311 @@
+{
+ "versao": 1,
+ "tela": "cteos",
+ "observacao": "Campos da tela de CT-e OS do CAVOK (cadastro CTEOS) e a chave do JSON da emissão. \"enviado\": false = o campo existe na tela mas não vai no JSON. A Sede vira o bloco do emitente e o Tomador vira o bloco do tomador. Campos vazios são removidos do JSON; IBS e CBS dependem da configuração fiscal; documentos, seguros, observações, duplicatas e componentes são coleções geradas separadamente. \"vem_do_servico\": o valor pode ser copiado do cadastro de Serviço (/cvk/stock/servico/) quando a emissão importa os parâmetros do serviço; corrija também lá. rotulos_json: nome do campo no CAVOK para cada chave do JSON. Chaves de uma palavra só (cfop, email, quantidade...) ficam fora de rotulos_json para não trocar palavras comuns do texto.",
+ "campos": [
+  {
+   "campo": "numero",
+   "rotulo": "Número",
+   "secao": "Identificação e cadastro",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "serie",
+   "rotulo": "Série",
+   "secao": "Identificação e cadastro",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "modelo",
+   "rotulo": "Modelo",
+   "secao": "Identificação e cadastro",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "chave",
+   "rotulo": "Chave",
+   "secao": "Identificação e cadastro",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "status",
+   "rotulo": "Status",
+   "secao": "Identificação e cadastro",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "mensagem_sefaz",
+   "rotulo": "Mensagem SEFAZ",
+   "secao": "Identificação e cadastro",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "status_sefaz",
+   "rotulo": "Status SEFAZ",
+   "secao": "Identificação e cadastro",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "servico",
+   "rotulo": "Serviço",
+   "secao": "Identificação e cadastro",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado diretamente."
+  },
+  {
+   "campo": "utilizar_parametrizacao_cadastro",
+   "rotulo": "Importar dados do Serviço",
+   "secao": "Identificação e cadastro",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "url_xml",
+   "rotulo": "URL/XML",
+   "secao": "Identificação e cadastro",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "url_danfe",
+   "rotulo": "URL/DANFE",
+   "secao": "Identificação e cadastro",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "url_xml_cancelamento",
+   "rotulo": "URL/XML Cancelamento",
+   "secao": "Identificação e cadastro",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "url_xml_correcao",
+   "rotulo": "URL/XML Correção",
+   "secao": "Identificação e cadastro",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "url_pdf_correcao",
+   "rotulo": "URL/PDF Correção",
+   "secao": "Identificação e cadastro",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "data_emissao",
+   "rotulo": "Data da Emissão",
+   "secao": "Identificação e cadastro",
+   "enviado": true,
+   "json": [
+    "data_emissao"
+   ]
+  },
+  {
+   "campo": "cfop",
+   "rotulo": "CFOP",
+   "secao": "Identificação e cadastro",
+   "enviado": true,
+   "json": [
+    "cfop"
+   ],
+   "obs": "Com o código do CFOP."
+  },
+  {
+   "campo": "natureza_operacao",
+   "rotulo": "Natureza da Operação",
+   "secao": "Identificação e cadastro",
+   "enviado": true,
+   "json": [
+    "natureza_operacao"
+   ]
+  },
+  {
+   "campo": "tipo_documento",
+   "rotulo": "Tipo de Documento",
+   "secao": "Identificação e cadastro",
+   "enviado": true,
+   "json": [
+    "tipo_documento"
+   ]
+  },
+  {
+   "campo": "municipio_envio",
+   "rotulo": "Município de Envio",
+   "secao": "Identificação e cadastro",
+   "enviado": true,
+   "json": [
+    "codigo_municipio_envio",
+    "municipio_envio",
+    "uf_envio"
+   ]
+  },
+  {
+   "campo": "tipo_servico",
+   "rotulo": "Tipo de Serviço",
+   "secao": "Identificação e cadastro",
+   "enviado": true,
+   "json": [
+    "tipo_servico"
+   ]
+  },
+  {
+   "campo": "municipio_inicio",
+   "rotulo": "Município de Início",
+   "secao": "Identificação e cadastro",
+   "enviado": true,
+   "json": [
+    "codigo_municipio_inicio",
+    "municipio_inicio",
+    "uf_inicio"
+   ]
+  },
+  {
+   "campo": "municipio_fim",
+   "rotulo": "Município de Término",
+   "secao": "Identificação e cadastro",
+   "enviado": true,
+   "json": [
+    "codigo_municipio_fim",
+    "municipio_fim",
+    "uf_fim"
+   ]
+  },
+  {
+   "campo": "sede",
+   "rotulo": "Emitente",
+   "secao": "Relacionamentos e transporte",
+   "enviado": true,
+   "bloco": "sede",
+   "json": [
+    "cnpj_emitente",
+    "nome_emitente",
+    "nome_fantasia_emitente",
+    "logradouro_emitente",
+    "numero_emitente",
+    "bairro_emitente",
+    "complemento_emitente",
+    "codigo_municipio_emitente",
+    "municipio_emitente",
+    "uf_emitente",
+    "cep_emitente",
+    "telefone_emitente",
+    "inscricao_estadual_emitente",
+    "inscricao_estadual_st_emitente",
+    "regime_tributario_emitente"
+   ]
+  },
+  {
+   "campo": "content_type",
+   "rotulo": "Tipo",
+   "secao": "Relacionamentos e transporte",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "object_id",
+   "rotulo": "ID",
+   "secao": "Relacionamentos e transporte",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "tomador",
+   "rotulo": "Tomador",
+   "secao": "Relacionamentos e transporte",
+   "enviado": true,
+   "bloco": "tomador",
+   "json": [
+    "nome_tomador",
+    "nome_fantasia_tomador",
+    "inscricao_estadual_tomador",
+    "inscricao_municipal",
+    "telefone_tomador",
+    "email",
+    "logradouro_tomador",
+    "numero_tomador",
+    "complemento_tomador",
+    "bairro_tomador",
+    "codigo_municipio_tomador",
+    "municipio_tomador",
+    "uf_tomador",
+    "cep_tomador",
+    "pais_tomador",
+    "codigo_pais_tomador",
+    "email_tomador",
+    "cnpj_tomador",
+    "cpf_tomador"
+   ]
+  },
+  {
+   "campo": "caracteristica_adicional_transporte",
+   "rotulo": "Característica Adicional de Transporte",
+   "secao": "Relacionamentos e transporte",
+   "enviado": true,
+   "json": [
+    "caracteristica_adicional_transporte"
+   ]
+  },
+  {
+   "campo": "caracteristica_adicional_servico",
+   "rotulo": "Característica Adicional de Serviço",
+   "secao": "Relacionamentos e transporte",
+   "enviado": true,
+   "json": [
+    "caracteristica_adicional_servico"
+   ]
+  },
+  {
+   "campo": "funcionario_emissor",
+   "rotulo": "Funcionário Emissor",
+   "secao": "Relacionamentos e transporte",
+   "enviado": true,
+   "json": [
+    "funcionario_emissor"
+   ]
+  },
+  {
+   "campo": "observacoes",
+   "rotulo": "Observações",
+   "secao": "Relacionamentos e transporte",
+   "enviado": true,
+   "json": [
+    "observacoes"
+   ]
+  },
+  {
+   "campo": "percursos_veiculo",
+   "rotulo": "Percurso do Veículo",
+   "secao": "Relacionamentos e transporte",
+   "enviado": true,
+   "json": [
+    "percursos"
+   ],
+   "obs": "Como lista de uf_percurso_veiculo."
+  },
+  {
+   "campo": "valor_total",
+   "rotulo": "Valor Total",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "valor_total"
+   ]
+  },
+  {
+   "campo": "valor_receber",
+   "rotulo": "Valor a Receber",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "valor_receber"
+   ]
+  },
+  {
+   "campo": "valor_total_tributos",
+   "rotulo": "Valor Total Tributos",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "valor_total_tributos"
+   ]
+  },
+  {
+   "campo": "icms_base_calculo_uf_fim",
+   "rotulo": "ICMS BC UF Fim",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "icms_base_calculo_uf_fim"
+   ]
+  },
+  {
+   "campo": "icms_percentual_fcp_uf_fim",
+   "rotulo": "ICMS % UF Fim",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "icms_percentual_fcp_uf_fim"
+   ]
+  },
+  {
+   "campo": "icms_aliquota_interna_uf_fim",
+   "rotulo": "ICMS Alíquota Interna UF Fim",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "icms_aliquota_interna_uf_fim"
+   ]
+  },
+  {
+   "campo": "icms_aliquota_interestadual_uf_fim",
+   "rotulo": "ICMS Alíquota Interestadual UF Fim",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "icms_aliquota_interestadual_uf_fim"
+   ]
+  },
+  {
+   "campo": "icms_percentual_partilha_uf_fim",
+   "rotulo": "ICMS % Partilha UF Fim",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "icms_percentual_partilha_uf_fim"
+   ]
+  },
+  {
+   "campo": "icms_valor_total_fcp_uf_fim",
+   "rotulo": "ICMS Valor Total FCP UF Fim",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "icms_valor_total_fcp_uf_fim"
+   ]
+  },
+  {
+   "campo": "icms_percentual_partilha_uf_inicio",
+   "rotulo": "ICMS % Partilha UF Início",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "icms_percentual_partilha_uf_inicio"
+   ]
+  },
+  {
+   "campo": "valor_pis",
+   "rotulo": "Valor PIS",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "valor_pis"
+   ],
+   "obs": "Condicionado à opção Discriminar impostos PIS."
+  },
+  {
+   "campo": "valor_cofins",
+   "rotulo": "Valor COFINS",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "valor_cofins"
+   ],
+   "obs": "Condicionado à opção Discriminar impostos COFINS."
+  },
+  {
+   "campo": "valor_ir",
+   "rotulo": "Valor IR",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "valor_ir"
+   ]
+  },
+  {
+   "campo": "valor_inss",
+   "rotulo": "Valor INSS",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "valor_inss"
+   ]
+  },
+  {
+   "campo": "valor_csll",
+   "rotulo": "Valor CSLL",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "valor_csll"
+   ]
+  },
+  {
+   "campo": "icms_situacao_tributaria",
+   "rotulo": "ICMS Situação Tributária",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "icms_situacao_tributaria"
+   ],
+   "vem_do_servico": true
+  },
+  {
+   "campo": "icms_base_calculo",
+   "rotulo": "ICMS Base de Cálculo",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "icms_base_calculo"
+   ]
+  },
+  {
+   "campo": "icms_aliquota",
+   "rotulo": "ICMS Alíquota",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "icms_aliquota"
+   ],
+   "vem_do_servico": true
+  },
+  {
+   "campo": "icms_valor",
+   "rotulo": "ICMS Valor",
+   "secao": "Valores e ICMS",
+   "enviado": true,
+   "json": [
+    "icms_valor"
+   ]
+  },
+  {
+   "campo": "porcentagem_tributos",
+   "rotulo": "% Apróx. Tributos",
+   "secao": "Valores e ICMS",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado diretamente."
+  },
+  {
+   "campo": "tipo_compra_governamental",
+   "rotulo": "Tipo compra governamental",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "tipo_compra_governamental"
+   ]
+  },
+  {
+   "campo": "perc_reducao_aliquota_compra_governamental",
+   "rotulo": "Percentual de redução de alíquota em compra governamental",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "perc_reducao_aliquota_compra_governamental"
+   ],
+   "vem_do_servico": true
+  },
+  {
+   "campo": "ibs_cbs_situacao_tributaria",
+   "rotulo": "IBS CBS situação tributária",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_cbs_situacao_tributaria"
+   ],
+   "obs": "Com o código do cadastro.",
+   "vem_do_servico": true
+  },
+  {
+   "campo": "ibs_cbs_classificacao_tributaria",
+   "rotulo": "IBS CBS classificação tributária",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_cbs_classificacao_tributaria"
+   ],
+   "obs": "Com o código do cadastro.",
+   "vem_do_servico": true
+  },
+  {
+   "campo": "ibs_cbs_base_calculo",
+   "rotulo": "BC do IBS e da CBS",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_cbs_base_calculo"
+   ]
+  },
+  {
+   "campo": "ibs_uf_aliquota",
+   "rotulo": "Alíquota do IBS de competência da UF",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_uf_aliquota"
+   ],
+   "vem_do_servico": true
+  },
+  {
+   "campo": "ibs_uf_percentual_diferimento",
+   "rotulo": "IBS percentual do diferimento da UF",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_uf_percentual_diferimento"
+   ]
+  },
+  {
+   "campo": "ibs_uf_valor_diferido",
+   "rotulo": "IBS valor do diferimento da UF",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_uf_valor_diferido"
+   ]
+  },
+  {
+   "campo": "ibs_uf_valor_tributo_devolvido",
+   "rotulo": "IBS valor do tributo devolvido da UF",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_uf_valor_tributo_devolvido"
+   ]
+  },
+  {
+   "campo": "ibs_uf_percentual_reducao_aliquota",
+   "rotulo": "IBS percentual da redução de alíquota da UF",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_uf_percentual_reducao_aliquota"
+   ]
+  },
+  {
+   "campo": "ibs_uf_aliquota_efetiva",
+   "rotulo": "Alíquota Efetiva do IBS de competência da UF",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_uf_aliquota_efetiva"
+   ],
+   "vem_do_servico": true
+  },
+  {
+   "campo": "ibs_uf_valor",
+   "rotulo": "Valor do IBS de competência da UF",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_uf_valor"
+   ]
+  },
+  {
+   "campo": "ibs_mun_aliquota",
+   "rotulo": "Alíquota do IBS de competência do município",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_mun_aliquota"
+   ],
+   "vem_do_servico": true
+  },
+  {
+   "campo": "ibs_mun_percentual_diferimento",
+   "rotulo": "IBS percentual do diferimento do município",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_mun_percentual_diferimento"
+   ]
+  },
+  {
+   "campo": "ibs_mun_valor_diferido",
+   "rotulo": "IBS valor do diferimento do município",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_mun_valor_diferido"
+   ]
+  },
+  {
+   "campo": "ibs_mun_valor_tributo_devolvido",
+   "rotulo": "IBS valor do tributo devolvido do município",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_mun_valor_tributo_devolvido"
+   ]
+  },
+  {
+   "campo": "ibs_mun_percentual_reducao_aliquota",
+   "rotulo": "IBS percentual da redução de alíquota do município",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_mun_percentual_reducao_aliquota"
+   ]
+  },
+  {
+   "campo": "ibs_mun_aliquota_efetiva",
+   "rotulo": "Alíquota efetiva do IBS de competência do município",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_mun_aliquota_efetiva"
+   ],
+   "vem_do_servico": true
+  },
+  {
+   "campo": "ibs_mun_valor",
+   "rotulo": "Valor do IBS de competência do Município",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_mun_valor"
+   ]
+  },
+  {
+   "campo": "ibs_valor_total",
+   "rotulo": "Valor do IBS",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_valor_total"
+   ]
+  },
+  {
+   "campo": "cbs_aliquota",
+   "rotulo": "Alíquota da CBS",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "cbs_aliquota"
+   ],
+   "vem_do_servico": true
+  },
+  {
+   "campo": "cbs_percentual_diferimento",
+   "rotulo": "Percentual do diferimento",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "cbs_percentual_diferimento"
+   ]
+  },
+  {
+   "campo": "cbs_valor_diferido",
+   "rotulo": "CBS valor do diferimento",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "cbs_valor_diferido"
+   ]
+  },
+  {
+   "campo": "cbs_valor_tributo_devolvido",
+   "rotulo": "CBS valor do tributo devolvido",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "cbs_valor_tributo_devolvido"
+   ]
+  },
+  {
+   "campo": "cbs_percentual_reducao_aliquota",
+   "rotulo": "CBS percentual da redução de alíquota",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "cbs_percentual_reducao_aliquota"
+   ]
+  },
+  {
+   "campo": "cbs_aliquota_efetiva",
+   "rotulo": "Alíquota Efetiva da CBS",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "cbs_aliquota_efetiva"
+   ]
+  },
+  {
+   "campo": "cbs_valor",
+   "rotulo": "Valor da CBS",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "cbs_valor"
+   ]
+  },
+  {
+   "campo": "ibs_cbs_situacao_tributaria_regular",
+   "rotulo": "IBS CBS situação tributária regular",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_cbs_situacao_tributaria_regular"
+   ],
+   "obs": "Com o código do cadastro.",
+   "vem_do_servico": true
+  },
+  {
+   "campo": "ibs_cbs_classificacao_tributaria_regular",
+   "rotulo": "IBS CBS classificação tributária regular",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_cbs_classificacao_tributaria_regular"
+   ],
+   "obs": "Com o código do cadastro.",
+   "vem_do_servico": true
+  },
+  {
+   "campo": "ibs_aliquota_efetiva_regular_uf",
+   "rotulo": "Valor da alíquota do IBS da UF",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_aliquota_efetiva_regular_uf"
+   ]
+  },
+  {
+   "campo": "ibs_valor_tributo_regular_uf",
+   "rotulo": "Valor do tributo do IBS da UF",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_valor_tributo_regular_uf"
+   ]
+  },
+  {
+   "campo": "ibs_aliquota_efetiva_regular_municipio",
+   "rotulo": "Valor da alíquota do IBS do Município",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_aliquota_efetiva_regular_municipio"
+   ]
+  },
+  {
+   "campo": "ibs_valor_tributo_regular_municipio",
+   "rotulo": "Valor do tributo do IBS do Município",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_valor_tributo_regular_municipio"
+   ]
+  },
+  {
+   "campo": "cbs_aliquota_efetiva_regular",
+   "rotulo": "Valor da alíquota da CBS",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "cbs_aliquota_efetiva_regular"
+   ]
+  },
+  {
+   "campo": "cbs_valor_tributo_regular",
+   "rotulo": "Valor do tributo da CBS",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "cbs_valor_tributo_regular"
+   ]
+  },
+  {
+   "campo": "ibs_aliquota_uf",
+   "rotulo": "Alíquota IBS da UF utilizada",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_aliquota_uf"
+   ]
+  },
+  {
+   "campo": "ibs_valor_tributo_uf",
+   "rotulo": "Valor do Tributo calculado do IBS da UF",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_valor_tributo_uf"
+   ]
+  },
+  {
+   "campo": "ibs_aliquota_municipio",
+   "rotulo": "Alíquota IBS do Município utilizada",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_aliquota_municipio"
+   ]
+  },
+  {
+   "campo": "ibs_valor_tributo_municipio",
+   "rotulo": "Valor do Tributo do Município da UF",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_valor_tributo_municipio"
+   ]
+  },
+  {
+   "campo": "ibs_cbs_aliquota",
+   "rotulo": "Alíquota IBS do CBS utilizada",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_cbs_aliquota"
+   ]
+  },
+  {
+   "campo": "cbs_valor_tributo",
+   "rotulo": "Valor do Tributo da CBS",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "cbs_valor_tributo"
+   ]
+  },
+  {
+   "campo": "ibs_valor_estornado",
+   "rotulo": "Valor do IBS a ser estornado",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "ibs_valor_estornado"
+   ]
+  },
+  {
+   "campo": "cbs_valor_estornado",
+   "rotulo": "Valor do CBS a ser estornado",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "cbs_valor_estornado"
+   ]
+  },
+  {
+   "campo": "valor_total_dfe",
+   "rotulo": "Valor total do documento fiscal",
+   "secao": "Reforma tributária",
+   "enviado": true,
+   "json": [
+    "valor_total_dfe"
+   ]
+  },
+  {
+   "campo": "informacoes_adicionais_fisco",
+   "rotulo": "Informações Adicionais Fisco",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "informacoes_adicionais_fisco"
+   ],
+   "vem_do_servico": true
+  },
+  {
+   "campo": "descricao_servico",
+   "rotulo": "Descrição do Serviço",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "descricao_servico"
+   ],
+   "vem_do_servico": true
+  },
+  {
+   "campo": "quantidade",
+   "rotulo": "Quantidade",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "quantidade"
+   ]
+  },
+  {
+   "campo": "numero_fatura",
+   "rotulo": "Número da Fatura",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "numero_fatura"
+   ]
+  },
+  {
+   "campo": "valor_original_fatura",
+   "rotulo": "Valor Original",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "valor_original_fatura"
+   ]
+  },
+  {
+   "campo": "valor_desconto_fatura",
+   "rotulo": "Desconto",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "valor_desconto_fatura"
+   ]
+  },
+  {
+   "campo": "valor_liquido_fatura",
+   "rotulo": "Valor Líquido",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "valor_liquido_fatura"
+   ]
+  },
+  {
+   "campo": "pessoas_autorizadas",
+   "rotulo": "Pessoas Autorizadas",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "pessoas_autorizadas"
+   ],
+   "obs": "Como lista de CPF/CNPJ."
+  },
+  {
+   "campo": "numero_minuta",
+   "rotulo": "Número da Minuta",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado diretamente."
+  },
+  {
+   "campo": "numero_operacional",
+   "rotulo": "Número Operacional do Conhecimento Aéreo",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado diretamente."
+  },
+  {
+   "campo": "data_prevista_entrega",
+   "rotulo": "Data Prevista da Entrega",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado diretamente."
+  },
+  {
+   "campo": "dimensao_carga",
+   "rotulo": "Dimensões da Carga",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado diretamente."
+  },
+  {
+   "campo": "classe_tarifa",
+   "rotulo": "Classe da Tarifa",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado diretamente."
+  },
+  {
+   "campo": "codigo_tarifa",
+   "rotulo": "Código da Tarifa",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado diretamente."
+  },
+  {
+   "campo": "valor_tarifa",
+   "rotulo": "Valor da Tarifa",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado diretamente."
+  },
+  {
+   "campo": "informacoes_manuseio",
+   "rotulo": "Informações de Manuseio",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado atualmente."
+  },
+  {
+   "campo": "chave_cte_original",
+   "rotulo": "Chave CTe Original",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "chave_cte_original_sub"
+   ]
+  },
+  {
+   "campo": "chave_cte_anulacao",
+   "rotulo": "Chave CTe Anulação",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "chave_cte_anulacao_sub"
+   ]
+  },
+  {
+   "campo": "chave_nfe_tomador",
+   "rotulo": "Chave NFe Tomador",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "chave_nfe_tomador_sub"
+   ]
+  },
+  {
+   "campo": "modelo_documento_sub",
+   "rotulo": "Modelo do Documento Substituído",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "modelo_documento_sub"
+   ]
+  },
+  {
+   "campo": "serie_documento_sub",
+   "rotulo": "Série do Documento Substituído",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "serie_documento_sub"
+   ]
+  },
+  {
+   "campo": "subserie_documento_sub",
+   "rotulo": "Subsérie do Documento Substituído",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "subserie_documento_sub"
+   ]
+  },
+  {
+   "campo": "numero_documento_sub",
+   "rotulo": "Número do Documento Substituído",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "numero_documento_sub"
+   ]
+  },
+  {
+   "campo": "valor_documento_sub",
+   "rotulo": "Valor do Documento Substituído",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "valor_documento_sub"
+   ]
+  },
+  {
+   "campo": "data_emissao_documento_sub",
+   "rotulo": "Data de Emissão do Documento Substituído",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "data_emissao_documento_sub"
+   ]
+  },
+  {
+   "campo": "chave_cte_sub",
+   "rotulo": "Chave CTe Substituído",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "chave_cte_sub"
+   ]
+  },
+  {
+   "campo": "chave_cte_cancelado",
+   "rotulo": "Chave CTe Cancelado",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "chave_cte_cancelado"
+   ]
+  },
+  {
+   "campo": "chave_cte_complementado",
+   "rotulo": "Chave CTe Complementado",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "chave_cte_complementado"
+   ]
+  },
+  {
+   "campo": "chave_cte_original_anulado",
+   "rotulo": "Chave CTe Original Anulado",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "chave_cte_original_anulado"
+   ]
+  },
+  {
+   "campo": "data_declaracao_anulacao",
+   "rotulo": "Data de Declaração de Anulação",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "data_declaracao_anulacao"
+   ]
+  },
+  {
+   "campo": "cnpj_emissor_sub",
+   "rotulo": "CNPJ Emissor Substituído",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "cnpj_emissor_sub"
+   ]
+  },
+  {
+   "campo": "cpf_emissor_sub",
+   "rotulo": "CPF Emissor Substituído",
+   "secao": "Fatura, carga aérea e documentos relacionados",
+   "enviado": true,
+   "json": [
+    "cpf_emissor_sub"
+   ]
+  }
+ ],
+ "rotulos_json": {
+  "data_emissao": "Data da Emissão",
+  "natureza_operacao": "Natureza da Operação",
+  "tipo_documento": "Tipo de Documento",
+  "codigo_municipio_envio": "Código do município (Município de Envio)",
+  "municipio_envio": "Município de Envio",
+  "uf_envio": "UF (Município de Envio)",
+  "tipo_servico": "Tipo de Serviço",
+  "codigo_municipio_inicio": "Código do município (Município de Início)",
+  "municipio_inicio": "Município de Início",
+  "uf_inicio": "UF (Município de Início)",
+  "codigo_municipio_fim": "Código do município (Município de Término)",
+  "municipio_fim": "Município de Término",
+  "uf_fim": "UF (Município de Término)",
+  "cnpj_emitente": "CNPJ da Sede (emitente)",
+  "nome_emitente": "Nome da Sede (emitente)",
+  "nome_fantasia_emitente": "Nome fantasia da Sede (emitente)",
+  "logradouro_emitente": "Logradouro da Sede (emitente)",
+  "numero_emitente": "Número da Sede (emitente)",
+  "bairro_emitente": "Bairro da Sede (emitente)",
+  "complemento_emitente": "Complemento da Sede (emitente)",
+  "codigo_municipio_emitente": "Código do município da Sede (emitente)",
+  "municipio_emitente": "Município da Sede (emitente)",
+  "uf_emitente": "UF da Sede (emitente)",
+  "cep_emitente": "CEP da Sede (emitente)",
+  "telefone_emitente": "Telefone da Sede (emitente)",
+  "inscricao_estadual_emitente": "Inscrição estadual da Sede (emitente)",
+  "inscricao_estadual_st_emitente": "Inscrição estadual ST da Sede (emitente)",
+  "regime_tributario_emitente": "Regime tributário da Sede (emitente)",
+  "nome_tomador": "Nome do Tomador",
+  "nome_fantasia_tomador": "Nome fantasia do Tomador",
+  "inscricao_estadual_tomador": "Inscrição estadual do Tomador",
+  "inscricao_municipal": "Inscrição municipal do Tomador",
+  "telefone_tomador": "Telefone do Tomador",
+  "logradouro_tomador": "Logradouro do Tomador",
+  "numero_tomador": "Número do Tomador",
+  "complemento_tomador": "Complemento do Tomador",
+  "bairro_tomador": "Bairro do Tomador",
+  "codigo_municipio_tomador": "Código do município do Tomador",
+  "municipio_tomador": "Município do Tomador",
+  "uf_tomador": "UF do Tomador",
+  "cep_tomador": "CEP do Tomador",
+  "pais_tomador": "País do Tomador",
+  "codigo_pais_tomador": "Código do país do Tomador",
+  "email_tomador": "E-mail do Tomador",
+  "cnpj_tomador": "CNPJ do Tomador",
+  "cpf_tomador": "CPF do Tomador",
+  "caracteristica_adicional_transporte": "Característica Adicional de Transporte",
+  "caracteristica_adicional_servico": "Característica Adicional de Serviço",
+  "funcionario_emissor": "Funcionário Emissor",
+  "valor_total": "Valor Total",
+  "valor_receber": "Valor a Receber",
+  "valor_total_tributos": "Valor Total Tributos",
+  "icms_base_calculo_uf_fim": "ICMS BC UF Fim",
+  "icms_percentual_fcp_uf_fim": "ICMS % UF Fim",
+  "icms_aliquota_interna_uf_fim": "ICMS Alíquota Interna UF Fim",
+  "icms_aliquota_interestadual_uf_fim": "ICMS Alíquota Interestadual UF Fim",
+  "icms_percentual_partilha_uf_fim": "ICMS % Partilha UF Fim",
+  "icms_valor_total_fcp_uf_fim": "ICMS Valor Total FCP UF Fim",
+  "icms_percentual_partilha_uf_inicio": "ICMS % Partilha UF Início",
+  "valor_pis": "Valor PIS",
+  "valor_cofins": "Valor COFINS",
+  "valor_ir": "Valor IR",
+  "valor_inss": "Valor INSS",
+  "valor_csll": "Valor CSLL",
+  "icms_situacao_tributaria": "ICMS Situação Tributária",
+  "icms_base_calculo": "ICMS Base de Cálculo",
+  "icms_aliquota": "ICMS Alíquota",
+  "icms_valor": "ICMS Valor",
+  "tipo_compra_governamental": "Tipo compra governamental",
+  "perc_reducao_aliquota_compra_governamental": "Percentual de redução de alíquota em compra governamental",
+  "ibs_cbs_situacao_tributaria": "IBS CBS situação tributária",
+  "ibs_cbs_classificacao_tributaria": "IBS CBS classificação tributária",
+  "ibs_cbs_base_calculo": "BC do IBS e da CBS",
+  "ibs_uf_aliquota": "Alíquota do IBS de competência da UF",
+  "ibs_uf_percentual_diferimento": "IBS percentual do diferimento da UF",
+  "ibs_uf_valor_diferido": "IBS valor do diferimento da UF",
+  "ibs_uf_valor_tributo_devolvido": "IBS valor do tributo devolvido da UF",
+  "ibs_uf_percentual_reducao_aliquota": "IBS percentual da redução de alíquota da UF",
+  "ibs_uf_aliquota_efetiva": "Alíquota Efetiva do IBS de competência da UF",
+  "ibs_uf_valor": "Valor do IBS de competência da UF",
+  "ibs_mun_aliquota": "Alíquota do IBS de competência do município",
+  "ibs_mun_percentual_diferimento": "IBS percentual do diferimento do município",
+  "ibs_mun_valor_diferido": "IBS valor do diferimento do município",
+  "ibs_mun_valor_tributo_devolvido": "IBS valor do tributo devolvido do município",
+  "ibs_mun_percentual_reducao_aliquota": "IBS percentual da redução de alíquota do município",
+  "ibs_mun_aliquota_efetiva": "Alíquota efetiva do IBS de competência do município",
+  "ibs_mun_valor": "Valor do IBS de competência do Município",
+  "ibs_valor_total": "Valor do IBS",
+  "cbs_aliquota": "Alíquota da CBS",
+  "cbs_percentual_diferimento": "Percentual do diferimento",
+  "cbs_valor_diferido": "CBS valor do diferimento",
+  "cbs_valor_tributo_devolvido": "CBS valor do tributo devolvido",
+  "cbs_percentual_reducao_aliquota": "CBS percentual da redução de alíquota",
+  "cbs_aliquota_efetiva": "Alíquota Efetiva da CBS",
+  "cbs_valor": "Valor da CBS",
+  "ibs_cbs_situacao_tributaria_regular": "IBS CBS situação tributária regular",
+  "ibs_cbs_classificacao_tributaria_regular": "IBS CBS classificação tributária regular",
+  "ibs_aliquota_efetiva_regular_uf": "Valor da alíquota do IBS da UF",
+  "ibs_valor_tributo_regular_uf": "Valor do tributo do IBS da UF",
+  "ibs_aliquota_efetiva_regular_municipio": "Valor da alíquota do IBS do Município",
+  "ibs_valor_tributo_regular_municipio": "Valor do tributo do IBS do Município",
+  "cbs_aliquota_efetiva_regular": "Valor da alíquota da CBS",
+  "cbs_valor_tributo_regular": "Valor do tributo da CBS",
+  "ibs_aliquota_uf": "Alíquota IBS da UF utilizada",
+  "ibs_valor_tributo_uf": "Valor do Tributo calculado do IBS da UF",
+  "ibs_aliquota_municipio": "Alíquota IBS do Município utilizada",
+  "ibs_valor_tributo_municipio": "Valor do Tributo do Município da UF",
+  "ibs_cbs_aliquota": "Alíquota IBS do CBS utilizada",
+  "cbs_valor_tributo": "Valor do Tributo da CBS",
+  "ibs_valor_estornado": "Valor do IBS a ser estornado",
+  "cbs_valor_estornado": "Valor do CBS a ser estornado",
+  "valor_total_dfe": "Valor total do documento fiscal",
+  "informacoes_adicionais_fisco": "Informações Adicionais Fisco",
+  "descricao_servico": "Descrição do Serviço",
+  "numero_fatura": "Número da Fatura",
+  "valor_original_fatura": "Valor Original",
+  "valor_desconto_fatura": "Desconto",
+  "valor_liquido_fatura": "Valor Líquido",
+  "pessoas_autorizadas": "Pessoas Autorizadas",
+  "chave_cte_original_sub": "Chave CTe Original",
+  "chave_cte_anulacao_sub": "Chave CTe Anulação",
+  "chave_nfe_tomador_sub": "Chave NFe Tomador",
+  "modelo_documento_sub": "Modelo do Documento Substituído",
+  "serie_documento_sub": "Série do Documento Substituído",
+  "subserie_documento_sub": "Subsérie do Documento Substituído",
+  "numero_documento_sub": "Número do Documento Substituído",
+  "valor_documento_sub": "Valor do Documento Substituído",
+  "data_emissao_documento_sub": "Data de Emissão do Documento Substituído",
+  "chave_cte_sub": "Chave CTe Substituído",
+  "chave_cte_cancelado": "Chave CTe Cancelado",
+  "chave_cte_complementado": "Chave CTe Complementado",
+  "chave_cte_original_anulado": "Chave CTe Original Anulado",
+  "data_declaracao_anulacao": "Data de Declaração de Anulação",
+  "cnpj_emissor_sub": "CNPJ Emissor Substituído",
+  "cpf_emissor_sub": "CPF Emissor Substituído",
+  "uf_percurso_veiculo": "UF do Percurso do Veículo"
+ }
+}

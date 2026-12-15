@@ -70,7 +70,8 @@ const respostaAsk = (pergunta) => ({
 // Pergunta sobre troco: o servidor liga ao campo de pagamento da NF-e e,
 // como ruído, a um campo da tela do MDF-e.
 const respostaTroco = (pergunta, docType) => ({
-  pergunta, doc_type: docType || 'nfe', cobertura: 'parcial', trechos: [], calculo: null, ia: null, resumo: [], codigos: [],
+  pergunta, doc_type: docType || 'nfe', cobertura: 'parcial', trechos: [], calculo: null, ia: null, codigos: [],
+  resumo: ['Confira se a soma de formas_pagamento bate com o valor_total e o campo forma_pagamento. Na nota de serviço, veja valor_servico e codigo_tributacao_nacional_iss.'],
   campos: [
     { tela: 'mdfe', menu: 'Financeiro > Notas fiscais > MDF-e', rota: '/cvk/contabil/mdfe/', campo: 'Valor Total da Carga', grau: 'afetado', tags: ['vCarga'] },
     { tela: 'nfe', menu: 'Financeiro > Notas fiscais > NF-e', rota: '/cvk/contabil/nfe/', campo: 'Forma de pagamento', grau: 'afetado', tags: ['detPag', 'tPag', 'vPag'] },
@@ -337,11 +338,31 @@ for (const tela of Object.keys(TELAS)) {
       await pagina.locator('[data-answer="diagnostico"]').last().screenshot({ path: path.join(CAPTURAS, `${tela}-13-troco-nfe.png`) });
       assert.doesNotMatch(laudo, /MDF-e|Valor Total da Carga/, 'laudo de NF-e citou campo ou tela do MDF-e');
       assert.match(laudo, /Forma de pagamento/, 'laudo de NF-e deveria apontar Forma de pagamento');
-      // Perguntar também pergunta o documento.
+      // Perguntar também pergunta o documento, e a chave do JSON da NF-e
+      // aparece com o nome do campo na tela do CAVOK.
       await pagina.click('#modeTabPerguntar');
+      await enviar('Como resolvo o troco na nota?');
+      await escolherDocumento(pagina, 'nfe');
+      assert.equal(await ultimaBusca(6), 'nfe');
+      const resposta = pagina.locator('article.resposta').last();
+      await resposta.getByText('forma_pagamento', { exact: false }).first().waitFor();
+      const textoResposta = await resposta.innerText();
+      assert.match(textoResposta, /Forma de Pagamento \(forma_pagamento\)/, 'chave do JSON sem o nome do campo do CAVOK');
+      assert.match(textoResposta, /Valor Total \(valor_total\)/, 'chave do JSON sem o nome do campo do CAVOK');
+      assert.match(textoResposta, /Aba Formas de pagamento \(formas_pagamento\)/, 'coleção do JSON sem o nome da aba');
+      // Na NFS-e a mesma chave tem outro sentido: vale o mapeamento da NFS-e Nacional.
+      await enviar('Como resolvo o troco na nota de serviço?');
+      await escolherDocumento(pagina, 'nfse');
+      assert.equal(await ultimaBusca(7), 'nfse');
+      const respostaNfse = pagina.locator('article.resposta').last();
+      await respostaNfse.getByText('forma_pagamento', { exact: false }).first().waitFor();
+      const textoNfse = await respostaNfse.innerText();
+      assert.doesNotMatch(textoNfse, /Forma de Pagamento \(forma_pagamento\)|Aba Formas/, 'NFS-e usou o nome do campo da NF-e');
+      assert.match(textoNfse, /Valor monetário do serviço \(valor_servico\)/, 'chave do JSON da NFS-e sem o nome do campo');
+      assert.match(textoNfse, /Código de tributação nacional do ISSQN \(codigo_tributacao_nacional_iss, vem do cadastro de Serviço\)/, 'não disse que o campo vem do cadastro de Serviço');
       await enviar('Qual o prazo para encerrar?');
       await escolherDocumento(pagina, 'mdfe');
-      assert.equal(await ultimaBusca(6), 'mdfe');
+      assert.equal(await ultimaBusca(8), 'mdfe');
       assert.deepEqual(erros, [], 'erros no navegador');
     } finally {
       await ctx.close();
