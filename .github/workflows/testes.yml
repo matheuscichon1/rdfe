@@ -29,6 +29,7 @@ jobs:
         run: |
           deno check supabase/functions/api-v1/index.ts
           deno check supabase/functions/scrape-normatives/index.ts
+          deno check supabase/functions/curar-conhecimento/index.ts
       - name: Testes do servidor (Deno)
         run: deno test -A supabase/functions/
       - name: Testes do front (Node)
