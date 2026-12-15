@@ -198,7 +198,6 @@ for (const tela of Object.keys(TELAS)) {
       }
 
       // Perguntar
-      await pagina.click('#modeTabPerguntar');
       await pagina.fill('#jsonPayloadInput', 'O que significa a rejeição 1037?');
       await pagina.click('#validateBtn');
       await pagina.waitForSelector('[data-answer="perguntar"]', { timeout: 15000 });
@@ -327,7 +326,6 @@ for (const tela of Object.keys(TELAS)) {
       await capturar(pagina, `${tela}-12-documento-buscado`);
       // Erro de NF-e não aponta campo de outro documento (havia regra do MDF-e
       // casando por "total" e "pagamentos").
-      await pagina.click('#modeTabValidar');
       await enviar('Rejeição: Ausência de troco quando o valor dos pagamentos informados for maior que o total da nota');
       await ultimaBusca(5);
       const laudo = await pagina.locator('[data-answer="diagnostico"]').last().innerText();
@@ -336,7 +334,6 @@ for (const tela of Object.keys(TELAS)) {
       assert.match(laudo, /Forma de pagamento/, 'laudo de NF-e deveria apontar Forma de pagamento');
       // Perguntar também pergunta o documento, e a chave do JSON da NF-e
       // aparece com o nome do campo na tela do CAVOK.
-      await pagina.click('#modeTabPerguntar');
       await enviar('Como resolvo o troco na nota?');
       assert.equal(await ultimaBusca(6), 'nfe');
       const resposta = pagina.locator('article.resposta').last();
