@@ -247,19 +247,17 @@ body.com-resultados .abertura { display: none; }
   display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
   padding: 0.5rem 0.5rem 0.5rem 0.9rem; border-top: 1px solid var(--linha-suave);
 }
-/* Documento emitido: vale para Validar e Perguntar. */
-.compositor-doc { display: inline-flex; align-items: center; gap: 0.45rem; font-size: var(--t-meta); color: var(--grafite); }
-.compositor-doc .seletor { font-weight: 600; color: var(--tinta); }
+/* Pergunta do documento emitido, na conversa, antes de buscar a regra. */
+.escolha-doc { padding: 1rem clamp(1rem, 2.5vw, 1.25rem); }
+.escolha-doc-titulo { font-size: var(--t-corpo); font-weight: 600; color: var(--tinta); }
+.escolha-doc-texto { margin-top: 0.25rem; font-size: var(--t-sec); color: var(--grafite); }
+.escolha-doc-opcoes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+.escolha-doc-opcoes .btn { min-height: 2.75rem; min-width: 5.5rem; justify-content: center; }
+.escolha-doc-opcoes small { margin-left: 0.4rem; font-weight: 400; opacity: 0.8; }
 /* No laudo: em que documento a regra foi buscada. */
 .busca-doc { margin: 0; padding: 0.7rem clamp(1rem, 2.5vw, 1.25rem) 0; font-size: var(--t-meta); color: var(--grafite); }
 .busca-doc b { color: var(--tinta); }
 .busca-doc .btn-texto { margin-left: 0.35rem; font-size: inherit; }
-/* Celular: o rótulo some da vista (continua para leitor de tela) e o seletor
-   divide a linha com o botão Validar. */
-@media (max-width: 440px) {
-  .compositor-doc label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-  .compositor-doc .seletor { max-width: 9.5rem; }
-}
 .exemplos { display: flex; align-items: center; gap: 0.25rem 0.75rem; flex-wrap: wrap; font-size: var(--t-meta); color: var(--grafite); }
 .exemplos .sample-btn { border: 0; background: none; padding: 0.2rem 0; color: var(--caneta); font-weight: 600; font-size: var(--t-sec); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--marca-texto); }
 .exemplos .sample-btn:hover { text-decoration-color: var(--caneta); }
@@ -1161,7 +1159,7 @@ body.com-resultados .conferencia { top: 0.25rem; }
 body.com-resultados .deteccao { margin-top: 0.35rem; min-height: 0; }
 @media (max-width: 899px) {
   body.com-resultados .exemplos[data-for-mode="validar"] { display: none; }
-  body.com-resultados .compositor-rodape { justify-content: space-between; }
+  body.com-resultados .compositor-rodape { justify-content: flex-end; }
   /* Perguntar: depois da primeira resposta, os exemplos saem (como no Validar);
      ficam só o documento e a busca na web, para sobrar espaço para a resposta. */
   body.com-resultados .exemplos[data-for-mode="perguntar"] > span,

@@ -118,6 +118,12 @@ async function novoContexto(navegador, tela, { papel = 'admin' } = {}) {
   return { ctx, pagina, erros, perguntas };
 }
 
+// Texto sem documento: o revisor pergunta qual é. Responde com o documento dado.
+async function escolherDocumento(pagina, doc = 'nfe') {
+  const botao = pagina.locator(`.escolha-doc [data-escolher-doc="${doc}"]`);
+  await botao.waitFor({ timeout: 10000 });
+  await botao.click();
+}
 const capturar = (pagina, nome) => pagina.screenshot({ path: path.join(CAPTURAS, `${nome}.png`) });
 const altura = (pagina, sel) => pagina.evaluate((s) => Math.round(document.querySelector(s).getBoundingClientRect().height), sel);
 
@@ -161,7 +167,9 @@ for (const tela of Object.keys(TELAS)) {
       // Validar uma rejeição
       await pagina.fill('#jsonPayloadInput', 'Rejeição 1037: Alíquota da CBS inválida');
       await pagina.click('#validateBtn');
-      await pagina.waitForSelector('#conversationFeed [data-answer]', { timeout: 15000 });
+      await capturar(pagina, `${tela}-02a-qual-documento`);
+      await escolherDocumento(pagina, 'nfe');
+      await pagina.waitForSelector('#conversationFeed [data-answer="diagnostico"]', { timeout: 15000 });
       await pagina.waitForTimeout(600);
       await capturar(pagina, `${tela}-02-validar`);
       await semEstouro(pagina, 'laudo da rejeição');
@@ -180,6 +188,7 @@ for (const tela of Object.keys(TELAS)) {
       await pagina.click('#modeTabPerguntar');
       await pagina.fill('#jsonPayloadInput', 'O que significa a rejeição 1037?');
       await pagina.click('#validateBtn');
+      await escolherDocumento(pagina, 'nfe');
       await pagina.waitForSelector('[data-answer="perguntar"]', { timeout: 15000 });
       await pagina.waitForTimeout(600);
       await pagina.evaluate(() => document.activeElement && document.activeElement.blur());
@@ -267,38 +276,50 @@ for (const tela of Object.keys(TELAS)) {
     }
   });
 
-  test(`${tela}: a rejeição é buscada no documento escolhido`, async () => {
+  test(`${tela}: sem documento no texto, o revisor pergunta qual é`, async () => {
     const { ctx, pagina, erros, perguntas } = await novoContexto(navegador, tela);
     try {
       await pagina.goto(`${BASE}index.html`);
       await pagina.waitForSelector('#authUserLabel:not(.hidden)', { state: 'attached', timeout: 15000 });
-      assert.ok(await pagina.locator('#askDocTypeSelect').isVisible(), 'o seletor "Documento emitido" deveria aparecer no Validar');
-      assert.equal(await pagina.inputValue('#askDocTypeSelect'), 'nfe', 'sem escolha anterior, o documento começa em NF-e');
-      const validar = async (texto) => {
-        const antes = perguntas.length;
+      const enviar = async (texto) => {
         await pagina.fill('#jsonPayloadInput', texto);
         await pagina.click('#validateBtn');
-        await pagina.waitForFunction((n) => document.querySelectorAll('[data-busca-doc]').length >= n, antes + 1, { timeout: 15000 });
-        return perguntas[perguntas.length - 1];
       };
-      // Texto sem documento: vale o escolhido (NF-e por padrão).
-      assert.equal((await validar('Rejeição 1037: Alíquota da CBS inválida')).doc_type, 'nfe');
-      // Trocar para MDF-e: a mesma rejeição passa a ser buscada no MDF-e, e a escolha fica lembrada.
-      await pagina.selectOption('#askDocTypeSelect', 'mdfe');
-      assert.equal((await validar('Rejeição 611: Chave de acesso inválida')).doc_type, 'mdfe');
+      const ultimaBusca = async (n) => {
+        await pagina.waitForFunction((k) => document.querySelectorAll('[data-answer="diagnostico"]:not([aria-busy="true"]), [data-answer="perguntar"]:not([aria-busy="true"])').length >= k, n, { timeout: 15000 });
+        return perguntas[perguntas.length - 1].doc_type;
+      };
+      // Texto puro: pergunta antes de buscar, sem NFC-e (o CAVOK não emite).
+      await enviar('Rejeição 1037: Alíquota da CBS inválida');
+      await pagina.locator('.escolha-doc').waitFor({ timeout: 10000 });
+      assert.equal(perguntas.length, 0, 'não deveria buscar antes de saber o documento');
+      const opcoes = await pagina.$$eval('.escolha-doc [data-escolher-doc]', (b) => b.map((x) => x.getAttribute('data-escolher-doc')));
+      assert.deepEqual(opcoes, ['nfe', 'cte', 'mdfe', 'bpe', 'nfse']);
+      await capturar(pagina, `${tela}-11-qual-documento`);
+      await escolherDocumento(pagina, 'mdfe');
+      assert.equal(await ultimaBusca(1), 'mdfe');
       assert.match(await pagina.locator('[data-busca-doc]').last().innerText(), /MDF-e/);
-      // O texto cita outro documento: vale o texto.
-      assert.equal((await validar('Rejeição 539 da NF-e: Duplicidade com diferença na chave')).doc_type, 'nfe');
-      await capturar(pagina, `${tela}-11-documento`);
-      await pagina.reload();
-      await pagina.waitForSelector('#authUserLabel:not(.hidden)', { state: 'attached', timeout: 15000 });
-      assert.equal(await pagina.inputValue('#askDocTypeSelect'), 'mdfe', 'a escolha do documento deveria ficar lembrada');
-      // Perguntar usa o mesmo documento.
+      assert.equal(await pagina.locator('.escolha-doc').count(), 0, 'a pergunta some depois da escolha');
+      // A próxima pergunta destaca o último usado.
+      await enviar('Rejeição 611: Chave de acesso inválida');
+      await pagina.locator('.escolha-doc').waitFor({ timeout: 10000 });
+      assert.match(await pagina.locator('.escolha-doc .btn-primario').innerText(), /MDF-e/);
+      await escolherDocumento(pagina, 'nfe');
+      assert.equal(await ultimaBusca(2), 'nfe');
+      // Trocar o documento: pergunta de novo e refaz.
+      await pagina.locator('[data-trocar-doc]').last().click();
+      await escolherDocumento(pagina, 'cte');
+      assert.equal(await ultimaBusca(3), 'cte');
+      // O texto cita o documento: não pergunta.
+      await enviar('Rejeição 539 da NF-e: Duplicidade com diferença na chave');
+      assert.equal(await ultimaBusca(4), 'nfe');
+      assert.equal(await pagina.locator('.escolha-doc').count(), 0, 'com o documento no texto, não deveria perguntar');
+      await capturar(pagina, `${tela}-12-documento-buscado`);
+      // Perguntar também pergunta o documento.
       await pagina.click('#modeTabPerguntar');
-      await pagina.fill('#jsonPayloadInput', 'Qual o prazo para encerrar?');
-      await pagina.click('#validateBtn');
-      await pagina.waitForSelector('[data-answer="perguntar"]', { timeout: 15000 });
-      assert.equal(perguntas[perguntas.length - 1].doc_type, 'mdfe');
+      await enviar('Qual o prazo para encerrar?');
+      await escolherDocumento(pagina, 'mdfe');
+      assert.equal(await ultimaBusca(5), 'mdfe');
       assert.deepEqual(erros, [], 'erros no navegador');
     } finally {
       await ctx.close();
