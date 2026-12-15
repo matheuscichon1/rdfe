@@ -10,6 +10,7 @@ buscador/
 ├── db.py              schema SQLite, conexão (WAL) e operações da fila
 ├── indexer.py         normalização de URL, extração de texto, deduplicação e gravação no FTS5
 ├── crawler.py         worker assíncrono contínuo (python crawler.py)
+├── exportar.py        gera docs/buscador/indice.json para o GitHub Pages
 ├── api.py             FastAPI: /search, /status e a página de busca em / (docs/buscador/index.html)
 ├── requirements.txt
 ├── tests/
@@ -219,6 +220,16 @@ Para recomeçar do zero, pare o crawler e apague `data/buscador.db*`.
 
 ## Bancada no GitHub Pages
 
-A página de busca fica em `docs/buscador/index.html` e é publicada pelo GitHub Pages em `https://matheuscichon1.github.io/rdfe/buscador/`. O Pages só serve arquivos estáticos, então a página publicada chama a API que roda na sua máquina (`http://localhost:8000` por padrão; dá para trocar no painel Telemetria, campo API). Com o uvicorn rodando, abra o endereço do Pages e busque normalmente.
+A página de busca fica em `docs/buscador/index.html` e é publicada pelo GitHub Pages em `https://matheuscichon1.github.io/rdfe/buscador/`. Por padrão ela busca no índice publicado (abaixo), sem servidor. Para usar a API da sua máquina, salve `http://localhost:8000` no campo API do painel Telemetria; apagar o campo volta para o índice publicado.
 
 A API já libera o domínio do Pages no CORS. Para liberar outras origens, defina `BUSCADOR_CORS_ORIGINS` (separadas por vírgula) antes de subir o uvicorn.
+
+### Índice publicado (sem servidor)
+
+No Pages, sem endereço de API salvo, a bancada busca direto no navegador sobre `docs/buscador/indice.json`: título e começo do texto de até 4 000 páginas, ranqueados por BM25 (título pesa 10, acentos ignorados, frases e prefixos como na API). Esse arquivo é gerado pelo workflow **Índice do buscador** (`.github/workflows/buscador-indice.yml`), que roda todo dia às 05:23 (BRT), a cada mudança no código do buscador na main e sob demanda em Actions → Índice do buscador → Run workflow. Ele retoma a fila da execução anterior (banco guardado no cache do Actions), visita até 800 páginas, exporta o índice e grava na main; se a main não aceitar push do bot, abre um pull request.
+
+Para gerar o mesmo arquivo a partir do seu banco local:
+
+```bash
+python exportar.py
+```
