@@ -11,6 +11,7 @@
 //  2. verificarResposta() recusa a resposta se ela trouxer um número que não
 //     aparece no material nem na pergunta. Recusada, vale o resumo extrativo.
 
+import { linhaDeTurno } from './conversa.ts';
 import { semReferencias, type CampoAfetado, type Material } from './resumo_base.ts';
 
 import { type FormatoSuporte, lerFormatoSuporte, SUPORTE_OBRIGATORIOS, SUPORTE_PROPRIEDADES, SUPORTE_REGRAS, textoDoFormato } from './formato_suporte.ts';
@@ -57,7 +58,7 @@ ${SUPORTE_REGRAS}`;
 /** Material em texto, com limites para caber num pedido barato. */
 export function montarPromptIA(m: Material, campos: CampoAfetado[], resumoExtrativo: string[]): string {
   const partes: string[] = [];
-  if (m.conversa?.length) partes.push('CONVERSA ATÉ AQUI (do mais antigo ao mais novo):', ...m.conversa, '');
+  if (m.conversa?.length) partes.push('CONVERSA ATÉ AQUI (do mais antigo ao mais novo):', ...m.conversa, linhaDeTurno(m.conversa), '');
   partes.push(`${m.conversa?.length ? 'MENSAGEM ATUAL DO CLIENTE' : 'PERGUNTA'}: ${m.pergunta}`, '', 'MATERIAL:');
   let n = 0;
   const item = (rotulo: string, texto: string, max = 1500) => {

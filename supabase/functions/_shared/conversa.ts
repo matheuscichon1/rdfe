@@ -17,7 +17,7 @@ export interface Conversa {
 export const MAX_TURNOS = 6;
 const MAX_TEXTO = 600;
 
-const limpo = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
+const limpo = (v: unknown, max: number) => (typeof v === 'string' ? mascararSensiveis(v.replace(/\s+/g, ' ').trim().slice(0, max)) : '');
 
 export function lerConversa(bruto: unknown): Conversa {
   const vazio: Conversa = { linhas: [], perguntas: [] };
@@ -31,4 +31,21 @@ export function lerConversa(bruto: unknown): Conversa {
     linhas: turnos.flatMap((t) => [`Cliente: ${t.pergunta}`, ...(t.resposta ? [`Copiloto: ${t.resposta}`] : [])]),
     perguntas: turnos.map((t) => t.pergunta),
   };
+}
+
+/** Máscara LGPD: CNPJ, CPF e chave de acesso nunca saem por extenso. */
+export function mascararSensiveis(t: string): string {
+  return t
+    .replace(/\b\d{44}\b/g, (m) => `chave final ...${m.slice(-4)}`)
+    .replace(/\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/g, 'CNPJ **.***.***/****-**')
+    .replace(/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g, 'CPF ***.***.***-**');
+}
+
+/** Controle de sessão que entra no prompt: turno atual e circuit breaker
+ *  (6 turnos, ou 3 perguntas de triagem sem fechar a causa). */
+export function linhaDeTurno(linhas: string[]): string {
+  const turno = linhas.filter((l) => l.startsWith('Cliente:')).length + 1;
+  const triagens = linhas.filter((l) => l.startsWith('Copiloto:') && l.includes(' Pergunta:')).length;
+  const estourou = turno >= MAX_TURNOS || triagens >= 3;
+  return `TURNO ATUAL: ${turno} de ${MAX_TURNOS}.${estourou ? ' LIMITE ATINGIDO: não faça nova pergunta; use o cenário "resumo" agora.' : ''}`;
 }

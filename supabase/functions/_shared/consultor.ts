@@ -13,6 +13,7 @@
 //     meio do texto (as fontes vão na lista "Base", à parte).
 // Recusada ou sem modelo, vale o resumo das ferramentas, com as fontes.
 
+import { linhaDeTurno } from './conversa.ts';
 import {
   type ChamadaFerramenta,
   type DepsConsultor,
@@ -101,7 +102,7 @@ export function montarPromptConsultor(pergunta: string, material: string, campos
     const tags = c.itens?.length ? c.itens.map((x) => `${x.rotulo} (${x.tag})`).join('; ') : c.tags.join(', ');
     return `${i + 1}. Tela ${c.menu} > ${c.campo}${tags ? ` — ${tags}` : ''}`;
   });
-  const historico = conversa.length ? `CONVERSA ATÉ AQUI (do mais antigo ao mais novo):\n${conversa.join('\n')}\n\n` : '';
+  const historico = conversa.length ? `CONVERSA ATÉ AQUI (do mais antigo ao mais novo):\n${conversa.join('\n')}\n${linhaDeTurno(conversa)}\n\n` : '';
   return `${historico}${conversa.length ? 'MENSAGEM ATUAL DO CLIENTE' : 'PERGUNTA'}: ${pergunta}\n\nMATERIAL:\n${material}${lista.length ? `\n\nCAMPOS DO CAVOK:\n${lista.join('\n')}` : ''}`;
 }
 

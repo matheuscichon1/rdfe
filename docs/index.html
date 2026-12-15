@@ -5137,12 +5137,15 @@
     // junto com cada mensagem nova, para a IA não perguntar de novo o que já
     // foi respondido. "Nova consulta" zera. Código de rejeição diferente na
     // mensagem é assunto novo.
-    const conversaCopiloto = { turnos: [], docType: '', codigo: '' };
+    const conversaCopiloto = { turnos: [], docType: '', codigo: '', aguardando: false };
     const codigoDaMensagem = (t) => (String(t).match(/\b([A-Z]?\d{3,4})\b/) || [])[1] || '';
-    function zerarConversa() { conversaCopiloto.turnos = []; conversaCopiloto.docType = ''; conversaCopiloto.codigo = ''; }
+    function zerarConversa() { conversaCopiloto.turnos = []; conversaCopiloto.docType = ''; conversaCopiloto.codigo = ''; conversaCopiloto.aguardando = false; }
     function seguimentoDaConversa(pergunta) {
       const cod = codigoDaMensagem(pergunta);
       if (cod && conversaCopiloto.codigo && cod !== conversaCopiloto.codigo) zerarConversa();
+      // A conversa só segue enquanto o Copiloto espera a resposta de uma triagem;
+      // depois de uma solução, a próxima mensagem é um assunto novo.
+      if (!conversaCopiloto.aguardando) zerarConversa();
       return conversaCopiloto.turnos.length > 0;
     }
     function resumoParaConversa(res) {
@@ -5499,6 +5502,7 @@
           <h4 class="bloco-titulo"><span>${prefixo}Resumo técnico para o contador ou o suporte</span>${cert}
             <button type="button" class="btn btn-pequeno" data-copiar-cliente>Copiar resumo</button></h4>
           ${origem}
+          <p class="sup-rotulo">Status: encerrado para escalonamento humano ou contábil.</p>
           <div class="sup-cliente-texto"><p class="resumo-lead" style="white-space:pre-line">${escapeHtml(comNomesAmigaveis(sup.resumo_tecnico || ''))}</p></div>
         </section>`;
       }
@@ -5786,6 +5790,7 @@
         conversaCopiloto.turnos.push({ pergunta, resposta: resumoParaConversa(res) });
         if (conversaCopiloto.turnos.length > 8) conversaCopiloto.turnos.shift();
         conversaCopiloto.docType = docType || '';
+        conversaCopiloto.aguardando = !!(res && res.ia && res.ia.suporte && res.ia.suporte.cenario === 'triagem');
         conversaCopiloto.codigo = codigoDaMensagem(pergunta) || conversaCopiloto.codigo;
       }
 
