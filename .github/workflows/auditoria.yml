@@ -1,16 +1,29 @@
-name: Auditoria noturna
+name: Auditoria
 
-# Usa o app em produção com a conta de teste e confere o que já deu problema:
-# segurança das rotas, validação de entradas, formato das respostas, aviso de
-# código divergente e páginas publicadas. Falhou algum item = o job fica
-# vermelho e o resumo mostra qual.
+# Duas auditorias num workflow só, toda noite às 03:17 (BRT):
 #
-# Precisa dos secrets AUDITORIA_EMAIL e AUDITORIA_SENHA (conta com perfil
-# leitor). Sem eles, a auditoria é pulada.
+# - front: navega o revisor e o painel em desktop (1366px) e celular (375px)
+#   com o Supabase simulado (nada vai para a produção). Falha se aparecer erro
+#   de JavaScript, a página estourar a largura, um aviso cobrir o botão
+#   principal ou a resposta ficar espremida no celular. Roda também em todo PR
+#   que mexe no front. As capturas de tela ficam como artefato da execução.
+#
+# - producao: usa o app em produção com a conta de teste e confere o que já
+#   deu problema: segurança das rotas, validação de entradas, formato das
+#   respostas, aviso de código divergente e páginas publicadas. Precisa dos
+#   secrets AUDITORIA_EMAIL e AUDITORIA_SENHA (conta com perfil leitor); sem
+#   eles, é pulada. Roda também depois de cada push na main que mexe no app.
+#
+# Falhou algum item = o job fica vermelho e o resumo mostra qual.
 on:
   schedule:
     - cron: '17 6 * * *' # todo dia, 03:17 (BRT)
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'tests/e2e/**'
+      - '.github/workflows/auditoria.yml'
   push:
     branches: [main]
     paths:
@@ -22,11 +35,35 @@ permissions:
   contents: read
 
 concurrency:
-  group: auditoria
-  cancel-in-progress: false
+  group: auditoria-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  auditar:
+  front:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar o Playwright e o Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Auditar o front no navegador
+        run: node --test tests/e2e/auditoria.test.mjs
+      - name: Guardar as capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-auditoria
+          path: tests/e2e/capturas/
+          retention-days: 14
+
+  producao:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

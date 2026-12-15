@@ -1,7 +1,7 @@
 // Auditoria automática do front (revisor e painel), em desktop e celular.
 //
 //   npm i --no-save playwright@1.63.0 && npx playwright install chromium
-//   node --test tests/e2e/auditoria.test.mjs
+//   node --test tests/e2e/auditoria.test.mjs  (CI: job front de .github/workflows/auditoria.yml)
 //
 // Serve docs/ num servidor local e simula o Supabase: login, histórico, papéis,
 // RPCs e a api-v1 (com respostas fixas em fixtures/). Nada sai para a
