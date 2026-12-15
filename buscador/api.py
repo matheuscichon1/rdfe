@@ -1,4 +1,4 @@
-"""API de busca (FastAPI) e página HTML mínima.
+"""API de busca (FastAPI) e a bancada de busca (web/index.html).
 
     GET /                   página de busca no navegador
     GET /search?q=...       resultados ranqueados por BM25 (título pesa mais)
@@ -15,6 +15,7 @@ import re
 import sqlite3
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Iterator
 
 from fastapi import Depends, FastAPI, HTTPException, Query
@@ -173,126 +174,10 @@ def status(conn: sqlite3.Connection = Depends(get_conn)) -> dict:
 # Página HTML
 # ---------------------------------------------------------------------------
 
-PAGE = """<!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Buscador local</title>
-<style>
-  :root { --tinta:#1b1f24; --grafite:#5b636b; --linha:#d9dde1; --link:#1a4fb5; --marca:#fff0b3; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--tinta); background: #fbfbfa; }
-  main { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
-  h1 { margin: 0 0 1rem; font-size: 1.25rem; letter-spacing: -0.01em; }
-  form { display: flex; gap: .5rem; }
-  input[type=search] { flex: 1; min-width: 0; padding: .65rem .8rem; font: inherit; border: 1px solid var(--linha); border-radius: 6px; background: #fff; }
-  input[type=search]:focus { outline: 2px solid var(--link); outline-offset: 1px; }
-  button { padding: .65rem 1.1rem; font: inherit; font-weight: 600; color: #fff; background: var(--link); border: 0; border-radius: 6px; cursor: pointer; }
-  button:disabled { opacity: .5; cursor: default; }
-  .meta { margin: .75rem 0 1.25rem; font-size: .85rem; color: var(--grafite); min-height: 1.3em; }
-  ol { list-style: none; margin: 0; padding: 0; }
-  li { padding: .9rem 0; border-top: 1px solid var(--linha); }
-  li a.titulo { font-size: 1.05rem; font-weight: 600; color: var(--link); text-decoration: none; }
-  li a.titulo:hover { text-decoration: underline; }
-  .url { font-size: .8rem; color: #1e7a45; overflow-wrap: anywhere; }
-  .trecho { margin: .25rem 0 0; font-size: .92rem; color: #333a40; }
-  mark { background: var(--marca); color: inherit; padding: 0 .1em; border-radius: 2px; }
-  .paginas { display: flex; justify-content: space-between; margin-top: 1.25rem; }
-  .paginas[hidden] { display: none; }
-  .paginas button { background: #fff; color: var(--link); border: 1px solid var(--linha); }
-  footer { margin-top: 2.5rem; font-size: .8rem; color: var(--grafite); }
-</style>
-</head>
-<body>
-<main>
-  <h1>Buscador local</h1>
-  <form id="f" role="search">
-    <label for="q" style="position:absolute;left:-9999px">Buscar</label>
-    <input id="q" name="q" type="search" placeholder='Busque por palavras, "frases exatas" ou prefixos como pyth*' autocomplete="off" autofocus>
-    <button type="submit">Buscar</button>
-  </form>
-  <p class="meta" id="meta" aria-live="polite"></p>
-  <ol id="res"></ol>
-  <div class="paginas" id="pag" hidden>
-    <button type="button" id="prev">Anteriores</button>
-    <button type="button" id="next">Próximos</button>
-  </div>
-  <footer id="status">Carregando o estado do índice…</footer>
-</main>
-<script>
-const LIMIT = 10;
-let state = { q: "", offset: 0, total: 0 };
-const $ = (id) => document.getElementById(id);
-
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-
-async function search(q, offset) {
-  state = { ...state, q, offset };
-  const url = new URL("/search", location.href);
-  url.searchParams.set("q", q);
-  url.searchParams.set("limit", LIMIT);
-  url.searchParams.set("offset", offset);
-  history.replaceState(null, "", `?q=${encodeURIComponent(q)}${offset ? `&p=${offset / LIMIT + 1}` : ""}`);
-  $("meta").textContent = "Buscando…";
-  const resp = await fetch(url);
-  const data = await resp.json();
-  if (!resp.ok) {
-    $("meta").textContent = data.detail || "Não foi possível buscar.";
-    $("res").innerHTML = "";
-    $("pag").hidden = true;
-    return;
-  }
-  state.total = data.total;
-  const fim = Math.min(offset + data.results.length, data.total);
-  $("meta").textContent = data.total === 0
-    ? "Nada encontrado. Tente outras palavras ou deixe o crawler indexar mais páginas."
-    : `${data.total} resultado(s)${data.mode === "any" ? " com pelo menos um dos termos" : ""}, ${offset + 1}–${fim}, em ${data.took_ms} ms`;
-  // title_html e snippet_html já vêm escapados do servidor, só com <mark>.
-  $("res").innerHTML = data.results.map((r) => `
-    <li>
-      <a class="titulo" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${r.title_html}</a>
-      <div class="url">${esc(r.url)}</div>
-      <p class="trecho">${r.snippet_html}</p>
-    </li>`).join("");
-  $("pag").hidden = data.total <= LIMIT;
-  $("prev").disabled = offset === 0;
-  $("next").disabled = fim >= data.total;
-}
-
-async function loadStatus() {
-  try {
-    const s = await (await fetch("/status")).json();
-    const f = s.frontier;
-    $("status").textContent = `${s.documents_indexed} páginas indexadas · ${f.queued} na fila (${f.ready_now} prontas) · ${f.done} visitadas · ${s.hosts_known} site(s)`;
-  } catch (_) {
-    $("status").textContent = "Estado do índice indisponível.";
-  }
-}
-
-$("f").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const q = $("q").value.trim();
-  if (q) search(q, 0);
-});
-$("prev").addEventListener("click", () => search(state.q, Math.max(0, state.offset - LIMIT)));
-$("next").addEventListener("click", () => search(state.q, state.offset + LIMIT));
-
-const params = new URLSearchParams(location.search);
-if (params.get("q")) {
-  $("q").value = params.get("q");
-  search(params.get("q"), ((parseInt(params.get("p") || "1", 10) || 1) - 1) * LIMIT);
-}
-loadStatus();
-setInterval(loadStatus, 15000);
-</script>
-</body>
-</html>
-"""
+PAGE_PATH = Path(__file__).resolve().parent / "web" / "index.html"
 
 
 @app.get("/", response_class=HTMLResponse)
 def home() -> str:
-    return PAGE
+    # Lido a cada requisição: editar o HTML não exige reiniciar a API.
+    return PAGE_PATH.read_text(encoding="utf-8")
