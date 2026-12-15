@@ -349,8 +349,9 @@
       const d = data || {};
       const b = d.bases || {};
       const pct = (n, t) => (t ? `${Math.round((100 * n) / t)}%` : '–');
-      const cob = (d.cobertura || []).filter((c) => c.codigos > 0);
-      const campos = d.campos_focus || [];
+      const SEM_EMISSAO = new Set(['bpe']);
+      const cob = (d.cobertura || []).filter((c) => c.codigos > 0 && !SEM_EMISSAO.has(String(c.doc_type).toLowerCase()));
+      const campos = (d.campos_focus || []).filter((c) => !SEM_EMISSAO.has(String(c.doc_type).toLowerCase()));
       const pend = campos.reduce((a, c) => a + (c.pendentes || 0), 0);
       const semResp = d.consultados_sem_resposta || [];
       const resolveu = d.resolveu_por_codigo || [];
@@ -506,7 +507,7 @@
         return;
       }
       const n = data.normas || {};
-      const regras = Object.entries(data.regras_por_documento || {}).sort((a, b) => b[1] - a[1]);
+      const regras = Object.entries(data.regras_por_documento || {}).filter(([doc]) => String(doc).toLowerCase() !== 'bpe').sort((a, b) => b[1] - a[1]);
       const pauta = data.pauta || [];
       const uso = Object.entries(data.uso_30_dias || {}).sort((a, b) => b[1] - a[1]);
       const totalUso = uso.reduce((t, [, v]) => t + Number(v), 0);
