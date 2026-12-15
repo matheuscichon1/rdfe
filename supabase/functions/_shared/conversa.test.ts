@@ -37,3 +37,13 @@ Deno.test('linhaDeTurno avisa o limite no 6º turno e após 3 triagens', async (
   const tri = ['Cliente: a', 'Copiloto: x Pergunta: y?', 'Cliente: b', 'Copiloto: x Pergunta: y?', 'Cliente: c', 'Copiloto: x Pergunta: y?'];
   assertEquals(linhaDeTurno(tri).includes('LIMITE ATINGIDO'), true);
 });
+
+Deno.test('lerContextoJson mascara dados sensíveis e vira uma linha de contexto', async () => {
+  const { lerContextoJson } = await import('./conversa.ts');
+  assertEquals(lerContextoJson(''), []);
+  assertEquals(lerContextoJson(undefined), []);
+  const l = lerContextoJson('uf: PR; cnpj: 12.345.678/0001-90; modelo: 55');
+  assertEquals(l.length, 1);
+  assertEquals(l[0].startsWith('JSON enviado pelo cliente'), true);
+  assertEquals(l[0].includes('12.345.678'), false);
+});

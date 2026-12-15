@@ -37,7 +37,7 @@ import tabelaUf from '../_shared/uf.json' with { type: 'json' };
 (globalThis as any).FiscalCore.setTabelaUf(tabelaUf);
 import { montarCalendario } from '../_shared/vigencias.ts';
 import { diffRegras, escolherAnterior, type FonteNt, type RegraNt } from '../_shared/nt_diff.ts';
-import { lerConversa } from '../_shared/conversa.ts';
+import { lerContextoJson, lerConversa } from '../_shared/conversa.ts';
 import { detectarDivergencia, type Divergencia } from '../_shared/divergencia.ts';
 import { BuscadorError, buscarNoBuscador, respostaDaTavily } from '../_shared/buscador.ts';
 import { buscarReferencias } from '../_shared/referencias.ts';
@@ -1402,6 +1402,7 @@ Deno.serve(async (req) => {
       const limite = Math.min(10, Math.max(1, Number(body.limite) || 6));
 
       const conv = lerConversa(body.conversa);
+      conv.linhas = [...lerContextoJson(body.json_resumo), ...conv.linhas];
       const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
       const isReviewer = !!user && ['revisor', 'admin'].includes(role);
       // A prova de qualidade (avaliacao/ia) escolhe o modelo e pula o cache.
@@ -1624,6 +1625,7 @@ Deno.serve(async (req) => {
       if (pergunta.length < 2) return jsonResponse({ error: 'Escreva a pergunta (pelo menos 2 caracteres).' }, 400);
       if (pergunta.length > 2000) return jsonResponse({ error: 'Pergunta longa demais (máximo de 2.000 caracteres).' }, 400);
       const conv = lerConversa(body.conversa);
+      conv.linhas = [...lerContextoJson(body.json_resumo), ...conv.linhas];
 
       const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
       const buscadorUrl = Deno.env.get('BUSCADOR_URL');

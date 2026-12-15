@@ -49,3 +49,10 @@ export function linhaDeTurno(linhas: string[]): string {
   const estourou = turno >= MAX_TURNOS || triagens >= 3;
   return `TURNO ATUAL: ${turno} de ${MAX_TURNOS}.${estourou ? ' LIMITE ATINGIDO: não faça nova pergunta; use o cenário "resumo" agora.' : ''}`;
 }
+
+/** Resumo dos campos do JSON que o cliente colou junto da pergunta (a tela
+ *  monta; aqui só limpa, mascara e limita). Entra na conversa como contexto. */
+export function lerContextoJson(bruto: unknown): string[] {
+  const t = limpo(bruto, 1500);
+  return t ? [`JSON enviado pelo cliente (campos principais): ${t}`] : [];
+}

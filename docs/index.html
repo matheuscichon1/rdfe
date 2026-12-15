@@ -3884,6 +3884,52 @@
       return { ok: false, data: null, mode: 'invalid' };
     }
 
+    // ---------- Campo único: separa o texto do JSON ----------
+    // status: "ausente" (só texto), "valido" ou "invalido" (tem chaves, mas não é JSON).
+    function separarTextoEJson(raw) {
+      const t = String(raw || '').trim();
+      const ini = t.indexOf('{');
+      const fim = t.lastIndexOf('}');
+      if (ini < 0) return { status: 'ausente', texto: t, json: null, erro: '' };
+      const tentar = (trecho) => { try { const j = JSON.parse(trecho); return j && typeof j === 'object' ? { j } : null; } catch (e) { return { e: e.message }; } };
+      const inteiro = tentar(t);
+      if (inteiro && inteiro.j) return { status: 'valido', texto: '', json: inteiro.j, erro: '' };
+      if (fim <= ini) return { status: 'invalido', texto: '', json: null, erro: 'a chave { não foi fechada com }' };
+      const meio = tentar(t.slice(ini, fim + 1));
+      if (meio && meio.j) return { status: 'valido', texto: `${t.slice(0, ini)} ${t.slice(fim + 1)}`.replace(/\s+/g, ' ').trim(), json: meio.j, erro: '' };
+      return { status: 'invalido', texto: '', json: null, erro: String((meio && meio.e) || (inteiro && inteiro.e) || 'sintaxe inválida').split('\n')[0].slice(0, 200) };
+    }
+    // Campos principais do JSON (até 2 níveis, só valores simples), para a IA cruzar com o relato.
+    function resumoDoJson(obj) {
+      const saida = [];
+      const andar = (o, prefixo, nivel) => {
+        if (saida.length >= 30 || !o || typeof o !== 'object') return;
+        for (const [k, v] of Object.entries(Array.isArray(o) ? o.slice(0, 3) : o)) {
+          if (saida.length >= 30) break;
+          const nome = prefixo ? `${prefixo}.${k}` : k;
+          if (v && typeof v === 'object') { if (nivel < 2) andar(v, nome, nivel + 1); }
+          else if (v !== null && v !== '') saida.push(`${nome}: ${String(v).slice(0, 60)}`);
+        }
+      };
+      andar(obj, '', 0);
+      return saida.join('; ').slice(0, 1400);
+    }
+    function mostrarJsonInvalido(raw, erro) {
+      appendUserSubmissionBubble('', raw.slice(0, 4000), 'pergunta');
+      const card = document.createElement('article');
+      card.className = 'resposta entra';
+      card.setAttribute('data-answer', 'json-invalido');
+      card.setAttribute('aria-busy', 'false');
+      card.innerHTML = `<section class="bloco resumo sup-triagem" data-cenario="json_invalido">
+          <h4 class="bloco-titulo"><span>Erro no JSON</span></h4>
+          <p class="resumo-lead">Erro de sintaxe: ${escapeHtml(erro)}.</p>
+          <div class="sup-pergunta" role="note"><span class="sup-pergunta-rotulo">Como continuar</span>
+            <p>Corrija o JSON e envie de novo, ou envie só a dúvida ou o erro, sem o JSON quebrado.</p></div>
+        </section>`;
+      conversationFeed.appendChild(card);
+      try { atualizarFeedFim(); } catch (_) {}
+    }
+
     function handleValidationSubmit() {
       const rawText = jsonPayloadInput.value.trim();
       if (!rawText) {
@@ -3891,8 +3937,16 @@
         return;
       }
       clearComposer();
+      // Documento citado na mensagem passa a valer para a conversa.
+      const docCitado = rejectionDocTypeFor(rawText, '');
+      if (docCitado) conversaCopiloto.docType = docCitado;
       if (appState.mode === 'perguntar') {
-        runAsk(rawText, rejectionDocTypeFor(rawText, '') || null, { web: wantsWebAnswer() });
+        // Campo único: pergunta, erro, JSON ou texto com JSON, tudo no mesmo pedido.
+        const sep = separarTextoEJson(rawText);
+        if (sep.status === 'invalido') { mostrarJsonInvalido(rawText, sep.erro); return; }
+        const texto = sep.texto || (sep.status === 'valido' ? 'Analise o JSON enviado e aponte o que está errado.' : rawText);
+        const contextoJson = sep.status === 'valido' ? resumoDoJson(sep.json) : '';
+        runAsk(texto, rejectionDocTypeFor(`${texto} ${contextoJson}`, '') || null, { web: wantsWebAnswer(), contextoJson });
         return;
       }
       runValidation(rawText);
@@ -4300,6 +4354,7 @@
       if (/\bMDF-?e\b/i.test(t)) return 'mdfe';
       if (/\bCT-?e\s*OS\b/i.test(t)) return 'cte'; // o catálogo de rejeições do CT-e OS fica junto do CT-e
       if (/\bCT-?e\b/i.test(t)) return 'cte';
+      if (/\bNFS-?e\b/i.test(t)) return 'nfse';
       if (/\bNF-?e\b/i.test(t)) return 'nfe';
       if (detected === 'mdfe') return 'mdfe';
       if (detected === 'cteos' || detected === 'cteaero') return 'cte';
@@ -5140,12 +5195,21 @@
     const conversaCopiloto = { turnos: [], docType: '', codigo: '', aguardando: false };
     const codigoDaMensagem = (t) => (String(t).match(/\b([A-Z]?\d{3,4})\b/) || [])[1] || '';
     function zerarConversa() { conversaCopiloto.turnos = []; conversaCopiloto.docType = ''; conversaCopiloto.codigo = ''; conversaCopiloto.aguardando = false; }
+    // Assunto novo dentro da mesma conversa: a memória dos turnos recomeça, mas o
+    // documento escolhido continua valendo (o revisor não pergunta de novo).
+    function reiniciarTurnos() { conversaCopiloto.turnos = []; conversaCopiloto.codigo = ''; conversaCopiloto.aguardando = false; }
+    // O documento da conversa: escolhido uma vez (ou citado na mensagem), vale para
+    // as próximas mensagens. Só pergunta quando ainda não há um.
+    function documentoDaConversa() {
+      if (conversaCopiloto.docType) return Promise.resolve(conversaCopiloto.docType);
+      return perguntarDocumento().then((d) => { if (d) conversaCopiloto.docType = d; return d; });
+    }
     function seguimentoDaConversa(pergunta) {
       const cod = codigoDaMensagem(pergunta);
-      if (cod && conversaCopiloto.codigo && cod !== conversaCopiloto.codigo) zerarConversa();
+      if (cod && conversaCopiloto.codigo && cod !== conversaCopiloto.codigo) reiniciarTurnos();
       // A conversa só segue enquanto o Copiloto espera a resposta de uma triagem;
       // depois de uma solução, a próxima mensagem é um assunto novo.
-      if (!conversaCopiloto.aguardando) zerarConversa();
+      if (!conversaCopiloto.aguardando) reiniciarTurnos();
       return conversaCopiloto.turnos.length > 0;
     }
     function resumoParaConversa(res) {
@@ -5491,7 +5555,7 @@
           <h4 class="bloco-titulo"><span>${prefixo}Bloqueio</span>${cert}</h4>
           ${origem}
           <p class="resumo-lead">${escapeHtml(comNomesAmigaveis(sup.erro || ''))}</p>
-          ${sup.pergunta_triagem ? `<div class="sup-pergunta" role="note"><span class="sup-pergunta-rotulo">Para apontar onde ajustar</span><p>${escapeHtml(comNomesAmigaveis(sup.pergunta_triagem))}</p><p class="sup-pergunta-dica">Responda aqui embaixo, na caixa de mensagem.</p></div>` : ''}
+          ${sup.pergunta_triagem ? `<div class="sup-pergunta" role="note"><span class="sup-pergunta-rotulo">Para confirmar</span><p>${escapeHtml(comNomesAmigaveis(sup.pergunta_triagem))}</p><p class="sup-pergunta-dica">Responda aqui embaixo, na caixa de mensagem.</p></div>` : ''}
         </section>`;
       }
 
@@ -5744,13 +5808,14 @@
     const PARECE_FISCAL = /\b(nf-?e|nfc-?e|ct-?e|mdf-?e|nfs-?e|bp-?e|icms|ipi|pis|cofins|iss|ibs|cbs|cfop|ncm|cest|cst|csosn|difal|sefaz|cstat|xmotivo|rejei[cç][aã]o|tribut\w*|fiscal|fiscais|imposto|al[ií]quota|cancelament\w*|inutiliza\w*|escritura\w*|sped|reforma|split|substitui[cç][aã]o|nota\s+t[eé]cnica|\d{3,4})\b/i;
 
     // docType null: o documento ainda não foi dito; pergunta antes de buscar.
-    async function runAsk(pergunta, docType, { save = true, web = false } = {}) {
+    async function runAsk(pergunta, docType, { save = true, web = false, contextoJson = '' } = {}) {
       contarUso('perguntar');
       pedeBaseLegal = PEDE_BASE.test(pergunta);
       appendUserSubmissionBubble('', pergunta, 'pergunta');
       const seguimento = save && seguimentoDaConversa(pergunta);
-      // Dentro de uma conversa, o documento já escolhido continua valendo.
-      if (seguimento && docType === null) docType = conversaCopiloto.docType || '';
+      // Dentro da conversa, o documento já escolhido ou informado continua valendo:
+      // só pergunta quando ainda não há um, ou quando a mensagem cita outro.
+      if (docType === null && conversaCopiloto.docType) docType = conversaCopiloto.docType;
       const escolheu = docType === null;
       if (escolheu) docType = await perguntarDocumento();
       usarDocumentoNosNomes(docType);
@@ -5766,11 +5831,12 @@
       let res = null;
       let err = null;
       try {
-        res = await askApi(pergunta, docType, seguimento ? { conversa: conversaCopiloto.turnos.slice(-4) } : {});
+        res = await askApi(pergunta, docType, { ...(seguimento ? { conversa: conversaCopiloto.turnos.slice(-4) } : {}), ...(contextoJson ? { json_resumo: contextoJson } : {}) });
       } catch (e) {
         err = e;
       }
       card.__conversa = seguimento ? conversaCopiloto.turnos.slice(-4) : [];
+      card.__contextoJson = contextoJson;
       card.innerHTML = (card.dataset.entrada ? documentoBuscadoHtml(docType) : '') + askCardHtml(pergunta, docType, res, err);
       card.setAttribute('aria-busy', 'false');
       card.setAttribute('data-cobertura', res ? res.cobertura : 'erro');
@@ -6060,7 +6126,8 @@
       const card = b.closest('[data-entrada]');
       if (!card) return;
       const doc = await perguntarDocumento();
-      if (card.dataset.modo === 'perguntar') runAsk(card.dataset.entrada, doc, { save: false });
+      if (doc) conversaCopiloto.docType = doc;
+      if (card.dataset.modo === 'perguntar') runAsk(card.dataset.entrada, doc, { save: false, contextoJson: card.__contextoJson || '' });
       else runValidation(card.dataset.entrada, { save: false, doc });
     });
 
@@ -6569,7 +6636,7 @@
       const raiz = String(retorno.raiz || '');
       const docRetorno = /MDFe/i.test(raiz) ? 'mdfe' : /BPe/i.test(raiz) ? 'bpe' : /CTe/i.test(raiz) ? 'cte' : '';
       const diagnosis = !errorText ? Promise.resolve(null)
-        : (docRetorno || rejectionDocTypeFor(errorText, '') ? Promise.resolve('') : perguntarDocumento())
+        : (docRetorno || rejectionDocTypeFor(errorText, '') ? Promise.resolve('') : documentoDaConversa())
           .then((escolhido) => runErrorDiagnosis(errorText, 'Retorno da SEFAZ', docRetorno, {}, { textoPuro: !docRetorno, doc: escolhido }));
       if (save) {
         diagnosis.then(() => saveHistoryEntry({
@@ -7109,7 +7176,7 @@
         const textoPuro = isErrorText || Boolean(result.isPureErrorPayload);
         // Sem documento no texto, no XML ou no JSON: pergunta antes de buscar.
         const precisaPerguntar = textoPuro && !doc && !rejectionDocTypeFor(errorText, '');
-        diagnosis = (precisaPerguntar ? perguntarDocumento() : Promise.resolve(doc || '')).then((escolhido) => runErrorDiagnosis(
+        diagnosis = (precisaPerguntar ? documentoDaConversa() : Promise.resolve(doc || '')).then((escolhido) => runErrorDiagnosis(
           errorText,
           isErrorText ? '' : result.docTitle,
           result.docType,
