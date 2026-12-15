@@ -275,6 +275,8 @@ mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 1
 .rules code { font: 400 var(--fs-xs) var(--font-mono); color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); padding: 0 4px; border-radius: 2px; }
 .shortcuts { display: grid; grid-template-columns: 1fr auto; gap: 6px; font-size: var(--fs-sm); color: var(--ink-2); }
 .shortcuts span:nth-child(even) { text-align: right; }
+.api-form { display: flex; gap: 6px; }
+.api-form .field { flex: 1; min-width: 0; }
 .path { font: 400 var(--fs-xs) var(--font-mono); color: var(--ink-3); overflow-wrap: anywhere; margin-top: var(--sp-2); }
 
 /* Paleta de comandos */
@@ -413,6 +415,15 @@ mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 1
     </div>
     <div class="tele-body">
       <section>
+        <h3>API</h3>
+        <form class="api-form" id="api-form">
+          <label class="sr" for="api-url">Endereço da API</label>
+          <input class="field mono" id="api-url" type="url" spellcheck="false" autocomplete="off">
+          <button type="submit" class="btn-ghost">Salvar</button>
+        </form>
+        <div class="path" id="api-hint"></div>
+      </section>
+      <section>
         <h3>Índice</h3>
         <div class="kpis">
           <div class="kpi"><b id="k-docs">—</b><span>páginas</span></div>
@@ -475,6 +486,12 @@ mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 1
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => (n ?? 0).toLocaleString("pt-BR");
+// Endereço da API. Servida pelo uvicorn, a página usa a própria origem; no
+// GitHub Pages (estático), usa a API local em http://localhost:8000.
+const AKEY = "buscador.api";
+const SAME_ORIGIN = !location.hostname.endsWith("github.io") && location.protocol !== "file:";
+function apiBase() { return localStorage.getItem(AKEY) || (SAME_ORIGIN ? new URL("./", location.href).href : "http://localhost:8000/"); }
+function apiUrl(path) { return new URL(path, apiBase().replace(/\/?$/, "/")); }
 const HKEY = "buscador.hist.v1", TKEY = "buscador.theme", LKEY = "buscador.limit";
 
 const state = { q: "", offset: 0, total: 0, limit: +(localStorage.getItem(LKEY) || 10), results: [], sel: -1, typeFilter: "todos", reqId: 0 };
@@ -647,7 +664,7 @@ async function search(offset = 0) {
   $("res-head").innerHTML = '<span class="live"><span class="dot info"></span>Buscando…</span>';
   $("res-msg").innerHTML = "";
   const slow = setTimeout(() => { if (reqId === state.reqId) $("results").innerHTML = '<li class="skeleton"></li>'.repeat(3); }, 150);
-  const url = new URL("search", location.href);
+  const url = apiUrl("search");
   url.search = new URLSearchParams({ q: query, limit: state.limit, offset }).toString();
   let resp, data;
   try {
@@ -656,7 +673,7 @@ async function search(offset = 0) {
   } catch (_) {
     clearTimeout(slow);
     if (reqId !== state.reqId) return;
-    showError("Não foi possível falar com a API.", "Confira se o uvicorn ainda está rodando e tente de novo.");
+    showError(`Não foi possível falar com a API em ${apiBase()}.`, "Confira se o uvicorn está rodando (uvicorn api:app --port 8000, na pasta buscador) ou ajuste o endereço da API no painel Telemetria.");
     return;
   }
   clearTimeout(slow);
@@ -743,7 +760,7 @@ function select(i) {
 function bytes(n) { if (!n) return "0 B"; const u = ["B", "KB", "MB", "GB"]; const i = Math.min(3, Math.floor(Math.log(n) / Math.log(1024))); return `${(n / 1024 ** i).toFixed(i ? 1 : 0)} ${u[i]}`; }
 async function loadStatus() {
   try {
-    const s = await (await fetch(new URL("status", location.href))).json();
+    const s = await (await fetch(apiUrl("status"))).json();
     const f = s.frontier;
     $("k-docs").textContent = fmt(s.documents_indexed);
     $("k-hosts").textContent = fmt(s.hosts_known);
@@ -762,6 +779,7 @@ async function loadStatus() {
   } catch (_) {
     $("live").querySelector(".dot").className = "dot err";
     $("live-txt").textContent = "API indisponível";
+    ["k-docs", "k-hosts", "k-queue", "k-size"].forEach((id) => ($(id).textContent = "—"));
   }
 }
 
@@ -914,6 +932,19 @@ comp.addEventListener("drop", async (e) => {
   const d = analyze();
   toast(`${file ? file.name : "Texto"} · ${TYPES[d.type]}${text.length > 300 ? " · cortado em 300 caracteres" : ""}`);
 });
+
+function renderApi() {
+  $("api-url").value = apiBase();
+  $("api-hint").textContent = localStorage.getItem(AKEY) ? "endereço salvo neste navegador" : (SAME_ORIGIN ? "mesma origem da página" : "padrão: API local na porta 8000");
+}
+$("api-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = $("api-url").value.trim();
+  try { if (v) new URL(v); } catch (_) { return toast("Endereço inválido"); }
+  if (v) localStorage.setItem(AKEY, v); else localStorage.removeItem(AKEY);
+  renderApi(); loadStatus(); toast("Endereço da API salvo");
+});
+renderApi();
 
 /* ---------- Início ---------- */
 setLimit(state.limit);

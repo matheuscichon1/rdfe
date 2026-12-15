@@ -10,7 +10,7 @@ buscador/
 ├── db.py              schema SQLite, conexão (WAL) e operações da fila
 ├── indexer.py         normalização de URL, extração de texto, deduplicação e gravação no FTS5
 ├── crawler.py         worker assíncrono contínuo (python crawler.py)
-├── api.py             FastAPI: /search, /status e a página de busca em /
+├── api.py             FastAPI: /search, /status e a página de busca em / (docs/buscador/index.html)
 ├── requirements.txt
 ├── tests/
 │   └── test_buscador.py   testes ponta a ponta contra um site falso local
@@ -216,3 +216,9 @@ Para recomeçar do zero, pare o crawler e apague `data/buscador.db*`.
 - Não executa JavaScript: páginas que montam o conteúdo no navegador (SPAs) aparecem vazias ou curtas.
 - Um processo de crawler por banco. Para mais vazão, aumente `CONCURRENCY` em vez de abrir outro processo.
 - Não lê `sitemap.xml`. As URLs vêm só dos links.
+
+## Bancada no GitHub Pages
+
+A página de busca fica em `docs/buscador/index.html` e é publicada pelo GitHub Pages em `https://matheuscichon1.github.io/rdfe/buscador/`. O Pages só serve arquivos estáticos, então a página publicada chama a API que roda na sua máquina (`http://localhost:8000` por padrão; dá para trocar no painel Telemetria, campo API). Com o uvicorn rodando, abra o endereço do Pages e busque normalmente.
+
+A API já libera o domínio do Pages no CORS. Para liberar outras origens, defina `BUSCADOR_CORS_ORIGINS` (separadas por vírgula) antes de subir o uvicorn.
