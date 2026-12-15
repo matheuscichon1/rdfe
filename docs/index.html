@@ -122,6 +122,19 @@
           <button id="composerFormatBtn" type="button" class="btn-texto hidden">Formatar</button>
         </div>
         <div class="compositor-rodape">
+          <div class="compositor-doc">
+            <label for="askDocTypeSelect">Documento emitido</label>
+            <select id="askDocTypeSelect" class="seletor seletor-compacto" aria-describedby="docEscolhaDica">
+              <option value="nfe">NF-e</option>
+              <option value="nfce">NFC-e</option>
+              <option value="cte">CT-e e CT-e OS</option>
+              <option value="mdfe">MDF-e</option>
+              <option value="bpe">BP-e</option>
+              <option value="nfse">NFS-e</option>
+              <option value="">Detectar pelo texto</option>
+            </select>
+            <span id="docEscolhaDica" class="sr-only">A rejeição e a pergunta são buscadas nas regras deste documento. Se o texto citar outro documento, ou se for colado o XML ou o JSON da nota, vale o que estiver nele.</span>
+          </div>
           <div class="exemplos" data-for-mode="validar">
             <span>Testar com</span>
             <button type="button" data-sample="nfse_ok" class="sample-btn">NFS-e Nacional</button>
@@ -131,16 +144,6 @@
             <button type="button" data-sample="cadastro_csv" class="sample-btn">Cadastro de produtos</button>
           </div>
           <div class="exemplos hidden" data-for-mode="perguntar">
-            <label for="askDocTypeSelect">Documento</label>
-            <select id="askDocTypeSelect" class="seletor seletor-compacto">
-              <option value="">Todos os documentos</option>
-              <option value="nfe">NF-e</option>
-              <option value="nfce">NFC-e</option>
-              <option value="cte">CT-e</option>
-              <option value="mdfe">MDF-e</option>
-              <option value="bpe">BP-e</option>
-              <option value="nfse">NFS-e</option>
-            </select>
             <span>Exemplos</span>
             <button type="button" data-question="Quando o grupo gIBSCBS é obrigatório?" class="question-btn">grupo gIBSCBS</button>
             <button type="button" data-question="O que significa a rejeição 1037?" class="question-btn">rejeição 1037</button>
@@ -3846,7 +3849,7 @@
       }
       clearComposer();
       if (appState.mode === 'perguntar') {
-        runAsk(rawText, askDocTypeSelect ? askDocTypeSelect.value : '', { web: wantsWebAnswer() });
+        runAsk(rawText, rejectionDocTypeFor(rawText, '') || documentoEscolhido(), { web: wantsWebAnswer() });
         return;
       }
       runValidation(rawText);
@@ -4253,7 +4256,7 @@
       if (/\bNFC-?e\b/i.test(t)) return 'nfce';
       if (/\bBP-?e\b/i.test(t)) return 'bpe';
       if (/\bMDF-?e\b/i.test(t)) return 'mdfe';
-      if (/\bCT-?e\s*OS\b/i.test(t)) return 'cteos';
+      if (/\bCT-?e\s*OS\b/i.test(t)) return 'cte'; // o catálogo de rejeições do CT-e OS fica junto do CT-e
       if (/\bCT-?e\b/i.test(t)) return 'cte';
       if (/\bNF-?e\b/i.test(t)) return 'nfe';
       if (detected === 'mdfe') return 'mdfe';
@@ -4922,6 +4925,25 @@
     };
     const appState = { mode: 'validar' };
     const askDocTypeSelect = document.getElementById('askDocTypeSelect');
+    // Documento emitido: vale para Validar e Perguntar e fica lembrado neste
+    // navegador. Sem escolha anterior, começa em NF-e.
+    const DOC_PREF_KEY = 'cavok.documento';
+    const NOMES_DOC = { nfe: 'NF-e', nfce: 'NFC-e', cte: 'CT-e', mdfe: 'MDF-e', bpe: 'BP-e', nfse: 'NFS-e' };
+    if (askDocTypeSelect) {
+      try {
+        const salvo = localStorage.getItem(DOC_PREF_KEY);
+        if (salvo !== null && Array.from(askDocTypeSelect.options).some((o) => o.value === salvo)) askDocTypeSelect.value = salvo;
+      } catch (_) {}
+      askDocTypeSelect.addEventListener('change', () => {
+        try { localStorage.setItem(DOC_PREF_KEY, askDocTypeSelect.value); } catch (_) {}
+      });
+    }
+    function documentoEscolhido() {
+      return askDocTypeSelect ? askDocTypeSelect.value : '';
+    }
+    function selecionarDocumento(doc) {
+      if (askDocTypeSelect && doc && Array.from(askDocTypeSelect.options).some((o) => o.value === doc)) askDocTypeSelect.value = doc;
+    }
 
     function setAppMode(mode, { focus = false } = {}) {
       if (!MODE_COPY[mode]) return;
@@ -5869,7 +5891,31 @@
         ${blocos.join('')}`;
     }
 
-    async function runErrorDiagnosis(errorText, docTitle, docType, jsonObj = {}) {
+    // Em que documento buscar a regra da rejeição. Vale, nesta ordem: o
+    // documento citado no texto; o tipo do XML/JSON colado; o "Documento
+    // emitido" escolhido no campo. Assim um código que existe em mais de um
+    // documento (NF-e e MDF-e, por exemplo) não cai no catálogo errado.
+    const DOC_DETECTADO = { nfe: 'nfe', nfce: 'nfce', nfse: 'nfse', nfsenacional: 'nfse', mdfe: 'mdfe', cte: 'cte', cteos: 'cte', cteaero: 'cte', bpe: 'bpe' };
+    function documentoDaBusca(errorText, docType, textoPuro) {
+      return rejectionDocTypeFor(errorText, '') || (textoPuro ? '' : (DOC_DETECTADO[docType] || '')) || documentoEscolhido();
+    }
+
+    function documentoBuscadoHtml(doc) {
+      const nome = NOMES_DOC[doc];
+      return `<p class="busca-doc" data-busca-doc="${escapeHtml(doc || '')}">${nome
+        ? `Regras de <b>${escapeHtml(nome)}</b>.`
+        : 'Regras de todos os documentos.'} <button type="button" class="btn-texto" data-trocar-doc>Trocar documento</button></p>`;
+    }
+
+    // "Trocar documento" no laudo: leva ao seletor do campo.
+    conversationFeed.addEventListener('click', (ev) => {
+      if (!ev.target.closest('[data-trocar-doc]') || !askDocTypeSelect) return;
+      askDocTypeSelect.focus();
+      try { askDocTypeSelect.showPicker(); } catch (_) {}
+    });
+
+    async function runErrorDiagnosis(errorText, docTitle, docType, jsonObj = {}, { textoPuro = false } = {}) {
+      const docBusca = documentoDaBusca(errorText, docType, textoPuro);
       const flat = flattenPayload(jsonObj || {});
       const cross = crossReferenceErrorWithInternalSheets(errorText, jsonObj || {}, flat);
       const loc = cavokLocationFromCross(cross);
@@ -5882,16 +5928,16 @@
 
       let res = null;
       try {
-        res = await askApi(errorText, rejectionDocTypeFor(errorText, docType));
+        res = await askApi(errorText, docBusca);
       } catch (_) {
         res = null;
       }
-      card.innerHTML = diagnosisCardHtml(errorText, docTitle, cross, loc, res, false);
+      card.innerHTML = documentoBuscadoHtml(docBusca) + diagnosisCardHtml(errorText, docTitle, cross, loc, res, false);
       card.setAttribute('aria-busy', 'false');
       const codigo = extractRejectionCodes(errorText)[0];
-      anexarReferencias(card, codigo || null, rejectionDocTypeFor(errorText, docType), errorText, flat);
-      if (codigo) anexarSolucoes(card, codigo, rejectionDocTypeFor(errorText, docType));
-      return { cross, res, card };
+      anexarReferencias(card, codigo || null, docBusca, errorText, flat);
+      if (codigo) anexarSolucoes(card, codigo, docBusca);
+      return { cross, res, card, docBusca };
     }
 
     // Rota do CAVOK como link, quando o endereço do sistema está configurado.
@@ -6362,7 +6408,9 @@
       conversationFeed.appendChild(card);
       revealInFeed(card);
       const errorText = rejeicoes.map((i) => `Rejeição ${i.cStat}: ${String(i.xMotivo || '').replace(/^Rejei[cç][aã]o:\s*/i, '')}`).join(' | ');
-      const diagnosis = errorText ? runErrorDiagnosis(errorText, 'Retorno da SEFAZ', 'nfe', {}) : Promise.resolve(null);
+      const raiz = String(retorno.raiz || '');
+      const docRetorno = /MDFe/i.test(raiz) ? 'mdfe' : /BPe/i.test(raiz) ? 'bpe' : /CTe/i.test(raiz) ? 'cte' : '';
+      const diagnosis = errorText ? runErrorDiagnosis(errorText, 'Retorno da SEFAZ', docRetorno, {}, { textoPuro: !docRetorno }) : Promise.resolve(null);
       if (save) {
         diagnosis.then(() => saveHistoryEntry({
           modo: 'validar',
@@ -6901,7 +6949,8 @@
           errorText,
           isErrorText ? '' : result.docTitle,
           result.docType,
-          isErrorText ? {} : parsedResult.data
+          isErrorText ? {} : parsedResult.data,
+          { textoPuro: isErrorText || Boolean(result.isPureErrorPayload) }
         );
       }
 
@@ -6926,7 +6975,7 @@
             modo: 'validar',
             entrada: rawText,
             titulo: (isErrorText ? rawText.replace(/\s+/g, ' ') : result.docTitle).slice(0, 300),
-            doc_type: result.docType || null,
+            doc_type: (isErrorText ? d && d.docBusca : result.docType) || null,
             resumo: {
               docTitle: result.docTitle,
               counts: errorText && (isErrorText || result.isPureErrorPayload) ? null : result.counts,
@@ -7278,6 +7327,7 @@
         if (askDocTypeSelect) askDocTypeSelect.value = item.doc_type || '';
         runAsk(item.entrada, item.doc_type || '', { save: false });
       } else {
+        selecionarDocumento(item.doc_type);
         runValidation(item.entrada, { save: false });
       }
       jsonPayloadInput.focus();
@@ -7345,7 +7395,7 @@
         const q = btn.getAttribute('data-question');
         if (!q) return;
         clearComposer();
-        runAsk(q, askDocTypeSelect ? askDocTypeSelect.value : '', { web: wantsWebAnswer() });
+        runAsk(q, rejectionDocTypeFor(q, '') || documentoEscolhido(), { web: wantsWebAnswer() });
       });
     });
 

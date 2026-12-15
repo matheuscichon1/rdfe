@@ -86,6 +86,7 @@ async function novoContexto(navegador, tela, { papel = 'admin' } = {}) {
     localStorage.setItem('kmm.cookies.v1', JSON.stringify({ preferencias: false, em: new Date().toISOString() }));
   }, [JSON.stringify(SESSAO)]);
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  const perguntas = []; // corpo de cada POST /v1/ask, para conferir o documento buscado
   await ctx.route(/supabase\.co/, async (rota) => {
     const req = rota.request(); const url = new URL(req.url()); const p = url.pathname; const m = req.method();
     const json = (corpo, status = 200) => rota.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(corpo) });
@@ -103,7 +104,7 @@ async function novoContexto(navegador, tela, { papel = 'admin' } = {}) {
     if (p.startsWith('/rest/v1/')) return json(m === 'GET' ? [] : {}, m === 'GET' ? 200 : 201);
     if (p.startsWith('/functions/v1/api-v1')) {
       const rotaApi = p.replace('/functions/v1/api-v1', '');
-      if (rotaApi === '/v1/ask') return json(respostaAsk(JSON.parse(req.postData() || '{}').pergunta || ''));
+      if (rotaApi === '/v1/ask') { const corpo = JSON.parse(req.postData() || '{}'); perguntas.push(corpo); return json(respostaAsk(corpo.pergunta || '')); }
       if (API[rotaApi]) return json(API[rotaApi]);
       if (m === 'GET') return json({ data: [], total: 0 });
       return json({ ok: true, data: [] });
@@ -114,7 +115,7 @@ async function novoContexto(navegador, tela, { papel = 'admin' } = {}) {
   const erros = [];
   pagina.on('pageerror', (e) => erros.push(`erro de JavaScript: ${e.message}`));
   pagina.on('console', (msg) => { if (msg.type() === 'error') erros.push(`console: ${msg.text().slice(0, 300)}`); });
-  return { ctx, pagina, erros };
+  return { ctx, pagina, erros, perguntas };
 }
 
 const capturar = (pagina, nome) => pagina.screenshot({ path: path.join(CAPTURAS, `${nome}.png`) });
@@ -260,6 +261,44 @@ for (const tela of Object.keys(TELAS)) {
         const topo = await altura(pagina, '.topo');
         assert.ok(topo <= MAX_TOPO_CELULAR, `topo do painel no celular com ${topo}px (máximo ${MAX_TOPO_CELULAR}px)`);
       }
+      assert.deepEqual(erros, [], 'erros no navegador');
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test(`${tela}: a rejeição é buscada no documento escolhido`, async () => {
+    const { ctx, pagina, erros, perguntas } = await novoContexto(navegador, tela);
+    try {
+      await pagina.goto(`${BASE}index.html`);
+      await pagina.waitForSelector('#authUserLabel:not(.hidden)', { state: 'attached', timeout: 15000 });
+      assert.ok(await pagina.locator('#askDocTypeSelect').isVisible(), 'o seletor "Documento emitido" deveria aparecer no Validar');
+      assert.equal(await pagina.inputValue('#askDocTypeSelect'), 'nfe', 'sem escolha anterior, o documento começa em NF-e');
+      const validar = async (texto) => {
+        const antes = perguntas.length;
+        await pagina.fill('#jsonPayloadInput', texto);
+        await pagina.click('#validateBtn');
+        await pagina.waitForFunction((n) => document.querySelectorAll('[data-busca-doc]').length >= n, antes + 1, { timeout: 15000 });
+        return perguntas[perguntas.length - 1];
+      };
+      // Texto sem documento: vale o escolhido (NF-e por padrão).
+      assert.equal((await validar('Rejeição 1037: Alíquota da CBS inválida')).doc_type, 'nfe');
+      // Trocar para MDF-e: a mesma rejeição passa a ser buscada no MDF-e, e a escolha fica lembrada.
+      await pagina.selectOption('#askDocTypeSelect', 'mdfe');
+      assert.equal((await validar('Rejeição 611: Chave de acesso inválida')).doc_type, 'mdfe');
+      assert.match(await pagina.locator('[data-busca-doc]').last().innerText(), /MDF-e/);
+      // O texto cita outro documento: vale o texto.
+      assert.equal((await validar('Rejeição 539 da NF-e: Duplicidade com diferença na chave')).doc_type, 'nfe');
+      await capturar(pagina, `${tela}-11-documento`);
+      await pagina.reload();
+      await pagina.waitForSelector('#authUserLabel:not(.hidden)', { state: 'attached', timeout: 15000 });
+      assert.equal(await pagina.inputValue('#askDocTypeSelect'), 'mdfe', 'a escolha do documento deveria ficar lembrada');
+      // Perguntar usa o mesmo documento.
+      await pagina.click('#modeTabPerguntar');
+      await pagina.fill('#jsonPayloadInput', 'Qual o prazo para encerrar?');
+      await pagina.click('#validateBtn');
+      await pagina.waitForSelector('[data-answer="perguntar"]', { timeout: 15000 });
+      assert.equal(perguntas[perguntas.length - 1].doc_type, 'mdfe');
       assert.deepEqual(erros, [], 'erros no navegador');
     } finally {
       await ctx.close();
