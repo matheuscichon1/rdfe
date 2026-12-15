@@ -1,0 +1,44 @@
+name: Auditoria noturna
+
+# Usa o app em produção com a conta de teste e confere o que já deu problema:
+# segurança das rotas, validação de entradas, formato das respostas, aviso de
+# código divergente e páginas publicadas. Falhou algum item = o job fica
+# vermelho e o resumo mostra qual.
+#
+# Precisa dos secrets AUDITORIA_EMAIL e AUDITORIA_SENHA (conta com perfil
+# leitor). Sem eles, a auditoria é pulada.
+on:
+  schedule:
+    - cron: '17 6 * * *' # todo dia, 03:17 (BRT)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/**'
+      - 'docs/**'
+      - 'scripts/auditoria/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auditoria
+  cancel-in-progress: false
+
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Esperar a publicação do site (push na main)
+        if: github.event_name == 'push'
+        run: sleep 120
+      - name: Auditar produção
+        env:
+          AUDITORIA_EMAIL: ${{ secrets.AUDITORIA_EMAIL }}
+          AUDITORIA_SENHA: ${{ secrets.AUDITORIA_SENHA }}
+        run: node scripts/auditoria/auditar.mjs

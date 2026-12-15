@@ -25,6 +25,7 @@ const ORCAMENTO_MS = 100_000;
 // Uma lei inteira vira centenas de linhas com "art."; acima disto as regras
 // derivadas só enchem a fila de revisão.
 const MAX_REGRAS_POR_FONTE = 20;
+const TIPOS_SEM_REGRAS = new Set(['Legislações', 'Convênios']);
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -273,8 +274,10 @@ Deno.serve(async (req) => {
         });
       }
 
-      // Generate derived normative_rules with status = pending_review
-      const derivedRules = extractNormativeRules({
+      // Legislação e convênios entram só como fonte para consulta (trechos).
+      // O extrator de regras procura "rejeição NNN"; num texto de lei ele
+      // tomava números de artigo e palavras soltas por códigos de rejeição.
+      const derivedRules = TIPOS_SEM_REGRAS.has(meta.fonteTipo) ? [] : extractNormativeRules({
         sourceId: newSource.id,
         title: `${meta.fonteTipo} ${target.uf || 'BR'}`,
         rawText: extractedText,

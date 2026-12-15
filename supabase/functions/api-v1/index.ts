@@ -37,6 +37,7 @@ import tabelaUf from '../_shared/uf.json' with { type: 'json' };
 (globalThis as any).FiscalCore.setTabelaUf(tabelaUf);
 import { montarCalendario } from '../_shared/vigencias.ts';
 import { diffRegras, escolherAnterior, type FonteNt, type RegraNt } from '../_shared/nt_diff.ts';
+import { detectarDivergencia, type Divergencia } from '../_shared/divergencia.ts';
 import { BuscadorError, buscarNoBuscador, respostaDaTavily } from '../_shared/buscador.ts';
 import { buscarReferencias } from '../_shared/referencias.ts';
 import { campoDoDocumento, camposAfetados, camposCitadosNaResposta, docCitado, montarResumo, termosParaBusca, type CampoAfetado, type Material } from '../_shared/resumo_base.ts';
@@ -304,6 +305,14 @@ async function responderPergunta(
     calculo: calculo ? calculo.resumo : null,
   };
 
+  // Código que a base descreve de outro jeito que a mensagem digitada.
+  const divergencias: Divergencia[] = [];
+  for (const c of codigos) {
+    const r = c.regras[0];
+    const d = detectarDivergencia(pergunta, c.codigo, r?.mensagem_oficial || r?.descricao_regra);
+    if (d) divergencias.push(d);
+  }
+
   const resumo = montarResumo(material);
   const campos = camposAfetados(material);
   // { "ia": false } pede só o resumo extrativo (testes, comparação).
@@ -318,6 +327,7 @@ async function responderPergunta(
     codigos,
     trechos,
     calculo,
+    divergencias,
     cobertura: coverageLevel(codigos.filter((c) => c.regras.length > 0).length, trechos.length + regrasPorTermo.length),
   } };
 }
@@ -815,7 +825,13 @@ Deno.serve(async (req) => {
       if (!erroSefaz.trim() && Object.keys(payload).length === 0) {
         return jsonResponse({ error: 'Informe "erro_sefaz" e/ou "payload".' }, 400);
       }
+      if (erroSefaz.length > 20000) {
+        return jsonResponse({ error: 'Campo "erro_sefaz" longo demais (máximo de 20.000 caracteres).' }, 400);
+      }
       const docType = String(body.doc_type || 'nfe').toLowerCase();
+      if (!DOC_TYPES.has(docType)) {
+        return jsonResponse({ error: `doc_type inválido (use: ${[...DOC_TYPES].join(', ')}).` }, 400);
+      }
       const dataEmissao = String(body.data_emissao || new Date().toISOString().slice(0, 10));
       if (!isIsoDate(dataEmissao)) {
         return jsonResponse({ error: 'Campo "data_emissao" deve estar no formato AAAA-MM-DD.' }, 400);

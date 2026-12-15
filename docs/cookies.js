@@ -31,7 +31,14 @@
     border:1px solid #c3cbd8;background:transparent;color:inherit}
   .kmm-ck button.kmm-ck-ok{background:#3b4fc4;border-color:#3b4fc4;color:#fff}
   .kmm-ck button:focus-visible,.kmm-ck a:focus-visible{outline:2px solid #3b4fc4;outline-offset:2px}
-  @media (max-width:520px){.kmm-ck{left:8px;right:8px;bottom:8px}.kmm-ck button{flex:1 1 100%}}`;
+  @media (max-width:520px){
+    .kmm-ck{left:8px;right:8px;bottom:8px;padding:12px;font-size:13px;line-height:1.4}
+    .kmm-ck h2{font-size:14px;margin-bottom:4px}
+    .kmm-ck p{margin-bottom:10px}
+    .kmm-ck .kmm-ck-longo{display:none}
+    .kmm-ck-acoes{flex-wrap:nowrap}
+    .kmm-ck button{flex:1 1 0;min-height:40px;padding:0 8px}
+  }`;
 
   function montar(forcar) {
     if (document.getElementById('kmmCk')) return;
@@ -44,11 +51,10 @@
     el.id = 'kmmCk'; el.className = 'kmm-ck'; el.setAttribute('role', 'dialog');
     el.setAttribute('aria-labelledby', 'kmmCkT'); el.setAttribute('aria-live', 'polite');
     el.innerHTML = `<h2 id="kmmCkT">Cookies e armazenamento no navegador</h2>
-      <p>Usamos o armazenamento do navegador para manter você conectado e guardar o histórico local (essenciais, sempre ativos).
-      Com a sua permissão, também lembramos o tema claro ou escuro. Não usamos cookies de publicidade nem de rastreamento.
+      <p>Usamos o navegador para manter você conectado e guardar o histórico (essenciais).<span class="kmm-ck-longo"> Com a sua permissão, também lembramos o tema claro ou escuro. Não usamos cookies de publicidade nem de rastreamento.</span>
       Veja a <a href="cookies.html">Política de cookies</a> e os <a href="termos.html">Termos de uso</a>.</p>
       <div class="kmm-ck-acoes">
-        <button type="button" class="kmm-ck-ok" data-r="sim">Aceitar preferências</button>
+        <button type="button" class="kmm-ck-ok" data-r="sim">Aceitar</button>
         <button type="button" data-r="nao">Somente essenciais</button>
       </div>`;
     el.addEventListener('click', (e) => {
