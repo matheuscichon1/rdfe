@@ -520,22 +520,39 @@
 
     // Nome amigável de cada tag do XML (data/cavok-campos.json). Nas respostas
     // nenhuma tag aparece sozinha: sempre "Nome no CAVOK (tag)".
-    const CAVOK_DIC = { rotulos: {}, re: null };
-    // Chaves do JSON da NF-e (data/cavok-nfe-json.json) também viram o nome do
-    // campo na tela do CAVOK: "forma_pagamento" → "Forma de Pagamento (forma_pagamento)".
+    // As chaves do JSON também viram o nome do campo na tela do CAVOK, mas
+    // por documento, porque a mesma chave muda de sentido (forma_pagamento vai
+    // no JSON da NF-e e não vai no da NFS-e Nacional):
+    //   data/cavok-nfe-json.json, data/cavok-nfse-json.json e data/cavok-cteos-json.json.
+    const CAVOK_DIC = { rotulos: {}, re: null, porDoc: {}, doc: '' };
+    // CT-e usa o mapeamento do CT-e OS (cadastro CTEOS), o único recebido até agora.
+    const DIC_JSON_DOC = { nfe: 'data/cavok-nfe-json.json', nfse: 'data/cavok-nfse-json.json', cte: 'data/cavok-cteos-json.json' };
+    function montarDicionario(rotulos, doJson = {}) {
+      const norm = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+      const tags = Object.keys(rotulos).filter((t) => t in doJson || norm(rotulos[t]) !== norm(t)).sort((a, b) => b.length - a.length);
+      return {
+        rotulos,
+        re: tags.length ? new RegExp(`(?:(?<![A-Za-zÀ-ú])([oaOA]|[Gg]rupo|[Cc]ampo|[Tt]ag|[Aa]o|[àÀ]|[DdNn][oa]|[Pp]el[oa])\\s+)?(?<![A-Za-z0-9_])(${tags.join('|')})(?![A-Za-z0-9_])`, 'g') : null,
+      };
+    }
     const jsonDoc = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    Promise.all([jsonDoc('data/cavok-campos.json'), jsonDoc('data/cavok-nfe-json.json')])
-      .then(([d, nfeJson]) => {
+    Promise.all([jsonDoc('data/cavok-campos.json'), ...Object.values(DIC_JSON_DOC).map(jsonDoc)])
+      .then(([d, ...porDoc]) => {
         if (!d || !d.rotulos) return;
-        CAVOK_DIC.nfeJson = nfeJson;
-        if (nfeJson && nfeJson.rotulos_json) d = { ...d, rotulos: { ...nfeJson.rotulos_json, ...d.rotulos } };
-        const norm = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
-        const doJson = (nfeJson && nfeJson.rotulos_json) || {};
-        const tags = Object.keys(d.rotulos).filter((t) => t in doJson || norm(d.rotulos[t]) !== norm(t)).sort((a, b) => b.length - a.length);
-        CAVOK_DIC.rotulos = d.rotulos;
-        CAVOK_DIC.re = tags.length ? new RegExp(`(?:(?<![A-Za-zÀ-ú])([oaOA]|[Gg]rupo|[Cc]ampo|[Tt]ag|[Aa]o|[àÀ]|[DdNn][oa]|[Pp]el[oa])\\s+)?(?<![A-Za-z0-9_])(${tags.join('|')})(?![A-Za-z0-9_])`, 'g') : null;
+        Object.assign(CAVOK_DIC, montarDicionario(d.rotulos));
+        Object.keys(DIC_JSON_DOC).forEach((doc, i) => {
+          const m = porDoc[i];
+          if (!m || !m.rotulos_json) return;
+          CAVOK_DIC.porDoc[doc] = { mapa: m, ...montarDicionario({ ...m.rotulos_json, ...d.rotulos }, m.rotulos_json) };
+        });
       })
       .catch(() => {});
+    // Documento da busca em andamento: escolhe o dicionário das chaves do JSON.
+    function usarDocumentoNosNomes(doc) { CAVOK_DIC.doc = doc || ''; }
+    function dicionarioAtivo() {
+      const fam = familiaDoDocumento(CAVOK_DIC.doc);
+      return (fam && CAVOK_DIC.porDoc[fam]) || CAVOK_DIC;
+    }
 
     // "ao CST" vira "à Situação Tributária (CST)": a contração segue o gênero do nome.
     const CONTRACOES_NOME = {
@@ -553,26 +570,27 @@
 
     function comNomesAmigaveis(texto) {
       const src = String(texto ?? '');
-      if (!CAVOK_DIC.re) return src;
+      const dic = dicionarioAtivo();
+      if (!dic.re) return src;
       const vistas = new Set();
       const uma = (tag, iTag, s) => {
         if (s.slice(iTag - 1, iTag) === '(' && s.slice(iTag + tag.length, iTag + tag.length + 1) === ')') { vistas.add(tag); return tag; }
-        const rotulo = CAVOK_DIC.rotulos[tag].replace(/\s*\(%\)$/, '');
+        const rotulo = dic.rotulos[tag].replace(/\s*\(%\)$/, '');
         if (vistas.has(tag)) return rotulo;
         vistas.add(tag);
         return `${rotulo} (${tag})`;
       };
       // "o pCBS" perde o artigo; "grupo gIBSCBS" perde a palavra repetida no rótulo.
-      return src.replace(CAVOK_DIC.re, (todo, antes, tag, pos, s) => {
+      return src.replace(dic.re, (todo, antes, tag, pos, s) => {
         const iTag = pos + todo.length - tag.length;
         const r = uma(tag, iTag, s);
         if (r === tag) return todo;
         if (antes && CONTRACOES_NOME[antes.toLowerCase()]) {
           const [m, f] = CONTRACOES_NOME[antes.toLowerCase()];
-          const forma = nomeFeminino(CAVOK_DIC.rotulos[tag]) ? f : m;
+          const forma = nomeFeminino(dic.rotulos[tag]) ? f : m;
           return `${antes[0] === antes[0].toUpperCase() ? forma[0].toUpperCase() + forma.slice(1) : forma} ${r}`;
         }
-        if (antes && !/^[oaOA]$/.test(antes) && !CAVOK_DIC.rotulos[tag].toLowerCase().startsWith(antes.toLowerCase())) return `${antes} ${r}`;
+        if (antes && !/^[oaOA]$/.test(antes) && !dic.rotulos[tag].toLowerCase().startsWith(antes.toLowerCase())) return `${antes} ${r}`;
         return r;
       });
     }
@@ -5681,6 +5699,7 @@
       appendUserSubmissionBubble('', pergunta, 'pergunta');
       const escolheu = docType === null;
       if (escolheu) docType = await perguntarDocumento();
+      usarDocumentoNosNomes(docType);
       const card = document.createElement('article');
       card.className = 'resposta entra';
       card.setAttribute('data-answer', 'perguntar');
@@ -5978,6 +5997,7 @@
 
     async function runErrorDiagnosis(errorText, docTitle, docType, jsonObj = {}, { textoPuro = false, doc = '', entrada = '' } = {}) {
       const docBusca = documentoDaBusca(errorText, docType, textoPuro) || doc;
+      usarDocumentoNosNomes(docBusca);
       const flat = flattenPayload(jsonObj || {});
       const cross = crossReferenceErrorWithInternalSheets(errorText, jsonObj || {}, flat, docBusca);
       let loc = cavokLocationFromCross(cross);
@@ -7004,6 +7024,7 @@
       }
       contarUso(parsedResult.mode === 'error-text' ? 'validar_rejeicao' : (parsedResult.mode === 'xml' ? 'validar_xml' : 'validar_documento'));
       const result = validateDocument(parsedResult.data, parsedResult.model);
+      usarDocumentoNosNomes(result.docType);
       appendUserSubmissionBubble(result.docTitle, rawText, parsedResult.mode);
 
       const isErrorText = parsedResult.mode === 'error-text';

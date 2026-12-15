@@ -1,0 +1,1547 @@
+{
+ "versao": 1,
+ "tela": "nfsenacional",
+ "observacao": "Campos da tela de NFS-e Nacional do CAVOK e a chave do JSON enviado ao emissor fiscal. \"enviado\": false = o campo existe na tela mas não vai no JSON. A Sede vira o bloco do prestador; o Cliente vira o bloco do tomador (o e-mail do cliente não é enviado como e-mail do tomador; vão telefone e dados cadastrais). Forma de pagamento, faturas, rateios, responsável e serviço ajudam o processo interno, mas não vão no JSON. Campos vazios são omitidos. rotulos_json: nome do campo no CAVOK para cada chave do JSON. Chaves de uma palavra só (cfop, email, quantidade...) ficam fora de rotulos_json para não trocar palavras comuns do texto.",
+ "campos": [
+  {
+   "campo": "numero",
+   "rotulo": "Número",
+   "secao": "Controle e emissão",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "status",
+   "rotulo": "Status",
+   "secao": "Controle e emissão",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "mensagem_sefaz",
+   "rotulo": "Mensagem SEFAZ",
+   "secao": "Controle e emissão",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "codigo_verificacao",
+   "rotulo": "Código de verificação",
+   "secao": "Controle e emissão",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "url",
+   "rotulo": "URL",
+   "secao": "Controle e emissão",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "url_xml",
+   "rotulo": "URL/XML",
+   "secao": "Controle e emissão",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "url_danfse",
+   "rotulo": "URL/DANFE",
+   "secao": "Controle e emissão",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "url_xml_cancelamento",
+   "rotulo": "URL/XML/Cancelamento",
+   "secao": "Controle e emissão",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "data_emissao",
+   "rotulo": "Data de Emissão",
+   "secao": "Controle e emissão",
+   "json": [
+    "data_emissao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "serie_dps",
+   "rotulo": "Série da DPS",
+   "secao": "Controle e emissão",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado na emissão."
+  },
+  {
+   "campo": "numero_dps",
+   "rotulo": "Número da DPS",
+   "secao": "Controle e emissão",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado na emissão."
+  },
+  {
+   "campo": "tipo_rps",
+   "rotulo": "Número da DPS",
+   "secao": "Controle e emissão",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado na emissão."
+  },
+  {
+   "campo": "data_competencia",
+   "rotulo": "Data de competência",
+   "secao": "Controle e emissão",
+   "json": [
+    "data_competencia"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "emitente_dps",
+   "rotulo": "Emitente da DPS",
+   "secao": "Controle e emissão",
+   "json": [
+    "emitente_dps"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "municipio_emissor",
+   "rotulo": "Município emissor da NFS-e",
+   "secao": "Controle e emissão",
+   "json": [
+    "codigo_municipio_emissora"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "staff",
+   "rotulo": "Responsável",
+   "secao": "Controle e emissão",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "projeto",
+   "rotulo": "Projeto",
+   "secao": "Controle e emissão",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "sede",
+   "rotulo": "Sede",
+   "secao": "Relacionamentos e substituição",
+   "enviado": true,
+   "bloco": "prestador",
+   "json": [
+    "cnpj_prestador",
+    "inscricao_municipal_prestador",
+    "razao_social_prestador",
+    "codigo_municipio_prestador",
+    "cep_prestador",
+    "logradouro_prestador",
+    "numero_prestador",
+    "complemento_prestador",
+    "bairro_prestador",
+    "telefone_prestador",
+    "email_prestador",
+    "codigo_opcao_simples_nacional",
+    "regime_tributario_simples_nacional",
+    "regime_especial_tributacao"
+   ]
+  },
+  {
+   "campo": "cliente",
+   "rotulo": "Cliente",
+   "secao": "Relacionamentos e substituição",
+   "enviado": true,
+   "bloco": "tomador",
+   "json": [
+    "cnpj_tomador",
+    "cpf_tomador",
+    "nif_tomador",
+    "motivo_ausencia_nif_tomador",
+    "caepf_tomador",
+    "inscricao_municipal_tomador",
+    "razao_social_tomador",
+    "codigo_municipio_tomador",
+    "cep_tomador",
+    "codigo_pais_ext_tomador",
+    "cep_ext_tomador",
+    "nome_cidade_ext_tomador",
+    "regiao_ext_tomador",
+    "logradouro_tomador",
+    "numero_tomador",
+    "complemento_tomador",
+    "bairro_tomador",
+    "telefone_tomador"
+   ]
+  },
+  {
+   "campo": "intermediario_content_type",
+   "rotulo": "Tipo",
+   "secao": "Relacionamentos e substituição",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "intermediario_object_id",
+   "rotulo": "ID",
+   "secao": "Relacionamentos e substituição",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "intermediario",
+   "rotulo": "Intermediário",
+   "secao": "Relacionamentos e substituição",
+   "enviado": true,
+   "bloco": "intermediário",
+   "json": [
+    "email_intermediario"
+   ],
+   "obs": "Vira o bloco do intermediário (inclui email_intermediario)."
+  },
+  {
+   "campo": "destinatario_content_type",
+   "rotulo": "Tipo",
+   "secao": "Relacionamentos e substituição",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "destinatario_object_id",
+   "rotulo": "ID",
+   "secao": "Relacionamentos e substituição",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "destinatario",
+   "rotulo": "Destinatário",
+   "secao": "Relacionamentos e substituição",
+   "enviado": true,
+   "bloco": "destinatário",
+   "json": [
+    "email_destinatario"
+   ],
+   "obs": "Vira o bloco do destinatário (inclui email_destinatario)."
+  },
+  {
+   "campo": "chave_nfse",
+   "rotulo": "Chave de Acesso da NFS-e a ser substituída",
+   "secao": "Relacionamentos e substituição",
+   "json": [
+    "chave_nfse"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "codigo_justificativa_substituicao",
+   "rotulo": "Código de justificativa para substituição de NFS-e",
+   "secao": "Relacionamentos e substituição",
+   "json": [
+    "codigo_justificativa_substituicao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "motivo_substituicao",
+   "rotulo": "Descrição do motivo da substituição da NFS-e",
+   "secao": "Relacionamentos e substituição",
+   "json": [
+    "motivo_substituicao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "municipio_prestacao",
+   "rotulo": "Município prestação do serviço",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [
+    "codigo_municipio_prestacao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "pais_prestacao",
+   "rotulo": "País da prestação do serviço",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [
+    "codigo_pais_prestacao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "codigo_tributacao_nacional_iss",
+   "rotulo": "Código de tributação nacional do ISSQN",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [
+    "codigo_tributacao_nacional_iss"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "codigo_tributacao_municipal_iss",
+   "rotulo": "Código de tributação municipal do ISSQN",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [
+    "codigo_tributacao_municipal_iss"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "descricao_servico",
+   "rotulo": "Descrição completa do serviço prestado",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [
+    "descricao_servico"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "codigo_nbs",
+   "rotulo": "Código NBS correspondente ao serviço prestado",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [
+    "codigo_nbs"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "codigo_interno_contribuinte",
+   "rotulo": "Código interno do contribuinte",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [
+    "codigo_interno_contribuinte"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "servico",
+   "rotulo": "Serviço",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado diretamente."
+  },
+  {
+   "campo": "utilizar_parametrizacao_cadastro",
+   "rotulo": "Importar parâmetros do serviço",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "forma_pagamento",
+   "rotulo": "Forma de Pagamento",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "data_vencimento",
+   "rotulo": "Data de Vencimento",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "faturas",
+   "rotulo": "Faturas",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "rateio_cc",
+   "rotulo": "relações financeiras internas",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "rateio_cf",
+   "rotulo": "relações financeiras internas",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "contas_receber",
+   "rotulo": "relações financeiras internas",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "contas_pagar",
+   "rotulo": "relações financeiras internas",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [],
+   "enviado": false
+  },
+  {
+   "campo": "modo_prestacao",
+   "rotulo": "Modo de Prestação",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [
+    "modo_prestacao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "vinculo_negocio",
+   "rotulo": "Vínculo entre as partes no negócio",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [
+    "vinculo_negocio"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "moeda",
+   "rotulo": "Moeda da transação comercial",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [
+    "codigo_moeda"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_servico_ext",
+   "rotulo": "Valor do serviço moeda estrangeira",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [
+    "valor_servico_ext"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "mecanismo_comercio_ext_prestador",
+   "rotulo": "Mecanismo de apoio/fomento ao Comércio Exterior",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [
+    "mecanismo_comercio_ext_prestador"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "mecanismo_comercio_ext_tomador",
+   "rotulo": "Mecanismo de apoio/fomento ao Comércio Exterior Cliente",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [
+    "mecanismo_comercio_ext_tomador"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "movimentacao_temporaria_bens",
+   "rotulo": "Vínculo da Operação à Movimentação Temporária de Bens",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [
+    "movimentacao_temporaria_bens"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "numero_declaracao_importacao",
+   "rotulo": "Número da Declaração de Importação",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [
+    "numero_declaracao_importacao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "numero_registro_exportacao",
+   "rotulo": "Número do Registro de Exportação",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [
+    "numero_registro_exportacao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "mdic",
+   "rotulo": "Indicador se a NFS-e deverá ser disponibilizada ao MDIC",
+   "secao": "Serviço, pagamento e comércio exterior",
+   "json": [
+    "mdic"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "categoria_servico",
+   "rotulo": "Categorias do serviço",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "categoria_servico"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "tipo_objeto",
+   "rotulo": "Tipo de objetos",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "tipo_objeto"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "extensao_objeto",
+   "rotulo": "Extensão total da ferrovia, rodovia, cabos, dutos ou condutos",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "extensao_objeto"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "numero_postes",
+   "rotulo": "Número total de postes",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "numero_postes"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "inscricao_imobiliaria_fiscal",
+   "rotulo": "Inscrição imobiliária fiscal",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "inscricao_imobiliaria_fiscal"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "codigo_documento_tecnico",
+   "rotulo": "Identificador de Documento de Responsabilidade Técnica",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "codigo_documento_tecnico"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "documento_referencia",
+   "rotulo": "Documento de referência",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "documento_referencia"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "informacoes_complementares",
+   "rotulo": "Informações complementares",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "informacoes_complementares"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "codigo_obra",
+   "rotulo": "Número de identificação da obra",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "codigo_obra"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cep_obra",
+   "rotulo": "CEP do endereço nacional da obra",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "cep_obra"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cep_ext_obra",
+   "rotulo": "CEP do endereço no exterior da obra",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "cep_ext_obra"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "nome_cidade_ext_obra",
+   "rotulo": "Nome da cidade no exterior, local da obra",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "nome_cidade_ext_obra"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "regiao_ext_obra",
+   "rotulo": "Estado, província ou região da cidade no exterior, local da obra",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "regiao_ext_obra"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "logradouro_obra",
+   "rotulo": "Tipo e nome do logradouro do endereço da obra",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "logradouro_obra"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "numero_obra",
+   "rotulo": "Número no logradouro do endereço da obra",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "numero_obra"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "complemento_obra",
+   "rotulo": "Complemento do endereço da obra",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "complemento_obra"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "bairro_obra",
+   "rotulo": "Bairro do endereço da obra",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "bairro_obra"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "nome_evento",
+   "rotulo": "Nome do evento",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "nome_evento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "data_inicio_evento",
+   "rotulo": "Data de início da atividade de evento",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "data_inicio_evento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "data_fim_evento",
+   "rotulo": "Data de fim da atividade de evento",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "data_fim_evento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "codigo_evento",
+   "rotulo": "Código identificador de evento",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "codigo_evento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cep_evento",
+   "rotulo": "CEP do endereço nacional do evento",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "cep_evento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cep_ext_evento",
+   "rotulo": "CEP do endereço no exterior do evento",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "cep_ext_evento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "nome_cidade_ext_evento",
+   "rotulo": "Nome da cidade no exterior, local da atividade de evento",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "nome_cidade_ext_evento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "regiao_ext_evento",
+   "rotulo": "Estado, província ou região da cidade no exterior, local do evento",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "regiao_ext_evento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "logradouro_evento",
+   "rotulo": "Tipo e nome do logradouro do endereço da atividade de evento",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "logradouro_evento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "numero_evento",
+   "rotulo": "Número no logradouro do endereço da atividade de evento",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "numero_evento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "complemento_evento",
+   "rotulo": "Complemento do endereço da atividade de evento",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "complemento_evento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "bairro_evento",
+   "rotulo": "Bairro do endereço da atividade de evento",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "bairro_evento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "categoria_veiculo",
+   "rotulo": "Categorias de veículos para cobrança",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "categoria_veiculo"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "numero_eixos_veiculo",
+   "rotulo": "Número de eixos para fins de cobrança",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "numero_eixos_veiculo"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "tipo_rodagem_veiculo",
+   "rotulo": "Tipo de rodagem",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "tipo_rodagem_veiculo"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "sentido_rodovia",
+   "rotulo": "Orientação de passagem do veículo",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "sentido_rodovia"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "placa_veiculo",
+   "rotulo": "Placa do veículo",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "placa_veiculo"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "codigo_veiculo",
+   "rotulo": "Código de acesso do veículo",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "codigo_veiculo"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "codigo_contrato_veiculo",
+   "rotulo": "Código de contrato do veículo",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "codigo_contrato_veiculo"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "inscricao_imobiliaria_fiscal_imovel",
+   "rotulo": "Inscrição imobiliária fiscal",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "inscricao_imobiliaria_imovel"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "codigo_imovel",
+   "rotulo": "Código do Cadastro Imobiliário Brasileiro – CIB",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "codigo_cib_imovel"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cep_imovel",
+   "rotulo": "CEP do endereço nacional do imóvel",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "cep_imovel"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cep_ext_imovel",
+   "rotulo": "CEP do endereço exterior do imóvel",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "cep_ext_imovel"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "nome_cidade_ext_imovel",
+   "rotulo": "Nome da cidade no exterior",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "nome_cidade_ext_imovel"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "regiao_ext_imovel",
+   "rotulo": "Estado, província ou região da cidade no exterior",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "regiao_ext_imovel"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "logradouro_imovel",
+   "rotulo": "Tipo e nome do logradouro do endereço do imóvel",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "logradouro_imovel"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "numero_imovel",
+   "rotulo": "Número no logradouro do endereço do imóvel",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "numero_imovel"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "complemento_imovel",
+   "rotulo": "Complemento do endereço do imóvel",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "complemento_imovel"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "bairro_imovel",
+   "rotulo": "Bairro do endereço do imóvel",
+   "secao": "Obra, evento, rodovia e imóvel",
+   "json": [
+    "bairro_imovel"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "pedido_compra",
+   "rotulo": "Número do pedido",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "pedido_compra"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "numero_item_compra",
+   "rotulo": "Número do item do pedido",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "numero_item_compra"
+   ],
+   "enviado": true,
+   "obs": "Como lista."
+  },
+  {
+   "campo": "indicador_finalidade_emissao",
+   "rotulo": "Indicador da finalidade da emissão de NFS-e",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "finalidade_emissao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "consumidor_final",
+   "rotulo": "Indica operação de uso ou consumo pessoal",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "consumidor_final"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "codigo_indicador_operacao",
+   "rotulo": "Código indicador da operação",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "codigo_indicador_operacao"
+   ],
+   "enviado": true,
+   "obs": "Com o código do cadastro."
+  },
+  {
+   "campo": "tipo_operacao_governamental",
+   "rotulo": "Tipo de Operação com Entes Governamentais",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "tipo_operacao_governamental"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "tipo_ente_governamental",
+   "rotulo": "Tipo de ente governamental",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "tipo_ente_governamental"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "indicador_destinatario",
+   "rotulo": "Destinatário dos serviços",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "indicador_destinatario"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "ibs_cbs_situacao_tributaria",
+   "rotulo": "IBS CBS situação tributária",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "ibs_cbs_situacao_tributaria"
+   ],
+   "enviado": true,
+   "obs": "Com o código do cadastro."
+  },
+  {
+   "campo": "ibs_cbs_classificacao_tributaria",
+   "rotulo": "IBS CBS classificação tributária",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "ibs_cbs_classificacao_tributaria"
+   ],
+   "enviado": true,
+   "obs": "Com o código do cadastro."
+  },
+  {
+   "campo": "ibs_cbs_credito_codigo_classificacao",
+   "rotulo": "Código de Classificação do Crédito Presumido",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "ibs_cbs_credito_codigo_classificacao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "ibs_cbs_situacao_tributaria_regular",
+   "rotulo": "IBS CBS situação tributária regular",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "ibs_cbs_situacao_tributaria_regular"
+   ],
+   "enviado": true,
+   "obs": "Com o código do cadastro."
+  },
+  {
+   "campo": "ibs_cbs_classificacao_tributaria_regular",
+   "rotulo": "IBS CBS classificação tributária regular",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "ibs_cbs_classificacao_tributaria_regular"
+   ],
+   "enviado": true,
+   "obs": "Com o código do cadastro."
+  },
+  {
+   "campo": "ibs_uf_percentual_diferimento",
+   "rotulo": "Percentual de diferimento para o IBS estadual",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "ibs_uf_percentual_diferimento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "ibs_mun_percentual_diferimento",
+   "rotulo": "Percentual de diferimento para o IBS municipal",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "ibs_mun_percentual_diferimento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "cbs_percentual_diferimento",
+   "rotulo": "Percentual de diferimento para a CBS",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "cbs_percentual_diferimento"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_recebido_intermediario",
+   "rotulo": "Valor recebido pelo intermediário",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "valor_recebido_intermediario"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_servico",
+   "rotulo": "Valor monetário do serviço",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "valor_servico"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "desconto_incondicionado",
+   "rotulo": "Valor do desconto incondicionado",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "desconto_incondicionado"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "desconto_condicionado",
+   "rotulo": "Valor do desconto condicionado",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "desconto_condicionado"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "percentual_deducao_servico",
+   "rotulo": "Percentual padrão para dedução ou redução do serviço",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "percentual_deducao_servico"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_deducao_servico",
+   "rotulo": "Valor padrão para dedução ou redução do serviço",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "valor_deducao_servico"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_liquido",
+   "rotulo": "Valor líquido",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado diretamente."
+  },
+  {
+   "campo": "tributacao_iss",
+   "rotulo": "Tributação do ISSQN sobre o serviço prestado",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "tributacao_iss"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "pais_exportacao",
+   "rotulo": "País do resultado do serviço exportado",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "codigo_pais_exportacao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "numero_beneficio_municipal",
+   "rotulo": "Identificador do benefício municipal",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "numero_beneficio_municipal"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_reducao_base_calculo",
+   "rotulo": "Valor redução BC do ISSQN Municipal",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "valor_reducao_base_calculo"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "percentual_reducao_base_calculo",
+   "rotulo": "Percentual redução BC do ISSQN Municipal",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "percentual_reducao_base_calculo"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "tipo_exigibilidade_suspensa",
+   "rotulo": "Opção para Exigibilidade Suspensa",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "tipo_exigibilidade_suspensa"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "numero_processo_suspensao",
+   "rotulo": "Número do processo judicial ou administrativo de suspensão da exigibilidade",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "numero_processo_suspensao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "tipo_imunidade",
+   "rotulo": "Tipos de Imunidades",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "tipo_imunidade"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "percentual_aliquota_relativa_municipio",
+   "rotulo": "Alíquota relativa ao município sujeito ativo do ISSQN",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "percentual_aliquota_relativa_municipio"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "tipo_retencao_iss",
+   "rotulo": "Tipo de retenção do ISSQN",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "tipo_retencao_iss"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "base_calculo_iss",
+   "rotulo": "Base de cálculo do ISSQN",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado diretamente."
+  },
+  {
+   "campo": "aliquota_iss",
+   "rotulo": "Alíquota aplicada do ISSQN",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado diretamente."
+  },
+  {
+   "campo": "valor_iss",
+   "rotulo": "Valor do ISSQN",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado diretamente."
+  },
+  {
+   "campo": "situacao_tributaria_pis_cofins",
+   "rotulo": "Código de Situação Tributária do PIS/COFINS",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "situacao_tributaria_pis_cofins"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "base_calculo_pis_cofins",
+   "rotulo": "Valor da Base de Cálculo do PIS/COFINS",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "base_calculo_pis_cofins"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "aliquota_pis",
+   "rotulo": "Valor da Alíquota do PIS",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "aliquota_pis"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "aliquota_cofins",
+   "rotulo": "Valor da Alíquota da COFINS",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "aliquota_cofins"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_pis",
+   "rotulo": "Valor monetário do PIS",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "valor_pis"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_cofins",
+   "rotulo": "Valor monetário do COFINS",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "valor_cofins"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "tipo_retencao_pis_cofins",
+   "rotulo": "Tipo de retenção do PIS/COFINS",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "tipo_retencao_pis_cofins"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_cp",
+   "rotulo": "Valor monetário do CP",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "valor_cp"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_irrf",
+   "rotulo": "Valor monetário do IRRF",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "valor_irrf"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_csll",
+   "rotulo": "Valor monetário do CSLL",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "valor_csll"
+   ],
+   "enviado": true,
+   "obs": "Calculado conforme as retenções."
+  },
+  {
+   "campo": "valor_total_tributos_federais",
+   "rotulo": "Valor monetário total aproximado dos tributos federais",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "valor_total_tributos_federais"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_total_tributos_estaduais",
+   "rotulo": "Valor monetário total aproximado dos tributos estaduais",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "valor_total_tributos_estaduais"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "valor_total_tributos_municipais",
+   "rotulo": "Valor monetário total aproximado dos tributos municipais",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "valor_total_tributos_municipais"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "percentual_total_tributos_federais",
+   "rotulo": "Percentual total aproximado dos tributos federais",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "percentual_total_tributos_federais"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "percentual_total_tributos_estaduais",
+   "rotulo": "Percentual total aproximado dos tributos estaduais",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "percentual_total_tributos_estaduais"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "percentual_total_tributos_municipais",
+   "rotulo": "Percentual total aproximado dos tributos municipais",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "percentual_total_tributos_municipais"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "indicador_total_tributacao",
+   "rotulo": "Indicador de informação de valor total de tributos",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "indicador_total_tributacao"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "percentual_total_tributos_simples_nacional",
+   "rotulo": "Percentual aproximado do total do Simples Nacional",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [
+    "percentual_total_tributos_simples_nacional"
+   ],
+   "enviado": true
+  },
+  {
+   "campo": "justificativa",
+   "rotulo": "Justificativa para Cancelamento",
+   "secao": "Valores, tributos e reforma tributária",
+   "json": [],
+   "enviado": false,
+   "obs": "Não enviado no JSON de emissão."
+  }
+ ],
+ "rotulos_json": {
+  "data_emissao": "Data de Emissão",
+  "data_competencia": "Data de competência",
+  "emitente_dps": "Emitente da DPS",
+  "codigo_municipio_emissora": "Município emissor da NFS-e",
+  "cnpj_prestador": "CNPJ da Sede (prestador)",
+  "inscricao_municipal_prestador": "Inscrição municipal da Sede (prestador)",
+  "razao_social_prestador": "Razão social da Sede (prestador)",
+  "codigo_municipio_prestador": "Código do município da Sede (prestador)",
+  "cep_prestador": "CEP da Sede (prestador)",
+  "logradouro_prestador": "Logradouro da Sede (prestador)",
+  "numero_prestador": "Número da Sede (prestador)",
+  "complemento_prestador": "Complemento da Sede (prestador)",
+  "bairro_prestador": "Bairro da Sede (prestador)",
+  "telefone_prestador": "Telefone da Sede (prestador)",
+  "email_prestador": "E-mail da Sede (prestador)",
+  "codigo_opcao_simples_nacional": "Opção pelo Simples Nacional da Sede",
+  "regime_tributario_simples_nacional": "Regime de apuração do Simples Nacional da Sede",
+  "regime_especial_tributacao": "Regime especial de tributação da Sede",
+  "cnpj_tomador": "CNPJ do Cliente (tomador)",
+  "cpf_tomador": "CPF do Cliente (tomador)",
+  "nif_tomador": "NIF do Cliente (tomador)",
+  "motivo_ausencia_nif_tomador": "Motivo da ausência do NIF do Cliente (tomador)",
+  "caepf_tomador": "CAEPF do Cliente (tomador)",
+  "inscricao_municipal_tomador": "Inscrição municipal do Cliente (tomador)",
+  "razao_social_tomador": "Razão social do Cliente (tomador)",
+  "codigo_municipio_tomador": "Código do município do Cliente (tomador)",
+  "cep_tomador": "CEP do Cliente (tomador)",
+  "codigo_pais_ext_tomador": "País (exterior) do Cliente (tomador)",
+  "cep_ext_tomador": "CEP (exterior) do Cliente (tomador)",
+  "nome_cidade_ext_tomador": "Cidade (exterior) do Cliente (tomador)",
+  "regiao_ext_tomador": "Região (exterior) do Cliente (tomador)",
+  "logradouro_tomador": "Logradouro do Cliente (tomador)",
+  "numero_tomador": "Número do Cliente (tomador)",
+  "complemento_tomador": "Complemento do Cliente (tomador)",
+  "bairro_tomador": "Bairro do Cliente (tomador)",
+  "telefone_tomador": "Telefone do Cliente (tomador)",
+  "email_intermediario": "E-mail do Intermediário",
+  "email_destinatario": "E-mail do Destinatário",
+  "chave_nfse": "Chave de Acesso da NFS-e a ser substituída",
+  "codigo_justificativa_substituicao": "Código de justificativa para substituição de NFS-e",
+  "motivo_substituicao": "Descrição do motivo da substituição da NFS-e",
+  "codigo_municipio_prestacao": "Município prestação do serviço",
+  "codigo_pais_prestacao": "País da prestação do serviço",
+  "codigo_tributacao_nacional_iss": "Código de tributação nacional do ISSQN",
+  "codigo_tributacao_municipal_iss": "Código de tributação municipal do ISSQN",
+  "descricao_servico": "Descrição completa do serviço prestado",
+  "codigo_nbs": "Código NBS correspondente ao serviço prestado",
+  "codigo_interno_contribuinte": "Código interno do contribuinte",
+  "modo_prestacao": "Modo de Prestação",
+  "vinculo_negocio": "Vínculo entre as partes no negócio",
+  "codigo_moeda": "Moeda da transação comercial",
+  "valor_servico_ext": "Valor do serviço moeda estrangeira",
+  "mecanismo_comercio_ext_prestador": "Mecanismo de apoio/fomento ao Comércio Exterior",
+  "mecanismo_comercio_ext_tomador": "Mecanismo de apoio/fomento ao Comércio Exterior Cliente",
+  "movimentacao_temporaria_bens": "Vínculo da Operação à Movimentação Temporária de Bens",
+  "numero_declaracao_importacao": "Número da Declaração de Importação",
+  "numero_registro_exportacao": "Número do Registro de Exportação",
+  "categoria_servico": "Categorias do serviço",
+  "tipo_objeto": "Tipo de objetos",
+  "extensao_objeto": "Extensão total da ferrovia, rodovia, cabos, dutos ou condutos",
+  "numero_postes": "Número total de postes",
+  "inscricao_imobiliaria_fiscal": "Inscrição imobiliária fiscal",
+  "codigo_documento_tecnico": "Identificador de Documento de Responsabilidade Técnica",
+  "documento_referencia": "Documento de referência",
+  "informacoes_complementares": "Informações complementares",
+  "codigo_obra": "Número de identificação da obra",
+  "cep_obra": "CEP do endereço nacional da obra",
+  "cep_ext_obra": "CEP do endereço no exterior da obra",
+  "nome_cidade_ext_obra": "Nome da cidade no exterior, local da obra",
+  "regiao_ext_obra": "Estado, província ou região da cidade no exterior, local da obra",
+  "logradouro_obra": "Tipo e nome do logradouro do endereço da obra",
+  "numero_obra": "Número no logradouro do endereço da obra",
+  "complemento_obra": "Complemento do endereço da obra",
+  "bairro_obra": "Bairro do endereço da obra",
+  "nome_evento": "Nome do evento",
+  "data_inicio_evento": "Data de início da atividade de evento",
+  "data_fim_evento": "Data de fim da atividade de evento",
+  "codigo_evento": "Código identificador de evento",
+  "cep_evento": "CEP do endereço nacional do evento",
+  "cep_ext_evento": "CEP do endereço no exterior do evento",
+  "nome_cidade_ext_evento": "Nome da cidade no exterior, local da atividade de evento",
+  "regiao_ext_evento": "Estado, província ou região da cidade no exterior, local do evento",
+  "logradouro_evento": "Tipo e nome do logradouro do endereço da atividade de evento",
+  "numero_evento": "Número no logradouro do endereço da atividade de evento",
+  "complemento_evento": "Complemento do endereço da atividade de evento",
+  "bairro_evento": "Bairro do endereço da atividade de evento",
+  "categoria_veiculo": "Categorias de veículos para cobrança",
+  "numero_eixos_veiculo": "Número de eixos para fins de cobrança",
+  "tipo_rodagem_veiculo": "Tipo de rodagem",
+  "sentido_rodovia": "Orientação de passagem do veículo",
+  "placa_veiculo": "Placa do veículo",
+  "codigo_veiculo": "Código de acesso do veículo",
+  "codigo_contrato_veiculo": "Código de contrato do veículo",
+  "inscricao_imobiliaria_imovel": "Inscrição imobiliária fiscal do imóvel",
+  "codigo_cib_imovel": "Código do Cadastro Imobiliário Brasileiro – CIB",
+  "cep_imovel": "CEP do endereço nacional do imóvel",
+  "cep_ext_imovel": "CEP do endereço exterior do imóvel",
+  "nome_cidade_ext_imovel": "Nome da cidade no exterior",
+  "regiao_ext_imovel": "Estado, província ou região da cidade no exterior",
+  "logradouro_imovel": "Tipo e nome do logradouro do endereço do imóvel",
+  "numero_imovel": "Número no logradouro do endereço do imóvel",
+  "complemento_imovel": "Complemento do endereço do imóvel",
+  "bairro_imovel": "Bairro do endereço do imóvel",
+  "pedido_compra": "Número do pedido",
+  "numero_item_compra": "Número do item do pedido",
+  "finalidade_emissao": "Indicador da finalidade da emissão de NFS-e",
+  "consumidor_final": "Indica operação de uso ou consumo pessoal",
+  "codigo_indicador_operacao": "Código indicador da operação",
+  "tipo_operacao_governamental": "Tipo de Operação com Entes Governamentais",
+  "tipo_ente_governamental": "Tipo de ente governamental",
+  "indicador_destinatario": "Destinatário dos serviços",
+  "ibs_cbs_situacao_tributaria": "IBS CBS situação tributária",
+  "ibs_cbs_classificacao_tributaria": "IBS CBS classificação tributária",
+  "ibs_cbs_credito_codigo_classificacao": "Código de Classificação do Crédito Presumido",
+  "ibs_cbs_situacao_tributaria_regular": "IBS CBS situação tributária regular",
+  "ibs_cbs_classificacao_tributaria_regular": "IBS CBS classificação tributária regular",
+  "ibs_uf_percentual_diferimento": "Percentual de diferimento para o IBS estadual",
+  "ibs_mun_percentual_diferimento": "Percentual de diferimento para o IBS municipal",
+  "cbs_percentual_diferimento": "Percentual de diferimento para a CBS",
+  "valor_recebido_intermediario": "Valor recebido pelo intermediário",
+  "valor_servico": "Valor monetário do serviço",
+  "desconto_incondicionado": "Valor do desconto incondicionado",
+  "desconto_condicionado": "Valor do desconto condicionado",
+  "percentual_deducao_servico": "Percentual padrão para dedução ou redução do serviço",
+  "valor_deducao_servico": "Valor padrão para dedução ou redução do serviço",
+  "tributacao_iss": "Tributação do ISSQN sobre o serviço prestado",
+  "codigo_pais_exportacao": "País do resultado do serviço exportado",
+  "numero_beneficio_municipal": "Identificador do benefício municipal",
+  "valor_reducao_base_calculo": "Valor redução BC do ISSQN Municipal",
+  "percentual_reducao_base_calculo": "Percentual redução BC do ISSQN Municipal",
+  "tipo_exigibilidade_suspensa": "Opção para Exigibilidade Suspensa",
+  "numero_processo_suspensao": "Número do processo judicial ou administrativo de suspensão da exigibilidade",
+  "tipo_imunidade": "Tipos de Imunidades",
+  "percentual_aliquota_relativa_municipio": "Alíquota relativa ao município sujeito ativo do ISSQN",
+  "tipo_retencao_iss": "Tipo de retenção do ISSQN",
+  "situacao_tributaria_pis_cofins": "Código de Situação Tributária do PIS/COFINS",
+  "base_calculo_pis_cofins": "Valor da Base de Cálculo do PIS/COFINS",
+  "aliquota_pis": "Valor da Alíquota do PIS",
+  "aliquota_cofins": "Valor da Alíquota da COFINS",
+  "valor_pis": "Valor monetário do PIS",
+  "valor_cofins": "Valor monetário do COFINS",
+  "tipo_retencao_pis_cofins": "Tipo de retenção do PIS/COFINS",
+  "valor_cp": "Valor monetário do CP",
+  "valor_irrf": "Valor monetário do IRRF",
+  "valor_csll": "Valor monetário do CSLL",
+  "valor_total_tributos_federais": "Valor monetário total aproximado dos tributos federais",
+  "valor_total_tributos_estaduais": "Valor monetário total aproximado dos tributos estaduais",
+  "valor_total_tributos_municipais": "Valor monetário total aproximado dos tributos municipais",
+  "percentual_total_tributos_federais": "Percentual total aproximado dos tributos federais",
+  "percentual_total_tributos_estaduais": "Percentual total aproximado dos tributos estaduais",
+  "percentual_total_tributos_municipais": "Percentual total aproximado dos tributos municipais",
+  "indicador_total_tributacao": "Indicador de informação de valor total de tributos",
+  "percentual_total_tributos_simples_nacional": "Percentual aproximado do total do Simples Nacional"
+ }
+}

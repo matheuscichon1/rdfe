@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "observacao": "Campos da tela de NF-e do CAVOK e a chave do JSON da emissão (Focus NFe v2) em que cada um vira. \"enviado\": false = o campo existe na tela mas não vai no JSON (retorno da SEFAZ, controle interno ou só para a carta de correção/cancelamento). Blocos: a Sede vira os dados do emitente; a Empresa vira o destinatário; o Transportador vira o bloco do transportador. Campos vazios normalmente são omitidos do JSON. A presença de alguns campos depende de preenchimento, da configuração fiscal e da opção \"Enviar Valores Totais da Nota Fiscal\". rotulos_json: nome do campo no CAVOK para cada chave do JSON, usado nas respostas do revisor.",
+ "observacao": "Campos da tela de NF-e do CAVOK e a chave do JSON da emissão (Focus NFe v2) em que cada um vira. \"enviado\": false = o campo existe na tela mas não vai no JSON (retorno da SEFAZ, controle interno ou só para a carta de correção/cancelamento). Blocos: a Sede vira os dados do emitente; a Empresa vira o destinatário; o Transportador vira o bloco do transportador. Campos vazios normalmente são omitidos do JSON. A presença de alguns campos depende de preenchimento, da configuração fiscal e da opção \"Enviar Valores Totais da Nota Fiscal\". rotulos_json: nome do campo no CAVOK para cada chave do JSON, usado nas respostas do revisor. Chaves de uma palavra só (cfop, email, quantidade...) ficam fora de rotulos_json para não trocar palavras comuns do texto.",
  "tela": "nfe",
  "campos": [
   {
@@ -1381,11 +1381,7 @@
   "indicador_inscricao_estadual_destinatario": "Indicador da IE do cliente (Empresa)",
   "inscricao_municipal_destinatario": "Inscrição municipal do cliente (Empresa)",
   "inscricao_suframa_destinatario": "Inscrição SUFRAMA do cliente (Empresa)",
-  "items": "Aba Itens",
   "formas_pagamento": "Aba Formas de pagamento",
-  "duplicatas": "Aba Duplicatas",
-  "volumes": "Aba Volumes",
-  "reboques": "Aba Reboques",
   "notas_referenciadas": "Aba Notas referenciadas"
  }
 }
