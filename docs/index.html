@@ -2372,7 +2372,28 @@
       return Array.from(found);
     }
 
-    function crossReferenceErrorWithInternalSheets(rawErrorText, jsonObj = {}, flat = {}) {
+    // Família de documento de uma tela do CAVOK. Telas de cadastro e de
+    // parametrização (cliente, sede, serviços, tabela2...) servem a todos.
+    const FAMILIA_TELA = { nfe: 'nfe', mdfe: 'mdfe', cte: 'cte', cteos: 'cte', cteaero: 'cte', nfse: 'nfse', nfsenacional: 'nfse' };
+    function familiaDoDocumento(doc) {
+      const v = String(doc || '').toLowerCase();
+      if (/^(nfe|nfce)$/.test(v)) return 'nfe';
+      if (/^cte/.test(v)) return 'cte';
+      if (v === 'mdfe' || v === 'bpe') return v;
+      if (/^nfse/.test(v)) return 'nfse';
+      return '';
+    }
+    // Erro de NF-e não aponta campo da tela do MDF-e (nem de outro documento).
+    function campoDeOutroDocumento(tela, doc) {
+      const fam = familiaDoDocumento(doc);
+      const famTela = FAMILIA_TELA[tela] || '';
+      return Boolean(fam && famTela && famTela !== fam);
+    }
+    function camposDoDocumento(campos, doc) {
+      return (campos || []).filter((c) => !campoDeOutroDocumento(c.tela, doc));
+    }
+
+    function crossReferenceErrorWithInternalSheets(rawErrorText, jsonObj = {}, flat = {}, docBusca = '') {
       const combinedText = [
         rawErrorText || '',
         ...Object.keys(flat || {})
@@ -2443,7 +2464,8 @@
       if (/\bct-?e\b/i.test(textoDoc)) familiasCitadas.add('cte');
       if (/\bmdf-?e\b/i.test(textoDoc)) familiasCitadas.add('mdfe');
       if (/\bnfs-?e\b/i.test(textoDoc)) familiasCitadas.add('nfse');
-      const familiaDoErro = familiasCitadas.size === 1 ? Array.from(familiasCitadas)[0] : '';
+      // O documento escolhido (ou detectado) manda; sem ele, o citado no texto.
+      const familiaDoErro = familiaDoDocumento(docBusca) || (familiasCitadas.size === 1 ? Array.from(familiasCitadas)[0] : '');
 
       const activeRulesPool = (Array.isArray(ntMocCatalog) && ntMocCatalog.length > 0)
         ? ntMocCatalog
@@ -2459,7 +2481,8 @@
 
         let strongSignals = 0;
         const familiaRegra = familiaDoc(rule.docType);
-        const outroDocumento = Boolean(familiaDoErro && familiaRegra && familiaRegra !== familiaDoErro);
+        const outroDocumento = Boolean(familiaDoErro && familiaRegra && familiaRegra !== familiaDoErro)
+          || campoDeOutroDocumento(rule.screenKey, familiaDoErro);
         if (!outroDocumento) matchedCodes.forEach((code) => {
           if (isWholeWordIn(normalizeForMatch(ruleCodeLower), code) || isWholeWordIn(ruleBlobNorm, code)) {
             score += 60;
@@ -2512,15 +2535,17 @@
       // Só vira diagnóstico uma regra com sinal forte (código, UF ou 2+
       // termos específicos em comum). Um único termo (ex.: "CBS") só a torna
       // "relacionada": aparece como pista, nunca como causa apontada.
+      const doDocumento = (entry) => !(familiaDoErro && (
+        (familiaDoc(entry.rule.docType) && familiaDoc(entry.rule.docType) !== familiaDoErro) || campoDeOutroDocumento(entry.rule.screenKey, familiaDoErro)));
       const topMatchedRules = scoredRules
-        .filter((entry) => entry.strongSignals > 0 && entry.score >= 16)
+        .filter((entry) => doDocumento(entry) && entry.strongSignals > 0 && entry.score >= 16)
         .sort((a, b) => b.score - a.score)
         .slice(0, 4);
       // Relacionadas = regras que compartilham o termo mais específico do erro
       // (o que aparece em menos regras do catálogo, ex.: "cbs" e não "aliquota").
       let relatedRules = [];
       if (topMatchedRules.length === 0) {
-        const candidates = scoredRules.filter((entry) => entry.matchedTokenCount >= 1);
+        const candidates = scoredRules.filter((entry) => doDocumento(entry) && entry.matchedTokenCount >= 1);
         const df = new Map();
         candidates.forEach((entry) => entry.matchedTokens.forEach((t) => df.set(t, (df.get(t) || 0) + 1)));
         const rarest = Array.from(df.entries()).sort((a, b) => a[1] - b[1])[0];
@@ -2544,7 +2569,8 @@
       const matchedKnownErrors = matchedCodes
         .map((code) => ({ code, info: KNOWN_ERROR_DIAGNOSTICS[code] }))
         .filter((item) => Boolean(item.info))
-        .filter((item) => !(familiaDoErro && item.info.docType && familiaDoc(item.info.docType) !== familiaDoErro));
+        .filter((item) => !(familiaDoErro && item.info.docType && familiaDoc(item.info.docType) !== familiaDoErro))
+        .filter((item) => !campoDeOutroDocumento(item.info.screenKey, familiaDoErro));
 
       let primaryScreenKey = 'nfe';
       let primaryFieldLabel = 'Diagnóstico Cruzado com Planilhas';
@@ -5276,13 +5302,13 @@
 
     // Campos vindos do servidor, mais o que o cruzamento local (regras da base
     // CAVOK e rejeições mapeadas) encontra na própria pergunta.
-    function camposDaPergunta(pergunta, res) {
-      const lista = (res && Array.isArray(res.campos) ? res.campos : []).map((c) => ({ ...c }));
+    function camposDaPergunta(pergunta, res, docType = '') {
+      const lista = camposDoDocumento(res && Array.isArray(res.campos) ? res.campos : [], docType).map((c) => ({ ...c }));
       let cross = null;
-      try { cross = crossReferenceErrorWithInternalSheets(pergunta, {}, {}); } catch (_) { cross = null; }
+      try { cross = crossReferenceErrorWithInternalSheets(pergunta, {}, {}, docType); } catch (_) { cross = null; }
       const add = (tela, campo, grau) => {
         const scr = CAVOK_SCREENS[tela];
-        if (!scr || !campo) return;
+        if (!scr || !campo || campoDeOutroDocumento(tela, docType)) return;
         const atual = lista.find((c) => c.tela === tela && normalizeForMatch(c.campo) === normalizeForMatch(campo));
         if (atual) { if (grau === 'afetado') atual.grau = 'afetado'; return; }
         lista.push({ tela, menu: scr.menu, rota: scr.rota, campo, grau, tags: [], confirmar: false });
@@ -5525,11 +5551,11 @@
         </div>`;
       if (!res && !err) return topo;
 
-      const { lista, cross } = camposDaPergunta(pergunta, res);
+      const { lista, cross } = camposDaPergunta(pergunta, res, docType);
       const ia = res && res.ia && res.ia.resposta ? res.ia : null;
       // Os campos que a IA mandou conferir vêm primeiro, como afetados.
       const campos = ia && (ia.campos || []).length
-        ? [...ia.campos.map((c) => ({ ...c, grau: 'afetado' })), ...lista.filter((c) => !ia.campos.some((x) => x.tela === c.tela && x.campo === c.campo))]
+        ? [...camposDoDocumento(ia.campos, docType).map((c) => ({ ...c, grau: 'afetado' })), ...lista.filter((c) => !ia.campos.some((x) => x.tela === c.tela && x.campo === c.campo))]
         : lista;
       const blocos = [];
       const fontes = fontesDaBaseHtml(res);
@@ -5698,6 +5724,20 @@
     // ---------- Modo "Validar": diagnóstico de rejeição ----------
     // Onde corrigir no CAVOK, a partir do cruzamento local. Cada caminho diz
     // com que certeza chegou à tela.
+    function locDosCampos(campos) {
+      const c = campos.find((x) => x.grau === 'afetado') || campos.find((x) => x.grau === 'possivel');
+      if (!c || !CAVOK_SCREENS[c.tela]) return null;
+      const tags = (c.tags || []).slice(0, 3);
+      return {
+        certeza: 'provavel',
+        screenKey: c.tela,
+        field: c.campo,
+        detail: tags.length ? `Tags do XML: ${tags.join(', ')}.` : '',
+        suggestion: '',
+        why: 'Campo do CAVOK ligado ao assunto da regra oficial; confirme com a regra em "Ver base legal".'
+      };
+    }
+
     function cavokLocationFromCross(cross) {
       if (cross.knownErrors.length > 0) {
         const k = cross.knownErrors[0];
@@ -5934,8 +5974,8 @@
     async function runErrorDiagnosis(errorText, docTitle, docType, jsonObj = {}, { textoPuro = false, doc = '', entrada = '' } = {}) {
       const docBusca = documentoDaBusca(errorText, docType, textoPuro) || doc;
       const flat = flattenPayload(jsonObj || {});
-      const cross = crossReferenceErrorWithInternalSheets(errorText, jsonObj || {}, flat);
-      const loc = cavokLocationFromCross(cross);
+      const cross = crossReferenceErrorWithInternalSheets(errorText, jsonObj || {}, flat, docBusca);
+      let loc = cavokLocationFromCross(cross);
       const card = document.createElement('article');
       card.className = 'resposta entra';
       card.setAttribute('data-answer', 'diagnostico');
@@ -5949,6 +5989,10 @@
       } catch (_) {
         res = null;
       }
+      // Sem regra local do documento: usa o campo que o servidor ligou à
+      // regra oficial (ex.: troco -> Forma de pagamento da NF-e), só da tela
+      // do documento buscado.
+      if (!loc && res) loc = locDosCampos(camposDoDocumento(res.campos, docBusca));
       // Só dá para trocar quando o documento veio da escolha (texto puro).
       const trocavel = textoPuro && !rejectionDocTypeFor(errorText, '') && entrada && entrada.length <= 4000;
       if (trocavel) { card.dataset.entrada = entrada; card.dataset.modo = 'validar'; }
@@ -5957,7 +6001,7 @@
       const codigo = extractRejectionCodes(errorText)[0];
       anexarReferencias(card, codigo || null, docBusca, errorText, flat);
       if (codigo) anexarSolucoes(card, codigo, docBusca);
-      return { cross, res, card, docBusca };
+      return { cross, res, card, docBusca, loc };
     }
 
     // Rota do CAVOK como link, quando o endereço do sistema está configurado.
@@ -7006,7 +7050,7 @@
               counts: errorText && (isErrorText || result.isPureErrorPayload) ? null : result.counts,
               codigos,
               codigos_todos: extractRejectionCodes(errorText),
-              mapeado: d ? Boolean(cavokLocationFromCross(d.cross)) : null
+              mapeado: d ? Boolean(d.loc || cavokLocationFromCross(d.cross)) : null
             }
           }).then((id) => { if (id && d && d.card) d.card.dataset.consultaId = id; });
         });
