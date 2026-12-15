@@ -67,6 +67,15 @@ const respostaAsk = (pergunta) => ({
   campos: [{ campo: 'pCBS', rotulo: 'Alíquota da CBS', grau: 'afetado' }],
   codigos: [{ codigo: '1037', regras: [{ regra_validacao: 'UB56-10', mensagem_oficial: 'Rejeição: Alíquota da CBS inválida', fonte: { codigo_documento: 'NT 2025.002', versao_documento: '1.61' } }] }],
 });
+// Pergunta sobre troco: o servidor liga ao campo de pagamento da NF-e e,
+// como ruído, a um campo da tela do MDF-e.
+const respostaTroco = (pergunta, docType) => ({
+  pergunta, doc_type: docType || 'nfe', cobertura: 'parcial', trechos: [], calculo: null, ia: null, resumo: [], codigos: [],
+  campos: [
+    { tela: 'mdfe', menu: 'Financeiro > Notas fiscais > MDF-e', rota: '/cvk/contabil/mdfe/', campo: 'Valor Total da Carga', grau: 'afetado', tags: ['vCarga'] },
+    { tela: 'nfe', menu: 'Financeiro > Notas fiscais > NF-e', rota: '/cvk/contabil/nfe/', campo: 'Forma de pagamento', grau: 'afetado', tags: ['detPag', 'tPag', 'vPag'] },
+  ],
+});
 const RPC = {
   painel_gerencial: { dias: 30, consultas: 240, validacoes: 150, perguntas: 90, usuarios: 9, perguntas_sem_base: 12, feedback: { total: 40, resolveu: 31, mediana_minutos: 14 }, solucoes: { total: 22, novas: 5 }, top_rejeicoes: [{ cod: '1037', consultas: 31, tem_regra: true, solucoes: 3 }, { cod: '778', consultas: 9, tem_regra: false, solucoes: 0 }], lacunas: [{ cod: '778', consultas: 9, tem_regra: false, solucoes: 0 }] },
   dashboard_uso: { gerado_em: new Date(agora).toISOString(), resumo: { online: 1, usuarios_ativos: 6, usuarios_total: 11, consultas: 240, erros: 51, erros_pendentes: 7 }, online: [{ email: 'ana@empresa.com.br', papel: 'revisor', pagina: 'revisor', visto_em: new Date(agora).toISOString() }], top_usuarios: [{ email: 'ana.maria.souza@empresa-transportes.com.br', papel: 'revisor', consultas: 80, validacoes: 50, perguntas: 30 }], erros_comuns: [{ cod: '1037', mensagem: 'Alíquota da CBS inválida', n: 20, tem_regra: true }], erros_pendentes: [{ cod: '778', n: 3, tem_regra: false }] },
@@ -104,7 +113,10 @@ async function novoContexto(navegador, tela, { papel = 'admin' } = {}) {
     if (p.startsWith('/rest/v1/')) return json(m === 'GET' ? [] : {}, m === 'GET' ? 200 : 201);
     if (p.startsWith('/functions/v1/api-v1')) {
       const rotaApi = p.replace('/functions/v1/api-v1', '');
-      if (rotaApi === '/v1/ask') { const corpo = JSON.parse(req.postData() || '{}'); perguntas.push(corpo); return json(respostaAsk(corpo.pergunta || '')); }
+      if (rotaApi === '/v1/ask') {
+        const corpo = JSON.parse(req.postData() || '{}'); perguntas.push(corpo);
+        return json(/troco/i.test(corpo.pergunta || '') ? respostaTroco(corpo.pergunta, corpo.doc_type) : respostaAsk(corpo.pergunta || ''));
+      }
       if (API[rotaApi]) return json(API[rotaApi]);
       if (m === 'GET') return json({ data: [], total: 0 });
       return json({ ok: true, data: [] });
@@ -315,11 +327,21 @@ for (const tela of Object.keys(TELAS)) {
       assert.equal(await ultimaBusca(4), 'nfe');
       assert.equal(await pagina.locator('.escolha-doc').count(), 0, 'com o documento no texto, não deveria perguntar');
       await capturar(pagina, `${tela}-12-documento-buscado`);
+      // Erro de NF-e não aponta campo de outro documento (havia regra do MDF-e
+      // casando por "total" e "pagamentos").
+      await pagina.click('#modeTabValidar');
+      await enviar('Rejeição: Ausência de troco quando o valor dos pagamentos informados for maior que o total da nota');
+      await escolherDocumento(pagina, 'nfe');
+      await ultimaBusca(5);
+      const laudo = await pagina.locator('[data-answer="diagnostico"]').last().innerText();
+      await pagina.locator('[data-answer="diagnostico"]').last().screenshot({ path: path.join(CAPTURAS, `${tela}-13-troco-nfe.png`) });
+      assert.doesNotMatch(laudo, /MDF-e|Valor Total da Carga/, 'laudo de NF-e citou campo ou tela do MDF-e');
+      assert.match(laudo, /Forma de pagamento/, 'laudo de NF-e deveria apontar Forma de pagamento');
       // Perguntar também pergunta o documento.
       await pagina.click('#modeTabPerguntar');
       await enviar('Qual o prazo para encerrar?');
       await escolherDocumento(pagina, 'mdfe');
-      assert.equal(await ultimaBusca(5), 'mdfe');
+      assert.equal(await ultimaBusca(6), 'mdfe');
       assert.deepEqual(erros, [], 'erros no navegador');
     } finally {
       await ctx.close();
