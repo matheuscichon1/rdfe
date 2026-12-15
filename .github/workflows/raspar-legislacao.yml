@@ -33,3 +33,21 @@ jobs:
             echo "$resp" | grep -q '"processed":0' && break
           done
           exit $falhou
+
+      # Depois da raspagem, o agente curador lê as fontes novas, confronta com o
+      # Copiloto (até 3 rodadas) e publica o entendimento. Falha aqui não derruba
+      # a raspagem: o que ficou pendente entra na próxima execução.
+      - name: Curar o conhecimento novo
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          for rodada in $(seq 1 10); do
+            echo "▸ curadoria, rodada $rodada"
+            resp=$(curl -sS -m 150 -X POST "$SUPABASE_URL/functions/v1/curar-conhecimento?limite=4" \
+              -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY") || exit 1
+            echo "$resp"
+            echo "$resp" | grep -q '"ok":true' || exit 1
+            echo "$resp" | grep -q '"processados":0' && break
+          done

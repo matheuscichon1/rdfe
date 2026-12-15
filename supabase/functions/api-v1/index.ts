@@ -46,6 +46,7 @@ import { IA_MODEL, montarPromptIA, verificarResposta } from '../_shared/ia_tribu
 import { perguntarCompativelComFormato, perguntarIA, perguntarIACompativel } from '../_shared/ia_client.ts';
 import { consultar, FORMATO_CONSULTOR } from '../_shared/consultor.ts';
 import { textoDoFormato } from '../_shared/formato_suporte.ts';
+import { entendimentoParaMaterial } from '../_shared/curador.ts';
 import { buscarNoTavily } from '../_shared/consultor_ferramentas.ts';
 // deno-lint-ignore no-explicit-any
 const FiscalCore = (globalThis as any).FiscalCore;
@@ -299,6 +300,27 @@ async function responderPergunta(
       .map((d) => ({ pergunta: String(d.pergunta || ''), resposta: String(d.resposta || ''), rank: Number(d.rank) }));
   }
 
+  // Conhecimento curado e publicado (entendimentos_curados): vem primeiro no material.
+  let entendimentos: string[] = [];
+  {
+    const termos = [...new Set(perguntaBusca.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z0-9]{4,}/g) || [])].slice(0, 8);
+    const modelosDoDoc: Record<string, string[]> = { nfe: ['55'], cte: ['57', '67'], nfse: ['nfse'] };
+    if (termos.length) {
+      const { data: ents, error: entErr } = await adminClient.from('entendimentos_curados')
+        .select('titulo, referencia_fonte, regra_e_condicoes, excecoes_e_limites, orientacao_resposta_chat, modelos')
+        .eq('publicado', true).eq('ativo', true)
+        .textSearch('texto_tsv', termos.join(' or '), { type: 'websearch', config: 'portuguese' })
+        .limit(4);
+      const doDoc = modelosDoDoc[docBusca || ''];
+      // Sem a tabela (migration 025) ou sem casamento, segue sem entendimentos.
+      if (!entErr) {
+        entendimentos = ((ents || []) as any[])
+          .filter((e) => !doDoc || !e.modelos?.length || e.modelos.some((m: string) => doDoc.includes(m)))
+          .slice(0, 2).map(entendimentoParaMaterial);
+      }
+    }
+  }
+
   const material = {
     pergunta,
     docType: docBusca,
@@ -307,7 +329,7 @@ async function responderPergunta(
     regrasDoCodigo: codigos.flatMap((c) => c.regras.map((r: any) => ({ ...r, codigo_rejeicao: c.codigo }))),
     regrasPorTermo,
     regrasCavok,
-    trechos: trechos.map((t) => t.texto || t.trecho || ''),
+    trechos: [...entendimentos, ...trechos.map((t) => t.texto || t.trecho || '')],
     calculo: calculo ? calculo.resumo : null,
   };
 
