@@ -1830,3 +1830,4 @@ details.demonstracao > table { margin-top: 0.5rem; }
 .sup-conversa-texto { display: grid; gap: 0.7rem; max-width: 68ch; }
 .sup-conversa-texto p { font-size: var(--t-corpo); line-height: 1.6; }
 .aviso-ia { margin: 0.4rem 0 0; text-align: center; font-size: var(--t-meta); color: var(--apagado); }
+@media (hover: none) { body.com-resultados .aviso-ia { display: none; } }
