@@ -227,3 +227,30 @@ Pare depois de cerca de 50 minutos de leitura. No `resumo` da rodada
   revisor automático que contradiz uma solução de consulta), para a equipe revisar.
 
 Não altere o código do repositório, não faça commit nem push nesta rodada.
+
+## Rodada noturna (todo dia, de madrugada)
+
+A rodada noturna é mais longa (cerca de 2 horas) e roda logo depois das
+coletas automáticas (NTs às 00:17, fontes de referência às 00:53,
+legislação às 01:29). Faça nesta ordem:
+
+1. **Saúde das coletas.** Veja se as coletas da noite deram certo:
+   `sql "select url, ultimo_status, ultima_execucao from scrape_targets where ultima_execucao > now() - interval '1 day' and ultimo_status not in ('success','unchanged')"`.
+   Anote no resumo as fontes com erro; não tente consertar código.
+2. **Tudo o que entrou nas últimas 24 horas.** Leia cada fonte nova ou
+   alterada, pelo banco:
+   `sql "select id, titulo, url, codigo_documento, versao_documento from legal_sources where data_coletada > now() - interval '1 day' order by data_coletada desc"`.
+   Para cada uma, grave o que ela muda: vigência e datas de produção, quem
+   está obrigado, campos e grupos novos, regras alteradas entre versões.
+   Uma NT nova de documento que o CAVOK emite (NF-e, CT-e, MDF-e, NFS-e)
+   vale vários itens.
+3. **O que o chat não soube.** A fila de lacunas inteira (`fila_lacunas`),
+   inclusive as perguntas que receberam "Não" em "Isso ajudou?".
+4. **Bloco da reforma** (seção "Reforma tributária: prioridade fixa").
+5. **Cobertura.** Com o tempo que sobrar, procure códigos de rejeição da
+   reforma no catálogo que ainda não têm item na base e escreva o que a NT
+   diz sobre vigência e preenchimento:
+   `sql "select c.doc_type, c.codigo_rejeicao, left(c.mensagem_oficial, 120) from rejection_code_catalog c where c.vigente and c.doc_type in ('nfe','cte','mdfe','nfse') and (c.mensagem_oficial ~* 'IBS|CBS|cClassTrib|Seletivo' or c.regra_validacao ~* 'IBS|CBS|cClassTrib') and not exists (select 1 from duvidas_fiscais d where c.codigo_rejeicao = any(d.codigos_rejeicao)) limit 30"`.
+
+No resumo final, comece pela saúde das coletas e diga quantos itens vieram
+de fontes novas das últimas 24 horas.

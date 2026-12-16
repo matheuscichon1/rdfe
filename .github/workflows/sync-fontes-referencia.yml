@@ -8,7 +8,7 @@ name: Sincronizar bases de referência dos erros
 # chamada) e, por último, o cruzamento rejeição → campo XML → Focus → CAVOK.
 on:
   schedule:
-    - cron: '23 9 * * 2' # terças, 06:23 (BRT)
+    - cron: '53 3 * * *' # todo dia, 00:53 (BRT), antes do agente noturno
   workflow_dispatch:
     inputs:
       only:
