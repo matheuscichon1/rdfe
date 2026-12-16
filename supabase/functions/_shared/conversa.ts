@@ -46,7 +46,9 @@ export function mascararSensiveis(t: string): string {
 export function linhaDeTurno(linhas: string[]): string {
   const turno = linhas.filter((l) => l.startsWith('Cliente:')).length + 1;
   const triagens = linhas.filter((l) => l.startsWith('Copiloto:') && l.includes(' Pergunta:')).length;
-  const estourou = turno >= MAX_TURNOS || triagens >= 3;
+  // A conversa livre não tem limite de turnos (a janela guarda os últimos);
+  // só uma sequência de 3 triagens sem fechar a causa vira resumo técnico.
+  const estourou = triagens >= 3;
   return `TURNO ATUAL: ${turno} de ${MAX_TURNOS}.${estourou ? ' LIMITE ATINGIDO: não faça nova pergunta; use o cenário "resumo" agora.' : ''}`;
 }
 
