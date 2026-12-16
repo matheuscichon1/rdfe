@@ -1,2 +1,98 @@
-# rdfe
-Revisor de documentos fiscais
+# rdfe — Revisor de documentos fiscais
+
+Revisor automático do CAVOK. A pessoa cola uma rejeição da SEFAZ, o JSON ou o
+XML da nota, ou faz uma pergunta. O sistema diz onde corrigir no CAVOK, qual
+regra oficial se aplica e responde com base nas Notas Técnicas, nas leis e nas
+resoluções já confirmadas.
+
+Documentos atendidos: NF-e, CT-e, CT-e OS, MDF-e e NFS-e. NFC-e e BP-e não são
+emitidos pelo CAVOK e ficam fora das telas.
+
+Site: `https://matheuscichon1.github.io/rdfe/` (GitHub Pages, pasta `docs/`).
+
+## Como funciona
+
+| Parte | Onde | O que faz |
+|---|---|---|
+| Chat | `docs/index.html` | Campo único: detecta se o texto é rejeição, JSON, XML ou pergunta. Responde primeiro; laudo, bases e demonstrações ficam recolhidos. Conversas ficam na conta da pessoa. |
+| Painel | `docs/admin.html` | Cobertura por documento, métricas do chat, resoluções aprendidas, equipe e saúde da base. Só admin. |
+| API | `supabase/functions/api-v1` | `/v1/validate`, `/v1/ask`, `/v1/pre-validar` e rotas de admin. Ver `docs/integracao-cavok.md`. |
+| Banco | Supabase (`supabase/migrations`) | Catálogo de rejeições, trechos das NTs e leis, cruzamento com o CAVOK, dúvidas respondidas, resoluções do chat. |
+| Buscador | `buscador/` | Rastreia páginas oficiais e gera `docs/data/buscador.json`, usado pelo chat. |
+| Agente analista | `agentes/analista-tributario` | Lê as fontes e grava respostas na base. Roda toda noite neste chat. |
+
+### Do erro ao campo do CAVOK
+
+O cruzamento liga cada rejeição ao campo da tela do CAVOK:
+
+1. `rejection_code_catalog`: a regra oficial e a tag do XML.
+2. Campo da Focus NFe (`campos.focusnfe.com.br`) para a tag.
+3. Campo e tela do CAVOK: `docs/data/cavok-campos.json`.
+4. Tags conferidas à mão: `docs/data/cavok-tags-verificadas.json`. Diz o
+   campo, se o CAVOK não usa a tag, ou explica a tag.
+
+O script `supabase/scripts/sync-fontes-referencia.ts` monta tudo e grava a
+tabela `rejeicao_cruzamento`. O laudo mostra o resultado em "Onde corrigir".
+Quando falta o campo, o chat pergunta em qual tela o erro aparece e guarda a
+resposta confirmada.
+
+### A IA do chat
+
+A IA responde só com o material da base (RAG) e cita as fontes. O provedor vem
+dos secrets da função `api-v1` no Supabase:
+
+- Compatível com a OpenAI: `IA_API_URL`, `IA_API_KEY` e `IA_MODELO` (lista
+  separada por vírgula). Tem prioridade quando os três existem.
+- Anthropic direta: `ANTHROPIC_API_KEY`.
+
+Sem IA (sem chave ou sem cota), o chat ainda mostra catálogo, trechos e
+"Onde corrigir", mas sem o texto do Copiloto.
+
+## Rotinas automáticas (horário de Brasília)
+
+| Hora | Workflow | O que faz |
+|---|---|---|
+| 00:17 | Sincronizar Notas Técnicas | Baixa NTs novas e grava os trechos. |
+| 00:53 | Sincronizar bases de referência | Refaz o cruzamento rejeição → CAVOK. |
+| 01:29 | Raspar legislação | Leis e decretos, com prioridade da reforma. |
+| 02:37 | Prova de qualidade da IA | Testa o chat com perguntas e conversas. |
+| 03:00 | Rodada noturna (neste chat) | O agente cobre 30 rejeições sem resposta e a fila de lacunas. |
+| 03:17 | Auditoria | Testa a produção com uma conta de teste. |
+| 05:23 | Índice do buscador | Rastreia e publica o índice. |
+| seg 06:41 | Atualizar tabelas NCM e CEST | |
+
+Os workflows de coleta também rodam por `workflow_dispatch`.
+
+## Desenvolvimento
+
+```bash
+node --test tests/frontend/*.test.js
+```
+
+```bash
+node --test tests/e2e/auditoria.test.mjs
+```
+
+```bash
+cd supabase/functions && deno test -A _shared/ api-v1/
+```
+
+```bash
+cd agentes/analista-tributario && python3 -m pytest -q test_verificar.py
+```
+
+O CI (`testes.yml` e `auditoria.yml`) roda nos PRs. O merge na `main` publica
+o site no Pages. Migrations e a função `api-v1` são aplicadas no Supabase à
+parte, com o comando abaixo:
+
+```bash
+npx supabase functions deploy api-v1 --project-ref okgkebsridvnkyhewijk --no-verify-jwt --use-api
+```
+
+## Mais documentos
+
+- `docs/integracao-cavok.md`: API, atalhos `#validar=` e `#perguntar=`, componente para o CAVOK.
+- `agentes/analista-tributario/INSTRUCOES.md`: regras do agente e da rodada noturna.
+- `buscador/README.md`: crawler e índice.
+- `supabase/scripts/README.md`: scripts de coleta.
+- `MIGRATION_PLAN.md`: migração antiga do catálogo do navegador para o Supabase.
