@@ -27,6 +27,8 @@ export interface MaterialRegraCavok {
 
 export interface Material {
   pergunta: string;
+  /** Linhas sobre a tela do CAVOK: a que o cliente informou ou as opções para perguntar. */
+  telas?: string[];
   /** Documento em foco (escolhido, citado ou deduzido do código); sem ele vale o da pergunta. */
   docType?: string | null;
   /** Regras oficiais dos códigos de rejeição citados na pergunta. */

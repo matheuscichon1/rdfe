@@ -85,6 +85,7 @@ export function montarPromptIA(m: Material, campos: CampoAfetado[], resumoExtrat
     const tags = c.itens?.length ? c.itens.map((x) => `${x.rotulo} (${x.tag})`).join('; ') : c.tags.join(', ');
     partes.push(`${i + 1}. Tela ${c.menu} > ${c.campo}${tags ? ` — ${tags}` : ''}`);
   });
+  if (m.telas?.length) partes.push(...m.telas);
   return partes.join('\n');
 }
 
