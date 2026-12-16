@@ -202,7 +202,15 @@ for (const tela of Object.keys(TELAS)) {
       await capturar(pagina, `${tela}-02-validar`);
       await semEstouro(pagina, 'laudo da rejeição');
 
-      // Validar o XML de exemplo (cálculo)
+      // "de alíquota" não é a UF AL, e CT-e não cai em campo de NF-e
+      await pagina.fill('#jsonPayloadInput', 'CT-e: Rejeição: Percentual de redução de alíquota do Município não é válido para este cClassTrib');
+      await pagina.click('#validateBtn');
+      const escolha = pagina.locator('.escolha-doc [data-escolher-doc="cte"]');
+      if (await escolha.isVisible().catch(() => false)) await escolha.click();
+      await pagina.waitForFunction(() => document.querySelectorAll('#conversationFeed [data-answer="diagnostico"]').length >= 2 && !document.querySelector('#conversationFeed [data-answer="diagnostico"]:last-of-type[aria-busy="true"]'), null, { timeout: 15000 });
+      const laudoCte = await pagina.locator('#conversationFeed [data-answer="diagnostico"]').last().innerText();
+      assert.doesNotMatch(laudoCte, /FCP \(AL\)|Notas fiscais > NF-e/, 'erro de CT-e apontou campo de NF-e');
+
       const exemplo = pagina.locator('[data-sample="nfe_xml_calc"]');
       if (await exemplo.isVisible()) {
         await exemplo.click();

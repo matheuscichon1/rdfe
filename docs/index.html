@@ -2368,7 +2368,7 @@
         if (ALL_BRAZIL_UFS.some((u) => u.uf === v)) found.add(v);
       });
 
-      const ufRegex = /(?:RICMS|DOE|DODF|DOERJ|IOF|IOEPA|IOMAT|DIOF|DIO|SEFAZ|UF|ESTADO|EM|PARA|DE)[\s\-\/]*\b(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\b|\b(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)[\s\-\/](?:RICMS|DOE|DODF|DOERJ|SEFAZ|UF)\b/g;
+      const ufRegex = /(?:RICMS|DOE|DODF|DOERJ|IOF|IOEPA|IOMAT|DIOF|DIO|SEFAZ|UF|ESTADO|EM|PARA|DE)[\s\-\/]*\b(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)(?![A-ZÀ-ÖØ-Þ0-9])|(?<![A-ZÀ-ÖØ-Þ0-9])(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)[\s\-\/](?:RICMS|DOE|DODF|DOERJ|SEFAZ|UF)\b/g;
       let m;
       while ((m = ufRegex.exec(upper)) !== null) {
         const code = m[1] || m[2];
@@ -2571,6 +2571,8 @@
       }
 
       const matchedUfs = ALL_BRAZIL_UFS.filter((ufRow) => {
+        // Tela de outro documento (ICMS/FCP da NF-e num erro de CT-e) não vale.
+        if (campoDeOutroDocumento(ufRow.screenKey, familiaDoErro)) return false;
         if (detectedUfs.includes(ufRow.uf)) return true;
         const ufNorm = normalizeForMatch(`${ufRow.uf} ${ufRow.nome} ${ufRow.ricms} ${ufRow.diario} ${ufRow.fieldLabel} ${ufRow.ruleDesc}`);
         return matchedCodes.some((c) => isWholeWordIn(normalizeForMatch(ufRow.codigoRejeicao), c));
