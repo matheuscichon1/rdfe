@@ -315,6 +315,7 @@
         <p class="laudo-nota">Período: últimos ${p.dias} dias. Os números vêm do histórico de quem usa o revisor automático com login; consultas feitas sem login não entram.</p>
         <section class="reforma-secao" id="painelLacunas" aria-live="polite"><h3>Fila do que a base não sabe</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelAvaliacao" aria-live="polite"><h3>Prova de qualidade da IA</h3><p class="solucoes-nota">Carregando…</p></section>
+        <section class="reforma-secao" id="painelResolucoes" aria-live="polite"><h3>Resoluções aprendidas no chat</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelAnalista" aria-live="polite"><h3>Base de conhecimento do analista tributário</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelReferencias" aria-live="polite"><h3>Bases de referência dos erros</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelSaude" aria-live="polite"><h3>Saúde da base</h3><p class="solucoes-nota">Carregando…</p></section>
@@ -328,6 +329,7 @@
       carregarLacunas(seq);
       carregarAvaliacao(seq);
       carregarAnalista(seq);
+      carregarResolucoes(seq);
     }
     document.getElementById('painelDias').addEventListener('change', carregarPainel);
 
@@ -718,7 +720,72 @@
         <div class="segmentos" role="group" aria-label="Itens do analista">${filtros}</div>
         <div class="analista-lista">${lista}</div>`;
     }
+    // ---------- Painel: resoluções aprendidas no chat (migration 026) ----------
+    // "Isso ajudou? Sim" no chat guarda a conversa como resolução. O chat só
+    // reusa as aprovadas, ou as confirmadas por 2+ pessoas sem nenhum "Não".
+    const resolState = { filtro: 'pendente' };
+    async function carregarResolucoes(seq) {
+      const alvo = document.getElementById('painelResolucoes');
+      if (!alvo || !sbClient) return;
+      const titulo = '<h3>Resoluções aprendidas no chat</h3>';
+      const [cont, itens] = await Promise.all([
+        sbClient.from('resolucoes_conversa').select('status'),
+        sbClient.from('resolucoes_conversa').select('id, pergunta, conversa, resposta, passos, doc_type, codigos, fontes, status, votos_sim, votos_nao, usos, confirmado_em')
+          .eq('status', resolState.filtro).order('confirmado_em', { ascending: false }).limit(20),
+      ]);
+      if (seq !== painelState.seq) return;
+      const erro = cont.error || itens.error;
+      if (erro) {
+        alvo.innerHTML = `${titulo}<p class="solucoes-nota">As resoluções não carregaram: ${escapeHtml(erro.message)}. Elas dependem da migration 026 em produção.</p>`;
+        return;
+      }
+      const n = { pendente: 0, aprovada: 0, obsoleta: 0 };
+      (cont.data || []).forEach((r) => { n[r.status] = (n[r.status] || 0) + 1; });
+      const filtros = [['pendente', 'A revisar'], ['aprovada', 'Aprovadas'], ['obsoleta', 'Obsoletas']].map(([k, rot]) =>
+        `<button type="button" data-resol-filtro="${k}" aria-pressed="${resolState.filtro === k}">${rot} (${n[k] || 0})</button>`).join('');
+      const docNome = (d) => String(d || '').toUpperCase().replace('NFE', 'NF-e').replace('CTE', 'CT-e').replace('MDFE', 'MDF-e').replace('NFSE', 'NFS-e');
+      const lista = (itens.data || []).length ? itens.data.map((r) => `
+          <article class="analista-item" data-resol-id="${escapeHtml(r.id)}">
+            <p class="analista-pergunta">${escapeHtml(r.pergunta)}</p>
+            ${(r.conversa || []).length > 1 ? `<details><summary>Conversa (${r.conversa.length} mensagens)</summary><ul>${r.conversa.map((t) => `<li><b>Cliente:</b> ${escapeHtml(t.pergunta)}${t.resposta ? `<br><b>Copiloto:</b> ${escapeHtml(t.resposta)}` : ''}</li>`).join('')}</ul></details>` : ''}
+            <p>${escapeHtml(comNomesAmigaveis(r.resposta))}</p>
+            ${(r.passos || []).length ? `<ol>${r.passos.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ol>` : ''}
+            <p class="analista-meta">${escapeHtml([docNome(r.doc_type), (r.codigos || []).join(', '), `${r.votos_sim} Sim, ${r.votos_nao} Não`, `usada ${r.usos}×`, (r.fontes || []).map((f) => f.titulo).join('; ')].filter(Boolean).join(' · '))}</p>
+            <div class="analista-acoes">
+              ${r.status !== 'aprovada' ? '<button type="button" class="btn btn-pequeno btn-aprovar" data-resol-acao="aprovada">Aprovar</button>' : ''}
+              ${r.status !== 'obsoleta' ? '<button type="button" class="btn btn-pequeno btn-rejeitar" data-resol-acao="obsoleta">Marcar obsoleta</button>' : ''}
+            </div>
+          </article>`).join('')
+        : `<p class="solucoes-nota">${resolState.filtro === 'pendente' ? 'Nada esperando revisão.' : 'Nenhuma resolução aqui.'}</p>`;
+      alvo.innerHTML = `${titulo}
+        <p class="painel-intro">Quando alguém marca "Isso ajudou? Sim", a conversa vira uma resolução. O chat reusa as aprovadas e as confirmadas por 2 ou mais pessoas sem nenhum "Não", enquanto as normas citadas continuarem vigentes e por até 1 ano desde a última confirmação.</p>
+        <div class="segmentos" role="group" aria-label="Resoluções do chat">${filtros}</div>
+        <div class="analista-lista">${lista}</div>`;
+    }
+
     document.getElementById('painelConteudo').addEventListener('click', async (ev) => {
+      const resolFiltro = ev.target.closest('[data-resol-filtro]');
+      if (resolFiltro) {
+        resolState.filtro = resolFiltro.getAttribute('data-resol-filtro');
+        carregarResolucoes(painelState.seq);
+        return;
+      }
+      const resolAcao = ev.target.closest('[data-resol-acao]');
+      if (resolAcao && sbClient) {
+        const item = resolAcao.closest('[data-resol-id]');
+        resolAcao.disabled = true;
+        const { data: u } = await sbClient.auth.getUser();
+        const { error } = await sbClient.from('resolucoes_conversa')
+          .update({ status: resolAcao.getAttribute('data-resol-acao'), revisado_por: u && u.user ? u.user.id : null, revisado_em: new Date().toISOString() })
+          .eq('id', item.getAttribute('data-resol-id'));
+        if (error) {
+          resolAcao.disabled = false;
+          item.insertAdjacentHTML('beforeend', `<p class="solucoes-nota" role="alert">Não salvou: ${escapeHtml(error.message)}</p>`);
+          return;
+        }
+        carregarResolucoes(painelState.seq);
+        return;
+      }
       const refazer = ev.target.closest('[data-lacuna-refazer]');
       if (refazer) {
         const linha = refazer.closest('[data-lacuna]');

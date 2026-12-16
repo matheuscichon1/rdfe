@@ -5738,6 +5738,41 @@
         </div>`).join('');
     }
 
+    // Resoluções que a equipe já confirmou no chat para um caso parecido.
+    function resolucoesHtml(res) {
+      const lista = (res && res.resolucoes) || [];
+      if (!lista.length) return '';
+      const data = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('pt-BR'); };
+      return `<section class="bloco bloco-resolucoes" aria-label="Já resolvido antes">
+          <h4 class="bloco-titulo"><span>Já resolvido antes</span></h4>
+          <ul class="resolucoes-lista">${lista.map((r) => `
+            <li>
+              <p class="resolucao-problema">${escapeHtml(r.pergunta)}</p>
+              <p>${escapeHtml(r.resposta.length > 600 ? `${r.resposta.slice(0, 600)}…` : r.resposta)}</p>
+              ${r.passos && r.passos.length ? `<ol>${r.passos.slice(0, 6).map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ol>` : ''}
+              <p class="resolucao-meta">${r.status === 'aprovada' ? 'Aprovada por um revisor' : `Confirmada por ${Number(r.votos_sim) || 0} pessoas`} · última vez em ${escapeHtml(data(r.confirmado_em))}</p>
+            </li>`).join('')}
+          </ul>
+          <p class="resolucao-nota">Vale se o seu caso for o mesmo e as normas citadas continuarem vigentes. Se não resolver, marque "Não" abaixo.</p>
+        </section>`;
+    }
+
+    // O que vai para a base quando a pessoa marca "Sim": a resposta final
+    // (não a pergunta de triagem) e as normas usadas, para saber depois se
+    // a resolução ainda vale.
+    function respostaParaResolucao(res) {
+      if (!res) return null;
+      const sup = res.ia && res.ia.suporte;
+      if (sup && sup.cenario === 'triagem') return null;
+      const texto = (res.ia && res.ia.resposta) || (res.resumo || []).map((l) => (typeof l === 'string' ? l : (l && l.texto) || '')).join(' ');
+      if (!texto || texto.length < 20) return null;
+      const fontes = [];
+      for (const t of res.trechos || []) {
+        if (t.fonte && t.fonte.id && !fontes.some((f) => f.id === t.fonte.id)) fontes.push({ id: t.fonte.id, titulo: t.fonte.titulo || t.fonte.codigo_documento || '' });
+      }
+      return { texto: texto.slice(0, 6000), passos: ((res.ia && res.ia.passos) || []).slice(0, 10), fontes: fontes.slice(0, 12) };
+    }
+
     function askCardHtml(pergunta, docType, res, err) {
       const codes = res ? (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => c.codigo) : [];
       const filtro = docType ? `Pergunta sobre ${DOC_TYPE_LABELS[docType] || docType}` : 'Pergunta';
@@ -5799,7 +5834,7 @@
           <span data-ajudou-status aria-live="polite"></span>
           ${isReviewer() ? '<button type="button" class="btn btn-pequeno ajudou-refazer" data-refazer title="Apaga a resposta guardada e pede uma nova à IA">Refazer resposta</button>' : ''}
         </div>`);
-      return topo + divergenciaHtml(res) + blocos.join('');
+      return topo + divergenciaHtml(res) + resolucoesHtml(res) + blocos.join('');
     }
 
     // "Isso ajudou? Não": a pergunta entra na fila do que a base não sabe, que
@@ -5814,13 +5849,19 @@
       const st = grupo.querySelector('[data-ajudou-status]');
       grupo.querySelectorAll('button').forEach((x) => { x.disabled = true; x.setAttribute('aria-pressed', String(x === b)); });
       try {
-        await apiFetch('/ask/feedback', { method: 'POST', body: JSON.stringify({
+        const r = await apiFetch('/ask/feedback', { method: 'POST', body: JSON.stringify({
           pergunta: String(card.__pergunta || '').slice(0, 2000),
           doc_type: card.__res && card.__res.doc_type ? card.__res.doc_type : undefined,
           resolveu,
+          conversa: card.__conversa || [],
+          ...(resolveu ? { resposta: respostaParaResolucao(card.__res) || undefined } : {}),
+          resolucoes: ((card.__res && card.__res.resolucoes) || []).map((r) => r.id),
         }) });
         grupo.dataset.enviado = '1';
-        st.textContent = resolveu ? 'Obrigado.' : 'Registrado. A equipe fiscal vai pesquisar esta pergunta.';
+        const guardada = r && r.resolucao;
+        st.textContent = resolveu
+          ? (guardada ? (guardada.aprovada ? 'Obrigado. Guardada como resolução aprovada para os próximos casos.' : 'Obrigado. Guardada para os próximos casos parecidos.') : 'Obrigado.')
+          : 'Registrado. A equipe fiscal vai pesquisar esta pergunta.';
       } catch (e) {
         grupo.querySelectorAll('button').forEach((x) => { x.disabled = false; x.setAttribute('aria-pressed', 'false'); });
         st.textContent = `Não registrou: ${e.message}. Tente de novo.`;
