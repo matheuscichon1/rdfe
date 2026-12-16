@@ -1,6 +1,6 @@
 import { assertEquals, assert } from 'jsr:@std/assert@1';
 import { idFromRegra, parseIdTagPairs, parseLayoutRows, parseNfseLeiaute, parseNfseRegras } from './leiaute_nt.ts';
-import { familiaDoc, montarCruzamento, type DicionarioCavok } from './cruzamento.ts';
+import { familiaDoc, montarCruzamento, tagEntreParenteses, type DicionarioCavok } from './cruzamento.ts';
 
 const MOC = [
   '25 B21 tpImp Formato de Impressão do DANFE E B01 N 1-1 1 0=Sem geração de DANFE;',
@@ -150,4 +150,27 @@ Deno.test('cruzamento: dicionário de dados do CAVOK com grupo do XML (UF x muni
   assertEquals(por.get('1102')?.cavok_campo, 'IBS CBS: Alíquota IBS municipal (%)');
   assertEquals(por.get('1103')?.cavok_campo, 'Total IBS do diferimento UF');
   assertEquals(por.get('1103')?.cavok_confirmar, false);
+});
+
+Deno.test('CT-e: tag entre parênteses na regra leva ao campo do CAVOK', () => {
+  const cavok: DicionarioCavok = {
+    telas: { cteos: { menu: 'CT-e OS', rota: '/cvk/cteos/' } },
+    campos: [],
+    campos_dicionario: [{ tela: 'cteos', campo: 'Alíquota IBS UF', tags: ['gIBSUF/pIBSUF'] }],
+  };
+  const regras = [{
+    codigo_rejeicao: '316', doc_type: 'cte', regra_validacao: null, mensagem_oficial: 'Rejeição: Alíquota do IBS da UF inválida',
+    descricao_regra: 'Se informado grupo IBS de competência das Unidades Federadas (gIBSUF): A alíquota de IBS da UF (pIBSUF) deverá ser: 0,1% (Art. 343 da LC 214/25)',
+  }];
+  const [l] = montarCruzamento({ regras, leiaute: new Map(), focus: [], cavok });
+  assertEquals(l.tag_xml, 'pIBSUF');
+  assertEquals(l.grupo_xml, 'gIBSUF');
+  assertEquals(l.cavok_tela, 'cteos');
+  assertEquals(l.cavok_campo, 'Alíquota IBS UF');
+});
+
+Deno.test('tagEntreParenteses ignora palavras comuns e aceita "tag: grupo/campo"', () => {
+  const k = new Set(['CST']);
+  assertEquals(tagEntreParenteses('A regra (exceto) vale para CST (tag: IBSCBS/CST)', k), { tag: 'CST', grupo: 'IBSCBS', grupos: ['IBSCBS'] });
+  assertEquals(tagEntreParenteses('sem tags (nenhuma) aqui (Normal) (EPEC)', k), null);
 });

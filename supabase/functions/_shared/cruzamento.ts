@@ -68,7 +68,7 @@ export const TELAS_POR_DOC: Record<string, string[]> = {
   nfe: ['nfe', 'tabela2', 'cliente', 'sede', 'documentoimportacao', 'pedido'],
   nfce: ['nfe', 'tabela2', 'cliente', 'sede', 'pedido'],
   nfse: ['nfsenacional', 'nfse', 'servico', 'cliente', 'sede'],
-  cte: ['cte', 'cteaero', 'cliente', 'sede'],
+  cte: ['cte', 'cteaero', 'cteos', 'cliente', 'sede'],
   cteos: ['cteos', 'cliente', 'sede'],
   mdfe: ['mdfe', 'sede'],
   bpe: ['sede'],
@@ -167,6 +167,24 @@ function escolherCavok(dic: DicionarioCavok, docType: string, tag: string, grupo
   return null;
 }
 
+const conhecidasCache = new WeakMap<DicionarioCavok, Map<string, Set<string>>>();
+/** Tags (só o nome final) que o dicionário do CAVOK liga às telas do documento. */
+function tagsConhecidas(dic: DicionarioCavok, docType: string): Set<string> {
+  let porDoc = conhecidasCache.get(dic);
+  if (!porDoc) conhecidasCache.set(dic, porDoc = new Map());
+  let s = porDoc.get(docType);
+  if (!s) {
+    const telas = TELAS_POR_DOC[docType] || [];
+    s = new Set<string>();
+    for (const c of [...dic.campos, ...(dic.campos_dicionario || [])]) {
+      if (!telas.includes(c.tela)) continue;
+      for (const t of c.tags) s.add(t.split('/').pop()!);
+    }
+    porDoc.set(docType, s);
+  }
+  return s;
+}
+
 /** Tags dos grupos acima do campo, do mais próximo ao mais distante. */
 function ancestraisDe(lay: Map<string, CampoLeiaute>, campo: CampoLeiaute | undefined): string[] {
   const out: string[] = [];
@@ -184,6 +202,37 @@ function ancestraisDe(lay: Map<string, CampoLeiaute>, campo: CampoLeiaute | unde
 function tagDoTexto(texto: string): string | null {
   const m = String(texto || '').match(/\btag\s*:?\s*<?([A-Za-z][A-Za-z0-9_]{1,40})>?/);
   return m && !/^(xml|de|do|da)$/i.test(m[1]) ? m[1] : null;
+}
+
+/**
+ * Tags entre parênteses no texto da regra, como as NTs do CT-e escrevem
+ * ("grupo IBS da UF (gIBSUF): a alíquota (pIBSUF) deverá ser", "(tag: IBSCBS/CST)").
+ * Devolve a primeira tag de campo (não de grupo) que o dicionário do CAVOK
+ * conhece para o documento, com o grupo citado antes dela; senão, a primeira
+ * tag de campo citada. Grupo = tag que começa com "g" + maiúscula.
+ */
+export function tagEntreParenteses(
+  texto: string,
+  conhecidas: Set<string>,
+): { tag: string; grupo: string | null; grupos: string[] } | null {
+  const re = /\(\s*(?:tag\s*:?\s*)?([A-Za-z][A-Za-z0-9]{1,30}(?:\/[A-Za-z][A-Za-z0-9]{1,30})*)\s*\)/g;
+  const ehGrupo = (t: string) => /^g[A-Z]/.test(t);
+  // Formato de tag do XML (pIBSUF, cClassTrib) ou uma tag que o CAVOK conhece (CST);
+  // "(Normal)", "(EPEC)", "(AM)" são palavras e siglas do texto.
+  const ehTag = (t: string) => conhecidas.has(t) || /^[a-z]+[A-Z]/.test(t);
+  const grupos: string[] = []; // do mais recente ao mais antigo
+  let primeira: { tag: string; grupo: string | null; grupos: string[] } | null = null;
+  for (const m of String(texto || '').matchAll(re)) {
+    const partes = m[1].split('/');
+    const tag = partes.pop()!;
+    if (!ehTag(tag)) continue;
+    if (ehGrupo(tag)) { grupos.unshift(tag); continue; }
+    const cadeia = [...partes.reverse(), ...grupos];
+    const achado = { tag, grupo: cadeia[0] || null, grupos: cadeia };
+    if (conhecidas.has(tag)) return achado;
+    primeira = primeira || achado;
+  }
+  return primeira;
 }
 
 export function montarCruzamento(opts: {
@@ -233,6 +282,14 @@ export function montarCruzamento(opts: {
         const par = parseIdTagPairs(r.descricao_regra || '').find((p) => !id || p.id_campo === id);
         tag = par?.tag || tagDoTexto(r.descricao_regra || '') || null;
         origem = par ? 'regra' : 'texto';
+        if (!tag) {
+          const ent = tagEntreParenteses(r.descricao_regra || '', tagsConhecidas(opts.cavok, r.doc_type));
+          if (ent) {
+            tag = ent.tag;
+            grupo = ent.grupo;
+            ancestrais = ent.grupos;
+          }
+        }
       }
     }
     if (!tag) continue;
