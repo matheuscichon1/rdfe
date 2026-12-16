@@ -37,8 +37,9 @@ CREATE TABLE IF NOT EXISTS public.resolucoes_conversa (
   confirmado_em TIMESTAMPTZ NOT NULL DEFAULT now(),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   tsv TSVECTOR GENERATED ALWAYS AS (
+    -- Os códigos já aparecem na pergunta e casam pela coluna codigos (&&);
+    -- array_to_string não é IMMUTABLE e não pode entrar numa coluna gerada.
     setweight(to_tsvector('public.pt_unaccent'::regconfig, pergunta), 'A') ||
-    setweight(to_tsvector('public.pt_unaccent'::regconfig, coalesce(array_to_string(codigos, ' '), '')), 'A') ||
     setweight(to_tsvector('public.pt_unaccent'::regconfig, resposta), 'C')
   ) STORED
 );
