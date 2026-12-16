@@ -5728,6 +5728,16 @@
         </div>`).join('');
     }
 
+    // Regra da reforma que a NT ainda não pôs em produção.
+    function vigenciaHtml(res) {
+      const lista = (res && res.avisos_vigencia) || [];
+      if (!lista.length) return '';
+      return lista.map((a) => `<div class="aviso-divergencia aviso-vigencia" role="note">
+          <strong>Rejeição ${escapeHtml(a.codigo)} ainda não vale em produção.</strong>
+          <span>${escapeHtml(a.aviso)}</span>
+        </div>`).join('');
+    }
+
     // Resoluções que a equipe já confirmou no chat para um caso parecido.
     function resolucoesHtml(res) {
       const lista = (res && res.resolucoes) || [];
@@ -5858,7 +5868,7 @@
         ? `<p class="tela-informada">Conferindo na tela <strong>${escapeHtml(res.tela.nome || '')}</strong> <small>${escapeHtml(res.tela.menu)}</small></p>`
         : '';
       const ajudou = blocos.pop();
-      return topo + oQueJaSeiHtml(res, docType) + telaHtml + divergenciaHtml(res) + (String(blocos[0] || '').includes('<!--telas-opcoes-->') ? String(blocos[0]).replace('<!--telas-opcoes-->', telasOpcoesHtml(res)) : (blocos[0] || '') + telasOpcoesHtml(res)) + resolucoesHtml(res) + blocos.slice(1).join('') + (res ? ajudou : '');
+      return topo + oQueJaSeiHtml(res, docType) + telaHtml + divergenciaHtml(res) + vigenciaHtml(res) + (String(blocos[0] || '').includes('<!--telas-opcoes-->') ? String(blocos[0]).replace('<!--telas-opcoes-->', telasOpcoesHtml(res)) : (blocos[0] || '') + telasOpcoesHtml(res)) + resolucoesHtml(res) + blocos.slice(1).join('') + (res ? ajudou : '');
     }
 
     // Botões de tela da triagem e troca do documento em "O que já sei".

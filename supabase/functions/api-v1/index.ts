@@ -23,6 +23,9 @@ import {
   coverageLevel,
   extractRejectionCodes,
   filterRelevantPassages,
+  ehReforma,
+  ehFonteReforma,
+  avisoDeVigencia,
   PassageRow,
 } from '../_shared/ask.ts';
 import { buildCalcExample, CalcExample } from '../_shared/calc_examples.ts';
@@ -236,6 +239,8 @@ async function responderPergunta(
     docBusca = !tiposDosCodigos.length || tiposDosCodigos.includes('nfe') ? 'nfe' : tiposDosCodigos[0];
   }
 
+  // Reforma tributária (IBS/CBS/cClassTrib): as NTs RTC e as LCs vêm primeiro.
+  const reforma = ehReforma(perguntaBusca);
   const { data: rows, error: searchError } = await adminClient.rpc('search_passages', {
     p_q: perguntaBusca,
     p_doc_type: docBusca,
@@ -244,7 +249,7 @@ async function responderPergunta(
   });
   if (searchError) return { status: 500, body: { error: searchError.message } };
 
-  const trechos = filterRelevantPassages((rows || []) as PassageRow[], limite, codigos.map((c) => c.codigo)).map((r) => ({
+  const trechos = filterRelevantPassages((rows || []) as PassageRow[], limite, codigos.map((c) => c.codigo), reforma ? ehFonteReforma : undefined).map((r) => ({
     source_id: r.source_id,
     pagina: r.pagina,
     trecho: r.trecho,
@@ -338,6 +343,26 @@ async function responderPergunta(
     if (resolucoes.length) adminClient.rpc('contar_uso_resolucoes', { p_ids: resolucoes.map((r) => r.id) }).then(() => {}, () => {});
   }
 
+  // Regra da reforma que a NT ainda não pôs em produção: avisa antes de corrigir.
+  const avisosVigencia: { codigo: string; aviso: string }[] = [];
+  for (const c of codigos) {
+    for (const r of c.regras as any[]) {
+      const aviso = avisoDeVigencia(`${r.descricao_regra || ''} ${r.trecho_citado || ''}`);
+      if (aviso && !avisosVigencia.some((x) => x.codigo === c.codigo)) avisosVigencia.push({ codigo: c.codigo, aviso });
+    }
+  }
+  if (reforma && !avisosVigencia.length && codigos.length) {
+    for (const t of trechos) {
+      const texto = t.texto || '';
+      for (const c of codigos) {
+        const i = texto.search(new RegExp(`(?<!\\d)${c.codigo}(?!\\d)`));
+        if (i < 0) continue;
+        const aviso = avisoDeVigencia(texto.slice(Math.max(0, i - 900), i + 200));
+        if (aviso && !avisosVigencia.some((x) => x.codigo === c.codigo)) avisosVigencia.push({ codigo: c.codigo, aviso });
+      }
+    }
+  }
+
   const material = {
     pergunta,
     docType: docBusca,
@@ -346,7 +371,10 @@ async function responderPergunta(
     regrasDoCodigo: codigos.flatMap((c) => c.regras.map((r: any) => ({ ...r, codigo_rejeicao: c.codigo }))),
     regrasPorTermo,
     regrasCavok,
-    trechos: [...resolucoes.map(resolucaoParaMaterial), ...entendimentos, ...trechos.map((t) => t.texto || t.trecho || '')],
+    trechos: [
+      ...avisosVigencia.map((a) => `VIGÊNCIA da rejeição ${a.codigo}: ${a.aviso}`),
+      ...resolucoes.map(resolucaoParaMaterial), ...entendimentos, ...trechos.map((t) => t.texto || t.trecho || ''),
+    ],
     calculo: calculo ? calculo.resumo : null,
   };
 
@@ -395,6 +423,8 @@ async function responderPergunta(
     trechos,
     calculo,
     divergencias,
+    ...(avisosVigencia.length ? { avisos_vigencia: avisosVigencia } : {}),
+    ...(reforma ? { reforma: true } : {}),
     resolucoes: resolucoes.map((r) => ({
       id: r.id, pergunta: r.pergunta, resposta: r.resposta, passos: r.passos || [], status: r.status,
       votos_sim: r.votos_sim, confirmado_em: r.confirmado_em,
