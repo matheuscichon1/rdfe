@@ -1,0 +1,586 @@
+{
+ "fonte": "Verificação manual do documento \"Tags sem campo no CAVOK\" (16/12/2026)",
+ "tags": {
+  "cte": {
+   "Al": {
+    "nota": "Tag não utilizada",
+    "sem_campo": true
+   },
+   "refDFeAnt": {
+    "nota": "No CT-e OS (modelo 67), a tag refDFeAnt guarda a chave de acesso (até 44 caracteres) de um documento fiscal eletrônico anterior dentro do grupo de compras governamentais (gCompraGov), introduzido nas adequações da Reforma Tributária (IBS/CBS) pela NT 2025.001."
+   },
+   "IBSCBS": {
+    "nota": "No CT-e OS (modelo 67), o grupo <IBSCBS> concentra as informações de IBS e CBS da operação no XML conforme as Notas Técnicas da Reforma Tributária (como NT 2025.001, NT 2026.002, NT 2026.004 e NT 2026.005), com obrigação já vigente para regime normal em 2026 e Simples Nacional previsto para 1º de janeiro de 2027"
+   },
+   "infDoc": {
+    "nota": "O grupo <infDoc> (informações dos documentos transportados) não faz parte da estrutura do CT-e OS (modelo 67) — ele pertence ao leiaute do CT-e de cargas (modelo 57), dentro de infCTeNorm."
+   },
+   "infDocAnt": {
+    "nota": "A tag <infDocAnt> não existe no leiaute do CT-e OS (modelo 67); ela pertence exclusivamente ao CT-e Simplificado (modelo 57, tpCTe = 5 ou 6), enquanto o CT-e normal (modelo 57) usa <docAnt> e o CT-e OS (modelo 67) possui apenas <infDocRef> dentro de <infCTeNorm> para referenciar documentos anteriores."
+   },
+   "chCTeRef": {
+    "nota": "A tag <chCTeRef> no XML do CT-e OS (modelo 67) foi introduzida pela Nota Técnica 2026.004 (v1.01) dentro do novo grupo <gMultaJuros> (filho do grupo <ide>) para informar a chave de acesso de 44 dígitos de um CT-e OS anterior ao emitir um documento referente a multa e juros."
+   },
+   "gCompraGov": {
+    "nota": "Grupo de compras com entes governamentais (XML gerado pela Focus NFe).",
+    "campo": "Grupo de compras com entes governamentais",
+    "tela": "cteos"
+   },
+   "pAliqEfet": {
+    "nota": "Alíquota efetiva do IBS do município",
+    "campo": "Alíquota efetiva do IBS do município",
+    "tela": "cteos"
+   },
+   "pRedAliq": {
+    "nota": "IBS percentual da redução de alíquota da UF",
+    "campo": "IBS percentual da redução de alíquota da UF",
+    "tela": "cteos"
+   },
+   "tpContratacao": {
+    "nota": "A tag <tpContratacao> no XML do CT-e (modelo 57) é um campo opcional introduzido pela Nota Técnica 2025.001 (Reforma Tributária do Consumo) exclusivamente dentro do grupo do modal dutoviário (<duto>) para identificar o tipo de contratação no transporte por gasoduto."
+   },
+   "emit": {
+    "nota": "Emitente",
+    "campo": "Emitente",
+    "tela": "cteos"
+   },
+   "infNFe": {
+    "nota": "A tag <infNFe> tem funções completamente diferentes dependendo do documento fiscal eletrônico em que aparece: no CT-e (modelo 57) ela vincula as notas fiscais da carga transportada, enquanto na NF-e/NFC-e (modelos 55 e 65) ela é o grupo raiz que encapsula todo o conteúdo do documento. (Nota: No CT-e OS — modelo 67, essa tag não existe, pois o documento não acoberta transporte de cargas ou mercadorias)."
+   },
+   "tpPagAnt": {
+    "nota": "A tag <tpPagAnt> no XML do CT-e (modelo 57) e do CT-e OS (modelo 67) foi introduzida pela Nota Técnica 2026.002 (Reforma Tributária do Consumo) dentro do grupo <ide> para identificar operações que envolvem antecipação de pagamento ou prestação vinculada a um pagamento realizado anteriormente."
+   },
+   "tpPrest": {
+    "nota": "A tag <tpPrest> é exclusiva do leiaute do CT-e Simplificado (instituído pela Nota Técnica 2024.002) e serve para indicar se a prestação de serviço em operações de subcontratação ou redespacho é total ou parcial em relação às notas fiscais do documento de transporte anterior."
+   },
+   "tpRegimeIBSCBS": {
+    "nota": "Regime Tributário",
+    "campo": "Regime Tributário",
+    "tela": "cteos"
+   },
+   "vIBS": {
+    "nota": "Valor total do IBS",
+    "campo": "Valor total do IBS",
+    "tela": "cteos"
+   },
+   "cCredPres": {
+    "nota": "Importante para o CT-e / CT-e OS: Na atualização da Nota Técnica 2025.001 do CT-e, os grupos de crédito presumido (<gIBSCredPres> e <gCBSCredPres>) foram excluídos do schema do CT-e (modelos 57 e 67) por não serem aplicáveis diretamente na emissão do transporte. Na prática, o <cCredPres> é utilizado principalmente na NF-e (modelo 55) — inclusive quando o tomador do frete emite nota de entrada/apropriação de crédito presumido sobre serviço de Transportador Autônomo de Cargas (TAC) não contribuinte."
+   },
+   "classDuto": {
+    "nota": "A tag <classDuto> no XML do CT-e (modelo 57) é um campo opcional introduzido pela Nota Técnica 2025.001 (Reforma Tributária do Consumo) dentro do grupo do modal dutoviário (<duto>) para classificar o tipo de duto utilizado no transporte."
+   },
+   "CNPJPAA": {
+    "nota": "A tag <CNPJPAA> no XML do CT-e e CT-e OS (versão 4.00) informa o CNPJ do Provedor de Assinatura e Autorização (PAA), sendo utilizada exclusivamente quando o documento fiscal é gerado e assinado por um provedor credenciado (como ocorre no Regime Especial da Nota Fiscal Fácil — NFF) em nome do transportador."
+   },
+   "CSTReg": {
+    "nota": "IBS CBS situação tributária regular",
+    "campo": "IBS CBS situação tributária regular",
+    "tela": "cteos"
+   },
+   "docAnt": {
+    "nota": "A tag <docAnt> no XML do CT-e (modelo 57) é o grupo utilizado para informar os documentos de transporte anteriores (como um CT-e originário emitido por outra transportadora), sendo obrigatória em operações de Subcontratação (tpServ = 1), Redespacho (tpServ = 2) e Redespacho Intermediário (tpServ = 3)."
+   },
+   "gTribRegular": {
+    "nota": "Grupo de tributação regular",
+    "campo": "Grupo de tributação regular",
+    "tela": "cteos"
+   },
+   "idDocAntEle": {
+    "nota": "A tag <idDocAntEle> no XML do CT-e (modelo 57) é o subgrupo responsável por informar a chave de acesso de 44 dígitos de um documento de transporte eletrônico anterior (como um CT-e originário) dentro da cadeia de subcontratação ou redespacho."
+   },
+   "ide": {
+    "nota": "A tag <ide> no XML do CT-e (modelo 57) e CT-e OS (modelo 67) (versão 4.00) é o grupo obrigatório (1-1, primeiro filho de <infCte>) que reúne todos os dados de identificação do documento fiscal eletrônico, como numeração, data de emissão, tipo de serviço, municípios de início/fim e os novos campos da Reforma Tributária."
+   },
+   "infCTeMultimodal": {
+    "nota": "A tag <infCTeMultimodal> no XML do CT-e (modelo 57) é o grupo utilizado para informar a chave de acesso do CT-e Multimodal (modal = 06) originário quando uma transportadora emite um CT-e para executar um trecho específico como Serviço Vinculado a Multimodal (tpServ = 4)"
+   },
+   "infRespTec": {
+    "nota": "A tag <infRespTec> no XML do CT-e (modelo 57) e do CT-e OS (modelo 67) (versão 4.00) é o grupo que informa os dados da empresa ou profissional responsável pelo sistema emissor do documento fiscal eletrônico, criado pela Nota Técnica 2018.002 para facilitar o contato com a SEFAZ e o rastreio de consumo indevido de web services"
+   },
+   "nItem": {
+    "nota": "O atributo nItem (Número do Item) é usado para numerar sequencialmente cada item ou entrega dentro dos grupos repetitivos <det> nos documentos fiscais eletrônicos, iniciando obrigatoriamente em 1 e seguindo de forma contínua."
+   },
+   "pCBS": {
+    "nota": "Alíquota CBS",
+    "campo": "Alíquota CBS",
+    "tela": "cteos"
+   },
+   "pIBSSN": {
+    "nota": "Alíquota do IBS (Simples nacional)",
+    "campo": "Alíquota do IBS (Simples nacional)",
+    "tela": "cteos"
+   },
+   "refCTeCanc": {
+    "nota": "Chave de referência do CTe cancelado",
+    "campo": "Chave de referência do CTe cancelado",
+    "tela": "cteos"
+   },
+   "SignatureValue": {
+    "nota": "A tag <SignatureValue> contém o valor criptográfico da assinatura digital (codificado em Base64) gerado sobre o bloco <SignedInfo> com a chave privada do certificado digital ICP-Brasil do emitente. Ela segue o padrão internacional W3C XML Digital Signature (xmldsig) e é idêntica em todos os Documentos Fiscais Eletrônicos (CT-e, CT-e OS, NF-e, NFC-e, MDF-e)."
+   },
+   "total": {
+    "nota": "No XML do CT-e OS (modelo 67), a tag <total> é um grupo de valores totais que não carrega valor próprio e agrupa os totalizadores da prestação — incluindo os campos introduzidos pela Reforma Tributária (IBS/CBS), conforme os schemas vigentes"
+   },
+   "tpNav": {
+    "nota": "Tag XML referente ao \"Tipo de Navegação\" utilizada no modal aquaviário do CT-e (Conhecimento de Transporte Eletrônico) e do MDF-e (Manifesto Eletrônico de Documentos Fiscais)."
+   },
+   "vCBS": {
+    "nota": "Valor CBS",
+    "campo": "Valor CBS",
+    "tela": "cteos"
+   },
+   "vIBSSN": {
+    "nota": "Valor IBS (Simples nacional)",
+    "campo": "Valor IBS (Simples nacional)",
+    "tela": "cteos"
+   },
+   "vTribRegCBS": {
+    "nota": "Valor do tributo da CBS",
+    "campo": "Valor do tributo da CBS",
+    "tela": "cteos"
+   },
+   "vTribRegIBSMun": {
+    "nota": "Valor do tributo do IBS do Município",
+    "campo": "Valor do tributo do IBS do Município",
+    "tela": "cteos"
+   },
+   "vTribRegIBSUF": {
+    "nota": "Valor do tributo do IBS da UF",
+    "campo": "Valor do tributo do IBS da UF",
+    "tela": "cteos"
+   },
+   "xJustMotivo": {
+    "nota": "Insucesso na entrega (o Cavok não utiliza este campo)",
+    "sem_campo": true
+   }
+  },
+  "nfe": {
+   "refDFeAnt": {
+    "nota": "A tag <refDFeAnt> (Referência de Documento Fiscal Eletrônico Anterior) é um campo criado na NT 2025.002-RTC para informar a chave de acesso (44 dígitos) de um documento fiscal anterior dentro do grupo de compras governamentais (<gCompraGov>)"
+   },
+   "qrCode": {
+    "nota": "URL do QR Code e URL de consulta pública",
+    "campo": "URL do QR Code e URL de consulta pública",
+    "tela": "nfe"
+   },
+   "procEmi": {
+    "nota": "A tag <procEmi> (Processo de Emissão da NF-e) identifica qual tipo de software ou canal foi utilizado para gerar e transmitir o documento fiscal eletrônico."
+   },
+   "chaveAcesso": {
+    "nota": "A tag <chaveAcesso> (e sua variante <chaveAcessoDFeReferenciado> na lista original) é um campo criado na NT 2025.002-RTC (Reforma Tributária) para vincular um item específico da nota a um Documento Fiscal Eletrônico emitido anteriormente."
+   },
+   "DFeReferenciado": {
+    "nota": "O grupo <DFeReferenciado> é a estrutura do XML da NF-e/NFC-e criada pela NT 2025.002-RTC (Reforma Tributária) para vincular cada item da nota diretamente ao documento fiscal e à linha correspondente da operação original."
+   },
+   "tpEmis": {
+    "nota": "A tag <tpEmis> (Tipo de Emissão da NF-e/NFC-e) indica a forma como o documento fiscal foi emitido e transmitido, sinalizando se o envio ocorreu em operação normal ou sob algum regime de contingência devido a falhas técnicas ou indisponibilidade da SEFAZ."
+   },
+   "chNFeRef": {
+    "nota": "A tag <chNFeRef> (Chave de Acesso da NF-e Referenciada) informa a chave de acesso de 44 caracteres de uma NF-e ou NFC-e anterior que possui vínculo fiscal com a nota atual — utilizada em operações como devoluções, notas complementares, ajustes, retorno de remessa ou substituição de cupom fiscal."
+   },
+   "indRefPerda": {
+    "nota": "A tag <indRefPerda> (Indicador do Tributo a ser Estornado do DF-e Referenciado) é um campo introduzido pela NT 2025.002-RTC (v1.60) para identificar qual tributo está sendo estornado (IBS/CBS, ICMS ou ambos) em cada documento fiscal referenciado dentro de uma Nota de Débito por Perda em Estoque (perecimento, perda, furto ou roubo)."
+   },
+   "emit": {
+    "nota": "O grupo <emit> (Identificação do Emitente) reúne todos os dados cadastrais, fiscais e de endereço da empresa ou produtor rural responsável pela emissão da NF-e ou NFC-e."
+   },
+   "gCredPresIBSZFM": {
+    "nota": "O grupo <gCredPresIBSZFM> (Grupo de Informações do Crédito Presumido de IBS para Fornecimentos a partir da Zona Franca de Manaus) é utilizado para registrar e controlar o crédito presumido de IBS apropriado sobre o saldo devedor pelas indústrias incentivadas da Zona Franca de Manaus (ZFM), conforme previsto no art. 450, § 1º, da Lei Complementar nº 214/2025 e estruturado na NT 2025.002-RTC."
+   },
+   "hSaiEnt": {
+    "nota": "A tag <hSaiEnt> (Hora de Saída ou Entrada da Mercadoria/Produto) era utilizada em versões antigas da NF-e para registrar o horário exato em que a mercadoria saía do estabelecimento emitente ou entrava no destinatário.No leiaute atual (4.00), essa tag não existe mais de forma isolada, tendo sido unificada com a data na tag <dhSaiEnt> (Data e Hora de Saída ou Entrada)."
+   },
+   "tpGuia": {
+    "nota": "Campo não utilizado pelo Cavok.",
+    "sem_campo": true
+   },
+   "comb": {
+    "nota": "O grupo <comb> (Detalhamento Específico de Combustíveis) é utilizado para informar os dados regulatórios, operacionais e tributários exigidos nas operações com combustíveis e lubrificantes (derivados ou não de petróleo), sendo obrigatório quando o produto estiver sujeito ao controle da ANP ou à tributação específica do setor."
+   },
+   "CPFAdicional": {
+    "nota": "A tag <CPFAdicional> (ou <CPF> dentro do grupo <autXML>) identifica o CPF de uma pessoa física autorizada a baixar e consultar o XML completo da NF-e ou NFC-e diretamente nos ambientes da SEFAZ (como o Ambiente Nacional ou WebServices de distribuição)."
+   },
+   "cSitCNPJ": {
+    "nota": "A tag <cSitCNPJ> (Código da Situação Cadastral do CNPJ) não é um campo preenchido pelo emissor dentro do XML da NF-e/NFC-e, mas sim uma tag de retorno/controle interno utilizada nos WebServices de Consulta Cadastro (NfeConsultaCadastro) e no Cadastro Centralizado de Contribuintes (CCC) da SEFAZ para informar o status da inscrição da empresa na Receita Federal."
+   },
+   "dhCont": {
+    "nota": "A tag <dhCont> (Data e Hora da Entrada em Contingência) registra o momento exato em que o sistema emissor entrou em modo de contingência devido a alguma falha técnica ou indisponibilidade na comunicação com os servidores da SEFAZ."
+   },
+   "mod": {
+    "nota": "A tag <mod> (Código do Modelo do Documento Fiscal) identifica qual tipo de documento fiscal eletrônico está sendo emitido no XML."
+   },
+   "qBCBioComb": {
+    "nota": "A tag <qBCBioComb> (Quantidade de Biocombustível a Recolher ou a Ressarcir) informa o volume excedente ou faltante de biocombustível (como o Etanol Anidro Combustível — EAC ou Biodiesel) na mistura de combustíveis derivados de petróleo, servindo como base quantitativa para o ajuste do IBS/CBS monofásico quando o percentual efetivo da mistura difere do índice obrigatório definido pela legislação"
+   },
+   "tpCredPresIBSZFM": {
+    "nota": "A tag <tpCredPresIBSZFM> (Tipo de Classificação de Acordo com o Art. 450, § 1º, da LC 214/2025 para o Crédito Presumido de IBS na Zona Franca de Manaus) identifica a categoria do bem industrializado incentivado na Zona Franca de Manaus (ZFM), determinando diretamente qual percentual de crédito presumido de IBS será aplicado sobre o saldo devedor da operação."
+   },
+   "cIndOp": {
+    "nota": "Código indicador da operação",
+    "campo": "Código indicador da operação",
+    "tela": "nfe"
+   },
+   "dest": {
+    "nota": "O grupo <dest> (Identificação do Destinatário da NF-e/NFC-e) reúne os dados cadastrais, fiscais e de endereço do comprador ou recebedor da mercadoria ou serviço."
+   },
+   "detExport": {
+    "nota": "O grupo <detExport> (Grupo de Informações de Exportação para o Item) registra os dados aduaneiros e de controle fiscal vinculados à exportação direta ou indireta de cada produto da NF-e."
+   },
+   "exporta": {
+    "nota": "O grupo <exporta> (Informações de Comércio Exterior / Exportação) registra os dados logísticos de saída e embarque da mercadoria para o exterior no nível do documento fiscal (rodapé da NF-e).Diferente do grupo <detExport> (que detalha registros aduaneiros e Drawback item a item dentro de <prod>), o <exporta> informa os locais físicos por onde a carga sai do território nacional."
+   },
+   "gAjusteCompet": {
+    "nota": "O grupo <gAjusteCompet> (Grupo de Ajuste de Competência) foi criado pela NT 2025.002-RTC para registrar lançamentos de ajuste nos saldos de apuração do IBS e da CBS vinculados a um mês/ano específico (competência), utilizados na emissão de Notas Fiscais de Débito que não exigem o detalhamento de uma operação comercial comum"
+   },
+   "gPagAntecipado": {
+    "nota": "O grupo <gPagAntecipado> (Grupo de Informações de Pagamento Antecipado) foi criado pela NT 2025.002-RTC para vincular documentos fiscais de débito emitidos previamente no momento do recebimento financeiro antecipado (sinal, adiantamento ou pagamento antes da entrega) à nota fiscal definitiva da venda/fornecimento do bem ou serviço.Conforme as regras da Reforma Tributária, quando ocorre pagamento antecipado, o fato gerador do IBS e da CBS ocorre no recebimento (exigindo uma Nota de Débito do tipo 05), e posteriormente, na entrega da mercadoria, a NF-e definitiva referencia essas notas anteriores para evitar a bitributação na apuração assistida."
+   },
+   "gTransfCred": {
+    "nota": "O grupo <gTransfCred> (Grupo de Informações de Transferências de Crédito) foi criado pela NT 2025.002-RTC para registrar a transferência de saldos credores acumulados de IBS e CBS entre contribuintes em situações específicas previstas na Lei Complementar nº 214/2025, sem incidência de tributação sobre a operação.Detalhes Técnicos do GrupoCaminho no XML. NFe/infNFe/det/imposto/IBSCBS/gTransfCred (grupo UB106 do leiaute).Ocorrência. 0-1 (Opcional no schema geral, mas obrigatório quando o <CST> informado no item for 800 — Transferência de Crédito).Tags Filhas de <gTransfCred><vIBS> (obrigatória no grupo): Valor monetário (decimal 13v2) do crédito de IBS que está sendo transferido ao destinatário.<vCBS> (obrigatória no grupo): Valor monetário (decimal 13v2) do crédito de CBS que está sendo transferido ao destinatário.<competApur> (adicionada pela NT 2025.002 v1.60, em produção desde 14/12/2026): Ano e mês de referência do período de apuração no formato AAAA-MM (exigida em operações de transferência de crédito na sucessão vinculadas à Nota de Crédito tipo 05). [1, 2]"
+   },
+   "idCSRT": {
+    "nota": "A tag <idCSRT> (Identificador do Código de Segurança do Responsável Técnico) informa o código numérico de controle gerado pela SEFAZ no cadastro da empresa desenvolvedora do software emissor (software house), identificando qual chave secreta (CSRT) foi usada para assinar o hash de segurança do XML."
+   },
+   "IS": {
+    "nota": "O grupo <IS> (Imposto Seletivo) foi criado pela NT 2025.002-RTC para calcular e declarar o Imposto Seletivo federal (conhecido como imposto regulatório ou \"imposto do pecado\") incidente por item da NF-e ou NFC-e sobre bens e serviços prejudiciais à saúde ou ao meio ambiente — como bebidas alcoólicas, bebidas açucaradas, cigarros, veículos poluentes, embarcações/aeronaves, bens minerais extraídos e apostas."
+   },
+   "med": {
+    "nota": "O grupo <med> (Detalhamento de Medicamentos e de Matérias-Primas Farmacêuticas) é utilizado para registrar os dados regulatórios da ANVISA e o preço máximo permitido ao consumidor nas operações com medicamentos e insumos farmacêuticos."
+   },
+   "nItem": {
+    "nota": "O nItem (Número do Item) é utilizado em dois pontos distintos do XML da NF-e/NFC-e: como atributo principal de cada produto/serviço da nota atual e, com a Reforma Tributária (NT 2025.002-RTC), como tag filha para identificar o item correspondente dentro de um documento referenciado."
+   },
+   "nRECOPI": {
+    "nota": "A tag <nRECOPI> (Número do RECOPI — Sistema de Reconhecimento e Controle das Operações com Papel Imune Nacional) informa o código de controle prévio gerado pelo sistema RECOPI Nacional para comprovar a imunidade tributária nas operações envolvendo papel destinado à impressão de livros, jornais e periódicos."
+   },
+   "xDecPag": {
+    "nota": "A tag <xDecPag> (Declaração de Pagamento) não existe no leiaute da NF-e / NFC-e, mas sim no XML do CT-e (Conhecimento de Transporte Eletrônico) e do BP-e, sendo utilizada dentro do grupo de informações adicionais ou de emissão avulsa/pagamento em documentos de transporte.(Observação: no grupo <avulsa> da NF-e — emissão avulsa pelo Fisco — existe a tag <dEmi> e <dPag> para data de pagamento do documento de arrecadação, mas não <xDecPag>)."
+   },
+   "xNEmp": {
+    "nota": "A tag <xNEmp> (Nota de Empenho) informa a identificação da Nota de Empenho emitida pelo órgão público (União, Estado ou Município) para autorizar a despesa e vincular a compra governamental ao documento fiscal eletrônico."
+   },
+   "avulsa": {
+    "nota": "O grupo <avulsa> (Informações do Fisco Emitente / Nota Fiscal Avulsa) registra os dados do órgão fazendário, do agente fiscal responsável e do documento de arrecadação quando uma NF-e é emitida de forma avulsa diretamente pelo Fisco (por exemplo, para pessoas físicas não inscritas ou contribuintes dispensados de emissão própria em operações eventuais)."
+   },
+   "cBenefRBC": {
+    "nota": "A tag <cBenefRBC> (Código de Benefício Fiscal na UF aplicado ao item quando houver Redução de Base de Cálculo) informa o código estadual do incentivo fiscal de redução de base de cálculo do ICMS nas operações em que esse benefício ocorre de forma acumulada com o diferimento (CST = 51).Como a tag tradicional <cBenef> (dentro de <prod>) já é utilizada para justificar o diferimento do CST 51, o campo <cBenefRBC> foi criado na Nota Técnica 2019.001 para permitir o registro simultâneo do segundo benefício fiscal no mesmo item."
+   },
+   "cIndOpCN": {
+    "nota": "No leiaute do XML da NF-e/NFC-e, cIndOp e cNF (que na sua lista original vieram coladas como cIndOpCN) são duas tags distintas: uma pertencente às regras da Reforma Tributária e outra à identificação tradicional do documento."
+   },
+   "CNPJAdicional": {
+    "nota": "A tag <CNPJAdicional> (ou <CNPJ> dentro do grupo <autXML>) identifica o CNPJ de uma pessoa jurídica autorizada a baixar e consultar o XML completo da NF-e ou NFC-e diretamente nos WebServices da SEFAZ (como a Distribuição DF-e e o Ambiente Nacional)."
+   },
+   "cobr": {
+    "nota": "O grupo <cobr> (Dados de Cobrança) registra as informações financeiras de faturamento e parcelamento (fatura e duplicatas) da operação comercial na NF-e, sendo exibido no quadro de faturas/duplicatas do DANFE para controle financeiro entre emitente e destinatário."
+   },
+   "defensivo": {
+    "nota": "O grupo <defensivo> (Defensivos Agrícolas / Agrotóxicos) foi criado pela Nota Técnica 2024.003 para registrar os dados de rastreabilidade sanitária, número do receituário agronômico e o CPF do responsável técnico pela prescrição nas vendas e remessas de produtos agrotóxicos ao consumidor/produtor rural."
+   },
+   "det": {
+    "nota": "O grupo <det> (Detalhamento de Produtos e Serviços da NF-e/NFC-e) é o contêiner principal de cada linha/item comercializado, devolvido ou ajustado no documento fiscal eletrônico."
+   },
+   "encerrante": {
+    "nota": "O grupo <encerrante> (Informações do Encerrante de Combustível) registra a leitura do medidor volumétrico (contador) da bomba no início e no fim do abastecimento, vinculando o volume vendido ao bico, à bomba e ao tanque de combustível."
+   },
+   "espVeic": {
+    "nota": "A tag <espVeic> (Espécie de Veículo) identifica a classificação técnica da espécie do veículo novo comercializado (como passageiro, carga, misto, corrida, tração, especial ou coleção) conforme a tabela oficial do RENAVAM (Registro Nacional de Veículos Automotores)."
+   },
+   "gCBSCredPres": {
+    "nota": "O grupo <gCBSCredPres> (Grupo de Informações do Crédito Presumido referente à CBS) foi criado pela NT 2025.002-RTC para registrar o crédito presumido da Contribuição sobre Bens e Serviços (CBS) aproveitado pelo emitente na operação comercial (como nas aquisições de produtor rural não contribuinte, transportador autônomo de cargas, bens móveis usados de pessoa física ou regime automotivo).(Nota de atualização: a partir da NT 2025.002 v1.30, essa estrutura foi reorganizada no schema dentro do grupo unificado <gCredPresOper>, mantendo a mesma lógica de cálculo e validação para a CBS)."
+   },
+   "gContranotaPR": {
+    "nota": "O grupo <gContranotaPR> (Grupo de Informações da Contranota de Produtor Rural) é uma estrutura criada na atualização de dezembro de 2026 da NT 2025.002-RTC para identificar NF-es de entrada emitidas por pessoas jurídicas (como cooperativas, indústrias ou cerealistas) para acobertar a aquisição de produção rural, vinculando a operação de entrada aos dados da Nota Fiscal de Produtor Rural (NFP-e ou talão) correspondente."
+   },
+   "gCredPresOper": {
+    "nota": "O grupo <gCredPresOper> (Grupo de Informações do Crédito Presumido da Operação) foi criado na NT 2025.002-RTC (a partir da v1.30) para unificar e estruturar o registro de créditos presumidos de IBS e CBS apropriados diretamente na nota fiscal pelo emitente em operações previstas na Lei Complementar nº 214/2025 (como produtor rural não contribuinte, transportador autônomo de cargas, bens móveis usados adquiridos de pessoa física ou regimes automotivos)."
+   },
+   "gIBSCredPres": {
+    "nota": "O grupo <gIBSCredPres> (Grupo de Informações do Crédito Presumido referente ao IBS) foi criado pela NT 2025.002-RTC para registrar o crédito presumido do Imposto sobre Bens e Serviços (IBS) aproveitado pelo emitente na operação comercial — atuando em paralelo ao <gCBSCredPres> dentro da estrutura unificada <gCredPresOper> (a partir da v1.30 do leiaute)."
+   },
+   "gTribSN": {
+    "nota": "O grupo <gTribSN> (Grupo de Tributação Regular/por dentro no Simples Nacional) foi criado pela NT 2026.005 (Reforma Tributária do Consumo – Simples Nacional) para que as empresas optantes pelo Simples Nacional informem as alíquotas efetivas e os valores de IBS e CBS apurados dentro do regime único (DAS) por item da NF-e ou NFC-e.A sua principal função é permitir a transferência de crédito tributário ao adquirente sujeito ao regime regular, demonstrando o montante exato de IBS e CBS efetivamente recolhido na operação pelo optante do Simples Nacional (conforme o art. 41, § 4º da LC nº 214/2025)."
+   },
+   "IBSCBSTot": {
+    "nota": "O grupo <IBSCBSTot> (Totais do IBS e da CBS da NF-e/NFC-e) consolida no rodapé do documento fiscal a soma de todas as bases de cálculo, valores devidos, diferimentos, créditos presumidos, tributação monofásica e estornos de crédito de IBS e CBS informados nos itens da nota."
+   },
+   "impostoDevol": {
+    "nota": "O grupo <impostoDevol> (Informação do Imposto Devolvido) é utilizado para registrar o valor do IPI (Imposto sobre Produtos Industrializados) destacado na nota original de compra quando a devolução é emitida por um contribuinte não sujeito ao IPI (como empresas comerciais atacadistas/varejistas ou optantes pelo Simples Nacional).Como esses emitentes não possuem campo próprio de destaque de IPI tributado na saída, o grupo <impostoDevol> permite repassar o valor do IPI ao fornecedor industrial original para que ele possa apropriar o crédito na entrada, somando esse montante ao valor total da NF-e (<vNF> / <vNFTot>)."
+   },
+   "infIntermed": {
+    "nota": "O grupo <infIntermed> (Informações do Intermediador da Transação) registra os dados do marketplace, plataforma de e-commerce ou intermediador de serviços e negócios quando a venda é realizada por meio de ambientes virtuais ou aplicativos de terceiros (e não diretamente no site ou loja própria do emitente)."
+   },
+   "infSolicNFF": {
+    "nota": "O grupo <infSolicNFF> (Informações da Solicitação da Nota Fiscal Fácil — NFF) é uma estrutura de uso exclusivo do Portal Nacional da NFF para registrar o pedido de emissão gerado pelo aplicativo do contribuinte, permitindo que a SEFAZ autorizadora valide e gere o XML completo da NF-e ou NFC-e de forma simplificada (voltada a produtores rurais, transportadores autônomos e MEIs)."
+   },
+   "ISSQN": {
+    "nota": "O grupo <ISSQN> (Imposto Sobre Serviços de Qualquer Natureza) é utilizado dentro do detalhamento do item da NF-e (modelo 55) para declarar os dados tributários municipais de prestações de serviços sujeitas ao ISSQN nas chamadas Notas Fiscais Conjugadas (emitidas em municípios que possuem convênio com a SEFAZ estadual para permitir o faturamento simultâneo de venda de mercadorias e prestação de serviços no mesmo documento)."
+   },
+   "ISTot": {
+    "nota": "O grupo <ISTot> (Totais do Imposto Seletivo) foi criado pela NT 2025.002-RTC para consolidar no rodapé da NF-e ou NFC-e o somatório total dos valores do Imposto Seletivo (<vIS>) apurados em todos os itens do documento fiscal."
+   },
+   "ISUFEmit": {
+    "nota": "No leiaute do XML da NF-e/NFC-e, ISUF e emit (que na sua lista original vieram coladas como ISUFEmit) são elementos de grupos distintos: <ISUF> pertence ao cadastro do destinatário (<dest>) para operações incentivadas na Zona Franca de Manaus/Áreas de Livre Comércio, enquanto <emit> é o grupo principal de identificação do emitente da nota."
+   },
+   "origComb": {
+    "nota": "O grupo <origComb> (Grupo Indicador da Origem do Combustível) identifica a origem geográfica (UF) e a procedência (nacional ou importada) dos combustíveis e biocombustíveis utilizados na composição do produto comercializado (como Óleo Diesel B, Biodiesel B100, Gasolina C, Etanol Anidro e GLP/GLGN), permitindo o repasse correto do imposto monofásico entre os estados produtores/importadores e o estado de consumo."
+   },
+   "pag": {
+    "nota": "O grupo <pag> (Informações de Pagamento) registra as formas, os meios financeiros, os valores pagos e o eventual troco da operação comercial tanto na NF-e (modelo 55) quanto na NFC-e (modelo 65)."
+   },
+   "pBio": {
+    "nota": "A tag <pBio> (Índice de Mistura do Biocombustível) informa o percentual de biocombustível misturado ao combustível fóssil — como o biodiesel (B100) no óleo diesel ou o etanol anidro na gasolina — nas operações sujeitas à tributação monofásica da NF-e e da NFC-e."
+   },
+   "tpImp": {
+    "nota": "A tag <tpImp> (Formato de Impressão do DANFE) define qual layout visual será utilizado para imprimir ou exibir o Documento Auxiliar da NF-e ou da NFC-e."
+   },
+   "urlChave": {
+    "nota": "A tag <urlChave> (URL de Consulta por Chave de Acesso da NFC-e) informa o endereço eletrônico oficial da SEFAZ estadual onde o consumidor pode consultar o documento fiscal digitando a chave de acesso de 44 dígitos. Esse mesmo endereço é impresso de forma legível no DANFE NFC-e para permitir a consulta manual caso não seja possível ler o QR Code."
+   },
+   "uTrib": {
+    "nota": "A tag <uTrib> (Unidade Tributável) informa a unidade de medida padrão utilizada para fins de apuração tributária do item na NF-e/NFC-e, aparecendo tanto nos dados comerciais do produto quanto no cálculo específico do Imposto Seletivo (Reforma Tributária).1. No Grupo do Produto (NFe/infNFe/det/prod/uTrib)Ocorrência: 1-1 (Obrigatória para todo item da nota fiscal).Tipo e Formato: Texto (String de 1 a 6 caracteres — ex: UN, KG, LT, M2, PC).Finalidade: Padronizar a unidade de medida fiscal do produto, independentemente da unidade comercial de venda (<uCom>). Por exemplo, se a empresa vende uma caixa (CX) com 12 latas, <uCom> pode ser CX (com <qCom> = 1) e <uTrib> será UN (com <qTrib> = 12).Regras de Validação (Exportação e Combustíveis):Em operações de exportação (idDest = 3 ou CFOP iniciado por 7), a unidade tributável deve seguir obrigatoriamente a Tabela de Unidades de Medidas Estatísticas por NCM do comércio exterior (divergências geram a Rejeição 817).Em operações com combustíveis monofásicos, deve corresponder à unidade padrão exigida para o código ANP (ex: L ou KG)."
+   },
+   "vCBSDiferenca": {
+    "nota": "A tag <vCBSDiferenca> (Valor da CBS correspondente à diferença de biocombustível) informa o valor financeiro da Contribuição sobre Bens e Serviços (CBS) a recolher ou a ressarcir resultante do desvio entre o percentual real de mistura de biocombustível (<pBio>) e o índice obrigatório definido pela legislação. [1, 2]"
+   },
+   "vCredPresCondSus": {
+    "nota": "The tag <vCredPresCondSus> (Valor do Crédito Presumido em Condição Suspensiva) records the monetary amount of presumed IBS or CBS credit that is temporarily suspended, meaning its final utilization depends on the taxpayer fulfilling a future legal requirement established by Complementary Law No. 214/2025 (such as proving subsequent export, industrialization, or specific destination of the goods).Created under NT 2025.002-RTC, this tag appears in two distinct areas of the NF-e/NFC-e XML: at the item level (separately for IBS and CBS) and in the document totals section.1. At the Item Level (<gIBSCredPres> and <gCBSCredPres>)XML Paths:IBS: NFe/infNFe/det/imposto/IBSCBS/gCredPresOper/gIBSCredPres/vCredPresCondSusCBS: NFe/infNFe/det/imposto/IBSCBS/gCredPresOper/gCBSCredPres/vCredPresCondSusOccurrence: 0-1 (Mutually exclusive with <vCredPres> — within each group, the system must output either <vCredPres> for immediate credit or <vCredPresCondSus> for suspended credit, never both simultaneously).Type and Format: Decimal numeric with up to 13 integer digits and 2 decimal places separated by a dot (e.g., 150.00).Calculation Formula: Must equal the presumed credit base (<vBCCredPres>) multiplied by the applicable percentage (<pCredPres>), with a tolerance of R$ 0.01:\\(\\text{vCredPresCondSus}=\\text{vBCCredPres}\\times \\left(\\frac{\\text{pCredPres}}{100}\\right)\\)2. At the Totals Level (<IBSCBSTot>)XML Paths:Total IBS Suspended Credit: NFe/infNFe/total/IBSCBSTot/gIBS/vCredPresCondSusTotal CBS Suspended Credit: NFe/infNFe/total/IBSCBSTot/gCBS/vCredPresCondSusValidation Rule: Must match the exact sum of <vCredPresCondSus> across all items in the invoice for IBS and CBS respectively (tolerance of R$ 0.01)."
+   },
+   "vIBSDiferenca": {
+    "nota": "A tag <vIBSDiferenca> (Valor do IBS correspondente à diferença de biocombustível) informa o montante financeiro do Imposto sobre Bens e Serviços (IBS) a recolher ou a ressarcir quando a proporção real de mistura de biocombustível (<pBio>) diverge do índice obrigatório estabelecido pela legislação."
+   },
+   "vIS": {
+    "nota": "A tag <vIS> (Valor do Imposto Seletivo) informa o montante financeiro do Imposto Seletivo (IS) apurado na operação, aparecendo em dois locais distintos do XML da NF-e e da NFC-e conforme a NT 2025.002-RTC: no nível de cada item e no grupo totalizador do documento. 1. No Nível do Item (NFe/infNFe/det/imposto/IS/vIS)Ocorrência. 1-1 (obrigatória sempre que o grupo <IS> for informado no item).Tipo e Formato. Numérico decimal com até 13 dígitos inteiros e 2 casas decimais separadas por ponto (ex: 15.00).Composição do Cálculo. Resulta da apuração ad valorem (vBCIS * pIS), da apuração específica ad rem (qTrib * pISEspec / adRemIS), ou da soma de ambas quando o produto possuir incidência mista (tolerância de R$ 0,01).Reflexo na Base do IVA Dual. O valor de <vIS> do item integra a base de cálculo do IBS e da CBS (<vBCIBSCBS>)."
+   },
+   "vItem": {
+    "nota": "A tag <vItem> (Valor Total do Item da NF-e/NFC-e) foi criada pela NT 2025.002-RTC para consolidar o valor financeiro total individualizado de cada item considerando o valor bruto do produto, os acréscimos/descontos comerciais, os tributos incidentes \"por fora\" (como IPI, ICMS-ST, FCP-ST, II) e, conforme o cronograma da Reforma Tributária, o IBS, a CBS e o Imposto Seletivo (IS)."
+   },
+   "vProdLiqTot": {
+    "nota": "A tag <vProdLiqTot> (Valor Total Líquido dos Produtos ou Serviços sem tributos) foi criada pela NT 2026.008 para consolidar no rodapé da NF-e e da NFC-e a soma dos valores líquidos (livres de impostos) de todos os itens da nota, dando transparência ao preço real das mercadorias ou serviços antes da incorporação dos tributos."
+   },
+   "vTroco": {
+    "nota": "A tag <vTroco> (Valor do Troco) informa o montante financeiro devolvido ao cliente quando a soma dos pagamentos realizados (<vPag>) ultrapassa o valor total da NF-e ou da NFC-e."
+   },
+   "adRemICMSReten": {
+    "nota": "A tag <adRemICMSReten> (Alíquota ad rem do ICMS Monofásico Sujeito à Retenção) informa o valor específico do imposto em reais por unidade de medida (como litro ou quilograma) aplicável à parcela do combustível sujeita à retenção na tributação monofásica do ICMS"
+   },
+   "adRemIS": {
+    "nota": "A tag <adRemIS> (Alíquota Específica ad rem do Imposto Seletivo) informa o valor fixo do Imposto Seletivo (IS) cobrado em reais por unidade de medida (como litro, quilograma ou vintena de cigarros) quando o produto estiver sujeito à tributação específica ou mista."
+   },
+   "arma": {
+    "nota": "O grupo <arma> (Detalhamento de Armamentos) é utilizado dentro dos dados do produto para registrar os números de série, o tipo de arma e a descrição técnica de armas de fogo e munições comercializadas, garantindo a rastreabilidade exigida pelos órgãos de fiscalização (Exército Brasileiro e Polícia Federal)."
+   },
+   "C02": {
+    "nota": "C02 não é uma tag XML direta, mas sim o código identificador (ID) de controle do Manual de Orientação ao Contribuinte (MOC) da NF-e/NFC-e correspondente à tag <CNPJ> do Emitente (NFe/infNFe/emit/CNPJ)."
+   },
+   "cana": {
+    "nota": "O grupo <cana> (Registro de Aquisição de Cana-de-Açúcar) registra os fornecimentos diários, a safra de referência, as deduções (taxas e contribuições) e os valores líquidos a pagar nas operações de entrada ou consolidação de aquisição de cana-de-açúcar entre produtores rurais e usinas/destilarias."
+   },
+   "cDV": {
+    "nota": "A tag <cDV> (Dígito Verificador da Chave de Acesso da NF-e/NFC-e) informa o 44º e último dígito da Chave de Acesso, utilizado pela SEFAZ para validar a integridade numérica dos 43 caracteres anteriores e evitar erros de digitação ou transmissão do documento fiscal."
+   },
+   "cListServ": {
+    "nota": "A tag <cListServ> (Item da Lista de Serviços) informa o código de enquadramento do serviço prestado conforme a Lista Anexa à Lei Complementar nº 116/2003 nas emissões de NF-e Conjugada (documento fiscal modelo 55 que reúne simultaneamente venda de mercadorias e prestação de serviços tributados pelo município)."
+   },
+   "cNF": {
+    "nota": "A tag <cNF> (Código Numérico que compõe a Chave de Acesso) é o código aleatório de 8 dígitos gerado pelo sistema emissor para impedir que terceiros descubram ou gerem chaves de acesso válidas apenas tentando números sequenciais a partir do número da nota (<nNF>)."
+   },
+   "CNPJReceb": {
+    "nota": "A tag <CNPJReceb> (CNPJ do Beneficiário do Pagamento) informa o CNPJ do estabelecimento recebedor do valor financeiro quando o pagamento eletrônico (cartão de crédito/débito, PIX ou vale-alimentação/refeição) é processado em nome de uma matriz, filial, marketplace ou outro CNPJ diferente do emitente da nota fiscal — permitindo o cruzamento direto entre os documentos fiscais e as declarações financeiras (como a DIMP) das instituições de pagamento."
+   },
+   "competApur": {
+    "nota": "A tag <competApur> (Competência de Apuração) foi criada pela NT 2025.002-RTC (Reforma Tributária) para identificar o mês e o ano de referência fiscal em que um ajuste de imposto, crédito presumido ou transferência de saldo credor deve ser escriturado na apuração assistida do IBS e da CBS — especialmente quando o lançamento ocorre em período posterior ao fato gerador original."
+   },
+   "compra": {
+    "nota": "O grupo <compra> (Informações de Compras) registra dados contratuais e orçamentários vinculados à aquisição — como nota de empenho, pedido de compra e contrato — facilitando a conciliação financeira e o recebimento de mercadorias por empresas compradoras ou órgãos públicos."
+   },
+   "CPFRespTec": {
+    "nota": "A tag <CPFRespTec> (CPF do Responsável Técnico) informa o CPF do profissional habilitado (Engenheiro Agrônomo, Engenheiro Florestal ou Técnico Agrícola) responsável pela emissão do receituário agronômico nas operações de venda ou remessa de defensivos agrícolas (agrotóxicos)[Fim do texto destacado]."
+   },
+   "dFab": {
+    "nota": "A tag <dFab> (Data de Fabricação/Produção) informa a data exata em que o lote da mercadoria foi fabricado ou produzido, sendo utilizada para garantir a rastreabilidade sanitária e logística de produtos perecíveis ou sujeitos a controle regulatório (como medicamentos, insumos farmacêuticos, alimentos, bebidas e agroquímicos)."
+   },
+   "dup": {
+    "nota": "O grupo <dup> (Dados das Duplicatas / Parcelas) registra o detalhamento individual de cada parcela ou título de cobrança gerado na venda a prazo (como número da parcela, data de vencimento e valor), permitindo a exibição do desdobramento financeiro no DANFE e o controle de contas a receber/pagar entre emitente e destinatário."
+   },
+   "dVal": {
+    "nota": "A tag <dVal> (Data de Validade) informa a data limite de expiração ou consumo seguro do lote da mercadoria, garantindo o controle sanitário e a rastreabilidade de produtos perecíveis ou sujeitos à vigilância regulatória (como medicamentos, insumos farmacêuticos, alimentos, bebidas e agroquímicos)."
+   },
+   "E02": {
+    "nota": "E02 não é uma tag XML direta, mas sim o código identificador (ID) de controle do Manual de Orientação ao Contribuinte (MOC) da NF-e/NFC-e correspondente à tag <CNPJ> do Destinatário[Fim do texto destacado] (NFe/infNFe/dest/CNPJ)."
+   },
+   "entrega": {
+    "nota": "O grupo <entrega> (Identificação do Local de Entrega) registra os dados cadastrais e o endereço completo de destino físico da mercadoria quando a entrega ocorre em um local diferente do endereço principal do destinatário (<enderDest>) — muito comum em vendas à ordem, entregas em obras de construção civil, armazéns gerais ou filiais do comprador."
+   },
+   "exportInd": {
+    "nota": "O grupo <exportInd> (Grupo sobre Exportação Indireta) registra os dados aduaneiros e a nota fiscal de origem na exportação realizada por meio de empresa comercial exportadora (Trading Company) ou armazém alfandegado, vinculando a saída para o exterior (geralmente com CFOP 7501) à nota de remessa recebida anteriormente com fim específico de exportação."
+   },
+   "F02": {
+    "nota": "F02 não é uma tag XML direta, mas sim o código identificador (ID) de controle do Manual de Orientação ao Contribuinte (MOC) da NF-e/NFC-e correspondente à tag <CNPJ> do Local de Retirada (NFe/infNFe/retirada/CNPJ).Detalhes Técnicos do Campo F02 (<CNPJ> do Local de Retirada)Grupo Pai: F01 – <retirada> (Identificação do Local de Retirada — utilizado quando a mercadoria sai fisicamente de um endereço diferente do endereço principal do emitente, como em operações de armazém geral, depósito fechado ou venda à ordem).Tag XML Real: <CNPJ> (mutuamente exclusiva com o campo F02a – <CPF>, caso o local de retirada pertença a pessoa física).Ocorrência: 1-1 (Obrigatória dentro de <retirada> quando o local de saída for vinculado a uma pessoa jurídica).Tipo e Formato: String de 14 caracteres (sem pontos, barras ou traços — aceitando o CNPJ numérico tradicional ou o novo padrão alfanumérico vigente em 2026; pode ser preenchido com zeros 00000000000000 apenas quando o local de retirada não possuir CNPJ próprio).Relação com os Demais IDs da Sua ListaC02: <CNPJ> do Emitente (<emit>/<CNPJ>).E02: <CNPJ> do Destinatário (<dest>/<CNPJ>).F02: <CNPJ> do Local de Retirada (<retirada>/<CNPJ>).G02: <CNPJ> do Local de Entrega (<entrega>/<CNPJ>)."
+   },
+   "finfe": {
+    "nota": "A tag <finNFe> (Finalidade de Emissão da NF-e/NFC-e — grafada no XML com \"N\" maiúsculo) identifica o objetivo fiscal do documento eletrônico, informando à SEFAZ se trata-se de uma operação comercial comum, complemento de imposto/valor, ajuste contábil, devolução ou as novas notas de crédito e débito da Reforma Tributária.Tabela de Valores Permitidos (Incluindo NT 2025.002-RTC)1 – NF-e Normal (vendas, remessas, transferências e operações cotidianas).2 – NF-e Complementar (utilizada para acrescentar valor ou imposto destacado a menor em documento anterior).3 – NF-e de Ajuste (escrituração de créditos fiscais, estornos ou ajustes exigidos pela legislação estadual/federal sem circulação de mercadoria).4 – Devolução de Mercadoria (anulação total ou parcial de operação de compra ou venda anterior; exige referenciamento da nota original via <NFref> ou <DFeReferenciado>).5 – Nota de Crédito (criada pela NT 2025.002-RTC): utilizada exclusivamente para lançar créditos de IBS e CBS em hipóteses previstas na LC 214/2025 (exige o preenchimento da tag complementar <tpNFCredito>).6 – Nota de Débito (criada pela NT 2025.002-RTC): utilizada exclusivamente para lançar débitos de IBS e CBS (como pagamento antecipado, perda em estoque, ajuste de competência ou transferência de crédito; exige o preenchimento da tag complementar <tpNFDebito>)."
+   },
+   "G02": {
+    "nota": "G02 não é uma tag XML direta, mas sim o código identificador (ID) de controle do Manual de Orientação ao Contribuinte (MOC) da NF-e/NFC-e correspondente à tag <CNPJ> do Local de Entrega (NFe/infNFe/entrega/CNPJ).Detalhes Técnicos do Campo G02 (<CNPJ> do Local de Entrega)Grupo Pai: G01 – <entrega> (Identificação do Local de Entrega — utilizado quando a mercadoria é entregue fisicamente em um endereço diferente do cadastro principal do destinatário <dest>, como em obras de construção civil, armazéns gerais, filiais ou operações triangulares).Tag XML Real: <CNPJ> (mutuamente exclusiva com o campo G02a – <CPF>, caso o recebedor no local de entrega seja pessoa física).Ocorrência: 1-1 (Obrigatória dentro de <entrega> quando o estabelecimento recebedor for pessoa jurídica).Tipo e Formato: String de 14 caracteres (sem pontos, barras ou traços — aceitando o CNPJ numérico tradicional ou o novo padrão alfanumérico vigente em 2026; pode ser preenchido com zeros 00000000000000 apenas quando o local de entrega não possuir CNPJ próprio).Resumo dos Quatro Identificadores da Sua ListaC02: <CNPJ> do Emitente (<emit>/<CNPJ>).E02: <CNPJ> do Destinatário (<dest>/<CNPJ>).F02: <CNPJ> do Local de Retirada (<retirada>/<CNPJ>).G02: <CNPJ> do Local de Entrega (<entrega>/<CNPJ>)."
+   },
+   "gCBSMonoAdValorem": {
+    "nota": "O grupo <gCBSMonoAdValorem> (Grupo de Informações da Tributação Monofásica Ad Valorem da CBS) é uma estrutura criada pela NT 2025.002-RTC (v1.50+) para calcular a Contribuição sobre Bens e Serviços (CBS) monofásica incidente sobre combustíveis e lubrificantes com base no valor da operação (alíquota percentual) durante o período de transição de 2026. A partir de 2027, a cobrança da CBS monofásica migra para o modelo por unidade de medida, substituindo esse grupo pelo <gCBSMonoAdRem>"
+   },
+   "gIBSMonoAdValorem": {
+    "nota": "O grupo <gIBSMonoAdValorem> (Grupo de Informações da Tributação Monofásica Ad Valorem do IBS) foi criado pela NT 2025.002-RTC (v1.50+) para apurar o Imposto sobre Bens e Serviços (IBS) monofásico incidente sobre combustíveis e lubrificantes com base no valor da operação (alíquota percentual) durante o período de transição de 2026 a 2028.A partir de 2029, a cobrança monofásica do IBS migra para alíquotas específicas por unidade de medida, substituindo esse grupo pelo <gIBSMonoAdRem>."
+   },
+   "hashCSRT": {
+    "nota": "A tag <hashCSRT> (Hash do Código de Segurança do Responsável Técnico) informa o código criptográfico gerado pela software house para autenticar a autoria do sistema emissor na NF-e ou NFC-e, vinculando a chave secreta cadastrada na SEFAZ (CSRT) exclusivamente àquela nota fiscal específica[Fim do texto destacado]."
+   },
+   "ICMS": {
+    "nota": "O grupo <ICMS> (Informações do ICMS da Operação Própria e Substituição Tributária) é o contêiner tributário estadual dentro de cada item da NF-e/NFC-e, responsável por definir o regime de tributação do ICMS (Regime Normal via CST ou Simples Nacional via CSOSN) e estruturar os campos específicos de base de cálculo, alíquotas, valores, diferimentos, desonerações e retenções por Substituição Tributária.Regime Normal (CRT = 3 ou Simples com excesso de sublimite — usa <CST>)<ICMS00>: Tributada integralmente (CST = 00).<ICMS02>: Tributação monofásica própria sobre combustíveis (CST = 02).<ICMS10>: Tributada e com cobrança do ICMS por Substituição Tributária (CST = 10).<ICMS15>: Tributação monofásica própria e com responsabilidade pela retenção sobre combustíveis (CST = 15).<ICMS20>: Com redução de base de cálculo (CST = 20).<ICMS30>: Isenta ou não tributada e com cobrança do ICMS por Substituição Tributária (CST = 30).<ICMS40>: Isenta (CST = 40), Não tributada (CST = 41) ou Suspensão (CST = 50).<ICMS51>: Diferimento (CST = 51).<ICMS53>: Tributação monofásica sobre combustíveis com recolhimento diferido (CST = 53).<ICMS60>: ICMS cobrado anteriormente por Substituição Tributária (CST = 60).<ICMS61>: Tributação monofásica sobre combustíveis cobrada anteriormente (CST = 61).<ICMS70>: Com redução de base de cálculo e cobrança do ICMS por Substituição Tributária (CST = 70).<ICMS90>: Outros (CST = 90).<ICMSPart>: Partilha do ICMS entre a UF de origem e UF de destino (CST = 10 ou 90 em operações específicas com veículos/combustíveis).<ICMSST>: Repasse de ICMS-ST retido anteriormente em operação interestadual (CST = 41 ou 60).Simples Nacional (CRT = 1, 2 ou 4 — usa <CSOSN>)<ICMSSN101>: Tributada pelo Simples Nacional com permissão de crédito (CSOSN = 101).<ICMSSN102>: Tributada sem permissão de crédito (102), Isenção (103), Imune (300) ou Não tributada (400).<ICMSSN201>: Tributada com permissão de crédito e com cobrança do ICMS por ST (CSOSN = 201).<ICMSSN202>: Tributada sem permissão de crédito (202) ou Isenção (203) com cobrança do ICMS por ST.<ICMSSN500>: ICMS cobrado anteriormente por Substituição Tributária ou por antecipação (CSOSN = 500).<ICMSSN900>: Outros (CSOSN = 900)."
+   },
+   "ICMS51": {
+    "nota": "O grupo <ICMS51> (Tributação pelo ICMS com Diferimento) registra os dados tributários das operações em que o lançamento e o recolhimento do ICMS são adiados (diferidos) total ou parcialmente para uma etapa posterior da cadeia comercial ou industrial (muito comum em operações internas com insumos agropecuários, industrialização sob encomenda, sucatas e transferências incentivadas).Tags Filhas de <ICMS51><orig> (obrigatória): Origem da mercadoria (0 a 8 — ex: 0 = Nacional).<CST> (obrigatória): Fixo em 51.<modBC> (opcional): Modalidade de determinação da base de cálculo (0 = Margem Valor Agregado, 1 = Pauta, 2 = Preço Tabelado Máximo, 3 = Valor da Operação).<pRedBC> (opcional): Percentual de redução da base de cálculo (decimal 3v2-4), quando houver benefício acumulado de redução de base.<cBenefRBC> (opcional): Código de Benefício Fiscal na UF aplicado quando houver redução de base de cálculo acumulada com diferimento (8 caracteres).<vBC> (opcional): Valor da Base de Cálculo do ICMS (decimal 13v2).<pICMS> (opcional): Alíquota percentual do ICMS da operação (decimal 3v2-4).<vICMSOp> (opcional): Valor do ICMS da Operação como se não houvesse diferimento (vBC * (pICMS / 100), decimal 13v2).<pDif> (opcional): Percentual do diferimento (decimal 3v2-4 — ex: 100.0000 para diferimento total ou 33.3300 para diferimento parcial, como ocorre no Paraná nas saídas internas entre estabelecimentos industriais/atacadistas conforme o RICMS/PR).<vICMSDif> (opcional): Valor do ICMS diferido (vICMSOp * (pDif / 100), decimal 13v2).<vICMS> (opcional): Valor do ICMS efetivamente devido na operação (vICMSOp - vICMSDif, decimal 13v2 — será 0.00 no diferimento total de 100%).<vBCFCP>, <pFCP>, <vFCP>, <pFCPDif>, <vFCPDif>, <vFCPEfet> (opcionais): Tags para cálculo e diferimento do Fundo de Combate à Pobreza (FCP), quando aplicável na UF.Principais Regras de Validação (Rejeições Comuns)Fechamento Matemático (Rejeições 351, 352 e 353): Quando os campos de cálculo são preenchidos, a SEFAZ valida com tolerância de R$ 0,01:vICMSOp = vBC * (pICMS / 100) (Rejeição 351)vICMSDif = vICMSOp * (pDif / 100) (Rejeição 352)vICMS = vICMSOp - vICMSDif (Rejeição 353)Exigência de <cBenef>: Em estados que controlam benefícios fiscais por CST (como o Paraná), a utilização do CST = 51 exige o preenchimento de um código válido na tag <cBenef> dentro de <prod> (ex: códigos da série PR83...), sob pena de Rejeição 930 (\"CST com benefício fiscal e não informado o código de benefício fiscal\")."
+   },
+   "ICMS60": {
+    "nota": "O grupo <ICMS60> (ICMS Cobrado Anteriormente por Substituição Tributária) é utilizado pelo contribuinte substituído (como distribuidores, atacadistas e varejistas) para registrar as operações internas com mercadorias cujo ICMS já foi integralmente retido ou recolhido antecipadamente em etapa anterior da cadeia comercial (pela indústria, importador ou na entrada interestadual).Detalhes Técnicos do GrupoCaminho no XML: NFe/infNFe/det/imposto/ICMS/ICMS60 (grupo N08 do leiaute).Grupo Pai: <ICMS>.Ocorrência: 1-1 (quando o item utilizar o Código de Situação Tributária CST = 60).Restrição de Regime: Aplicável a contribuintes do Regime Normal (CRT = 3) ou Simples Nacional que ultrapassou o sublimite estadual (no Simples Nacional CRT = 1, o grupo equivalente é o <ICMSSN500>).Tags Filhas de <ICMS60><orig> (obrigatória): Origem da mercadoria (0 a 8 — ex: 0 = Nacional).<CST> (obrigatória): Fixo em 60.<vBCSTRet> (opcional/condicional): Valor da Base de Cálculo do ICMS-ST retido anteriormente na operação de entrada (decimal 13v2).<pST> (opcional/condicional): Alíquota suportada pelo consumidor final (soma da alíquota interna do ICMS + percentual do FCP, quando aplicável — decimal 3v2-4).<vICMSSubstituto> (opcional/condicional): Valor do ICMS próprio do substituto cobrado na operação anterior (decimal 13v2).<vICMSSTRet> (opcional/condicional): Valor do ICMS-ST retido anteriormente (decimal 13v2).<vBCFCPSTRet>, <pFCPSTRet>, <vFCPSTRet> (opcionais): Base de cálculo, percentual e valor do Fundo de Combate à Pobreza (FCP) retido anteriormente por ST.<pRedBCEfet>, <vBCEfet>, <pICMSEfet>, <vICMSEfet> (opcionais — exclusivos para consumidor final): Campos informativos da tributação efetiva caso a operação não estivesse sujeita à Substituição Tributária.Principais Regras de Preenchimento e ValidaçãoObrigatoriedade nas Operações B2B (Não Consumidor Final): Nas vendas entre contribuintes (<indFinal> = 0 ou quando o destinatário não for consumidor final), o preenchimento dos campos de retenção anterior (<vBCSTRet>, <pST>, <vICMSSubstituto> e <vICMSSTRet>) é obrigatório para permitir ao destinatário o cálculo de eventual ressarcimento ou complementação de ST (a omissão gera a Rejeição 938 — \"Não informada vBCSTRet, pST, vICMSSubstituto e vICMSSTRet\" nas UFs que exigem a regra N26-10).Operações com Consumidor Final (<indFinal> = 1): Na venda direta ao consumidor final (inclusive na NFC-e), a exigência desses campos de retenção anterior é dispensada pela maioria das SEFAZs (como no Paraná), bastando informar <orig> e <CST>60</CST>.Operações Interestaduais (<idDest> = 2): O CST = 60 deve ser usado apenas em operações internas (<idDest> = 1). Nas vendas interestaduais entre contribuintes de mercadoria já alcançada pela ST, utiliza-se o grupo <ICMSST> (repasse) ou novo destaque de ST conforme o convênio/protocolo aplicável."
+   },
+   "ICMSPrevistoPagtoAntecip": {
+    "nota": "O grupo <ICMSPrevistoPagtoAntecip> (Grupo do ICMS Previsto no Pagamento Antecipado) foi criado pela NT 2026.008 (em produção desde 14 de dezembro de 2026) para registrar o valor estimado do ICMS que incidirá na entrega futura da mercadoria quando o contribuinte emite uma nota fiscal referente a um recebimento financeiro antecipado.Como o ICMS integra a base de cálculo do IBS e da CBS durante o período de transição da Reforma Tributária, informar o ICMS previsto no momento do adiantamento permite calcular corretamente a base do IBS e da CBS antes mesmo do fato gerador efetivo do imposto estadual.Detalhes Técnicos do GrupoCaminho no XML: NFe/infNFe/det/imposto/ICMS/ICMSPrevistoPagtoAntecip (grupo NB01 do leiaute, dentro de <ICMS>).Ocorrência: 0-1 (Opcional no schema geral; mas obrigatório nos itens de operações de pagamento antecipado do Regime Normal, devendo ser informado com zero quando não houver incidência de ICMS no fornecimento futuro).Restrição de Modelo: Exclusivo da NF-e (modelo 55); não se aplica à NFC-e (modelo 65).Tag Filha: Contém a tag <vICMSPrevisto> (decimal 13v2), que registra o valor monetário do ICMS previsto.Regras de Preenchimento e ValidaçãoCenários Permitidos (Regras NB01-10 e NB01-20): Só pode ser utilizado na NF-e modelo 55 em duas situações específicas:Nota Fiscal de Débito por Pagamento Antecipado (<finNFe> = 6 e <tpNFDebito> = 06).Compras Governamentais com recebimento de pagamento antes do fornecimento (<tpOperGov> = 4). Regime Tributário: Aplicável a empresas do Regime Normal (CRT = 3 ou 2); não é gerado para optantes do Simples Nacional (CRT = 1) ou MEI (CRT = 4).Principais Rejeições:Rejeição 1280: Ocorre quando o grupo <ICMSPrevistoPagtoAntecip> é enviado na NFC-e (mod = 65) ou em uma NF-e que não seja tpNFDebito = 06 nem tpOperGov = 4.Rejeição 1281: Ocorre quando a nota de pagamento antecipado (tpNFDebito = 06 ou tpOperGov = 4) é enviada sem o grupo <ICMSPrevistoPagtoAntecip> em algum item. ￼"
+   },
+   "idTransacao": {
+    "nota": "O idTransacao (Identificador da Transação Financeira) é o atributo criado pela NT 2026.006 (Vinculação com a Transação de Pagamento do DF-e) para vincular a NF-e ou NFC-e diretamente ao identificador único da liquidação financeira (como código de barras/linha digitável do boleto, ID end-to-end do PIX ou código da TED/TEF) nas operações sujeitas ao split payment da Reforma Tributária.Esse vínculo é essencial quando a cobrança financeira é gerada antes da emissão do documento fiscal (por exemplo, um boleto emitido antecipadamente sem a chave da NF-e), permitindo que o sistema de pagamento reconheça qual documento fiscal corresponde àquela transação para reter ou repassar os créditos de IBS e CBS.Detalhes Técnicos do AtributoCaminho no XML: NFe/infNFe/gPgtoVinc/gPgto/@idTransacao (nota: no leiaute do grupo YC, idTransacao é um atributo XML obrigatório da tag <gPgto>, e não uma tag filha isolada).Grupo Pai: <gPgto> (dentro do grupo <gPgtoVinc> — Pagamentos Vinculados ao DF-e).Ocorrência: 1-1 (Obrigatório sempre que o grupo <gPgto> for informado).Tipo e Formato: Texto livre (String de 2 a 35 caracteres), sem espaços no início ou no fim e sem caracteres de controle.Regras de Preenchimento e ValidaçãoUnicidade no Documento: O schema XSD proíbe que o mesmo idTransacao se repita em duas ocorrências de <gPgto> dentro da mesma NF-e/NFC-e.Campos Complementares de <gPgto>: Trabalha em conjunto com <tpMeioPgto> (01 = Boleto, 02 = Pix QR Code dinâmico, 03 = Pix automático, 04 = Pix chave ou QR Code estático, 05 = TED, 06 = TEF / booktransfer), <CNPJReceb> (CNPJ completo de quem recebe o pagamento) e <CNPJBasePSP> (8 primeiros dígitos do CNPJ da instituição financeira ou de pagamento do recebedor).Alternativa via Evento: Caso a NF-e seja emitida antes da geração do pagamento, o mesmo identificador idTransacao pode ser informado posteriormente por meio do Evento de Vinculação com a Transação de Pagamento (tipo 110300)."
+   },
+   "imposto": {
+    "nota": "O grupo <imposto> (Tributos Incidentes no Produto ou Serviço) é o contêiner obrigatório de cada item da NF-e/NFC-e que reúne todos os cálculos e enquadramentos tributários federais, estaduais e municipais aplicáveis àquele item — englobando tanto os tributos do sistema atual quanto os novos tributos criados pela Reforma Tributária.Detalhes Técnicos do GrupoCaminho no XML: NFe/infNFe/det/imposto (grupo M01 do leiaute, localizado dentro de <det>, imediatamente após <prod>).Ocorrência: 1-1 (Obrigatória para cada item da NF-e/NFC-e).Estrutura Completa de Subgrupos e Tags Filhas de <imposto><vTotTrib> (opcional — decimal 13v2): Valor aproximado total dos tributos federais, estaduais e municipais incidente sobre o item (Lei da Transparência — Lei nº 12.741/2012 / IBPT).Bloco de Tributos Tradicionais (Escolha mútua — choice):Mercadorias (<ICMS>, <IPI>, <II>): Para operações de circulação de mercadorias, informa-se obrigatoriamente o grupo <ICMS>, acompanhado opcionalmente de <IPI> (Imposto sobre Produtos Industrializados) e <II> (Imposto de Importação, obrigatório quando houver <DI>).Serviços (<ISSQN>): Exclusivo para itens de prestação de serviços sujeitos ao imposto municipal na NF-e Conjugada (modelo 55). Quando utilizado, proíbe <ICMS>, <IPI> e <II> no mesmo item.Tributos Federais sobre Receita (Obrigatórios em regra):<PIS> e <PISST> (opcional): Apuração do PIS e eventual PIS Substituição Tributária.<COFINS> e <COFINSST> (opcional): Apuração da COFINS e eventual COFINS Substituição Tributária.Partilha Interestadual (<ICMSUFDest> — opcional): Utilizado nas vendas interestaduais para consumidor final não contribuinte (idDest = 2, indFinal = 1 e indIEDest = 9) para calcular o DIFAL e o FCP de destino (EC 87/2015).Bloco da Reforma Tributária (NT 2025.002-RTC e NT 2026.005):<IS> (opcional): Apuração do Imposto Seletivo (cobrança a partir de fevereiro/2027).<IBSCBS> (opcional/condicional conforme cronograma): Apuração do IBS (Imposto sobre Bens e Serviços) e da CBS (Contribuição sobre Bens e Serviços) — comportando os regimes regular (<gIBSCBS>), monofásico (<gIBSCBSMono>), Simples Nacional (<gTribSN>), créditos presumidos (<gCredPresOper> / <gCredPresIBSZFM>), transferências (<gTransfCred>) e estornos (<gEstornoCred>)."
+   },
+   "indBemMovelUsado": {
+    "nota": "A tag <indBemMovelUsado> (Indicador de Fornecimento de Bem Móvel Usado) foi criada pela NT 2025.002-RTC (e ampliada na revisão de dezembro de 2026) para identificar operações envolvendo bens móveis usados adquiridos de pessoa física não contribuinte ou de Microempreendedor Individual (MEI), permitindo o controle correto do crédito presumido ou da base de cálculo diferenciada do IBS e da CBS na Reforma Tributária.Detalhes Técnicos da TagCaminho no XML: NFe/infNFe/det/prod/indBemMovelUsado (campo I17c do leiaute, dentro do grupo <prod>).Ocorrência: 0-1 (Opcional no schema geral; mas obrigatória nas operações de compra/entrada ou revenda vinculadas às regras de bem móvel usado da LC nº 214/2025).Tipo e Formato: Numérico de 1 dígito.Restrição de Modelo: Exclusiva da NF-e (modelo 55); seu envio na NFC-e (modelo 65) é bloqueado pela SEFAZ. Valores Permitidos (Incluindo Atualização de Dezembro/2026)1 – Bem Móvel Usado adquirido de pessoa física não contribuinte ou inscrita como MEI (regra original da NT 2025.002-RTC).2 e 3 – Novas opções adicionadas na revisão da NT 2025.002-RTC (dezembro/2026) para diferenciar modalidades específicas de fornecimento/revenda de bens usados na apuração do IBS e da CBS."
+   },
+   "indTot": {
+    "nota": "A tag <indTot> (Indicador de Composição do Valor Total da NF-e) define se o valor comercial bruto do item (<vProd>) deve ou não ser somado ao totalizador geral dos produtos (<total>/<ICMSTot>/<vProd>) e ao valor total da nota (<vNF> / <vNFTot>).Detalhes Técnicos da TagCaminho no XML. NFe/infNFe/det/prod/indTot (campo I17b do leiaute).Grupo Pai. <prod> (Dados do Produto ou Serviço).Ocorrência. 1-1 (Obrigatória em todos os itens da NF-e e da NFC-e).Tipo e Formato. Numérico de 1 dígito.Tabela de Valores Permitidos0 – O valor do item (<vProd>) não compõe o valor total da NF-e (utilizado em itens meramente informativos ou de gratuidade/bonificação agregada dentro da mesma nota, quando o valor já está embutido nos demais itens ou não deve gerar cobrança financeira).1 – O valor do item (<vProd>) compõe o valor total da NF-e (padrão utilizado na grande maioria das operações comerciais e de serviços)."
+   },
+   "infNFeSupl": {
+    "nota": "O grupo <infNFeSupl> (Informações Suplementares da Nota Fiscal Eletrônica) é o contêiner exclusivo da NFC-e (modelo 65) utilizado para armazenar o link completo do QR Code e a URL de consulta pública por chave de acesso, permitindo ao consumidor final validar a autenticidade e visualizar o documento fiscal pelo celular ou navegador."
+   },
+   "infProdEmb": {
+    "nota": "O grupo <infProdEmb> (Informações Mais Detalhadas do Produto — Embalagem) é uma estrutura de uso exclusivo do regime especial da Nota Fiscal Fácil (NFF) utilizada para registrar o tipo, o volume e o código de barras da embalagem de comercialização do produto selecionado no aplicativo oficial da NFF"
+   },
+   "infProdNFF": {
+    "nota": "O grupo <infProdNFF> (Informações Mais Detalhadas do Produto — Nota Fiscal Fácil) é uma estrutura de uso exclusivo do regime especial da Nota Fiscal Fácil (NFF) para registrar o código padronizado do produto no catálogo do Fisco e o código da operação simplificada selecionados pelo contribuinte (como produtor rural, MEI ou transportador autônomo) no aplicativo oficial da NFF"
+   },
+   "infRespTec": {
+    "nota": "O grupo <infRespTec> (Informações do Responsável Técnico) identifica a empresa desenvolvedora ou o profissional responsável pelo sistema de emissão (software house / ERP) utilizado para gerar o documento fiscal eletrônico, permitindo à SEFAZ rastrear a autoria técnica do software em caso de falhas, fraudes ou suporte operacional."
+   },
+   "nFCI": {
+    "nota": "A tag <nFCI> (Número de Controle da FCI — Ficha de Conteúdo de Importação) informa o código identificador gerado na entrega da Ficha de Conteúdo de Importação à SEFAZ, utilizado para rastrear a parcela de insumos importados em mercadorias industrializadas no Brasil nas operações interestaduais (conforme a Resolução do Senado Federal nº 13/2012 e o Convênio ICMS 38/2013)"
+   },
+   "nPag": {
+    "nota": "O nPag (Número do Pagamento) é o atributo XML criado pela NT 2026.006 (Vinculação com a Transação de Pagamento do DF-e) para numerar sequencialmente cada ocorrência de transação financeira vinculada dentro do grupo <gPgtoVinc>, permitindo identificar de forma ordenada e inequívoca múltiplos pagamentos (como parcelas de boletos, PIX ou transferências) ligados à mesma NF-e ou NFC-e."
+   },
+   "nRE": {
+    "nota": "A tag <nRE> (Número do Registro de Exportação) informa o código numérico de 12 dígitos averbado no Siscomex / Portal Único de Comércio Exterior para comprovar a efetiva exportação de mercadorias recebidas anteriormente com fim específico de exportação (exportação indireta via Trading Company ou empresa comercial exportadora)."
+   },
+   "pGNi": {
+    "nota": "A tag <pGNi> (Percentual de Gás Natural Nacional) informa a proporção percentual de gás natural de origem nacional contida no produto comercializado dentro do detalhamento de combustíveis da NF-e/NFC-e."
+   },
+   "pIS": {
+    "nota": "A tag <pIS> (Alíquota Percentual do Imposto Seletivo) informa o percentual (ad valorem) aplicável sobre a base de cálculo do Imposto Seletivo (<vBCIS>) para apurar o valor do tributo federal incidente sobre produtos prejudiciais à saúde ou ao meio ambiente (como bebidas alcoólicas, bebidas açucaradas, cigarros, veículos poluentes e bens minerais)."
+   },
+   "pOrig": {
+    "nota": "A tag <pOrig> (Percentual Originário da UF) informa a proporção percentual do combustível ou biocombustível proveniente de uma determinada Unidade da Federação (<cUFOrig>) e procedência (<indImport>) dentro da composição do produto comercializado, permitindo a partilha e o repasse correto do imposto monofásico entre os estados produtores/importadores e o estado de consumo."
+   },
+   "qBCMonoReten": {
+    "nota": "The tag <qBCMonoReten> (Quantidade Tributada Sujeita à Retenção na Tributação Monofásica) records the volume or weight of fuel (such as liters or kilograms) subject to monophasic tax withholding—specifically representing the estimated proportion of biofuel (e.g., Biodiesel B100 or Anhydrous Ethanol) that will be blended into the fossil fuel further down the supply chain."
+   },
+   "qExport": {
+    "nota": "A tag <qExport> (Quantidade do Item Realmente Exportada) informa o volume exato da mercadoria que foi efetivamente embarcado para o exterior vinculado a cada nota fiscal de remessa recebida anteriormente com fim específico de exportação (exportação indireta via Trading Company ou comercial exportadora)."
+   },
+   "retirada": {
+    "nota": "O grupo <retirada> (Identificação do Local de Retirada) registra os dados cadastrais e o endereço completo de origem física da mercadoria quando a saída ocorre em um local diferente do endereço principal do emitente (<enderEmit>) — muito utilizado em operações envolvendo armazéns gerais, depósitos fechados, venda à ordem ou coleta diretamente em filial/terceiro."
+   },
+   "tpEnteGov": {
+    "nota": "Tipo de compra governamental",
+    "campo": "Tipo de compra governamental",
+    "tela": "nfe"
+   },
+   "tpMeioPgto": {
+    "nota": "Tipo meio de pagamento",
+    "campo": "Tipo meio de pagamento",
+    "tela": "nfe"
+   },
+   "tpOperGov": {
+    "nota": "Tipo de operação governamental",
+    "campo": "Tipo de operação governamental",
+    "tela": "nfe"
+   },
+   "tpVeic": {
+    "nota": "Campo não utilizado",
+    "sem_campo": true
+   },
+   "uCom": {
+    "nota": "A tag <uCom> (Unidade Comercial) informa a unidade de medida utilizada na negociação e venda comercial do produto ou serviço (como UN, CX, KG, LT, PC, M2), sendo exibida diretamente na coluna de unidade do DANFE.Regras de Uso e Relação com Outras TagsBase do Cálculo Comercial: Trabalha em conjunto com a quantidade comercial (<qCom>) e o valor unitário comercial (<vUnCom>) para formar o valor bruto do item (<vProd>), onde vProd = qCom * vUnCom.Diferença entre <uCom> e <uTrib>: Enquanto <uCom> reflete a forma como o item foi vendido ao cliente (ex: CX — caixa com 12 unidades), a tag <uTrib> (Unidade Tributável) padroniza a unidade utilizada para fins de apuração fiscal (ex: UN). Quando a unidade de venda e a unidade fiscal forem iguais, ambas recebem o mesmo valor (ex: UN).Exemplo de Estrutura no XMLxml<det nItem=\"1\">  <prod>    <cProd>001</cProd>    <xProd>REFRIGERANTE LATA 350ML (CAIXA C/ 12)</xProd>    <NCM>22021000</NCM>    <CFOP>5102</CFOP>    <uCom>CX</uCom>    <qCom>2.0000</qCom>    <vUnCom>36.0000</vUnCom>    <vProd>72.00</vProd>    <uTrib>UN</uTrib>    <qTrib>24.0000</qTrib>    <vUnTrib>3.0000</vUnTrib>    <indTot>1</indTot>  </prod></det>"
+   },
+   "vBCIBSCBS": {
+    "nota": "A tag <vBCIBSCBS> (Valor Total da Base de Cálculo do IBS e da CBS) consolida no rodapé da NF-e e da NFC-e a soma das bases de cálculo do IBS e da CBS (<vBC>) apuradas em todos os itens do documento fiscal (conforme a NT 2025.002-RTC).Regras de Preenchimento e ValidaçãoSoma dos Itens (Regra W34-10): O valor de <vBCIBSCBS> deve corresponder exatamente ao somatório do campo <vBC> dentro de <det>/<imposto>/<IBSCBS>/<gIBSCBS> de todos os itens da nota fiscal, com tolerância de R$ 0,01 para arredondamentos.Cenários sem Base de Cálculo Regular: Quando a nota possuir apenas itens sujeitos à tributação monofásica (<gIBSCBSMono>), transferência de crédito (<gTransfCred>) ou estorno de crédito (<gEstornoCred>), onde não existe a tag <gIBSCBS>/<vBC> nos itens, o campo <vBCIBSCBS> no totalizador deve ser preenchido com 0.00.Código de Rejeição: Caso o valor informado em <vBCIBSCBS> divirja da soma das bases de cálculo dos itens, a SEFAZ bloqueia a autorização com a Rejeição 1011 (\"Total da Base de Cálculo do IBS e da CBS difere do somatório dos itens\")."
+   },
+   "vBCIS": {
+    "nota": "A tag <vBCIS> (Valor da Base de Cálculo do Imposto Seletivo) informa o montante financeiro sobre o qual incide a alíquota percentual (ad valorem) do Imposto Seletivo (IS) em cada item sujeito a esse tributo federal (conforme a NT 2025.002-RTC e a LC nº 214/2025).Detalhes Técnicos da TagCaminho no XML: NFe/infNFe/det/imposto/IS/vBCIS (grupo UB01 do leiaute).Grupo Pai: <IS> (Imposto Seletivo).Ocorrência: 0-1 (Opcional no schema geral; mas obrigatória sempre que o <cClassTribIS> do produto exigir tributação percentual ad valorem ou mista).Tipo e Formato: Numérico decimal com até 13 dígitos inteiros e 2 casas decimais separadas por ponto (ex: 250.00).Composição e Regras de CálculoConforme a Lei Complementar nº 214/2025, a base de cálculo do Imposto Seletivo na venda/fornecimento é formada pelo valor integral da operação cobrado do adquirente, excluídos os tributos incidentes sobre a própria operação (como ICMS, PIS, COFINS, IBS, CBS e o próprio IS), seguindo a composição:\\(\\text{vBCIS}=\\text{vProd}+\\text{vFrete}+\\text{vSeg}+\\text{vOutro}-\\text{vDesc}-\\text{Tributos\\ Excluídos da Base}\\)Relação com o Valor do IS (<vIS>): O valor de <vBCIS> é multiplicado pela alíquota percentual <pIS> para compor a parcela ad valorem do Imposto Seletivo no item (somando-se ao cálculo específico qTrib * adRemIS caso o produto possua tributação mista).Vigência: A cobrança efetiva do Imposto Seletivo e a validação obrigatória de seus campos em produção iniciam em fevereiro de 2027 (conforme a MP nº 1.399/2026)."
+   },
+   "vCBSEstCred": {
+    "nota": "A tag <vCBSEstCred> (Valor da CBS Estornada) informa o montante de crédito da Contribuição sobre Bens e Serviços (CBS) que precisa ser estornado (anulado) pelo contribuinte em operações específicas previstas na Lei Complementar nº 214/2025 — como perecimento, deterioração, roubo, furto, extravio ou destinação da mercadoria para uso/consumo pessoal ou atividade isenta/imune.Criada na NT 2025.002-RTC, ela aparece em dois locais distintos no XML da NF-e e da NFC-e: no nível do item e no grupo totalizador.1. No Nível do Item (<det>/<imposto>/<IBSCBS>/<gEstornoCred>/<vCBSEstCred>)Ocorrência: 1-1 (Obrigatória sempre que o grupo <gEstornoCred> for preenchido no item).Tipo e Formato: Numérico decimal com até 13 dígitos inteiros e 2 casas decimais separadas por ponto (ex: 15.20).Condição de Uso: O preenchimento do grupo <gEstornoCred> é exigido ou vedado conforme o indicador ind_gEstornoCred vinculado ao código <cClassTrib> informado no item (por exemplo, nas Notas Fiscais de Débito por perda em estoque ou anulação de crédito).2. No Grupo Totalizador (<total>/<IBSCBSTot>/<gEstornoCred>/<vCBSEstCred>)Ocorrência: 1-1 (Obrigatória sempre que o grupo totalizador <gEstornoCred> for informado no rodapé da nota).Regra de Validação: Deve corresponder exatamente ao somatório do campo <vCBSEstCred> de todos os itens da NF-e/NFC-e (com tolerância de R$ 0,01 para arredondamentos)."
+   },
+   "vCBSSN": {
+    "nota": "A tag <vCBSSN> (Valor da CBS para os Optantes do Simples Nacional) informa o montante financeiro da Contribuição sobre Bens e Serviços (CBS) apurado dentro do regime único (DAS) por item nas notas fiscais emitidas por empresas optantes pelo Simples Nacional (CRT = 1 ou 2) que não recolhem o IVA Dual \"por fora\"."
+   },
+   "vDeducao": {
+    "nota": "A tag <vDeducao> (Valor da Dedução para Redução da Base de Cálculo) informa o montante financeiro que pode ser legalmente abatido do valor bruto do serviço para formar a base de cálculo do ISSQN (muito utilizada na construção civil para deduzir materiais empregados na obra ou subempreitadas já tributadas, conforme a legislação municipal e a LC nº 116/2003). Ela aparece em dois locais distintos no XML da NF-e Conjugada (modelo 55): no nível do item e no grupo totalizador.No Nível do Item (NFe/infNFe/det/imposto/ISSQN/vDeducao)Grupo Pai: <ISSQN> (campo U07 do leiaute).Ocorrência: 0-1 (Opcional; informada apenas quando o serviço admitir dedução legal na base do ISSQN).Tipo e Formato: Numérico decimal com até 13 dígitos inteiros e 2 casas decimais separadas por ponto (ex: 300.00).Impacto na Base de Cálculo: Reduz diretamente a base tributável do serviço (vBC = vProd - vDeducao - vDescIncond).No Grupo Totalizador (NFe/infNFe/total/ISSQNtot/vDeducao)Grupo Pai: <ISSQNtot> (Totais da NF-e referentes ao ISSQN, campo W22a do leiaute).Ocorrência: 0-1 (Opcional).Regra de Validação: Deve corresponder exatamente ao somatório do campo <vDeducao> de todos os itens da nota fiscal (com tolerância de R$ 0,01)."
+   },
+   "vDescCond": {
+    "nota": "A tag <vDescCond> (Valor do Desconto Condicionado) informa o abatimento financeiro subordinado a um evento ou condição futura (como pagamento antecipado ou até a data de vencimento) na prestação de serviços sujeita ao ISSQN na NF-e Conjugada (modelo 55)[Fim do texto destacado]. Ela aparece em dois locais distintos no XML: no nível do item e no grupo totalizador.No Nível do Item (NFe/infNFe/det/imposto/ISSQN/vDescCond)Grupo Pai: <ISSQN> (campo U10 do leiaute).Ocorrência: 0-1 (Opcional; informada apenas quando houver desconto condicionado previsto para o serviço do item).Tipo e Formato: Numérico decimal com até 13 dígitos inteiros e 2 casas decimais separadas por ponto (ex: 25.00).Impacto na Base de Cálculo: Diferente do desconto incondicionado (<vDescIncond>), o desconto condicionado não reduz a base de cálculo do ISSQN (<vBC>), pois depende do cumprimento de uma condição posterior pelo tomador do serviço.No Grupo Totalizador (NFe/infNFe/total/ISSQNtot/vDescCond)Grupo Pai: <ISSQNtot> (Totais da NF-e referentes ao ISSQN, campo W22d do leiaute).Ocorrência: 0-1 (Opcional).Regra de Validação: Deve corresponder exatamente ao somatório do campo <vDescCond> de todos os itens da nota fiscal (com tolerância de R$ 0,01)."
+   },
+   "vDescIncond": {
+    "nota": "A tag <vDescIncond> (Valor do Desconto Incondicionado) informa o desconto comercial concedido sem depender de condição futura (como pontualidade ou volume acumulado) na prestação de serviços sujeita ao ISSQN na NF-e Conjugada (modelo 55). Ela aparece em dois locais distintos no XML: no nível do item e no grupo totalizador."
+   },
+   "vDup": {
+    "nota": "A tag <vDup> (Valor da Duplicata / Parcela) informa o valor monetário individual de cada parcela ou título de cobrança detalhado na venda a prazo da NF-e."
+   },
+   "veicProd": {
+    "nota": "O grupo <veicProd> (Detalhamento Específico de Veículos Novos) é utilizado para registrar as especificações técnicas, cadastrais e de fabricação exigidas pelo RENAVAM/DENATRAN nas operações de faturamento e venda de veículos automotores novos (como automóveis, motocicletas, caminhões, ônibus e reboques) promovidas por montadoras, importadores e concessionárias."
+   },
+   "vEncFin": {
+    "nota": "A tag <vEncFin> (Valor do Encerrante no Final do Abastecimento) informa a leitura numérica exata registrada no contador volumétrico (encerrante) do bico da bomba de combustível imediatamente após o término do abastecimento.Regras de Preenchimento e ValidaçãoRegra de Progressão (Regra LA15-10). O valor de <vEncFin> deve ser estritamente maior que o valor informado em <vEncIni> (vEncFin > vEncIni).Código de Rejeição. Caso <vEncFin> seja menor ou igual a <vEncIni>, a SEFAZ bloqueia o documento com a Rejeição 380 (\"Valor do encerrante final não é superior ao encerrante inicial\").Virada de Contador. Se o medidor físico da bomba atingir o limite máximo e zerar durante um mesmo abastecimento, a operação deve ser dividida em dois itens na nota: o primeiro com <vEncFin> no limite máximo antes de zerar e o segundo iniciando em 0.000 até a leitura final."
+   },
+   "versao": {
+    "nota": "A tag/atributo versao identifica a versão do leiaute do schema XML utilizada na emissão da NF-e ou NFC-e, permitindo que o webservice da SEFAZ valide a estrutura dos campos enviados."
+   },
+   "vIBSEstCred": {
+    "nota": "A tag <vIBSEstCred> (Valor do IBS Estornado) informa o montante de crédito do Imposto sobre Bens e Serviços (IBS) que precisa ser estornado (anulado) pelo contribuinte em determinadas operações fiscais (como perecimento, deterioração, roubo, furto, extravio ou uso/consumo em atividade não tributada)."
+   },
+   "vIBSMonoMun": {
+    "nota": "A tag <vIBSMonoMun> (Valor do IBS Monofásico Municipal) informa o valor da parcela municipal do Imposto sobre Bens e Serviços (IBS) sujeita à tributação monofásica ad valorem (incidente sobre produtos como combustíveis e lubrificantes) por item da NF-e ou NFC-e. [1, 2]"
+   },
+   "vIBSMonoUF": {
+    "nota": "A tag <vIBSMonoUF> (Valor do IBS Monofásico Estadual) informa o valor da parcela estadual do Imposto sobre Bens e Serviços (IBS) sujeita à tributação monofásica ad valorem (incidente sobre produtos como combustíveis e lubrificantes) por item da NF-e ou NFC-e. [1, 2, 3]"
+   },
+   "vIBSSN": {
+    "nota": "A tag <vIBSSN> (Valor do IBS no Simples Nacional) informa o valor efetivo do Imposto sobre Bens e Serviços (IBS) apurado dentro do regime único do Simples Nacional por item da NF-e ou NFC-e."
+   },
+   "vISS": {
+    "nota": "A tag <vISS> (Valor do ISSQN) informa o valor monetário do Imposto Sobre Serviços de Qualquer Natureza incidente sobre a operação. Ela aparece em dois locais distintos do XML da NF-e conjugada (que envolve prestação de serviços tributados pelo município): no nível do item e no grupo totalizador."
+   },
+   "vISSRet": {
+    "nota": "A tag <vISSRet> (Valor Retido de ISSQN) informa o montante do Imposto Sobre Serviços de Qualquer Natureza (ISSQN) retido na fonte pelo tomador do serviço em uma NF-e conjugada (que envolve simultaneamente venda de mercadorias e prestação de serviços sujeitos ao ISS)."
+   },
+   "vPart": {
+    "nota": "A tag <vPart> (Valor de Partida) identifica o valor por quilograma (kg) sem ICMS de produtos derivados de gás liquefeito de petróleo (GLP), utilizado como base de referência nas operações com combustíveis. [1]"
+   },
+   "vTotCBSMonoItem": {
+    "nota": "A tag <vTotCBSMonoItem> (Valor Total da CBS Monofásica do Item) informa o montante consolidado da Contribuição sobre Bens e Serviços (CBS) sujeita à tributação monofásica (como combustíveis e lubrificantes) incidente sobre cada produto da NF-e ou NFC-e."
+   },
+   "vTotIBSMonoItem": {
+    "nota": "A tag <vTotIBSMonoItem> (Valor Total do IBS Monofásico do Item) informa o montante consolidado do Imposto sobre Bens e Serviços (IBS) sujeito à tributação monofásica (como combustíveis e lubrificantes) incidente sobre cada produto da NF-e ou NFC-e. [1, 2, 3]"
+   },
+   "xProd": {
+    "nota": "A tag <xProd> (Descrição do Produto ou Serviço) informa o nome comercial ou descrição detalhada do item comercializado ou prestado na NF-e/NFC-e, sendo o texto exibido diretamente no quadro de produtos do DANFE."
+   }
+  }
+ }
+}

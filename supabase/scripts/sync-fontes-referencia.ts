@@ -334,6 +334,7 @@ async function syncOobj(): Promise<Resultado> {
 // Leiaute, regras da NFS-e Nacional, dicionário do CAVOK e cruzamento
 // ---------------------------------------------------------------------------
 const CAVOK_JSON = new URL('../../docs/data/cavok-campos.json', import.meta.url);
+const TAGS_VERIFICADAS_JSON = new URL('../../docs/data/cavok-tags-verificadas.json', import.meta.url);
 
 async function lerTudo<T>(tabela: string, colunas: string, filtro?: (q: any) => any): Promise<T[]> {
   const out: T[] = [];
@@ -516,7 +517,7 @@ async function syncCruzamento(): Promise<Resultado> {
   }
   const focus = await lerTudo<CampoFocus>('focus_field_mapping',
     'id, doc_type, focus_field_path, xml_tag_equivalente, descricao, mapping_confidence', (q) => q.is('vigencia_fim', null));
-  const linhas = montarCruzamento({ regras, leiaute, focus, cavok: lerDicionarioCavok() });
+  const linhas = montarCruzamento({ regras, leiaute, focus, cavok: lerDicionarioCavok(), verificadas: JSON.parse(readFileSync(TAGS_VERIFICADAS_JSON, 'utf8')) });
   r.itens = linhas.length;
   const { error: delErr } = await supabase!.from('rejeicao_cruzamento').delete().gte('id', 0);
   if (delErr) throw new Error(`rejeicao_cruzamento: ${delErr.message}`);
