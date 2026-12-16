@@ -77,7 +77,21 @@ const respostaTroco = (pergunta, docType) => ({
     { tela: 'nfe', menu: 'Financeiro > Notas fiscais > NF-e', rota: '/cvk/contabil/nfe/', campo: 'Forma de pagamento', grau: 'afetado', tags: ['detPag', 'tPag', 'vPag'] },
   ],
 });
+// Erro de IE sem tela conhecida: a IA pergunta a tela e oferece as do
+// documento; a resposta seguinte (com a tela) já traz a solução.
+const respostaTriagem = (pergunta, docType, conversa) => (conversa || []).length
+  ? { pergunta, doc_type: docType || 'nfe', cobertura: 'completa', trechos: [], calculo: null, codigos: [], resumo: [],
+      tela: { nome: 'Cadastro de clientes', menu: 'Cadastros > Clientes', rota: '/cvk/cadastros/clientes/' },
+      campos: [{ tela: 'cliente', menu: 'Cadastros > Clientes', rota: '/cvk/cadastros/clientes/', campo: 'Inscrição Estadual', grau: 'afetado', tags: ['IE'] }],
+      ia: { resposta: 'Corrija a Inscrição Estadual do cliente no cadastro.', passos: ['Abra o cadastro do cliente.', 'Corrija a Inscrição Estadual.'], cobertura: 'completa', modelo: 'teste',
+            suporte: { cenario: 'solucao', erro: 'IE do destinatário inválida.', causa_raiz: 'IE do cliente com dígito errado.', onde_ajustar: 'Cadastros > Clientes, campo Inscrição Estadual.' } } }
+  : { pergunta, doc_type: docType || 'nfe', cobertura: 'parcial', trechos: [], calculo: null, codigos: [], resumo: [], campos: [],
+      telas_opcoes: ['NF-e', 'Parametrizações NFe', 'Cadastro de clientes', 'Sede'],
+      ia: { resposta: 'A SEFAZ recusou a IE do destinatário.', passos: [], cobertura: 'parcial', modelo: 'teste',
+            suporte: { cenario: 'triagem', erro: 'A SEFAZ recusou a IE do destinatário.', pergunta_triagem: 'Em qual tela do CAVOK o erro aparece?' } } };
 const RPC = {
+  metricas_chat: { semanas: [{ semana: '2026-12-14', chat_resposta: 40, chat_sim: 12, chat_nao: 3, chat_triagem: 9, chat_sem_base: 4, chat_limite: 1 }], triagens: [{ pergunta: 'Em qual tela do CAVOK o erro aparece?', vezes: 7 }], resolucoes: { aprovadas: 3, pendentes: 2, obsoletas: 0, usos: 11 } },
+  sugestoes_mapeamento: [{ codigo: '209', doc_type: 'nfe', tela: 'Sede', resolucoes: 2, ultima: diasAtras(1), exemplo: 'Rejeição 209: IE do emitente inválida' }],
   painel_gerencial: { dias: 30, consultas: 240, validacoes: 150, perguntas: 90, usuarios: 9, perguntas_sem_base: 12, feedback: { total: 40, resolveu: 31, mediana_minutos: 14 }, solucoes: { total: 22, novas: 5 }, top_rejeicoes: [{ cod: '1037', consultas: 31, tem_regra: true, solucoes: 3 }, { cod: '778', consultas: 9, tem_regra: false, solucoes: 0 }], lacunas: [{ cod: '778', consultas: 9, tem_regra: false, solucoes: 0 }] },
   dashboard_uso: { gerado_em: new Date(agora).toISOString(), resumo: { online: 1, usuarios_ativos: 6, usuarios_total: 11, consultas: 240, erros: 51, erros_pendentes: 7 }, online: [{ email: 'ana@empresa.com.br', papel: 'revisor', pagina: 'revisor', visto_em: new Date(agora).toISOString() }], top_usuarios: [{ email: 'ana.maria.souza@empresa-transportes.com.br', papel: 'revisor', consultas: 80, validacoes: 50, perguntas: 30 }], erros_comuns: [{ cod: '1037', mensagem: 'Alíquota da CBS inválida', n: 20, tem_regra: true }], erros_pendentes: [{ cod: '778', n: 3, tem_regra: false }] },
 };
@@ -116,6 +130,7 @@ async function novoContexto(navegador, tela, { papel = 'admin' } = {}) {
       const rotaApi = p.replace('/functions/v1/api-v1', '');
       if (rotaApi === '/v1/ask') {
         const corpo = JSON.parse(req.postData() || '{}'); perguntas.push(corpo);
+        if (/inscri[cç][aã]o estadual do destinat|aparece na tela/i.test(corpo.pergunta || '')) return json(respostaTriagem(corpo.pergunta, corpo.doc_type, corpo.conversa));
         return json(/troco/i.test(corpo.pergunta || '') ? respostaTroco(corpo.pergunta, corpo.doc_type) : respostaAsk(corpo.pergunta || ''));
       }
       if (API[rotaApi]) return json(API[rotaApi]);
@@ -351,6 +366,25 @@ for (const tela of Object.keys(TELAS)) {
       assert.doesNotMatch(textoNfse, /Forma de Pagamento \(forma_pagamento\)|Aba Formas/, 'NFS-e usou o nome do campo da NF-e');
       assert.match(textoNfse, /Valor monetário do serviço \(valor_servico\)/, 'chave do JSON da NFS-e sem o nome do campo');
       assert.match(textoNfse, /Código de tributação nacional do ISSQN \(codigo_tributacao_nacional_iss, vem do cadastro de Serviço\)/, 'não disse que o campo vem do cadastro de Serviço');
+      // Triagem da tela: resposta primeiro, telas como botões, demonstrações
+      // recolhidas; um clique na tela responde e traz a solução.
+      await enviar('Erro ao transmitir a NF-e: inscrição estadual do destinatário inválida');
+      const tri = pagina.locator('article.resposta').last();
+      await tri.locator('.telas-opcoes button').first().waitFor();
+      assert.equal(await tri.locator('.telas-opcoes button').count(), 4, 'triagem sem os botões de tela');
+      assert.equal(await tri.locator('details.demonstracao[open], details.base-detalhes[open]').count(), 0, 'demonstração aberta por padrão');
+      await capturar(pagina, `${tela}-14-triagem-tela`);
+      const antesTela = perguntas.length;
+      await tri.locator('.telas-opcoes button', { hasText: 'Cadastro de clientes' }).click();
+      await pagina.waitForFunction((n) => document.querySelectorAll('.tela-informada').length > 0);
+      assert.equal(perguntas.length, antesTela + 1, 'o clique na tela deveria fazer uma consulta');
+      const ultimoPedido = perguntas[perguntas.length - 1];
+      assert.match(ultimoPedido.pergunta, /Cadastro de clientes/);
+      assert.ok((ultimoPedido.conversa || []).length >= 1, 'clique na tela não levou a conversa');
+      const sol = pagina.locator('article.resposta').last();
+      assert.match(await sol.locator('.ja-sei').innerText(), /Cadastro de clientes/, '"O que já sei" sem a tela');
+      assert.equal(await sol.locator('details.demonstracao[open]').count(), 0, 'demonstração aberta por padrão');
+      await capturar(pagina, `${tela}-15-solucao-na-tela`);
       // Nova consulta zera a conversa: aí o revisor pergunta o documento outra vez.
       await pagina.evaluate(() => document.getElementById('historyNewBtn').click());
       await enviar('Qual o prazo para encerrar?');

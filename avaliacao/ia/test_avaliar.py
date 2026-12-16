@@ -100,3 +100,42 @@ class Fila(unittest.TestCase):
         self.assertIn('trouxe o que não devia: corrija a chave', rep['p_falha'])
         self.assertIsNone(acoes[1][1]['p_codigo'])
         self.assertNotIn('p_falha', acoes[1][1])
+
+
+class Conversa(unittest.TestCase):
+    P = {'id': 'conv', 'doc_type': 'nfe', 'turnos': [
+        {'pergunta': 'Erro de IE', 'espera': {'cenario': 'triagem', 'pergunta_tela': True}},
+        {'pergunta': 'na tela da sede', 'espera': {'cenario': 'solucao', 'contem': [['inscricao estadual']]}},
+    ]}
+
+    def rodar(self, respostas):
+        import avaliar
+        pedidos = []
+        original = avaliar.perguntar
+
+        def falso(api, chave, p, modelo, **kw):
+            pedidos.append(p)
+            return respostas[len(pedidos) - 1], 0.1
+        avaliar.perguntar = falso
+        try:
+            return avaliar.rodar_conversa('x', None, self.P, None), pedidos
+        finally:
+            avaliar.perguntar = original
+
+    def test_triagem_da_tela_e_solucao_nota_10(self):
+        (res, _), pedidos = self.rodar([
+            {'ia': {'resposta': 'A IE não confere.', 'suporte': {'cenario': 'triagem', 'erro': 'IE inválida.', 'pergunta_triagem': 'Em qual tela do CAVOK o erro aparece?'}}},
+            {'ia': {'resposta': 'Corrija a inscrição estadual na Sede.', 'suporte': {'cenario': 'solucao'}}},
+        ])
+        self.assertEqual(res['nota'], 10.0)
+        # O segundo turno leva o primeiro como conversa.
+        self.assertEqual(pedidos[1]['conversa'][0]['pergunta'], 'Erro de IE')
+        self.assertIn('Em qual tela', pedidos[1]['conversa'][0]['resposta'])
+
+    def test_repetir_a_triagem_perde_pontos(self):
+        tri = {'ia': {'resposta': 'x', 'suporte': {'cenario': 'triagem', 'pergunta_triagem': 'Em qual tela?'}}}
+        (res, _), _ = self.rodar([tri, tri])
+        tipos = {f['tipo'] for f in res['falhas']}
+        self.assertIn('nao_repete', tipos)
+        self.assertIn('cenario', tipos)
+        self.assertLess(res['nota'], 10.0)

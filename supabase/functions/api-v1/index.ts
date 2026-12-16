@@ -364,14 +364,21 @@ async function responderPergunta(
   // aparece. Quando o cliente responde, os campos dessa tela que combinam com
   // o erro entram primeiro na lista.
   const anteriores = o.perguntasAnteriores || [];
-  const tela = anteriores.length ? telaInformada([...anteriores.slice(1), pergunta], docBusca) : null;
+  let tela = anteriores.length ? telaInformada([...anteriores.slice(1), pergunta], docBusca) : null;
+  // Tela que um revisor já aprovou para o código (migration 027): vale sem
+  // perguntar ao cliente.
+  if (!tela && docBusca && codigos.length) {
+    const { data: nomeMapeado } = await adminClient.rpc('tela_mapeada', { p_codigos: codigos.map((c: any) => c.codigo), p_doc_type: docBusca });
+    if (typeof nomeMapeado === 'string') tela = telasDoDocumento(docBusca).find((t) => t.nome === nomeMapeado) || null;
+  }
   if (tela) {
     const textosErro = [perguntaBusca, ...material.regrasDoCodigo.map((r: any) => `${r.mensagem_oficial || ''} ${r.descricao_regra || ''}`)];
     const daTela = camposDaTela(tela, textosErro);
     campos = [...daTela, ...campos.filter((c) => !daTela.some((x) => x.tela === c.tela && x.campo === c.campo))].slice(0, 8);
   }
   const relataErro = codigos.length > 0 || /\b(erro|rejei|falha|diverg|n[aã]o (autoriza|transmite|emite|salva|aceita)|bloque|inv[aá]lid)/i.test(perguntaBusca);
-  (material as any).telas = linhasDeTela(tela, telasDoDocumento(docBusca), !campos.length && relataErro);
+  const perguntaTela = !tela && !campos.length && relataErro;
+  (material as any).telas = linhasDeTela(tela, telasDoDocumento(docBusca), perguntaTela);
   // { "ia": false } pede só o resumo extrativo (testes, comparação).
   const ia = o.iaDesligada ? { ia: null, ia_motivo: 'desligada' } : await respostaDaIA(adminClient, material, campos, resumo, o.userId, o.avaliacao);
 
@@ -382,6 +389,8 @@ async function responderPergunta(
     resumo,
     campos,
     ...(tela ? { tela: { nome: tela.nome, menu: tela.menu, rota: tela.rota } } : {}),
+    // Na triagem, a tela pode virar botões de um clique.
+    ...(perguntaTela ? { telas_opcoes: telasDoDocumento(docBusca).map((t) => t.nome) } : {}),
     codigos,
     trechos,
     calculo,
@@ -1550,6 +1559,12 @@ Deno.serve(async (req) => {
         if (error) {
           console.warn('resolucoes: não registrou:', error.message);
           return jsonResponse({ ok: true });
+        }
+        // A tela que o cliente informou vira sugestão de mapeamento no Painel.
+        const telaInf = typeof body.tela === 'string' ? body.tela.trim().slice(0, 120) : '';
+        if (telaInf.length >= 2) {
+          const { error: eTela } = await adminClient.from('resolucoes_conversa').update({ tela: telaInf }).eq('id', id);
+          if (eTela) console.warn('resolucoes: tela não gravada:', eTela.message);
         }
         return jsonResponse({ ok: true, resolucao: { id, aprovada: ['revisor', 'admin'].includes(role) } });
       }
