@@ -1767,3 +1767,16 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
 .resolucao-problema { font-weight: 600; }
 .resolucao-meta, .resolucao-nota { font-size: var(--t-meta); color: var(--grafite); }
 .resolucao-nota { margin: 0.6rem 0 0; }
+
+/* Tela do CAVOK que o cliente informou na conversa. */
+.tela-informada {
+  margin: 0 0 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border-left: 3px solid var(--caneta);
+  font-size: var(--t-meta);
+}
+.tela-informada small {
+  display: block;
+  font-family: var(--mono);
+  color: var(--grafite);
+}

@@ -5834,7 +5834,10 @@
           <span data-ajudou-status aria-live="polite"></span>
           ${isReviewer() ? '<button type="button" class="btn btn-pequeno ajudou-refazer" data-refazer title="Apaga a resposta guardada e pede uma nova à IA">Refazer resposta</button>' : ''}
         </div>`);
-      return topo + divergenciaHtml(res) + resolucoesHtml(res) + blocos.join('');
+      const telaHtml = res.tela && res.tela.menu
+        ? `<p class="tela-informada">Conferindo na tela <strong>${escapeHtml(res.tela.nome || '')}</strong> <small>${escapeHtml(res.tela.menu)}</small></p>`
+        : '';
+      return topo + telaHtml + divergenciaHtml(res) + resolucoesHtml(res) + blocos.join('');
     }
 
     // "Isso ajudou? Não": a pergunta entra na fila do que a base não sabe, que
@@ -5948,7 +5951,12 @@
       card.__pergunta = pergunta;
       card.__docType = docType || null;
       card.__res = res;
-      preencherFontesIndexadas(card, pergunta);
+      // Num seguimento ("na tela de parametrizações"), a mensagem sozinha não diz
+      // o assunto: a busca nas páginas oficiais e na web usa a conversa toda.
+      const contextoBusca = seguimento
+        ? [...conversaCopiloto.turnos.slice(-3).map((t) => t.pergunta), pergunta].join(' ').slice(-600)
+        : pergunta;
+      preencherFontesIndexadas(card, contextoBusca);
       // Busca na web sozinha, na ordem do Copiloto: primeiro a base; a web entra
       // se a base não responde com alta confiança, ou se a pergunta é sobre NT
       // recente ou reforma tributária. Pergunta de triagem não busca (a próxima
@@ -5959,7 +5967,7 @@
       const triagem = !!(supIA && supIA.cenario === 'triagem');
       const recente = /\b(nt\s*\d|nota t[eé]cnica|reforma|ibs|cbs|imposto seletivo|cclasstrib)\b/i.test(pergunta);
       const precisaWeb = semBase || (!triagem && (iaCob === 'parcial' || (recente && iaCob !== 'completa')));
-      if ((web || (precisaWeb && PARECE_FISCAL.test(pergunta))) && authState.session && card.querySelector('[data-web-search]')) runWebAnswer(card);
+      if ((web || (precisaWeb && PARECE_FISCAL.test(contextoBusca))) && authState.session && card.querySelector('[data-web-search]')) runWebAnswer(card);
       if (save && res) {
         conversaCopiloto.turnos.push({ pergunta, resposta: resumoParaConversa(res) });
         if (conversaCopiloto.turnos.length > 8) conversaCopiloto.turnos.shift();

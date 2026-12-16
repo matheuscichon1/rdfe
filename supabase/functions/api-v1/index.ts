@@ -49,6 +49,7 @@ import { consultar, FORMATO_CONSULTOR } from '../_shared/consultor.ts';
 import { textoDoFormato } from '../_shared/formato_suporte.ts';
 import { entendimentoParaMaterial } from '../_shared/curador.ts';
 import { lerResolucao, RANK_MINIMO, resolucaoParaMaterial, type ResolucaoAchada } from '../_shared/resolucoes.ts';
+import { camposDaTela, linhasDeTela, telaInformada, telasDoDocumento } from '../_shared/telas_cavok.ts';
 import { buscarNoTavily } from '../_shared/consultor_ferramentas.ts';
 // deno-lint-ignore no-explicit-any
 const FiscalCore = (globalThis as any).FiscalCore;
@@ -358,7 +359,19 @@ async function responderPergunta(
   }
 
   const resumo = montarResumo(material);
-  const campos = camposAfetados(material);
+  let campos = camposAfetados(material);
+  // Campo sem tela no catálogo: a IA pergunta em qual tela do CAVOK o erro
+  // aparece. Quando o cliente responde, os campos dessa tela que combinam com
+  // o erro entram primeiro na lista.
+  const anteriores = o.perguntasAnteriores || [];
+  const tela = anteriores.length ? telaInformada([...anteriores.slice(1), pergunta], docBusca) : null;
+  if (tela) {
+    const textosErro = [perguntaBusca, ...material.regrasDoCodigo.map((r: any) => `${r.mensagem_oficial || ''} ${r.descricao_regra || ''}`)];
+    const daTela = camposDaTela(tela, textosErro);
+    campos = [...daTela, ...campos.filter((c) => !daTela.some((x) => x.tela === c.tela && x.campo === c.campo))].slice(0, 8);
+  }
+  const relataErro = codigos.length > 0 || /\b(erro|rejei|falha|diverg|n[aã]o (autoriza|transmite|emite|salva|aceita)|bloque|inv[aá]lid)/i.test(perguntaBusca);
+  (material as any).telas = linhasDeTela(tela, telasDoDocumento(docBusca), !campos.length && relataErro);
   // { "ia": false } pede só o resumo extrativo (testes, comparação).
   const ia = o.iaDesligada ? { ia: null, ia_motivo: 'desligada' } : await respostaDaIA(adminClient, material, campos, resumo, o.userId, o.avaliacao);
 
@@ -368,6 +381,7 @@ async function responderPergunta(
     ...ia,
     resumo,
     campos,
+    ...(tela ? { tela: { nome: tela.nome, menu: tela.menu, rota: tela.rota } } : {}),
     codigos,
     trechos,
     calculo,
