@@ -309,8 +309,11 @@ export function montarCruzamento(opts: {
     let cavok = escolherCavok(opts.cavok, r.doc_type, tag, grupo, ancestrais);
     const ver = tagVerificada(opts.verificadas, r.doc_type, tag);
     if (ver) {
-      if (!descricao) descricao = ver.sem_campo ? `${ver.nota} (o CAVOK não usa este campo)` : ver.nota;
-      if (!cavok && ver.campo && ver.tela) cavok = { tela: ver.tela, campo: ver.campo, rota: null, menu: null, confirmar: false } as any;
+      if (!descricao && ver.nota !== ver.campo) descricao = ver.sem_campo ? `${ver.nota} (o CAVOK não usa este campo)` : ver.nota;
+      if (!cavok && ver.campo && ver.tela) {
+        const t = opts.cavok?.telas?.[ver.tela];
+        cavok = { tela: ver.tela, campo: ver.campo, rota: t?.rota || null, menu: t?.menu || null, confirmar: false } as any;
+      }
     }
     out.push({
       codigo_rejeicao: r.codigo_rejeicao,

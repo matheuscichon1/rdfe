@@ -6393,8 +6393,8 @@
       return `<h5>Onde corrigir</h5><ul class="onde-corrigir">${linhas.map((c) => {
         const valor = valorNoDocumento(c, flat);
         const campoXml = `${c.grupo_xml ? `${escapeHtml(c.grupo_xml)}/` : ''}<b>${escapeHtml(c.tag_xml)}</b>`;
-        const cavok = c.cavok_rota
-          ? `${escapeHtml(c.cavok_menu || c.cavok_tela || '')} › <b>${escapeHtml(c.cavok_campo || '')}</b> (${rotaHtml(c.cavok_rota)})${c.cavok_confirmar ? ' · confira, o vínculo deste campo ainda não foi confirmado' : ''}`
+        const cavok = c.cavok_campo && (c.cavok_rota || c.cavok_menu || c.cavok_tela)
+          ? `${escapeHtml(c.cavok_menu || c.cavok_tela || '')} › <b>${escapeHtml(c.cavok_campo || '')}</b>${c.cavok_rota ? ` (${rotaHtml(c.cavok_rota)})` : ''}${c.cavok_confirmar ? ' · confira, o vínculo deste campo ainda não foi confirmado' : ''}`
           : 'sem tela mapeada no CAVOK';
         return `
           <li>
