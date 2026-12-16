@@ -5032,6 +5032,136 @@
         "UF",
         "cUF"
       ]
+    },
+    {
+      "tela": "nfe",
+      "campo": "Sede",
+      "tags": [
+        "CEP",
+        "CNAE",
+        "CRT",
+        "IE",
+        "IEST",
+        "IM",
+        "cRegTrib"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "nfe",
+      "campo": "Transportador",
+      "tags": [
+        "xEnder"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "nfe",
+      "campo": "INSS/Valor Retido",
+      "tags": [
+        "vRetPrev"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "nfe",
+      "campo": "Informações adicionais (Fisco)",
+      "tags": [
+        "infAdFisco"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "nfe",
+      "campo": "Informações adicionais (Contribuinte)",
+      "tags": [
+        "infCpl"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "nfe",
+      "campo": "Município",
+      "tags": [
+        "cMun"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "cteos",
+      "campo": "Município de Envio",
+      "tags": [
+        "UFEnv",
+        "cMunEnv"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "cteos",
+      "campo": "Município de Início",
+      "tags": [
+        "UFIni",
+        "cMunIni"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "cteos",
+      "campo": "Município de Término",
+      "tags": [
+        "UFFim",
+        "cMunFim"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "cteos",
+      "campo": "Emitente",
+      "tags": [
+        "CEP",
+        "CNPJ",
+        "CRT",
+        "IE",
+        "IEST",
+        "UF",
+        "cMun",
+        "fone",
+        "nro",
+        "xBairro",
+        "xCpl",
+        "xFant",
+        "xLgr",
+        "xMun",
+        "xNome"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "cteos",
+      "campo": "Tomador",
+      "tags": [
+        "CPF",
+        "cPais",
+        "email",
+        "xPais"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "cteos",
+      "campo": "Observações",
+      "tags": [
+        "xObs"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "cteos",
+      "campo": "BC do IBS e da CBS",
+      "tags": [
+        "vBCIBSCBS"
+      ],
+      "confirmar": true
     }
   ]
 }
