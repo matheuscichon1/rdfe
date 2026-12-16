@@ -44,7 +44,7 @@ export interface PassageRow {
  * muito abaixo do melhor resultado: a busca é OR, então um trecho que só
  * contém "nota" e "campo" entraria e viraria ruído.
  */
-export function filterRelevantPassages(rows: PassageRow[], max = 6, codes: string[] = []): PassageRow[] {
+export function filterRelevantPassages(rows: PassageRow[], max = 6, codes: string[] = [], preferir?: (r: PassageRow) => boolean): PassageRow[] {
   if (!rows.length) return [];
   const top = Math.max(...rows.map((r) => Number(r.score) || 0));
   // O trecho que cita o próprio código de rejeição é o que explica o erro:
@@ -52,7 +52,9 @@ export function filterRelevantPassages(rows: PassageRow[], max = 6, codes: strin
   const codeRes = codes.map((c) => new RegExp(`(?<!\\d)${c}(?!\\d)`));
   const citesCode = (r: PassageRow) => codeRes.some((re) => re.test(r.texto || ''));
   return [...rows]
-    .sort((a, b) => Number(citesCode(b)) - Number(citesCode(a)) || (Number(b.score) || 0) - (Number(a.score) || 0))
+    .sort((a, b) => Number(citesCode(b)) - Number(citesCode(a))
+      || (preferir ? Number(preferir(b)) - Number(preferir(a)) : 0)
+      || (Number(b.score) || 0) - (Number(a.score) || 0))
     .filter((r) => {
       if (citesCode(r)) return true;
       const total = Math.max(1, Number(r.termos_total) || 1);
@@ -71,4 +73,32 @@ export function coverageLevel(
   if (codesWithRules > 0) return 'regra_oficial';
   if (passages > 0) return 'trechos';
   return 'nada';
+}
+
+/** A pergunta é sobre a reforma tributária do consumo (IBS, CBS, IS, cClassTrib, RTC). */
+export function ehReforma(texto: string): boolean {
+  const t = texto || '';
+  return /IBS|CBS|\bRTC\b/.test(t) || /\b(cClassTrib\w*|Imposto Seletivo|LC 214|reforma tribut[aá]ria)/i.test(t);
+}
+
+/** Fonte oficial da reforma: LCs 214/227, regulamentos e as NTs RTC. */
+export function ehFonteReforma(r: Pick<PassageRow, 'titulo' | 'codigo_documento'> & { texto?: string }): boolean {
+  const id = `${r.titulo || ''} ${r.codigo_documento || ''}`;
+  if (/RTC|Reforma Tribut|LC 214|LC 227|Lei Complementar n[ºo°]? ?(214|227)|Decreto (n[ºo°]? ?)?(12\.955|13\.194)|CGIBS|Emenda Constitucional n[ºo°]? ?132|EC 132/i.test(id)) return true;
+  return /IBS|CBS|cClassTrib/.test(r.texto || '') && /^NT /.test(r.codigo_documento || '');
+}
+
+/**
+ * Regras da reforma que ainda não valem em produção: a NT marca
+ * "Implementação Futura" ou uma data de implantação em produção adiante.
+ */
+export function avisoDeVigencia(texto: string, hoje = new Date()): string | null {
+  const t = texto || '';
+  const m = t.match(/Implanta[çc][ãa]o em produ[çc][ãa]o(?: em)?:?\s*(\d{2})\/(\d{2})\/(\d{4})/i);
+  if (m) {
+    const data = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    if (data > hoje) return `Em produção só a partir de ${m[1]}/${m[2]}/${m[3]}: antes disso a SEFAZ não aplica esta regra.`;
+  }
+  if (/Implementa[çc][ãa]o Futura/i.test(t)) return 'A NT marca esta regra como implementação futura: hoje a SEFAZ ainda não a aplica.';
+  return null;
 }

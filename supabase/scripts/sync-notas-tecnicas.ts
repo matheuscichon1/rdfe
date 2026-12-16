@@ -279,7 +279,12 @@ async function main() {
   }
 
   console.log('Resumo:', JSON.stringify(summary));
-  if (Object.keys(errors).length > 0) process.exitCode = 1;
+  // Uma NT ruim (PDF escaneado, portal fora) não pode deixar a coleta toda
+  // vermelha toda semana: avisa e só falha quando nada foi lido.
+  if (Object.keys(errors).length > 0) {
+    console.log(`::warning::${summary.falhas} NT(s) com falha; as demais foram lidas.`);
+    if (summary.novas + summary.inalteradas === 0) process.exitCode = 1;
+  }
 }
 
 main().catch((err) => {

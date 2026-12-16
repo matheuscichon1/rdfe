@@ -606,7 +606,11 @@ async function main() {
       await registrar(fonte, 'error', startedAt, null, msg);
     }
   }
-  if (falhas) process.exitCode = 1;
+  // Uma fonte fora do ar não derruba as outras: avisa e só falha quando todas falharam.
+  if (falhas) {
+    console.log(`::warning::${falhas} fonte(s) com falha; as demais foram lidas.`);
+    if (falhas === escolhidas.length) process.exitCode = 1;
+  }
 }
 
 main().catch((err) => {

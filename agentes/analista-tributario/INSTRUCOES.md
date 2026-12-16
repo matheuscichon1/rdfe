@@ -93,7 +93,8 @@ diz o mesmo.
 ## Onde ler
 
 Hosts liberados no ambiente. Planalto, DOU (in.gov.br), CONFAZ e o portal de
-legislação do RS **não respondem** a partir da nuvem: não insista neles.
+legislação do RS **não respondem** a partir da nuvem: não insista neles. O
+texto oficial do Planalto e das NTs já coletado está no banco (abaixo).
 
 | Fonte | Tipo | Como ler |
 |---|---|---|
@@ -127,7 +128,36 @@ O catálogo de rejeições (`rejection_code_catalog`) já cobre a regra de
 cada código: não transforme regra de rejeição em pergunta. Das NTs, tire o
 que o catálogo não diz: vigência, quem está obrigado, o que mudou entre
 versões, como preencher um grupo. Para a fonte, use a URL do PDF da NT
-(coluna `url` de `legal_sources`); o verificador relê o PDF.
+(coluna `url` de `legal_sources`). O verificador confere o trecho na cópia
+oficial guardada em `legal_sources` (a coleta baixou do mesmo endereço), por
+isso funciona mesmo quando o portal da Fazenda recusa a nuvem.
+
+### Leis e regulamentos já no banco (Planalto)
+
+O Planalto não responde à nuvem, mas a coleta semanal já guardou o texto em
+`legal_sources`: LC 214/2025, LC 227/2026, EC 132/2023, Decreto 12.955/2026
+(regulamento da CBS) e Decreto 13.194/2026. Leia por trechos e cite a URL do
+Planalto (coluna `url`); o verificador usa a cópia da base.
+
+```bash
+sql "select s.titulo, s.url, p.texto from source_passages p join legal_sources s on s.id = p.source_id where s.url like '%planalto%' and p.tsv @@ websearch_to_tsquery('public.pt_unaccent', 'crédito presumido IBS') limit 5"
+```
+
+## Reforma tributária: prioridade fixa
+
+A reforma (IBS, CBS, IS, cClassTrib, NTs RTC) é o ponto forte do revisor.
+Depois da fila de lacunas, **toda rodada** dedica um bloco a ela, lendo
+pelo banco (sem depender da rede):
+
+1. Fontes novas ou atualizadas desde a última rodada:
+   `sql "select titulo, url, data_coletada from legal_sources where data_coletada > now() - interval '3 days' and (titulo ~* 'RTC|reforma|IBS|CBS|214|227|12.955|13.194' or texto_extraido ~* 'cClassTrib') order by data_coletada desc"`.
+   Para cada uma, grave o que mudou (vigência, datas de produção, quem está
+   obrigado, campos novos).
+2. Perguntas do chat sobre a reforma que ficaram sem base:
+   `sql "select pergunta, doc_type, codigo_rejeicao from lacunas where status in ('aberta','sem_fonte') and pergunta ~* 'IBS|CBS|cClassTrib|RTC|reforma|seletivo'"`.
+3. Se sobrar tempo, um tema da reforma com menos itens (cClassTrib por
+   grupo, crédito presumido, diferimento, devolução de tributos,
+   monofásico de combustíveis, Simples Nacional na reforma, NFS-e RTC).
 
 ## Pauta fixa (depois da fila e da reconferência)
 
