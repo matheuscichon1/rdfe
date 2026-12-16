@@ -247,10 +247,19 @@ legislação às 01:29). Faça nesta ordem:
 3. **O que o chat não soube.** A fila de lacunas inteira (`fila_lacunas`),
    inclusive as perguntas que receberam "Não" em "Isso ajudou?".
 4. **Bloco da reforma** (seção "Reforma tributária: prioridade fixa").
-5. **Cobertura.** Com o tempo que sobrar, procure códigos de rejeição da
-   reforma no catálogo que ainda não têm item na base e escreva o que a NT
-   diz sobre vigência e preenchimento:
-   `sql "select c.doc_type, c.codigo_rejeicao, left(c.mensagem_oficial, 120) from rejection_code_catalog c where c.vigente and c.doc_type in ('nfe','cte','mdfe','nfse') and (c.mensagem_oficial ~* 'IBS|CBS|cClassTrib|Seletivo' or c.regra_validacao ~* 'IBS|CBS|cClassTrib') and not exists (select 1 from duvidas_fiscais d where c.codigo_rejeicao = any(d.codigos_rejeicao)) limit 30"`.
+5. **Cobertura das rejeições (30 por noite).** Escreva uma resposta para
+   cada rejeição que a base ainda não cobre: 15 do CT-e e 15 da NF-e, primeiro
+   as da reforma e depois as que o chat mais recebeu. A consulta já devolve as
+   30 na ordem certa:
+   `sql "with f as (select distinct on (c.doc_type, c.codigo_rejeicao) c.doc_type, c.codigo_rejeicao, c.mensagem_oficial, coalesce(c.mensagem_oficial ~* 'IBS|CBS|cClassTrib|Seletivo' or c.regra_validacao ~* 'IBS|CBS|cClassTrib', false) reforma from rejection_code_catalog c where c.vigente and c.doc_type in ('nfe','cte') and not exists (select 1 from duvidas_fiscais d where c.codigo_rejeicao = any(d.codigos_rejeicao) and (d.doc_type = c.doc_type or d.doc_type is null)) order by c.doc_type, c.codigo_rejeicao), r as (select f.*, (select count(*) from lacunas l where l.codigo_rejeicao = f.codigo_rejeicao) pedidos, row_number() over (partition by f.doc_type order by f.reforma desc, (select count(*) from lacunas l where l.codigo_rejeicao = f.codigo_rejeicao) desc, f.codigo_rejeicao) n from f) select doc_type, codigo_rejeicao, reforma, left(mensagem_oficial, 120) m from r where n <= 15 order by doc_type, n"`.
+   Para cada código, leia na NT (pelo banco) a regra que gera a rejeição e
+   escreva a causa e como corrigir, com `doc_type` e `codigos_rejeicao`
+   preenchidos. Se a correção depende de um campo do CAVOK, diga o campo
+   pelo nome da tela (`docs/data/cavok-campos.json`); se o campo não existir
+   no dicionário, escreva só o que o XML deve ter e anote a tag no resumo,
+   na linha "Tags sem campo do CAVOK". Erros da SEFAZ sem campo (assinatura,
+   duplicidade, schema) também valem: explique a causa e o que fazer.
 
-No resumo final, comece pela saúde das coletas e diga quantos itens vieram
-de fontes novas das últimas 24 horas.
+No resumo final, comece pela saúde das coletas, diga quantos itens vieram
+de fontes novas das últimas 24 horas e quantas rejeições foram cobertas
+(CT-e e NF-e).
