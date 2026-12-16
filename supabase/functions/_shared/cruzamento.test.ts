@@ -1,6 +1,6 @@
 import { assertEquals, assert } from 'jsr:@std/assert@1';
 import { idFromRegra, parseIdTagPairs, parseLayoutRows, parseNfseLeiaute, parseNfseRegras } from './leiaute_nt.ts';
-import { familiaDoc, montarCruzamento, tagEntreParenteses, type DicionarioCavok } from './cruzamento.ts';
+import { familiaDoc, montarCruzamento, tagEntreParenteses, tagVerificada, type DicionarioCavok } from './cruzamento.ts';
 
 const MOC = [
   '25 B21 tpImp Formato de Impressão do DANFE E B01 N 1-1 1 0=Sem geração de DANFE;',
@@ -173,4 +173,12 @@ Deno.test('tagEntreParenteses ignora palavras comuns e aceita "tag: grupo/campo"
   const k = new Set(['CST']);
   assertEquals(tagEntreParenteses('A regra (exceto) vale para CST (tag: IBSCBS/CST)', k), { tag: 'CST', grupo: 'IBSCBS', grupos: ['IBSCBS'] });
   assertEquals(tagEntreParenteses('sem tags (nenhuma) aqui (Normal) (EPEC)', k), null);
+});
+
+Deno.test('tags verificadas: campo do CAVOK, explicação e "não usado"', () => {
+  const v = { tags: { cte: { pCBS: { nota: 'Alíquota CBS', campo: 'Alíquota CBS', tela: 'cteos' }, xJustMotivo: { nota: 'Insucesso na entrega', sem_campo: true } } } };
+  assertEquals(tagVerificada(v, 'cteos', 'pCBS')?.campo, 'Alíquota CBS');
+  assertEquals(tagVerificada(v, 'cte', 'xJustMotivo')?.sem_campo, true);
+  assertEquals(tagVerificada(v, 'nfe', 'pCBS'), null);
+  assertEquals(tagVerificada(undefined, 'cte', 'pCBS'), null);
 });

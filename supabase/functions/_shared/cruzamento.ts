@@ -235,11 +235,22 @@ export function tagEntreParenteses(
   return primeira;
 }
 
+/** Tags conferidas à mão: o campo do CAVOK, "não usado" ou a explicação da tag. */
+export type TagVerificada = { nota: string; campo?: string; tela?: string; sem_campo?: boolean };
+export type TagsVerificadas = { tags: Record<string, Record<string, TagVerificada>> };
+
+export function tagVerificada(v: TagsVerificadas | undefined, docType: string, tag: string): TagVerificada | null {
+  if (!v) return null;
+  const doc = familiaDoc(docType);
+  return v.tags[doc]?.[tag] || null;
+}
+
 export function montarCruzamento(opts: {
   regras: RegraCatalogo[];
   leiaute: Map<string, Map<string, CampoLeiaute>>; // familia → id → campo
   focus: CampoFocus[];
   cavok: DicionarioCavok;
+  verificadas?: TagsVerificadas;
 }): LinhaCruzamento[] {
   const focusPorDocTag = new Map<string, CampoFocus[]>();
   for (const f of opts.focus) {
@@ -295,7 +306,12 @@ export function montarCruzamento(opts: {
     if (!tag) continue;
 
     const focus = escolherFocus(focusPorDocTag.get(`${r.doc_type}|${tag}`) || [], { descricao, grupo });
-    const cavok = escolherCavok(opts.cavok, r.doc_type, tag, grupo, ancestrais);
+    let cavok = escolherCavok(opts.cavok, r.doc_type, tag, grupo, ancestrais);
+    const ver = tagVerificada(opts.verificadas, r.doc_type, tag);
+    if (ver) {
+      if (!descricao) descricao = ver.sem_campo ? `${ver.nota} (o CAVOK não usa este campo)` : ver.nota;
+      if (!cavok && ver.campo && ver.tela) cavok = { tela: ver.tela, campo: ver.campo, rota: null, menu: null, confirmar: false } as any;
+    }
     out.push({
       codigo_rejeicao: r.codigo_rejeicao,
       doc_type: r.doc_type,
