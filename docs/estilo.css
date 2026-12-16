@@ -1805,3 +1805,25 @@ details.demonstracao[open] > summary { margin-bottom: 0.5rem; }
 
 .resposta > .resumo-limite, .suporte .resumo-limite { padding: 0 1rem; }
 details.demonstracao > table { margin-top: 0.5rem; }
+
+/* ── Assistente: um único acento de IA, só no campo e na resposta da IA ── */
+:root {
+    --ia:       light-dark(oklch(52% 0.15 268), oklch(77% 0.12 268));
+    --ia-clara: color-mix(in oklab, var(--ia) 10%, var(--folha));
+    --ia-brilho: 0 0 0 1px var(--ia), 0 10px 32px -14px color-mix(in oklab, var(--ia) 55%, transparent);
+    --r-conversa: 1.25rem;
+}
+#composerWrapper .compositor { border-radius: var(--r-conversa); }
+#composerWrapper .compositor:focus-within { border-color: var(--ia); box-shadow: var(--ia-brilho); }
+#composerWrapper #validateBtn { border-radius: 999px; padding-inline: 1.1rem; }
+.resposta { border-radius: var(--r-mesa); border-left: 3px solid var(--ia); }
+.resposta-topo::before {
+    content: '✦'; flex-shrink: 0; display: grid; place-items: center;
+    width: 1.9rem; height: 1.9rem; border-radius: 50%;
+    background: var(--ia-clara); color: var(--ia); font-size: 0.95rem; line-height: 1;
+}
+.resposta-topo > :first-child { flex: 1 1 auto; min-width: 0; }
+.resposta-pergunta {
+    display: inline-block; max-width: 100%; padding: 0.3rem 0.75rem;
+    border-radius: var(--r-conversa); background: var(--caneta-clara); color: var(--tinta-2);
+}
