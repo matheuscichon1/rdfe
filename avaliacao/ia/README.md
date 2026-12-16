@@ -41,6 +41,20 @@ As perguntas iniciais saíram do catálogo oficial de rejeições e de dúvidas
 já testadas. Troque e acrescente perguntas reais da equipe: quanto mais
 parecidas com o dia a dia, mais a nota diz.
 
+## Conversas (`conversas.json`)
+
+Casos de vários turnos, rodados junto com `perguntas.json` na rota `ask`.
+Cada turno vai para `/v1/ask` com os anteriores em `conversa`, como a tela
+faz. Cada turno tem `pergunta` e `espera`, com as mesmas chaves de cima e
+mais:
+
+- `cenario`: `triagem` ou `solucao`, o cenário que a resposta deve ter;
+- `pergunta_tela`: a triagem pergunta em qual tela do CAVOK o erro aparece.
+
+Do segundo turno em diante, a pergunta de triagem não pode repetir a do
+turno anterior. A nota da conversa é a parte de todas as checagens, de
+todos os turnos, que passou. Conversas não entram na fila do analista.
+
 ## Consultor fiscal
 
 `--rota consultor` faz as mesmas perguntas ao consultor (`POST /v1/consultor`)

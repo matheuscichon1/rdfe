@@ -121,20 +121,7 @@
           <button id="composerFormatBtn" type="button" class="btn-texto hidden">Formatar</button>
         </div>
         <div class="compositor-rodape">
-          <div class="exemplos" data-for-mode="validar">
-            <span>Testar com</span>
-            <button type="button" data-sample="nfse_ok" class="sample-btn">NFS-e Nacional</button>
-            <button type="button" data-sample="nfe_uf_warn" class="sample-btn">NF-e</button>
-            <button type="button" data-sample="nfe_xml_calc" class="sample-btn">XML com erro de cálculo</button>
-            <button type="button" data-sample="cteos_warn" class="sample-btn">CT-e Aéreo</button>
-            <button type="button" data-sample="cadastro_csv" class="sample-btn">Cadastro de produtos</button>
-          </div>
           <div class="exemplos" data-for-mode="perguntar">
-            <span>Exemplos</span>
-            <button type="button" data-question="Quando o grupo gIBSCBS é obrigatório?" class="question-btn">grupo gIBSCBS</button>
-            <button type="button" data-question="O que significa a rejeição 1037?" class="question-btn">rejeição 1037</button>
-            <button type="button" data-question="Como preencher a tag cClassTrib?" class="question-btn">cClassTrib</button>
-            <button type="button" data-question="Como funciona o cálculo da base simples do ICMS?" class="question-btn">cálculo do ICMS</button>
             <label class="alternador" title="Cada busca na web usa uma cota diária. É preciso entrar na conta.">
               <input type="checkbox" id="askWebToggle"> Complementar com a web
             </label>
@@ -3808,7 +3795,8 @@
         </div>
         ${prazosHtml}
         ${congratsHtml}
-        ${groupsHtml}
+        ${groupsHtml ? `<p class="laudo-lead">${escapeHtml(laudoLead(problemGroups))}</p>
+        <details class="recolhido demonstracao laudo-detalhes"><summary>Ver onde corrigir no CAVOK <small>${problemGroups.length} ${problemGroups.length === 1 ? 'tela' : 'telas'}</small></summary>${groupsHtml}</details>` : ''}
         ${result.ignoredFieldsNote ? `<p class="laudo-nota">${escapeHtml(result.ignoredFieldsNote)}</p>` : ''}
       `;
 
@@ -5264,8 +5252,8 @@
         ? `Com ${escapeHtml(informados.join(', '))} da sua pergunta; o resto são valores de exemplo`
         : 'Valores de exemplo; escreva os seus na pergunta (ex.: "venda de 2.500,00 com alíquota de 12%")';
       return `
-        <section class="bloco" data-calculo="${escapeHtml(calc.topico)}">
-          <h4 class="bloco-titulo"><span>Exemplo de cálculo: ${escapeHtml(calc.titulo)}</span>${certezaHtml('calculo')}</h4>
+        <details class="recolhido demonstracao" data-calculo="${escapeHtml(calc.topico)}">
+          <summary>Exemplo de cálculo: ${escapeHtml(calc.titulo)} <small>${calc.resultado.map((r) => `${escapeHtml(r.rotulo)} ${escapeHtml(r.valor)}`).slice(0, 1).join('')}</small></summary>
           <p>${origem}.</p>
           <div class="memoria">
             <p class="memoria-grupo">Premissas</p>
@@ -5285,7 +5273,7 @@
           ${baseLegalHtml(`<ul class="base-legal" data-calc-legal>${calc.base_legal.map((b) => `
             <li><b>${escapeHtml(b.norma)}</b>${b.dispositivo ? `, ${escapeHtml(b.dispositivo)}` : ''} <small>${escapeHtml(b.assunto)}</small></li>`).join('')}
           </ul>`)}
-        </section>`;
+        </details>`;
     }
 
     // ---------- Complemento com a web ----------
@@ -5427,7 +5415,7 @@
           method: 'POST',
           body: JSON.stringify({ pergunta: pergunta.slice(0, 2000), normas: normsForWeb(card.__res), conversa: card.__conversa || [], ...(card.__docType ? { doc_type: card.__docType } : {}) })
         });
-        slot.innerHTML = webAnswerHtml(web);
+        slot.innerHTML = `<details class="recolhido demonstracao"><summary>Complemento da web <small>${((web && web.fontes) || []).length} páginas consultadas</small></summary>${webAnswerHtml(web)}</details>`;
         slot.setAttribute('data-web', 'ok');
         // Já buscou na web: o aviso "a base não cobre" deixa de fazer sentido.
         card.querySelectorAll('.resumo-limite').forEach((el) => { if (/base ainda não cobre/.test(el.textContent)) el.remove(); });
@@ -5455,9 +5443,9 @@
         return `<li><a class="link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${x.tituloHtml}</a>
           <small>${escapeHtml(x.host)}</small><p>${x.trechoHtml}</p></li>`;
       }).join('');
-      slot.innerHTML = `<h4 class="bloco-titulo"><span>Nas páginas oficiais</span></h4>
+      slot.innerHTML = `<details class="recolhido demonstracao"><summary>Nas páginas oficiais <small>${r.resultados.length} de ${r.total}</small></summary>
         <ol class="fontes-lista">${lista}</ol>
-        <p class="web-aviso">${r.total} página${r.total === 1 ? '' : 's'} do índice de fontes oficiais ${r.modo === 'todos' ? 'com todos os termos' : 'com parte dos termos'}. Trechos copiados das páginas, sem IA.</p>`;
+        <p class="web-aviso">${r.total} página${r.total === 1 ? '' : 's'} do índice de fontes oficiais ${r.modo === 'todos' ? 'com todos os termos' : 'com parte dos termos'}. Trechos copiados das páginas, sem IA.</p></details>`;
       slot.hidden = false;
     }
 
@@ -5550,9 +5538,9 @@
       const afetados = lista.filter((c) => c.grau === 'afetado').length;
       const possiveis = lista.length - afetados;
       return `
-        <section class="bloco onde-mexer" data-campos-afetados="${afetados}" data-campos-possiveis="${possiveis}">
-          <h4 class="bloco-titulo"><span>Onde mexer no CAVOK</span>
-            <small>${afetados ? `${afetados} ${afetados === 1 ? 'campo afetado' : 'campos afetados'}` : 'nenhum campo afetado com certeza'}${possiveis ? `, ${possiveis} para conferir` : ''}</small></h4>
+        <details class="recolhido demonstracao onde-mexer" data-campos-afetados="${afetados}" data-campos-possiveis="${possiveis}">
+          <summary>Onde mexer no CAVOK
+            <small>${afetados ? `${afetados} ${afetados === 1 ? 'campo afetado' : 'campos afetados'}` : 'nenhum campo afetado com certeza'}${possiveis ? `, ${possiveis} para conferir` : ''}</small></summary>
           <div class="telas">
             ${grupos.map((g) => `
               <div class="tela-grupo">
@@ -5568,7 +5556,7 @@
                 </ul>
               </div>`).join('')}
           </div>
-        </section>`;
+        </details>`;
     }
 
 
@@ -5617,7 +5605,7 @@
           <h4 class="bloco-titulo"><span>${prefixo}Bloqueio</span>${cert}</h4>
           ${origem}
           <p class="resumo-lead">${escapeHtml(comNomesAmigaveis(sup.erro || ''))}</p>
-          ${sup.pergunta_triagem ? `<div class="sup-pergunta" role="note"><span class="sup-pergunta-rotulo">Para confirmar</span><p>${escapeHtml(comNomesAmigaveis(sup.pergunta_triagem))}</p><p class="sup-pergunta-dica">Responda aqui embaixo, na caixa de mensagem.</p></div>` : ''}
+          ${sup.pergunta_triagem ? `<div class="sup-pergunta" role="note"><span class="sup-pergunta-rotulo">Para confirmar</span><p>${escapeHtml(comNomesAmigaveis(sup.pergunta_triagem))}</p><p class="sup-pergunta-dica">Responda aqui embaixo, na caixa de mensagem.</p></div><!--telas-opcoes-->` : ''}
         </section>`;
       }
 
@@ -5743,8 +5731,8 @@
       const lista = (res && res.resolucoes) || [];
       if (!lista.length) return '';
       const data = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('pt-BR'); };
-      return `<section class="bloco bloco-resolucoes" aria-label="Já resolvido antes">
-          <h4 class="bloco-titulo"><span>Já resolvido antes</span></h4>
+      return `<details class="recolhido demonstracao bloco-resolucoes">
+          <summary>Já resolvido antes <small>${lista.length} ${lista.length === 1 ? 'resolução' : 'resoluções'}</small></summary>
           <ul class="resolucoes-lista">${lista.map((r) => `
             <li>
               <p class="resolucao-problema">${escapeHtml(r.pergunta)}</p>
@@ -5754,7 +5742,7 @@
             </li>`).join('')}
           </ul>
           <p class="resolucao-nota">Vale se o seu caso for o mesmo e as normas citadas continuarem vigentes. Se não resolver, marque "Não" abaixo.</p>
-        </section>`;
+        </details>`;
     }
 
     // O que vai para a base quando a pessoa marca "Sim": a resposta final
@@ -5771,6 +5759,36 @@
         if (t.fonte && t.fonte.id && !fontes.some((f) => f.id === t.fonte.id)) fontes.push({ id: t.fonte.id, titulo: t.fonte.titulo || t.fonte.codigo_documento || '' });
       }
       return { texto: texto.slice(0, 6000), passos: ((res.ia && res.ia.passos) || []).slice(0, 10), fontes: fontes.slice(0, 12) };
+    }
+
+    // Uma linha que responde o laudo antes dos detalhes: quais campos corrigir.
+    function laudoLead(grupos) {
+      const campos = [];
+      grupos.forEach((g) => (g.items || []).forEach((i) => { if (i.fieldLabel && !campos.includes(i.fieldLabel)) campos.push(i.fieldLabel); }));
+      if (!campos.length) return 'Há itens para conferir no CAVOK.';
+      const nomes = campos.slice(0, 3).join(', ');
+      return `Corrija ${nomes}${campos.length > 3 ? ` e mais ${campos.length - 3}` : ''} no CAVOK.`;
+    }
+
+    // "O que já sei": documento, tela e códigos que a conversa já fixou.
+    // O documento pode ser trocado ali mesmo (refaz a pergunta).
+    function oQueJaSeiHtml(res, docType) {
+      if (!res) return '';
+      const itens = [];
+      if (docType) itens.push(`<li>Documento <button type="button" class="chip-trocar" data-trocar-doc title="Trocar o documento e refazer a pergunta">${escapeHtml(DOC_TYPE_LABELS[docType] || docType)}</button></li>`);
+      if (res.tela && res.tela.nome) itens.push(`<li>Tela <b>${escapeHtml(res.tela.nome)}</b></li>`);
+      const cods = (res.codigos || []).map((c) => c.codigo).slice(0, 3);
+      if (cods.length) itens.push(`<li>Código <b>${cods.map(escapeHtml).join(', ')}</b></li>`);
+      return itens.length ? `<ul class="ja-sei" aria-label="O que já sei">${itens.join('')}</ul>` : '';
+    }
+
+    // Na triagem, as telas sugeridas viram botões: um clique responde.
+    function telasOpcoesHtml(res) {
+      const sup = res && res.ia && res.ia.suporte;
+      const opcoes = (res && res.telas_opcoes) || [];
+      if (!sup || sup.cenario !== 'triagem' || !opcoes.length) return '';
+      return `<div class="telas-opcoes" role="group" aria-label="Em qual tela o erro aparece?">${opcoes.slice(0, 6).map((t) =>
+        `<button type="button" class="btn btn-pequeno" data-responder-tela="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join('')}</div>`;
     }
 
     function askCardHtml(pergunta, docType, res, err) {
@@ -5827,18 +5845,38 @@
       }
       blocos.push('<section class="bloco-fontes" data-buscador-slot aria-live="polite" hidden></section>');
       blocos.push(`<section class="bloco-web" data-web-slot aria-live="polite">${webPromptHtml()}</section>`);
-      if (res) blocos.push(`<div class="ajudou" data-ajudou role="group" aria-label="Avaliar a resposta">
+      blocos.push(!res ? '' : `<div class="ajudou" data-ajudou role="group" aria-label="Avaliar a resposta">
           <span>Isso ajudou?</span>
           <button type="button" class="btn btn-pequeno" data-ajudou-voto="sim" aria-pressed="false">Sim</button>
           <button type="button" class="btn btn-pequeno" data-ajudou-voto="nao" aria-pressed="false">Não</button>
           <span data-ajudou-status aria-live="polite"></span>
           ${isReviewer() ? '<button type="button" class="btn btn-pequeno ajudou-refazer" data-refazer title="Apaga a resposta guardada e pede uma nova à IA">Refazer resposta</button>' : ''}
         </div>`);
-      const telaHtml = res.tela && res.tela.menu
+      const telaHtml = res && res.tela && res.tela.menu
         ? `<p class="tela-informada">Conferindo na tela <strong>${escapeHtml(res.tela.nome || '')}</strong> <small>${escapeHtml(res.tela.menu)}</small></p>`
         : '';
-      return topo + telaHtml + divergenciaHtml(res) + resolucoesHtml(res) + blocos.join('');
+      const ajudou = blocos.pop();
+      return topo + oQueJaSeiHtml(res, docType) + telaHtml + divergenciaHtml(res) + (String(blocos[0] || '').includes('<!--telas-opcoes-->') ? String(blocos[0]).replace('<!--telas-opcoes-->', telasOpcoesHtml(res)) : (blocos[0] || '') + telasOpcoesHtml(res)) + resolucoesHtml(res) + blocos.slice(1).join('') + (res ? ajudou : '');
     }
+
+    // Botões de tela da triagem e troca do documento em "O que já sei".
+    conversationFeed.addEventListener('click', async (ev) => {
+      const tela = ev.target.closest('[data-responder-tela]');
+      if (tela) {
+        tela.closest('.telas-opcoes').querySelectorAll('button').forEach((b) => { b.disabled = true; });
+        jsonPayloadInput.value = `O erro aparece na tela ${tela.getAttribute('data-responder-tela')}`;
+        handleValidationSubmit({ modo: 'perguntar' });
+        return;
+      }
+      const troca = ev.target.closest('[data-trocar-doc]');
+      if (!troca) return;
+      const card = troca.closest('[data-answer="perguntar"]');
+      if (!card || !card.__pergunta) return;
+      const novo = await perguntarDocumento();
+      if (!novo) return;
+      conversaCopiloto.docType = novo;
+      runAsk(card.__pergunta, novo, { save: false });
+    });
 
     // "Isso ajudou? Não": a pergunta entra na fila do que a base não sabe, que
     // o agente analista tributário pesquisa primeiro.
@@ -5859,7 +5897,9 @@
           conversa: card.__conversa || [],
           ...(resolveu ? { resposta: respostaParaResolucao(card.__res) || undefined } : {}),
           resolucoes: ((card.__res && card.__res.resolucoes) || []).map((r) => r.id),
+          ...(resolveu && card.__res && card.__res.tela && card.__res.tela.nome ? { tela: card.__res.tela.nome } : {}),
         }) });
+        contarUso(resolveu ? 'chat_sim' : 'chat_nao');
         grupo.dataset.enviado = '1';
         const guardada = r && r.resolucao;
         st.textContent = resolveu
@@ -5968,6 +6008,13 @@
       const recente = /\b(nt\s*\d|nota t[eé]cnica|reforma|ibs|cbs|imposto seletivo|cclasstrib)\b/i.test(pergunta);
       const precisaWeb = semBase || (!triagem && (iaCob === 'parcial' || (recente && iaCob !== 'completa')));
       if ((web || (precisaWeb && PARECE_FISCAL.test(contextoBusca))) && authState.session && card.querySelector('[data-web-search]')) runWebAnswer(card);
+      // Métricas do chat (Painel > Qualidade do chat).
+      if (res) {
+        contarUso('chat_resposta');
+        if (triagem) contarUso('chat_triagem');
+        if (semBase) contarUso('chat_sem_base');
+        if (save && conversaCopiloto.turnos.length >= 8) contarUso('chat_limite');
+      }
       if (save && res) {
         conversaCopiloto.turnos.push({ pergunta, resposta: resumoParaConversa(res) });
         if (conversaCopiloto.turnos.length > 8) conversaCopiloto.turnos.shift();
@@ -6052,8 +6099,8 @@
       if (!loc) {
         const rel = cross.related.slice(0, 3);
         return `
-          <section class="bloco" data-cavok-location="none">
-            <h4 class="bloco-titulo"><span>Onde corrigir no CAVOK</span></h4>
+          <details class="recolhido demonstracao" data-cavok-location="none">
+            <summary>Onde corrigir no CAVOK</summary>
             <p>Esta rejeição ainda não tem tela do CAVOK mapeada. A regra oficial (em "Ver base legal", quando houver) diz qual tag a SEFAZ verificou; com ela, um revisor pode cadastrar o mapeamento em Base normativa, Ensinar norma.</p>
             ${rel.length ? `
               <p>Regras da base CAVOK com o mesmo assunto, para conferir antes de aplicar:</p>
@@ -6061,12 +6108,12 @@
                 const scr = CAVOK_SCREENS[m.rule.screenKey] || CAVOK_SCREENS.nfe;
                 return `<li><b>${escapeHtml(m.rule.fieldLabel || 'Campo')}</b> em ${escapeHtml(scr.menu)} (${escapeHtml(scr.rota)}) ${certezaHtml('pista')}</li>`;
               }).join('')}</ul>` : ''}
-          </section>`;
+          </details>`;
       }
       const scr = CAVOK_SCREENS[loc.screenKey] || CAVOK_SCREENS.nfe;
       return `
-        <section class="bloco" data-cavok-location="${loc.certeza}">
-          <h4 class="bloco-titulo"><span>Onde corrigir no CAVOK</span>${certezaHtml(loc.certeza)}</h4>
+        <details class="recolhido demonstracao" data-cavok-location="${loc.certeza}">
+          <summary>Onde corrigir no CAVOK ${certezaHtml(loc.certeza)}</summary>
           <div class="local">
             <div class="local-topo">
               <div class="local-caminho"><span class="local-modulo">${escapeHtml(scr.modulo || 'CAVOK')}</span>${escapeHtml(scr.menu)}</div>
@@ -6082,7 +6129,7 @@
               </div>
             </div>
           </div>
-        </section>`;
+        </details>`;
     }
 
     // Tabela "Como cruzamos": cada sinal tirado do erro, onde foi encontrado
@@ -6093,7 +6140,7 @@
     let pedeBaseLegal = false;
     function baseLegalHtml(conteudo, rotulo = 'Ver base legal') {
       if (!conteudo || !String(conteudo).trim()) return '';
-      return `<details class="recolhido base-detalhes" data-base-legal${pedeBaseLegal ? ' open' : ''}>
+      return `<details class="recolhido demonstracao base-detalhes" data-base-legal>
         <summary>${escapeHtml(rotulo)}</summary>${conteudo}</details>`;
     }
     function crossTableHtml(cross, res) {
@@ -6145,13 +6192,13 @@
       }
       if (!rows.length) return '';
       return `
-        <section class="bloco" data-cross-table>
-          <h4 class="bloco-titulo"><span>Como cruzamos</span><small>o que foi tirado do erro e onde foi encontrado</small></h4>
+        <details class="recolhido demonstracao" data-cross-table>
+          <summary>Como cruzamos <small>o que foi tirado do erro e onde foi encontrado</small></summary>
           <table class="tabela">
             <thead><tr><th scope="col">Sinal</th><th scope="col">Onde encontramos</th><th scope="col">Peso</th></tr></thead>
             <tbody>${rows.map(([a, b, c]) => `<tr><td>${escapeHtml(a)}</td><td>${escapeHtml(b)}</td><td>${escapeHtml(c)}</td></tr>`).join('')}</tbody>
           </table>
-        </section>`;
+        </details>`;
     }
 
     function diagnosisSynthesisHtml(cross, loc, res) {

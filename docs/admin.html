@@ -315,7 +315,9 @@
         <p class="laudo-nota">Período: últimos ${p.dias} dias. Os números vêm do histórico de quem usa o revisor automático com login; consultas feitas sem login não entram.</p>
         <section class="reforma-secao" id="painelLacunas" aria-live="polite"><h3>Fila do que a base não sabe</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelAvaliacao" aria-live="polite"><h3>Prova de qualidade da IA</h3><p class="solucoes-nota">Carregando…</p></section>
+        <section class="reforma-secao" id="painelQualidadeChat" aria-live="polite"><h3>Qualidade do chat</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelResolucoes" aria-live="polite"><h3>Resoluções aprendidas no chat</h3><p class="solucoes-nota">Carregando…</p></section>
+        <section class="reforma-secao" id="painelMapeamentos" aria-live="polite"><h3>Telas sugeridas pelas conversas</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelAnalista" aria-live="polite"><h3>Base de conhecimento do analista tributário</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelReferencias" aria-live="polite"><h3>Bases de referência dos erros</h3><p class="solucoes-nota">Carregando…</p></section>
         <section class="reforma-secao" id="painelSaude" aria-live="polite"><h3>Saúde da base</h3><p class="solucoes-nota">Carregando…</p></section>
@@ -330,6 +332,8 @@
       carregarAvaliacao(seq);
       carregarAnalista(seq);
       carregarResolucoes(seq);
+      carregarQualidadeChat(seq);
+      carregarMapeamentos(seq);
     }
     document.getElementById('painelDias').addEventListener('change', carregarPainel);
 
@@ -763,7 +767,85 @@
         <div class="analista-lista">${lista}</div>`;
     }
 
+    // ---------- Painel: qualidade do chat (migration 027) ----------
+    async function carregarQualidadeChat(seq) {
+      const alvo = document.getElementById('painelQualidadeChat');
+      if (!alvo || !sbClient) return;
+      const titulo = '<h3>Qualidade do chat</h3>';
+      const { data, error } = await sbClient.rpc('metricas_chat', { p_semanas: 8 });
+      if (seq !== painelState.seq) return;
+      if (error) {
+        alvo.innerHTML = `${titulo}<p class="solucoes-nota">As métricas não carregaram: ${escapeHtml(error.message)}. Elas dependem da migration 027 em produção.</p>`;
+        return;
+      }
+      const semanas = (data && data.semanas) || [];
+      const num = (v) => Number(v) || 0;
+      const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '—');
+      const linhas = semanas.map((w) => {
+        const votos = num(w.chat_sim) + num(w.chat_nao);
+        return `<tr><td>${escapeHtml(new Date(`${w.semana}T12:00:00`).toLocaleDateString('pt-BR'))}</td>
+          <td class="num">${num(w.chat_resposta)}</td><td class="num">${num(w.chat_sim)}</td><td class="num">${num(w.chat_nao)}</td>
+          <td class="num">${pct(num(w.chat_sim), votos)}</td><td class="num">${num(w.chat_triagem)}</td>
+          <td class="num">${num(w.chat_sem_base)}</td><td class="num">${num(w.chat_limite)}</td></tr>`;
+      }).join('');
+      const tri = (data && data.triagens) || [];
+      const r = (data && data.resolucoes) || {};
+      alvo.innerHTML = `${titulo}
+        <p class="painel-intro">Por semana, a partir de segunda. "Ajudou" é a parte dos votos que foi Sim. "Limite" conta as conversas que chegaram a 8 mensagens sem fechar.</p>
+        ${linhas ? `<div class="tabela-wrap tabela-cartao"><table class="tabela painel-tabela">
+          <thead><tr><th>Semana</th><th class="num">Respostas</th><th class="num">Sim</th><th class="num">Não</th><th class="num">Ajudou</th><th class="num">Triagens</th><th class="num">Sem base</th><th class="num">Limite</th></tr></thead>
+          <tbody>${linhas}</tbody></table></div>` : '<p class="solucoes-nota">Ainda não há respostas contadas. Os números começam a aparecer com o uso do chat.</p>'}
+        <p class="analista-meta">Resoluções: ${num(r.aprovadas)} aprovadas, ${num(r.pendentes)} a revisar, ${num(r.obsoletas)} obsoletas; reusadas ${num(r.usos)} vezes.</p>
+        ${tri.length ? `<h4>Perguntas de triagem que mais se repetem</h4>
+          <ol class="lista-triagens">${tri.map((t) => `<li>${escapeHtml(t.pergunta)} <small>${num(t.vezes)}×</small></li>`).join('')}</ol>
+          <p class="painel-intro">Uma pergunta que se repete muito é sinal de campo sem tela no catálogo: aprove a tela em "Telas sugeridas pelas conversas".</p>` : ''}`;
+    }
+
+    // ---------- Painel: telas sugeridas pelas conversas (migration 027) ----------
+    // A tela que o cliente informou numa resolução vira sugestão. Aprovada,
+    // o chat passa a usá-la para o código sem perguntar.
+    async function carregarMapeamentos(seq) {
+      const alvo = document.getElementById('painelMapeamentos');
+      if (!alvo || !sbClient) return;
+      const titulo = '<h3>Telas sugeridas pelas conversas</h3>';
+      const { data, error } = await sbClient.rpc('sugestoes_mapeamento');
+      if (seq !== painelState.seq) return;
+      if (error) {
+        alvo.innerHTML = `${titulo}<p class="solucoes-nota">As sugestões não carregaram: ${escapeHtml(error.message)}. Elas dependem da migration 027 em produção.</p>`;
+        return;
+      }
+      const docNome = (d) => String(d || '').toUpperCase().replace('NFSE', 'NFS-e').replace('NFE', 'NF-e').replace('CTE', 'CT-e').replace('MDFE', 'MDF-e');
+      const lista = (data || []).map((m) => `
+          <article class="analista-item" data-map-codigo="${escapeHtml(m.codigo)}" data-map-doc="${escapeHtml(m.doc_type)}" data-map-tela="${escapeHtml(m.tela)}">
+            <p class="analista-pergunta">Rejeição ${escapeHtml(m.codigo)} (${escapeHtml(docNome(m.doc_type))}) na tela <b>${escapeHtml(m.tela)}</b></p>
+            <p class="analista-meta">${Number(m.resolucoes) || 0} ${Number(m.resolucoes) === 1 ? 'resolução' : 'resoluções'}. Exemplo: ${escapeHtml(String(m.exemplo || '').slice(0, 200))}</p>
+            <div class="analista-acoes">
+              <button type="button" class="btn btn-pequeno btn-aprovar" data-map-acao="aprovado">Aprovar tela</button>
+              <button type="button" class="btn btn-pequeno btn-rejeitar" data-map-acao="descartado">Descartar</button>
+            </div>
+          </article>`).join('');
+      alvo.innerHTML = `${titulo}
+        <p class="painel-intro">Quando o cliente diz em qual tela o erro aparece e a conversa resolve, o par rejeição e tela vira sugestão. Aprovada, o chat vai direto a essa tela para o código, sem perguntar.</p>
+        <div class="analista-lista">${lista || '<p class="solucoes-nota">Nenhuma sugestão a revisar.</p>'}</div>`;
+    }
+
     document.getElementById('painelConteudo').addEventListener('click', async (ev) => {
+      const mapAcao = ev.target.closest('[data-map-acao]');
+      if (mapAcao && sbClient) {
+        const item = mapAcao.closest('[data-map-codigo]');
+        item.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+        const { error } = await sbClient.rpc('revisar_mapeamento', {
+          p_codigo: item.getAttribute('data-map-codigo'), p_doc_type: item.getAttribute('data-map-doc'),
+          p_tela: item.getAttribute('data-map-tela'), p_status: mapAcao.getAttribute('data-map-acao'),
+        });
+        if (error) {
+          item.querySelectorAll('button').forEach((x) => { x.disabled = false; });
+          item.insertAdjacentHTML('beforeend', `<p class="solucoes-nota" role="alert">Não salvou: ${escapeHtml(error.message)}</p>`);
+          return;
+        }
+        carregarMapeamentos(painelState.seq);
+        return;
+      }
       const resolFiltro = ev.target.closest('[data-resol-filtro]');
       if (resolFiltro) {
         resolState.filtro = resolFiltro.getAttribute('data-resol-filtro');

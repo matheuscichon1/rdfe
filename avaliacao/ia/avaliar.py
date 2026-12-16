@@ -117,6 +117,7 @@ def corrigir(pergunta: dict, r: dict) -> dict:
         'cache': (r.get('ia') or {}).get('cache'),
         'ia_motivo': r.get('ia_motivo'),
         'falhas': [c for c in checagens if not c['ok']],
+        'checagens': checagens,
         'texto': texto[:600],
         # Fontes da web com link e trecho: a resposta nota 10 pode ir para a base.
         'fontes_web': [{'url': f.get('url'), 'titulo': f.get('titulo') or f.get('url'), 'trecho': f.get('trecho')}
@@ -132,6 +133,8 @@ def perguntar(api: str, chave: str | None, p: dict, modelo: str | None, tentativ
         corpo['xml'] = (AQUI / p['xml_arquivo']).read_text(encoding='utf-8')
     if p.get('doc_type'):
         corpo['doc_type'] = p['doc_type']
+    if p.get('conversa'):
+        corpo['conversa'] = p['conversa']
     if chave:
         corpo['avaliacao'] = {'sem_cache': True, **({'modelo': modelo} if modelo else {})}
     cab = {'content-type': 'application/json', 'user-agent': 'cavok-avaliacao-ia/1.0'}
@@ -150,6 +153,65 @@ def perguntar(api: str, chave: str | None, p: dict, modelo: str | None, tentativ
     return {'error': f'falha ao chamar a API: {ultimo_erro}'}, 0.0
 
 
+def suporte_da_resposta(r: dict) -> dict:
+    return ((r.get('ia') or {}).get('suporte') or {}) if isinstance(r, dict) else {}
+
+
+def resumo_para_conversa(r: dict) -> str:
+    """O que a tela guarda como resposta do Copiloto num turno."""
+    sup = suporte_da_resposta(r)
+    if sup.get('cenario') == 'triagem':
+        return ' '.join(x for x in [sup.get('erro') or '', sup.get('pergunta_triagem') or ''] if x)[:600]
+    texto, _, _ = texto_da_resposta(r)
+    return texto[:600]
+
+
+def corrigir_turno(turno: dict, r: dict, anterior: dict | None) -> list[dict]:
+    """Checagens de um turno da conversa: as de corrigir() e mais o cenário
+    (triagem ou solução), a pergunta sobre a tela e a não repetição."""
+    checagens = list(corrigir({'id': '', 'espera': turno.get('espera') or {}}, r)['checagens'])
+    esp = turno.get('espera') or {}
+    sup = suporte_da_resposta(r)
+    if esp.get('cenario'):
+        checagens.append({'tipo': 'cenario', 'espera': [esp['cenario']], 'ok': sup.get('cenario') == esp['cenario']})
+    if esp.get('pergunta_tela'):
+        pt = normalizar(sup.get('pergunta_triagem') or '')
+        checagens.append({'tipo': 'pergunta_tela', 'espera': ['pergunta em qual tela'],
+                          'ok': sup.get('cenario') == 'triagem' and ' tela ' in pt})
+    if anterior is not None:
+        a = normalizar(suporte_da_resposta(anterior).get('pergunta_triagem') or '').strip()
+        b = normalizar(sup.get('pergunta_triagem') or '').strip()
+        checagens.append({'tipo': 'nao_repete', 'espera': ['pergunta nova'], 'ok': not a or a != b})
+    return checagens
+
+
+def rodar_conversa(api: str, chave: str | None, p: dict, modelo: str | None) -> tuple[dict, float]:
+    """Manda os turnos em ordem, cada um com a conversa anterior, e corrige
+    cada resposta. A nota é a parte das checagens de todos os turnos que passou."""
+    conversa, checagens, segundos, anterior, ultimo = [], [], 0.0, None, {}
+    for i, t in enumerate(p['turnos']):
+        pedido = {'id': p['id'], 'pergunta': t['pergunta'], 'doc_type': p.get('doc_type'), 'conversa': conversa[-4:]}
+        r, seg = perguntar(api, chave, pedido, modelo)
+        segundos += seg
+        if r.get('error'):
+            return {'id': p['id'], 'categoria': p.get('categoria'), 'lacuna_conhecida': False, 'nota': 0.0,
+                    'origem': 'erro', 'erro': r['error'], 'falhas': [], 'texto': ''}, segundos
+        for c in corrigir_turno(t, r, anterior):
+            checagens.append({**c, 'turno': i + 1})
+        conversa.append({'pergunta': t['pergunta'], 'resposta': resumo_para_conversa(r)})
+        anterior, ultimo = r, r
+    _, _, origem = texto_da_resposta(ultimo)
+    nota = 10.0 * sum(1 for c in checagens if c['ok']) / max(1, len(checagens))
+    return {
+        'id': p['id'], 'categoria': p.get('categoria') or 'conversa', 'lacuna_conhecida': False,
+        'nota': round(nota, 2), 'origem': origem, 'modelo': (ultimo.get('ia') or {}).get('modelo'),
+        'cache': None, 'ia_motivo': ultimo.get('ia_motivo'),
+        'falhas': [c for c in checagens if not c['ok']],
+        'texto': ' | '.join(t['resposta'] for t in conversa)[:600],
+        'fontes_web': [],
+    }, segundos
+
+
 def media(xs: list[float]) -> float | None:
     return round(sum(xs) / len(xs), 2) if xs else None
 
@@ -158,6 +220,16 @@ def rodar(api: str, chave: str | None, perguntas: list[dict], modelo: str | None
           rota: str = 'ask') -> dict:
     resultados, tempos = [], []
     for i, p in enumerate(perguntas, 1):
+        if p.get('turnos'):
+            res, seg = rodar_conversa(api, chave, p, modelo)
+            if res.get('origem') != 'erro':
+                tempos.append(seg)
+            res['segundos'] = round(seg, 1)
+            resultados.append(res)
+            print(f"  [{i:>2}/{len(perguntas)}] {res['nota']:>5.1f}  {res['origem']:<6} {p['id']} ({len(p['turnos'])} turnos)", flush=True)
+            if pausa:
+                time.sleep(pausa)
+            continue
         r, seg = perguntar(api, chave, p, modelo, rota=rota)
         if r.get('error'):
             res = {'id': p['id'], 'categoria': p.get('categoria'), 'lacuna_conhecida': bool(p.get('lacuna_conhecida')),
@@ -244,7 +316,7 @@ def acoes_na_fila(perguntas: list[dict], r: dict) -> list[tuple[str, dict]]:
     acoes = []
     for d in r['detalhes']:
         p = por_id.get(d['id'])
-        if not p or d.get('origem') == 'erro':
+        if not p or d.get('origem') == 'erro' or p.get('turnos'):
             continue
         m = CODIGO_REJEICAO.search(p['pergunta'])
         args = {'p_pergunta': p['pergunta'], 'p_doc_type': p.get('doc_type'), 'p_codigo': m.group(1) if m else None}
@@ -335,6 +407,9 @@ def main(argv: list[str]) -> int:
         perguntas += json.loads((AQUI / 'perguntas_consultor.json').read_text(encoding='utf-8'))['perguntas']
     else:
         perguntas = [p for p in perguntas if not p.get('xml_arquivo')]
+        # Conversas de vários turnos (triagem, tela do CAVOK, solução).
+        if Path(a.perguntas).resolve() == (AQUI / 'perguntas.json').resolve():
+            perguntas += json.loads((AQUI / 'conversas.json').read_text(encoding='utf-8'))['conversas']
     if a.apenas:
         ids = {x.strip() for x in a.apenas.split(',') if x.strip()}
         perguntas = [p for p in perguntas if p['id'] in ids]

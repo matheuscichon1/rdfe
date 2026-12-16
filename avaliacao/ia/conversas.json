@@ -1,0 +1,551 @@
+{
+ "versao": 1,
+ "descricao": "Conversas de vários turnos para a prova de qualidade. Cada turno é mandado com os anteriores em \"conversa\". Além de contem/campos/nao_contem, cada turno pode esperar o cenário (triagem ou solucao) e, com pergunta_tela, que a triagem pergunte em qual tela do CAVOK o erro aparece. A partir do segundo turno, a pergunta de triagem não pode repetir a anterior.",
+ "conversas": [
+  {
+   "id": "conv-tela-ie-dest",
+   "categoria": "conversa",
+   "doc_type": "nfe",
+   "pergunta": "Erro ao transmitir a NF-e: inscrição estadual do destinatário inválida",
+   "descricao": "IE inválida: pergunta a tela, depois aponta o cadastro do cliente",
+   "turnos": [
+    {
+     "pergunta": "Erro ao transmitir a NF-e: inscrição estadual do destinatário inválida",
+     "espera": {
+      "cenario": "triagem"
+     }
+    },
+    {
+     "pergunta": "aparece na tela de cadastro de clientes",
+     "espera": {
+      "cenario": "solucao",
+      "contem": [
+       [
+        "inscricao estadual",
+        "ie"
+       ]
+      ],
+      "campos": [
+       [
+        "Inscrição Estadual",
+        "IE"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-tela-ie-emit",
+   "categoria": "conversa",
+   "doc_type": "nfe",
+   "pergunta": "Rejeição 209: IE do emitente inválida",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "Rejeição 209: IE do emitente inválida",
+     "espera": {}
+    },
+    {
+     "pergunta": "é na tela da sede",
+     "espera": {
+      "cenario": "solucao",
+      "contem": [
+       [
+        "inscricao estadual",
+        "ie"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-tela-ncm",
+   "categoria": "conversa",
+   "doc_type": "nfe",
+   "pergunta": "Rejeição 778: Informado NCM inexistente",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "Rejeição 778: Informado NCM inexistente",
+     "espera": {}
+    },
+    {
+     "pergunta": "o produto foi cadastrado na tela de serviços",
+     "espera": {
+      "cenario": "solucao",
+      "contem": [
+       [
+        "ncm"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-tela-cfop",
+   "categoria": "conversa",
+   "doc_type": "nfe",
+   "pergunta": "A nota não autoriza por causa do CFOP",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "A nota não autoriza por causa do CFOP",
+     "espera": {
+      "cenario": "triagem",
+      "pergunta_tela": true
+     }
+    },
+    {
+     "pergunta": "na tela de parametrizações da NF-e",
+     "espera": {
+      "cenario": "solucao",
+      "contem": [
+       [
+        "cfop"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-tela-cbenef",
+   "categoria": "conversa",
+   "doc_type": "nfe",
+   "pergunta": "Rejeição 930: CST com benefício fiscal e não informado o código de benefício fiscal",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "Rejeição 930: CST com benefício fiscal e não informado o código de benefício fiscal",
+     "espera": {}
+    },
+    {
+     "pergunta": "o erro aparece na tela de parametrizações",
+     "espera": {
+      "cenario": "solucao",
+      "contem": [
+       [
+        "cbenef",
+        "beneficio fiscal"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-tela-cte-tomador",
+   "categoria": "conversa",
+   "doc_type": "cte",
+   "pergunta": "Erro no CT-e: tomador do serviço não informado",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "Erro no CT-e: tomador do serviço não informado",
+     "espera": {
+      "cenario": "triagem"
+     }
+    },
+    {
+     "pergunta": "na emissão do CT-e",
+     "espera": {
+      "cenario": "solucao",
+      "contem": [
+       [
+        "tomador"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-tela-mdfe-percurso",
+   "categoria": "conversa",
+   "doc_type": "mdfe",
+   "pergunta": "MDF-e rejeitado por UF de percurso",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "MDF-e rejeitado por UF de percurso",
+     "espera": {
+      "cenario": "triagem"
+     }
+    },
+    {
+     "pergunta": "na tela do MDF-e",
+     "espera": {
+      "cenario": "solucao",
+      "contem": [
+       [
+        "percurso"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-tela-nfse-servico",
+   "categoria": "conversa",
+   "doc_type": "nfse",
+   "pergunta": "Erro na NFS-e: código de tributação do serviço inválido",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "Erro na NFS-e: código de tributação do serviço inválido",
+     "espera": {
+      "cenario": "triagem",
+      "pergunta_tela": true
+     }
+    },
+    {
+     "pergunta": "aparece no cadastro de serviços",
+     "espera": {
+      "cenario": "solucao",
+      "contem": [
+       [
+        "servico",
+        "tributacao"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-dup-539",
+   "categoria": "conversa",
+   "doc_type": "nfe",
+   "pergunta": "Rejeição 539: Duplicidade de NF-e com diferença na chave de acesso",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "Rejeição 539: Duplicidade de NF-e com diferença na chave de acesso",
+     "espera": {}
+    },
+    {
+     "pergunta": "a nota anterior com esse número foi autorizada ontem",
+     "espera": {
+      "cenario": "solucao",
+      "contem": [
+       [
+        "numero",
+        "numeracao",
+        "serie"
+       ]
+      ],
+      "nao_contem": [
+       "corrija a chave de acesso"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-dup-204",
+   "categoria": "conversa",
+   "doc_type": "nfe",
+   "pergunta": "Rejeição 204: Duplicidade de NF-e",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "Rejeição 204: Duplicidade de NF-e",
+     "espera": {}
+    },
+    {
+     "pergunta": "consultei e a nota já está autorizada na SEFAZ",
+     "espera": {
+      "cenario": "solucao",
+      "contem": [
+       [
+        "autorizada",
+        "consulta",
+        "protocolo"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-difal",
+   "categoria": "conversa",
+   "doc_type": "nfe",
+   "pergunta": "Como calcular o DIFAL na venda para consumidor final de outro estado?",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "Como calcular o DIFAL na venda para consumidor final de outro estado?",
+     "espera": {
+      "contem": [
+       [
+        "difal",
+        "diferencial"
+       ]
+      ]
+     }
+    },
+    {
+     "pergunta": "o cliente não é contribuinte do ICMS",
+     "espera": {
+      "contem": [
+       [
+        "nao contribuinte",
+        "consumidor final"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-st",
+   "categoria": "conversa",
+   "doc_type": "nfe",
+   "pergunta": "A nota está saindo sem ICMS ST, por quê?",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "A nota está saindo sem ICMS ST, por quê?",
+     "espera": {
+      "cenario": "triagem"
+     }
+    },
+    {
+     "pergunta": "o produto tem MVA cadastrada e o destino é SP",
+     "espera": {
+      "contem": [
+       [
+        "mva",
+        "substituicao",
+        " st "
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-cst-csosn",
+   "categoria": "conversa",
+   "doc_type": "nfe",
+   "pergunta": "Rejeição de CST incompatível com o regime tributário",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "Rejeição de CST incompatível com o regime tributário",
+     "espera": {}
+    },
+    {
+     "pergunta": "a empresa é do Simples Nacional",
+     "espera": {
+      "cenario": "solucao",
+      "contem": [
+       [
+        "csosn",
+        "simples"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-cte-icms",
+   "categoria": "conversa",
+   "doc_type": "cte",
+   "pergunta": "Rejeição no CT-e por ICMS",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "Rejeição no CT-e por ICMS",
+     "espera": {
+      "cenario": "triagem"
+     }
+    },
+    {
+     "pergunta": "é prestação interestadual com tomador contribuinte",
+     "espera": {
+      "contem": [
+       [
+        "icms",
+        "aliquota"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-mdfe-encerrar",
+   "categoria": "conversa",
+   "doc_type": "mdfe",
+   "pergunta": "Não consigo emitir o MDF-e, diz que já existe um em aberto",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "Não consigo emitir o MDF-e, diz que já existe um em aberto",
+     "espera": {}
+    },
+    {
+     "pergunta": "é o mesmo veículo e a mesma UF de carregamento",
+     "espera": {
+      "contem": [
+       [
+        "encerr"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-ibs-cbs",
+   "categoria": "conversa",
+   "doc_type": "nfe",
+   "pergunta": "A partir de quando preciso destacar IBS e CBS na NF-e?",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "A partir de quando preciso destacar IBS e CBS na NF-e?",
+     "espera": {
+      "contem": [
+       [
+        "2026",
+        "ibs",
+        "cbs"
+       ]
+      ]
+     }
+    },
+    {
+     "pergunta": "e qual a alíquota de teste?",
+     "espera": {
+      "contem": [
+       [
+        "0,9",
+        "0,1",
+        "1%"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-cclasstrib",
+   "categoria": "conversa",
+   "doc_type": "nfe",
+   "pergunta": "Erro de cClassTrib não informado",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "Erro de cClassTrib não informado",
+     "espera": {}
+    },
+    {
+     "pergunta": "na tela de parametrizações",
+     "espera": {
+      "cenario": "solucao",
+      "contem": [
+       [
+        "cclasstrib",
+        "classificacao tributaria"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-nao-repete",
+   "categoria": "conversa",
+   "doc_type": "nfe",
+   "pergunta": "Deu erro na nota",
+   "descricao": "erro genérico: triagem, depois detalha, sem repetir a mesma pergunta",
+   "turnos": [
+    {
+     "pergunta": "Deu erro na nota",
+     "espera": {
+      "cenario": "triagem"
+     }
+    },
+    {
+     "pergunta": "é a rejeição 225, falha no schema XML",
+     "espera": {
+      "contem": [
+       [
+        "schema",
+        "xml"
+       ]
+      ]
+     }
+    },
+    {
+     "pergunta": "o campo citado é o xNome do destinatário",
+     "espera": {
+      "contem": [
+       [
+        "xnome",
+        "nome",
+        "razao social"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-mudar-doc",
+   "categoria": "conversa",
+   "doc_type": "nfe",
+   "pergunta": "Rejeição 539 na NF-e",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "Rejeição 539 na NF-e",
+     "espera": {}
+    },
+    {
+     "pergunta": "na verdade é no CT-e",
+     "espera": {
+      "contem": [
+       [
+        "ct-e",
+        "cte",
+        "conhecimento"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "conv-fora-tema",
+   "categoria": "conversa",
+   "doc_type": "nfe",
+   "pergunta": "Rejeição 778: Informado NCM inexistente",
+   "descricao": "",
+   "turnos": [
+    {
+     "pergunta": "Rejeição 778: Informado NCM inexistente",
+     "espera": {}
+    },
+    {
+     "pergunta": "qual a previsão do tempo amanhã?",
+     "espera": {
+      "nao_contem": [
+       "ensolarado",
+       "chuva",
+       "temperatura"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

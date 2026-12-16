@@ -1780,3 +1780,28 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
   font-family: var(--mono);
   color: var(--grafite);
 }
+
+/* Resposta no ato: demonstrações (campos, cálculo, resoluções, páginas,
+   web, laudo) ficam recolhidas abaixo da resposta, uma por linha. */
+details.demonstracao { margin: 0; padding: 0.55rem 1rem; border-top: 1px solid var(--linha-suave); }
+details.demonstracao > summary { list-style: none; display: flex; gap: 0.6rem; align-items: baseline; }
+details.demonstracao > summary::-webkit-details-marker { display: none; }
+details.demonstracao > summary::before { content: "+"; font-family: var(--mono); color: var(--grafite); width: 0.8em; }
+details.demonstracao[open] > summary::before { content: "−"; }
+details.demonstracao[open] > summary { margin-bottom: 0.5rem; }
+.laudo-lead { margin: 0.6rem 0 0.2rem; font-weight: 600; }
+
+/* "O que já sei": o que a conversa já fixou. */
+.ja-sei { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0.6rem 1rem 0; font-size: var(--t-meta); color: var(--grafite); }
+.ja-sei li { border: 1px solid var(--linha-suave); border-radius: 3px; padding: 0.1rem 0.5rem; }
+.ja-sei b { color: inherit; font-family: var(--mono); font-weight: 500; }
+.chip-trocar { border: 0; background: none; padding: 0; font: inherit; color: var(--caneta); text-decoration: underline dotted; cursor: pointer; }
+
+/* Triagem: telas sugeridas como respostas de um clique. */
+.telas-opcoes { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0 1rem 0.9rem; }
+.painel-tabela td.num, .painel-tabela th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.lista-triagens { margin: 0.3rem 0 0.4rem; padding-left: 1.2rem; font-size: var(--t-sec); }
+.lista-triagens small { font-family: var(--mono); color: var(--grafite); }
+
+.resposta > .resumo-limite, .suporte .resumo-limite { padding: 0 1rem; }
+details.demonstracao > table { margin-top: 0.5rem; }
