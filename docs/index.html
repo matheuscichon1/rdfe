@@ -88,7 +88,7 @@
 
   <main id="mainContainer" class="principal">
     <section class="abertura" aria-labelledby="tituloAbertura">
-      <h1 id="tituloAbertura">Cole a rejeição ou pergunte às normas</h1>
+      <h1 id="tituloAbertura">Qual erro vamos resolver?</h1>
       <p id="textoAbertura">Cole a rejeição ou o JSON da nota. Mostramos onde corrigir no CAVOK e a regra oficial que se aplica.</p>
     </section>
 
@@ -1663,11 +1663,28 @@
       } catch (_) {}
     }
 
+    // Nome para a saudação: o do cadastro; sem ele, a parte do e-mail antes do @.
+    function nomeDaPessoa(user) {
+      if (!user) return '';
+      const m = user.user_metadata || {};
+      let nome = String(m.full_name || m.name || m.nome || '').trim();
+      if (!nome && user.email) nome = user.email.split('@')[0].replace(/[._\d-]+/g, ' ').trim();
+      const primeiro = nome.split(/\s+/)[0] || '';
+      return primeiro ? primeiro.charAt(0).toUpperCase() + primeiro.slice(1).toLowerCase() : '';
+    }
+    function aplicarSaudacao() {
+      const t = document.getElementById('tituloAbertura');
+      if (!t) return;
+      t.textContent = authState.nome ? `Olá, ${authState.nome}. Qual erro vamos resolver?` : 'Qual erro vamos resolver?';
+    }
+
     async function applySession(session) {
       // Sem conta não se consulta: sem sessão (ou ao sair), vai para o login.
       if (!session) { window.irParaLogin(window.kmmSaindo ? { saiu: '1' } : null); return; }
       authState.session = session || null;
       authState.email = session && session.user ? session.user.email : null;
+      authState.nome = nomeDaPessoa(session && session.user);
+      aplicarSaudacao();
       try {
         if (session && sessionStorage.getItem('kmm.entrando')) {
           sessionStorage.removeItem('kmm.entrando');
@@ -5011,7 +5028,7 @@
     // XML, CSV ou arquivo vão para a validação; o resto é pergunta às normas.
     const MODE_COPY = {
       unico: {
-        titulo: 'Cole a rejeição ou pergunte às normas',
+        titulo: 'Qual erro vamos resolver?',
         texto: 'Cole a rejeição, o JSON ou o XML da nota para ver onde corrigir no CAVOK. Ou pergunte sobre uma tag, um grupo ou uma regra: a resposta cita a Nota Técnica e as páginas oficiais.',
         rotulo: 'Rejeição, JSON, XML ou pergunta',
         placeholder: 'Cole a rejeição (ex.: Rejeição 1037: Alíquota da CBS inválida), o JSON ou o XML da nota, ou faça uma pergunta. Também dá para arrastar o arquivo.',
@@ -5099,6 +5116,7 @@
     function aplicarTextosDoCampo() {
       const copy = MODE_COPY.unico;
       document.getElementById('tituloAbertura').textContent = copy.titulo;
+      if (typeof aplicarSaudacao === 'function' && authState.nome !== undefined) aplicarSaudacao();
       document.getElementById('textoAbertura').textContent = copy.texto;
       document.getElementById('composerLabel').textContent = copy.rotulo;
       document.getElementById('dicaTeclado').textContent = copy.dica;

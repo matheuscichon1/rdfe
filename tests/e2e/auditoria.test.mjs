@@ -183,6 +183,7 @@ for (const tela of Object.keys(TELAS)) {
       await pagina.goto(`${BASE}index.html`);
       await pagina.waitForSelector('#authUserLabel:not(.hidden)', { state: 'attached', timeout: 15000 });
       assert.match(pagina.url(), /index\.html/, 'com sessão, o revisor não deveria mandar para o login');
+      assert.equal(await pagina.textContent('#tituloAbertura'), 'Olá, Auditoria. Qual erro vamos resolver?', 'a abertura deveria saudar a pessoa logada');
       await capturar(pagina, `${tela}-01-inicio`);
       await semEstouro(pagina, 'início');
 
