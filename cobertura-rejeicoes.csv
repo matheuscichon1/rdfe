@@ -1,0 +1,1359 @@
+﻿documento;codigo;mensagem;reforma;tem_resposta_na_base;campo_cavok;tags_sem_campo_cavok;situacao
+cte;203;Rejeição: Emissor não habilitado para emissão do CTe;;;cteos: Tipo de Documento;;falta resposta
+cte;204;Rejeição: Duplicidade de CTe [nProt:999999999999999][dhAut: AAAA-MM- DDTHH:MM:SS TZD];;sim;;dhaut nprot;falta campo CAVOK
+cte;205;Rejeição: CTe está denegado na base de dados da SEFAZ;;;;;regra da SEFAZ, sem campo
+cte;207;Rejeição: CNPJ do emitente inválido;;;cteos: Tipo de Documento;;falta resposta
+cte;209;Rejeição: IE do emitente inválida;;;cteos: Tipo de Documento;;falta resposta
+cte;212;Rejeição Data de emissão CTe posterior a data de recebimento;;;;;regra da SEFAZ, sem campo
+cte;213;Rejeição: CNPJ-Base do Emitente difere do CNPJ-Base do Certificado Digital;;;;infpaa;falta campo CAVOK
+cte;214;Rejeição: Tamanho da mensagem excedeu o limite estabelecido;;;;;regra da SEFAZ, sem campo
+cte;215;Rejeição: Falha no schema XML;;;;;regra da SEFAZ, sem campo
+cte;218;Rejeição: CTe já está cancelado na base de dados da SEFAZ [nProt:999999999999999][dhCanc: AAAA- MM-DDTHH:MM:SS TZD].;;;;dhcanc nprot;falta campo CAVOK
+cte;222;Rejeição: Protocolo de Autorização de Uso difere do cadastrado;;;;;regra da SEFAZ, sem campo
+cte;227;Rejeição: Erro na composição do Campo ID;;;;;regra da SEFAZ, sem campo
+cte;228;Rejeição: Data de Emissão muito atrasada;;;cteos: Tipo de Documento;;falta resposta
+cte;229;Rejeição: IE do emitente não informada;;;cteos: Tipo de Documento;infpaa;falta resposta
+cte;230;Rejeição: IE do emitente não cadastrada;;;cteos: Tipo de Documento;;falta resposta
+cte;231;Rejeição: IE do emitente não vinculada ao CNPJ;;;cteos: Tipo de Documento;;falta resposta
+cte;235;Rejeição: Inscrição SUFRAMA inválida;;;;;regra da SEFAZ, sem campo
+cte;238;Rejeição: Cabeçalho - Versão do arquivo;;;;;regra da SEFAZ, sem campo
+cte;239;Rejeição: Versão informada para o CTe não suportada;;;;;regra da SEFAZ, sem campo
+cte;243;Rejeição: XML Mal-formado;;;;;regra da SEFAZ, sem campo
+cte;244;Rejeição: Falha na descompactação da área de dados;;;;;regra da SEFAZ, sem campo
+cte;247;Rejeição: Sigla da UF do Emitente diverge da UF autorizadora;;;;;regra da SEFAZ, sem campo
+cte;251;Rejeição: UF/Município destinatário não pertence a SUFRAMA;;;;;regra da SEFAZ, sem campo
+cte;252;Rejeição: Ambiente informado diverge do Ambiente de recebimento;;;;;regra da SEFAZ, sem campo
+cte;253;Rejeição: Dígito Verificador da chave de acesso composta inválido;;;;;regra da SEFAZ, sem campo
+cte;280;Rejeição: Certificado Transmissor inválido;;;;;regra da SEFAZ, sem campo
+cte;281;Rejeição: Certificado Transmissor Data Validade;;;;;regra da SEFAZ, sem campo
+cte;282;Rejeição: Certificado Transmissor sem CNPJ /;;;;;regra da SEFAZ, sem campo
+cte;283;Rejeição: Certificado Transmissor - erro Cadeia de Certificação A04 LCR do Certificado de Transmissor;;;;;regra da SEFAZ, sem campo
+cte;284;Rejeição: Certificado Transmissor revogado;;;;;regra da SEFAZ, sem campo
+cte;285;Rejeição: Certificado Transmissor difere ICP-;;;;;regra da SEFAZ, sem campo
+cte;286;Rejeição: Certificado Transmissor erro no acesso a LCR;;;;;regra da SEFAZ, sem campo
+cte;290;Rejeição: Certificado Assinatura inválido;;;;;regra da SEFAZ, sem campo
+cte;291;Rejeição: Certificado Assinatura Data;;;;;regra da SEFAZ, sem campo
+cte;292;Rejeição: Certificado Assinatura sem CNPJ /;;;;;regra da SEFAZ, sem campo
+cte;293;Rejeição: Certificado Assinatura - erro Cadeia de Certificação D05 LCR do Certificado de Assinatura;;;;;regra da SEFAZ, sem campo
+cte;294;Rejeição: Certificado Assinatura revogado;;;;;regra da SEFAZ, sem campo
+cte;296;Rejeição: Certificado Assinatura erro no acesso a LCR;;;;;regra da SEFAZ, sem campo
+cte;297;Rejeição: Assinatura difere do calculado;;;;;regra da SEFAZ, sem campo
+cte;298;Rejeição: Assinatura difere do padrão do Projeto;;;;;regra da SEFAZ, sem campo
+cte;303;Rejeição: Grupo Estorno de Crédito não deve ser preenchido para o cClassTrib informado;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gestornocred;falta resposta
+cte;304;Rejeição: Grupo Estorno de Crédito deve ser preenchido para o cClassTrib informado;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gestornocred;falta resposta
+cte;305;Rejeição: Total de IBS estornado difere da soma dos itens;sim;;tabela2: IBS/CBS: alíquotas e redução;gestornocred;falta resposta
+cte;306;Rejeição: Total de CBS estornada difere da soma dos itens;sim;;tabela2: IBS/CBS: alíquotas e redução;gestornocred;falta resposta
+cte;310;Rejeição: IBS / CBS não informado;sim;;;;regra da SEFAZ, sem campo
+cte;311;Rejeição: CST informado inexistente;;;;;regra da SEFAZ, sem campo
+cte;312;Rejeição: Classificação Tributária informada inexistente;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;;falta resposta
+cte;313;Rejeição: Classificação Tributária incompatível com o CST informado;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;;falta resposta
+cte;314;Rejeição: Grupo IBS/CBS não deve ser preenchido para o CST informado;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;;falta resposta
+cte;315;Rejeição: Grupo IBS/CBS deve ser preenchido para o CST informado;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;;falta resposta
+cte;316;Rejeição: Alíquota do IBS da UF inválida;sim;sim;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;gibsuf;coberto
+cte;317;Rejeição: Total de IBS difere do calculado;sim;;tabela2: IBS/CBS: alíquotas e redução;gibsmun gibsuf vibsmun vibsuf;falta resposta
+cte;318;Rejeição: Valor do IBS UF difere do calculado;sim;;tabela2: IBS/CBS: alíquotas e redução;gibsuf vdevtrib vdif vibsuf;falta resposta
+cte;319;Rejeição: CST informado obriga informação de diferimento Estadual;;;;gdif;falta campo CAVOK
+cte;320;Rejeição: Valor do Diferimento da UF difere do calculado;;;tabela2: IBS/CBS: alíquotas e redução;gdif gibsuf pdif vdif;falta resposta
+cte;321;Rejeição: Alíquota do IBS do Município inválida;sim;sim;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;gibsmun;coberto
+cte;322;Rejeição: Classificação Tributária não permite informação da tributação regular;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gtribregular;falta resposta
+cte;323;Rejeição: Valor do IBS Municipal difere do calculado;sim;;tabela2: IBS/CBS: alíquotas e redução;gibsmun vdevtrib vdif vibsmun;falta resposta
+cte;324;Rejeição: CST informado obriga informação de diferimento Municipal;;;;gdif;falta campo CAVOK
+cte;325;Rejeição: Valor do Diferimento do Município difere do calculado;;;tabela2: IBS/CBS: alíquotas e redução;gdif gibsmun pdif vdif;falta resposta
+cte;326;Rejeição: Alíquota da CBS inválida;sim;sim;;;regra da SEFAZ, sem campo
+cte;327;Rejeição: Valor do CBS difere do calculado;sim;;tabela2: IBS/CBS: alíquotas e redução;gcbs vdevtrib vdif;falta resposta
+cte;328;Rejeição: CST informado obriga informação de diferimento do CBS;sim;;;gdif;falta campo CAVOK
+cte;329;Rejeição: Valor do Diferimento do CBS difere do calculado;sim;;tabela2: IBS/CBS: alíquotas e redução;gcbs gdif pdif vdif;falta resposta
+cte;330;Rejeição: Classificação Tributária informada obriga informação da tributação regular;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gtribregular;falta resposta
+cte;331;Rejeição: CST informado no grupo de tributação regular inexistente;;;;gtribregular;falta campo CAVOK
+cte;332;Rejeição: Classificação Tributária informada no grupo de tributação regular inexistente;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;cclasstribreg gtribregular;falta resposta
+cte;333;Rejeição: Valor da tributação regular da UF difere do calculado;;;;gtribregular paliqefetregibsuf vtribregibsuf;falta campo CAVOK
+cte;334;Rejeição: Valor da tributação regular do Município difere do calculado;;;;gtribregular paliqefetregibsmun vtribregibsmun;falta campo CAVOK
+cte;335;Rejeição: Valor da tributação regular da CBS difere do calculado;sim;;;gtribregular paliqefetregcbs vtribregcbs vtribregularcbs;falta campo CAVOK
+cte;347;Rejeição: DFe de compra governamental e alíquota dos outros entes diferentes de zero.;;;tabela2: IBS/CBS: alíquotas e redução;tpente tpentegov;falta resposta
+cte;348;Rejeição: Total de IBS/CBS só deve ser informado se existir IBS/CBS declarado nos itens do DFe;sim;;;;regra da SEFAZ, sem campo
+cte;349;Rejeição: Total de IBS/CBS deve ser informado se existir IBS/CBS declarado nos itens do DFe;sim;;;;regra da SEFAZ, sem campo
+cte;350;Rejeição: Total de Diferimento do IBS UF difere da soma dos itens;sim;;;vdif;falta campo CAVOK
+cte;351;Rejeição: Total Devolvido do IBS UF difere da soma dos itens;sim;;;vdevtrib;falta campo CAVOK
+cte;352;Rejeição: Total de IBS UF difere da soma dos itens;sim;;;vibsuf;falta campo CAVOK
+cte;353;Rejeição: Total de Diferimento do IBS Municipal difere da soma dos itens;sim;;;vdif;falta campo CAVOK
+cte;354;Rejeição: Total Devolvido do IBS Municipal difere da soma dos itens;sim;;;vdevtrib;falta campo CAVOK
+cte;355;Rejeição: Total de IBS Municipal difere da soma dos itens;sim;;;vibsmun;falta campo CAVOK
+cte;356;Rejeição: Total do IBS difere da soma do IBS UF e IBS Municipal;sim;;;vibsmun vibsuf;falta campo CAVOK
+cte;357;Rejeição: Total de Diferimento do CBS difere da soma dos itens;sim;;;vdif;falta campo CAVOK
+cte;358;Rejeição: Total Devolvido do CBS difere da soma dos itens;sim;;;vdevtrib;falta campo CAVOK
+cte;359;Rejeição: Total de CBS difere da soma dos itens;sim;;tabela2: IBS/CBS: alíquotas e redução;;falta resposta
+cte;360;Rejeição: Total do DFe de preenchimento obrigatório;;;;vtotdfe;falta campo CAVOK
+cte;365;Rejeição: Total do DFe inválido;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;gcbs vprest vtotdfe vtprest;falta resposta
+cte;366;Rejeição: CST informado ou compras governamentais obriga informação de redução de alíquota estadual;;;tabela2: IBS/CBS: alíquotas e redução;;falta resposta
+cte;367;Rejeição: CST informado não permite informação de redução de alíquota estadual;;;tabela2: IBS/CBS: alíquotas e redução;gcompragov pred predutor;falta resposta
+cte;368;Rejeição: CST informado não permite informação de diferimento Estadual;;;;gdif;falta campo CAVOK
+cte;369;Rejeição: CST informado ou compras governamentais obriga informação de redução de alíquota municipal;;;tabela2: IBS/CBS: alíquotas e redução;;falta resposta
+cte;370;Rejeição: O CTe Simplificado deve ter a prestação terminada em apenas um município;;sim;;cmunfim;falta campo CAVOK
+cte;371;Rejeição: Tipo de contratação deve ser informado para tipo de dutoviário gasoduto;;;;classduto tpcontratacao;falta campo CAVOK
+cte;372;Rejeição: Dutoviário com tipo de contratação ponto a ponto deve informar Código dos pontos de entrada e saída;;;;tpcontratacao;falta campo CAVOK
+cte;373;Rejeição: Dutoviário com tipo de contratação capacidade de entrada deve informar Código do ponto de entrada;;;;tpcontratacao;falta campo CAVOK
+cte;374;Rejeição: Dutoviário com tipo de contratação capacidade de saída deve informar Código do ponto de saída;;;;tpcontratacao;falta campo CAVOK
+cte;375;Rejeição: DCe duplicada no CTe [chDCe: 9999999999999999999999999999999999 9999999999];;;;chdce infdce infdoc;falta campo CAVOK
+cte;376;Rejeição: Chave de acesso da DCe transportada inválida;;;;chdce infdce infdoc;falta campo CAVOK
+cte;377;Rejeição: DCe inexistente na base de dados da SEFAZ;;;cteos: Tipo de Documento;infdce infdoc;falta resposta
+cte;378;Rejeição: DCe com diferença de Chave de Acesso;;;;infdce infdoc;falta campo CAVOK
+cte;379;Rejeição: DCe não pode estar cancelada ou denegada;;;;infdce infdoc;falta campo CAVOK
+cte;380;Rejeição: UF e Município de Fim da prestação devem estar preenchidas para Transporte de Valores;;;cteos: Tipo de Documento;;falta resposta
+cte;381;Rejeição: CST informado não permite informação de redução de alíquota municipal;;;tabela2: IBS/CBS: alíquotas e redução;gcompragov pred predutor;falta resposta
+cte;382;Rejeição: CST informado não permite informação de diferimento Municipal;;;;gdif;falta campo CAVOK
+cte;383;Rejeição: CST informado ou compras governamentais obriga informação de redução de alíquota do CBS;sim;;tabela2: IBS/CBS: alíquotas e redução;;falta resposta
+cte;384;Rejeição: CST informado não permite informação de redução de alíquota do CBS;sim;;tabela2: IBS/CBS: alíquotas e redução;gcompragov pred predutor;falta resposta
+cte;385;Rejeição: CST informado não permite informação de diferimento do CBS;sim;;;gdif;falta campo CAVOK
+cte;388;Rejeição: Classificação Tributária do IBS/CBS não permitida neste modelo de DFe.;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;;falta resposta
+cte;389;Rejeição: Percentual de redução de alíquota da UF não é válido para este cClassTrib;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;gibsuf;falta resposta
+cte;390;Rejeição: Valor da Alíquota Efetiva do IBS da UF calculado incorretamente;sim;;tabela2: IBS/CBS: alíquotas e redução;gcompragov gibsuf;falta resposta
+cte;391;Rejeição: Percentual de redução de alíquota do Município não é válido para este cClassTrib;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;gibsmun;falta resposta
+cte;392;Rejeição: Valor da Alíquota Efetiva do IBS do Município calculado incorretamente;sim;;tabela2: IBS/CBS: alíquotas e redução;gcompragov gibsmun predutor;falta resposta
+cte;393;Rejeição: Percentual de redução de alíquota da CBS não é válido para este cClassTrib;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;gcbs;falta resposta
+cte;394;Rejeição: Valor da Alíquota Efetiva da CBS calculado incorretamente;sim;;tabela2: IBS/CBS: alíquotas e redução;gcbs gcompragov predutor;falta resposta
+cte;395;Rejeição: Valor do IBS UF não pode resultar negativo;sim;;tabela2: IBS/CBS: alíquotas e redução;gibsuf vdif;falta resposta
+cte;396;Rejeição: Valor do IBS Municipal não pode resultar negativo;sim;;tabela2: IBS/CBS: alíquotas e redução;gibsmun vdif;falta resposta
+cte;397;Rejeição: Valor do CBS não pode resultar negativo;sim;;tabela2: IBS/CBS: alíquotas e redução;gcbs vdif;falta resposta
+cte;398;Rejeição: Grupo de informações da composição do valor do IBS e da CBS em compras governamentais deve ser informado;sim;;;gcompragov gtribcompragov;falta campo CAVOK
+cte;400;Rejeição: Somas dos valores de IBS e CBS em compras governamentais divergente;sim;;tabela2: IBS/CBS: alíquotas e redução;gcbs gcompragov gibsmun gibsuf gtribcompragov vibsmun vibsuf vtribcbs vtribibsmun vtribibsuf;falta resposta
+cte;402;Rejeição: XML da área de dados com codificação diferente de UTF-8;;;;;regra da SEFAZ, sem campo
+cte;404;Rejeição: Uso de prefixo de namespace não permitido;;;;;regra da SEFAZ, sem campo
+cte;410;Rejeição: UF não atendida pelo WebService;;;;;regra da SEFAZ, sem campo
+cte;414;Rejeição: Código de Município diverge da UF de término da prestação [nItem: 999];;;;nitem;falta campo CAVOK
+cte;444;Rejeição: CNPJ do tomador inválido;;;;;regra da SEFAZ, sem campo
+cte;445;Rejeição: CPF do tomador inválido;;;;;regra da SEFAZ, sem campo
+cte;447;Rejeição: Código de Município diverge da UF de localização tomador;;;;;regra da SEFAZ, sem campo
+cte;448;Rejeição: IE do tomador inválida;;;;;regra da SEFAZ, sem campo
+cte;456;Rejeição: Código de Município diverge da UF de início da prestação [nItem: 999];;;;nitem;falta campo CAVOK
+cte;472;Rejeição: CPF consultado difere do CPF do Certificado Digital;;;;;regra da SEFAZ, sem campo
+cte;473;Rejeição: Certificado Transmissor sem;;;;;regra da SEFAZ, sem campo
+cte;481;Rejeição: IE deve ser informada para tomador;;;;indietoma;falta campo CAVOK
+cte;482;Rejeição: IE do tomador isento deve ser preenchida com “ISENTO”;;;;indietoma;falta campo CAVOK
+cte;489;Rejeição: IE do tomador não cadastrada;;;;;regra da SEFAZ, sem campo
+cte;490;Rejeição: IE do tomador não vinculada ao CNPJ;;;;;regra da SEFAZ, sem campo
+cte;493;Rejeição: Código de Município diverge da UF de envio;;;;;regra da SEFAZ, sem campo
+cte;503;Rejeição: CTe substituto deve ter tipo de emissão = normal;;;;;regra da SEFAZ, sem campo
+cte;505;Rejeição: Grupo CTe de Substituição não informado para o CTe de Substituição G050 Se Tipo do CTe= 6 (Substituição do CTe Simplificado):;;;;;regra da SEFAZ, sem campo
+cte;510;Rejeição: CNPJ do emitente do CTe substituto deve ser igual ao informado no CTe substituído G059 Se Tipo do CTe= 6 (Substituição do CTe Simplificado):;;;;;regra da SEFAZ, sem campo
+cte;513;Rejeição: UF nao atendida pela SVC-[SP/RS];;;;;regra da SEFAZ, sem campo
+cte;516;Rejeição: O tpEmis informado é incompatível com SVC-[SP/RS];;;cteos: Tipo de Documento;;falta resposta
+cte;519;Rejeição: CFOP inválido para operação G046 Se UF do emitente for diferente da UF de início da prestação e UF de início e fim da prestação forem diferentes de EX;;;;;regra da SEFAZ, sem campo
+cte;524;Rejeição: CFOP inválido, informar 5932 ou 6932;;;;;regra da SEFAZ, sem campo
+cte;527;Rejeição: NFe duplicada no CTe [chNFe: 99999999999999999999999999999999999999 999999][nItem:999];;;;chnfe infnfe nitem;falta campo CAVOK
+cte;530;Rejeição: Se ambiente SVC, rejeitar eventos diferentes de EPEC,;;;;;regra da SEFAZ, sem campo
+cte;531;Rejeição: Valor a receber deve ser menor ou igual Valor da Prestação Validações do CFOP;;sim;;vtprest vtrec;falta campo CAVOK
+cte;536;Rejeição: Município do Tomador inexistente;;;;;regra da SEFAZ, sem campo
+cte;537;Rejeição: Município de Envio inexistente;;;;;regra da SEFAZ, sem campo
+cte;539;Rejeição: Duplicidade de CTe, com diferença na Chave de Acesso [chCTe: [99999999999999999999999999999999999999 99999];;;;chcte dhaut nprot;falta campo CAVOK
+cte;541;Rejeição: Município de início da prestação inexistente [nItem: 999];;;;nitem;falta campo CAVOK
+cte;542;Rejeição: Município de término da prestação inexistente [nItem: 999];;;;nitem;falta campo CAVOK
+cte;543;Rejeição: Chave de CTe duplicada em documentos anteriores [chCTe:99999999999999999999999999999999 999999999999] [nItem:999];;;;chcte infdocant nitem;falta campo CAVOK
+cte;553;Rejeição: A IE do emitente do CTe substituto deve ser igual ao informado no CTe substituído G060 Se Tipo do CTe= 6 (Substituição do CTe Simplificado):;;;;;regra da SEFAZ, sem campo
+cte;559;Rejeição: A UF de início da prestação deve ser igual ao informado no CTe substituído G061 Se Tipo do CTe= 6 (Substituição do CTe Simplificado):;;;;;regra da SEFAZ, sem campo
+cte;560;Rejeição: A UF de fim da prestação deve ser igual ao informado no CTe substituído G062 Se Tipo do CTe= 6 (Substituição do CTe Simplificado) e informado grupo de;;;;infnfe;falta campo CAVOK
+cte;568;Rejeição: CTe a ser substituído inexistente;;;;;regra da SEFAZ, sem campo
+cte;569;Rejeição: CT-e a ser substituído deve estar com a situação autorizada (não pode estar cancelado ou denegado);;;;chcte chctemultimodal;falta campo CAVOK
+cte;570;Rejeição: CTe a ser substituído não pode ter sido substituído anteriormente;;;;;regra da SEFAZ, sem campo
+cte;579;Rejeição: Versão informada para o modal não suportada;;;;;regra da SEFAZ, sem campo
+cte;580;Rejeição: Falha no Schema XML específico para o modal;;;;;regra da SEFAZ, sem campo
+cte;585;Rejeição: IE Emitente não autorizada a emitir;;;cteos: Tipo de Documento;;falta resposta
+cte;586;Rejeição: Data e Justificativa de entrada em contingência não devem ser informadas para tipo de emissão diferente de FS-DA.;;;cteos: Tipo de Documento;dhcont xjust;falta resposta
+cte;587;Rejeição: Data e Justificativa de entrada em contingência devem ser informadas;;;;dhcont xjust;falta campo CAVOK
+cte;588;Rejeição: Data de entrada em contingência posterior a data de emissão.;;;cteos: Tipo de Documento;dhcont xjust;falta resposta
+cte;589;Rejeição: Número do NSU informado superior ao maior NSU da base de dados do Ambiente Nacional;;;;;regra da SEFAZ, sem campo
+cte;593;Rejeição: CNPJ-Base consultado difere do CNPJ-Base do Certificado Digital;;;;;regra da SEFAZ, sem campo
+cte;598;Rejeição: Usar somente o namespace padrão do CTe;;;;;regra da SEFAZ, sem campo
+cte;599;Rejeição: Não é permitida a presença de caracteres de edição no início/fim da mensagem ou entre as tags da mensagem;;;;;regra da SEFAZ, sem campo
+cte;601;Rejeição: Quantidade de documentos informados no remetente excede limite de 2000;;;;infdce infdoc infnf infnfe infoutros;falta campo CAVOK
+cte;614;Rejeição: IE do Substituto Tributário inválida;;;;;regra da SEFAZ, sem campo
+cte;617;Rejeição: UF do tomador não aceita ISENTO com Inscrição Estadual;;;;indietoma;falta campo CAVOK
+cte;627;Rejeição: CNPJ do autor do evento inválido;;;cteos: Tipo de Documento;;falta resposta
+cte;636;Rejeição: O número sequencial do evento é maior que o permitido;;;;nseqevento;falta campo CAVOK
+cte;640;Rejeição: Tipo de emissão do CTe difere de EPEC com EPEC autorizado na SVC-XX para este documento.;;;;;regra da SEFAZ, sem campo
+cte;641;Rejeição: O evento prévio deste CTe não foi autorizado na SVC ou ainda não foi sincronizado. [OBS: Em caso de atraso na sincronização, favor aguardar alguns ins;;;;;regra da SEFAZ, sem campo
+cte;642;Rejeição: Os valores de ICMS, ICMS ST,;;;;;regra da SEFAZ, sem campo
+cte;643;Rejeição: As informações do tomador de serviço do CTe devem ser iguais as informadas no EPEC;;;;;regra da SEFAZ, sem campo
+cte;644;Rejeição: A informação do modal do CTe deve ser igual a informada no EPEC;;;;;regra da SEFAZ, sem campo
+cte;645;Rejeição: A UF de início e fim de prestação do CTe devem ser iguais as informadas no EPEC.;;;;;regra da SEFAZ, sem campo
+cte;650;Rejeição: Valor total do serviço superior ao limite permitido (R$ 9.999.999,99);;;;;regra da SEFAZ, sem campo
+cte;652;Rejeição: NFe não pode estar cancelada ou denegada;;;;;regra da SEFAZ, sem campo
+cte;659;Rejeição: CTe substituído não pode ter sido complementado;;;;;regra da SEFAZ, sem campo
+cte;661;Rejeição: NFe inexistente na base de;;;;;regra da SEFAZ, sem campo
+cte;662;Rejeição: NFe com diferença de Chave de Acesso;;;cteos: Tipo de Documento;;falta resposta
+cte;664;Rejeição: Evento não permitido para CTe Substituído;;;;;regra da SEFAZ, sem campo
+cte;670;Rejeição: Série utilizada não permitida no webservice;;;;;regra da SEFAZ, sem campo
+cte;673;Rejeição: CTe substituído com diferença de Chave de Acesso [chCTe: 9999999999999999999999999999999999999999999 9];;;;chcte dhaut nprot;falta campo CAVOK
+cte;675;Rejeição: Valor do imposto não corresponde à base de cálculo X alíquota;;;;infcte;falta campo CAVOK
+cte;676;Rejeição: CFOP informado inválido;;;;;regra da SEFAZ, sem campo
+cte;697;Rejeição: CTe com emissão anterior ao evento prévio (EPEC);;;;;regra da SEFAZ, sem campo
+cte;699;Rejeição: CNPJ autorizado para download inválido;;;;;regra da SEFAZ, sem campo
+cte;700;Rejeição: CPF autorizado para download inválido;;;;;regra da SEFAZ, sem campo
+cte;712;Rejeição: Código de Município diverge da UF de localização do emitente;;;;;regra da SEFAZ, sem campo
+cte;713;Rejeição: Município do Emitente inexistente;;;;;regra da SEFAZ, sem campo
+cte;715;Rejeição: Documento autorizado ao XML duplicado no CTe;;;;;regra da SEFAZ, sem campo
+cte;719;Rejeição: IE do Tomador não informada;;;;;regra da SEFAZ, sem campo
+cte;732;Rejeição: Chave de acesso inválida (modelo diferente de 57);;;;;regra da SEFAZ, sem campo
+cte;734;Rejeição: As NFe transportadas do CTe substituto devem ser iguais às informadas no CTe substituído G063 Se Tipo do CTe= 6 (Substituição do CTe Simplificado) e i;;;;infdocant;falta campo CAVOK
+cte;738;Rejeição: A indicação do tomador do CTe de substituição deve ser igual à do CTe substituído;;;;indalteratoma;falta campo CAVOK
+cte;739;Rejeição: O CTe substituído deve possuir evento de Prestação do Serviço em Desacordo;;;;;regra da SEFAZ, sem campo
+cte;742;Rejeição: Tomador do CTe substituto igual ao informado no CTe substituído para operação de alteração de tomador;;;;indalteratoma;falta campo CAVOK
+cte;748;Rejeição: CTe referenciado em documentos anteriores inexistente na base de dados da SEFAZ [chCTe:99999999999999999999999999999999;;;;chcte infdocant;falta campo CAVOK
+cte;749;Rejeição: CTe referenciado em documentos anteriores existe com diferença de chave de acesso [chCTe:99999999999999999999999999999999 999999999999];;;;chcte infdocant nitem;falta campo CAVOK
+cte;750;Rejeição: CTe referenciado em documentos anteriores não pode estar cancelado [chCTe:99999999999999999999999999999999 999999999999] [nItem:999];;;;chcte infdocant nitem;falta campo CAVOK
+cte;755;Rejeição: Autor do evento prestação do serviço em desacordo deve ser o tomador do serviço do CTe;;;;;regra da SEFAZ, sem campo
+cte;756;Rejeição: Data de emissão do CTe deve ser igual à data de emissão da EPEC;;;;;regra da SEFAZ, sem campo
+cte;758;Rejeição: Existe CTe OS de Transporte de Valores autorizado há mais de 45 dias sem informar as GTV [chCTe: 99999999999999999999999999999999999999999;;;;chcte;falta campo CAVOK
+cte;759;Rejeição: O CST deve ser 00 para CTe;;;;tpnav;falta campo CAVOK
+cte;828;Rejeição: CNPJ/CPF autorizado já declarado no CTe (remet/dest/exped/receb/tom);;;;;regra da SEFAZ, sem campo
+cte;832;Rejeição: Município de início e fim de prestação do CTe de subcontratação devem ser iguais ao CTe subcontratado [chCTe:99999999999999999999999999999999 99999999;;;;chcte;falta campo CAVOK
+cte;834;Rejeição: O tipo de serviço do CTe de substituição deve ser igual ao CTe substituído G065 Se Tipo do CTe= 6 (Substituição do CTe Simplificado):;;;;;regra da SEFAZ, sem campo
+cte;841;Rejeição: Informação do fretamento é obrigatória para transporte de pessoas;;;;inffretamento;falta campo CAVOK
+cte;843;Rejeição: Chave de acesso da NFe transportada inválida [chNFe:99999999999999999999999999999999 999999999999] [Motivo: XXXXXXXXXXXX];;;;chnfe;falta campo CAVOK
+cte;844;Rejeição: Chave de acesso do CTe anterior inválida [chCTe: 99999999999999999999999999999999999999 999999];;;;chcte infdocant;falta campo CAVOK
+cte;847;Rejeição: Chave de acesso do CTe substituído inválida;;;;chcte;falta campo CAVOK
+cte;850;Rejeição: O QR Code do CTe deve ser informado;;;;infctesupl infresptec;falta campo CAVOK
+cte;851;Rejeição: Endereço do site da UF da Consulta via QR Code diverge do previsto;;;;;regra da SEFAZ, sem campo
+cte;852;Rejeição: Parâmetro chave de acesso do QR;;;;;regra da SEFAZ, sem campo
+cte;853;Rejeição: Parâmetro sign não informado no QR;;;cteos: Tipo de Documento;;falta resposta
+cte;854;Rejeição: Parâmetro sign não deve ser informado no QR Code para emissão Normal;;;;;regra da SEFAZ, sem campo
+cte;855;Rejeição: Assinatura do QR-Code difere do calculado;;;cteos: Tipo de Documento;;falta resposta
+cte;864;Rejeição: NFe não possui relação com este CTe;;;;;regra da SEFAZ, sem campo
+cte;866;Rejeição: Protocolo do evento a ser cancelado não existe, não está associado ao CTe ou já está cancelado;;;;;regra da SEFAZ, sem campo
+cte;869;Rejeição: Evento não permitido para CTe Complementar;;;;;regra da SEFAZ, sem campo
+cte;900;Rejeição: CTe do Regime Especial da Nota fiscal fácil deve ser transmitido exclusivamente pelo e-CNPJ da SVRS;;;cteos: Tipo de Documento;;falta resposta
+cte;901;Rejeição: CTe do Regime Especial da Nota fiscal fácil deve ser assinado exclusivamente pelo e-CNPJ da SVRS;;;cteos: Tipo de Documento;;falta resposta
+cte;902;Rejeição: Grupo de informações do pedido de emissão da NFF deve ser preenchido apenas para forma de emissão NFF527;;;cteos: Tipo de Documento;infsolicnff;falta resposta
+cte;905;Rejeição: CPF do autor inválido;;;;;regra da SEFAZ, sem campo
+cte;906;Rejeição: NFF autorizada apenas pela SVRS;;;cteos: Tipo de Documento;;falta resposta
+cte;909;Rejeição: CNPJ do PAA inválido;;;;infpaa;falta campo CAVOK
+cte;910;Rejeição: Emissão por PAA deve ser do tipo e emissão Nota Fiscal Fácil quando gerado pela;;;cteos: Tipo de Documento;infpaa;falta resposta
+cte;911;Rejeição: Provedor de Assinatura e Autorização não existe na base da SEFAZ;;;;infpaa;falta campo CAVOK
+cte;912;Rejeição: Emitente não associado ao PAA;;;;infpaa;falta campo CAVOK
+cte;914;Rejeição: Assinatura RSA inválida;;;;infpaa;falta campo CAVOK
+cte;916;Rejeição: Ambiente de autorização inválido para emissão pelo PAA.;;;;infpaa;falta campo CAVOK
+cte;918;Rejeição: Data e hora da tentativa entrega inválida;;;;;regra da SEFAZ, sem campo
+cte;919;Rejeição: Data e hora do hash do Insucesso de entrega inválida;;;;;regra da SEFAZ, sem campo
+cte;920;Rejeição: Não é permitido mais de um Insucesso de entrega para CTe (exceto;;;;;regra da SEFAZ, sem campo
+cte;921;Rejeição: Insucesso de entrega deve relacionar NFe para CTe de tipo de serviço Normal;;;;infentrega infnfe;falta campo CAVOK
+cte;922;Rejeição: Insucesso de entrega não pode informar NFe para CTe de tipo de serviço diferente de Normal;;;cteos: Tipo de Documento;infentrega;falta resposta
+cte;923;Rejeição: Chave de acesso da NFe indicada no Insucesso de entrega inválida;;;;chnfe;falta campo CAVOK
+cte;924;Rejeição: NFe em duplicidade no evento Insucesso de entrega;;;;infentrega;falta campo CAVOK
+cte;925;Rejeição: NFe já possui Insucesso de entrega para este CTe;;;;;regra da SEFAZ, sem campo
+cte;926;Rejeição: Justificativa do insucesso é obrigatória para motivo outros;;;;tpmotivo xjustmotivo;falta campo CAVOK
+cte;927;Rejeição: Informações da GTVe devem ser preenchidas para CTe OS de transporte de valores;;;;infgtve;falta campo CAVOK
+cte;928;Rejeição: Tipo de emissão FS-DA não é permitido;;;cteos: Tipo de Documento;;falta resposta
+cte;929;Rejeição: Tipo de emissão FS-DA não é permitido;;;cteos: Tipo de Documento;;falta resposta
+cte;930;Rejeição: Chave de acesso da NFe transportada muito antiga [chNFe: 999999999999999999999999999 99999999999999999];;;;chnfe infdoc infnfe;falta campo CAVOK
+cte;931;Rejeição: Chave de acesso do CTe anterior muito antiga [chCTe: 999999999999999999999999999 99999999999999999];;;;chcte docant iddocantele;falta campo CAVOK
+cte;932;Rejeição: Chave de acesso do CTe multimodal muito antiga [chCTe: 999999999999999999999999999 99999999999999999];;;;chcte chctemultimodal infctemultimodal;falta campo CAVOK
+cte;933;Rejeição: Chave de acesso do CTe complementado muito antiga [chCTe: 999999999999999999999999999 99999999999999999];;;;chcte;falta campo CAVOK
+cte;934;Rejeição: Chave de acesso do BPe referenciado muito antiga [chBPe: 99999999999999999999999999 999999999999999999];;;;chbpe infdocref;falta campo CAVOK
+cte;935;Rejeição: Chave de acesso do CTe referenciado muito antiga [chCTe: 99999999999999999999999999 999999999999999999];;;;chcte refctecanc;falta campo CAVOK
+cte;936;Rejeição: Chave de acesso da GTVe muito antiga [chCTe: 99999999999999999999999999 999999999999999999];;;;chcte infgtve;falta campo CAVOK
+cte;938;Rejeição: CTe emitido em ambiente de homologação com Razão Social do tomador diferente de CTE EMITIDO EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL;;;;xnome;falta campo CAVOK
+cte;940;Rejeição: Tipo de CTe inválido para SVC;;;;;regra da SEFAZ, sem campo
+cte;941;Rejeição: O Grupo de informações da NFe devem ser informado para Tipo de Serviço Normal;;;;infnfe;falta campo CAVOK
+cte;942;Rejeição: Os documentos de transporte anterior devem ser informados para os tipos de serviço Subcontratação e Redespacho;;;;docant;falta campo CAVOK
+cte;943;Rejeição: Chave de acesso da NFe transportada muito antiga [chNFe: 99999999999999999999999999999999999999 999999];;;;chnfe nitem;falta campo CAVOK
+cte;944;Rejeição: CPF/CNPJ base do tomador deve ser igual ao CPF/CNPJ base dos CTe relacionados [chCTe:99999999999999999999999999999999 999999999999] [nItem:999];;;;chcte infdocant nitem;falta campo CAVOK
+cte;945;Rejeição: Chave de acesso do CTe anterior muito antiga [chCTe: 99999999999999999999999999999999999999 999999][nItem:999];;;;chcte infdocant nitem;falta campo CAVOK
+cte;946;Rejeição: Prestação parcial exige informação das notas que foram entregues;;;;infdocant infnfetranspparcial nitem tpprest;falta campo CAVOK
+cte;947;Rejeição: Prestação total não permite relacionar notas de prestação parcial;;;;infdocant infnfetranspparcial tpprest;falta campo CAVOK
+cte;948;Rejeição: NFe duplicada na indicação de prestação parcial [chNFe: 99999999999999999999999999999999999999 999999][nItem:999];;;;chnfe infdocant nitem;falta campo CAVOK
+cte;949;Rejeição: Chave de acesso da NFe indicada na prestação parcial inválida [chNFe:99999999999999999999999999999999 999999999999] [Motivo: XXXXXXXXXXXX];;;;chnfe;falta campo CAVOK
+cte;950;Rejeição: Chave de acesso da NFe indicada na prestação parcial muito antiga [chNFe: 99999999999999999999999999999999999999 999999];;;;chnfe nitem;falta campo CAVOK
+cte;951;Rejeição: NFe indicada na prestação parcial inexistente na base de dados da SEFAZ [chNFe:99999999999999999999999999999999 999999999999] [nItem:999];;;cteos: Tipo de Documento;chnfe nitem;falta resposta
+cte;952;Rejeição: NFe indicada na prestação parcial com diferença de Chave de Acesso [chNFe:99999999999999999999999999999999 999999999999] [nItem:999];;;;chnfe nitem;falta campo CAVOK
+cte;953;Rejeição: NFe indicada na prestação parcial não pode estar cancelada ou denegada [chNFe:99999999999999999999999999999999 999999999999] [nItem:999];;;;chnfe nitem;falta campo CAVOK
+cte;954;Rejeição: CFOP inválido, não informar 5932 ou 6932;;;;;regra da SEFAZ, sem campo
+cte;955;Rejeição: CTe a ser substituído deve ter Tipo =;;;;;regra da SEFAZ, sem campo
+cte;956;Rejeição: Os CTe anteriores relacionados no CTe substituto devem ser iguais aos informados no CTe substituído G064 Se Tipo do CTe= 6 (Substituição do CTe Simpli;;;;;regra da SEFAZ, sem campo
+cte;957;Rejeição: CTe EPEC deve ser do tipo;;;;;regra da SEFAZ, sem campo
+cte;990;Rejeição: Vedado a utilização do CTe de anulação ou substituição na versão 3.00;;;;;regra da SEFAZ, sem campo
+cte;991;Rejeição: Dados do CTe de substituição não são permitidos na versão 3.00;;;;infctesub;falta campo CAVOK
+cte;1001;Rejeição: CNPJ do recebedor do pagamento inválido [nPag: XXX];;;;gpgtovinc npag;falta campo CAVOK
+cte;1002;Rejeição: Protocolo do evento a ser cancelado não existe, não está associado ao DFe ou já está cancelado;;;;;regra da SEFAZ, sem campo
+cte;1003;Rejeição: Meio de pagamento inválido [nPag: XXX];;;;npag tpmeiopgto;falta campo CAVOK
+cte;1004;Rejeição: Chave de acesso referenciada não deve ser informada para tipo de operação de Fornecimento em compras governamentais;;;tabela2: IBS/CBS: alíquotas e redução;refdfeant tpopergov;falta resposta
+cte;1005;Rejeição: Deverá ser informada uma chave de acesso de DFe referenciado para tipo de operação de Recebimento do pagamento com fornecimento realizado em compras g;;;;tpopergov;falta campo CAVOK
+cte;1006;Rejeição: Pelo menos uma Chave de acesso de DFe referenciado deve ser informada para tipo de operação fornecimento com pagamento já realizado em compras governa;;;;refdfeant tpopergov;falta campo CAVOK
+cte;1007;Rejeição: Chave de acesso referenciada não deve ser informada para tipo de operação recebimento do pagamento com fornecimento posterior em compras governamentai;;;;refdfeant tpopergov;falta campo CAVOK
+cte;1008;Rejeição: Chave de acesso referenciada em compras governamentais inválida;;;;gcompragov refdfeant;falta campo CAVOK
+cte;1009;Rejeição: DFe referenciado em compras governamentais inexistente;;;;gcompragov refdfeant;falta campo CAVOK
+cte;1010;Rejeição: DFe referenciado em compras governamentais com diferença de Chave de Acesso;;;;chdfe dhaut gcompragov nprot refdfeant;falta campo CAVOK
+cte;1011;Rejeição: DFe referenciado em compras governamentais em situação inválida;;;;gcompragov refdfeant;falta campo CAVOK
+cte;1012;Rejeição: DFe referenciado em compras governamentais deve possuir mesmo CNPJ base do emitente do documento;;;;gcompragov refdfeant;falta campo CAVOK
+cte;1013;Rejeição: DFe referenciado em compras governamentais deve ser de Fornecimento com pagamento posterior;;;;gcompragov refdfeant tpopergov;falta campo CAVOK
+cte;1014;Rejeição: DFe referenciado em compras governamentais deve ser de operação de Recebimento do pagamento com fornecimento posterior;;;;gcompragov refdfeant tpopergov;falta campo CAVOK
+cte;1015;Rejeição: Município do Emitente não pertence à área incentivada - CBS;sim;;cliente: Cidade;;falta resposta
+cte;1016;Rejeição: Inscrição do emitente na Suframa com dígito verificador inválido;;;;;regra da SEFAZ, sem campo
+cte;1017;Rejeição: Grupo de devolução não permitido para este modelo de DFe;;;;gdevtrib gibsuf;falta campo CAVOK
+cte;1018;Rejeição: Grupo de devolução não permitido para este modelo de DFe;;;;gdevtrib gibsmun;falta campo CAVOK
+cte;1019;Rejeição: Grupo de devolução não permitido para este modelo de DFe;;;;gcbs gdevtrib;falta campo CAVOK
+cte;1020;Rejeição: CNPJ Base do DFe de antecipação deve ser igual ao CNPJ Base do DFe de fornecimento;;;;gpagantecipado;falta campo CAVOK
+cte;1021;Rejeição: Inscrição do emitente na Suframa não informado;;;;galczfmcbs gcbs;falta campo CAVOK
+cte;1022;Rejeição: Grupo de operações em áreas incentivadas (ALC/ZFM) - CBS (alíquota zero) não permitido;sim;;;galczfmcbs gcbs;falta campo CAVOK
+cte;1026;Rejeição: Grupo de pagamento antecipado não deve ser informado;;;;gpagantecipado tppagant;falta campo CAVOK
+cte;1030;Rejeição: Chave de acesso do CTe de pagamento antecipado inválida;;;;chcte gpagantecipado;falta campo CAVOK
+cte;1031;Rejeição: CTe de pagamento antecipado inexistente;;;;gpagantecipado;falta campo CAVOK
+cte;1032;Rejeição: CTe de pagamento antecipado com diferença de Chave de Acesso [chCTe: 99999999999999999999999999999999999999999999];;;;chcte gpagantecipado;falta campo CAVOK
+cte;1033;Rejeição: CTe de pagamento antecipado é diferente de Normal ou Substituição 007;;;;chcte dhaut gpagantecipado nprot;falta campo CAVOK
+cte;1034;Rejeição: CTe de pagamento antecipado deve estar com a situação autorizada (não pode estar cancelado);;;;gpagantecipado;falta campo CAVOK
+cte;1035;Rejeição: CTe de pagamento antecipado não pode ter sido substituído 009;;;;gpagantecipado;falta campo CAVOK
+cte;1039;Rejeição: CTe referenciado deve ser do tipo de pagamento igual a Pagamento Antecipado;;;;gpagantecipado tppagant;falta campo CAVOK
+cte;1046;Rejeição: Chave de acesso de DFe de antecipação repetida no grupo de informações do Pagamento antecipado;;;;gpagantecipado;falta campo CAVOK
+cte;1051;Rejeição: Grupo do ICMS Previsto no Pagamento;;;;;regra da SEFAZ, sem campo
+cte;1052;Rejeição: Grupo do ICMS Previsto no Pagamento;;;;tpopergov tppagant;falta campo CAVOK
+cte;1053;Rejeição: Grupo do ICMS Previsto no Pagamento;;;;tpopergov tppagant;falta campo CAVOK
+cte;1054;Rejeição: Total Líquido da prestação sem tributos difere do somatório dos itens;;;;vprestliq vtprestliq;falta campo CAVOK
+cte;1055;Rejeição: Doação com CNPJ/CPF do emitente igual do tomador do serviço Se o cClassTrib informado possuir indicador que VEDA uso de doação, o campo indDoacao não ;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;inddoacao;falta resposta
+cte;1056;Rejeição: O cClassTrib é incompatível com o campo de indicador de doação preenchido;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;;falta resposta
+cte;1057;Rejeição: O cClassTrib informado necessita que o indicador de doação seja preenchido;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;inddoacao;falta resposta
+cte;1060;Rejeição: Apropriação de crédito presumido permitida apenas para CTe emitido por TAC ou MEI.;;;cteos: Tipo de Documento;procemi;falta resposta
+cte;1061;Rejeição: Código de Crédito Presumido (cCredPres) inexistente;;;;ccredpres;falta campo CAVOK
+cte;1062;Rejeição: Código de Crédito Presumido (cCredPres) não aceita apropriação por evento;;;;ccredpres;falta campo CAVOK
+cte;1064;Rejeição: Crédito Presumido para o IBS informado indevidamente;sim;;;ccredpres gibscredpres;falta campo CAVOK
+cte;1067;Rejeição: Crédito Presumido para a CBS informado indevidamente;sim;;;ccredpres gcbscredpres gcredpresibs gibscredpres pcredpres vbccredpres vcredpres;falta campo CAVOK
+cte;1068;Rejeição: Crédito Presumido para a CBS não informado;sim;;;ccredpres gcredprescbs;falta campo CAVOK
+cte;1070;Rejeição: Declaração de Pagamento ao Fornecedor não informada;;;;ccredpres gcbscredpres pcredpres vbccredpres vcredpres xdecpag;falta campo CAVOK
+cte;1071;Rejeição: Declaração de Pagamento ao Fornecedor informada indevidamente;;;;ccredpres xdecpag;falta campo CAVOK
+cte;1072;Rejeição: CTe de multa e juros não pode ser tributado pelo ICMS;;sim;;;regra da SEFAZ, sem campo
+cte;1073;Rejeição: Chave de acesso do CTe referenciado em Multa e Juros inválida;;;;chcte;falta campo CAVOK
+cte;1074;Rejeição: CTe referenciado em Multa e Juros inexistente na base de dados da SEFAZ [chCTe: 999999999999999999999999999999999999999999 99];;;;chcte chcteref;falta campo CAVOK
+cte;1075;Rejeição: CTe referenciado em Multa e Juros existe com diferença de chave de acesso [chCTe: 999999999999999999999999999999999999999999 99];;;;chcte chcteref;falta campo CAVOK
+cte;1076;Rejeição: CTe referenciado em Multa e juros não pode estar cancelado;;;;chcteref dhaut nprot;falta campo CAVOK
+cte;1077;Rejeição: CTe referenciado em Multa e juros não pode estar substituído;;;;chcteref;falta campo CAVOK
+cte;1078;Rejeição: O emitente do CTe referenciado deve ser o mesmo do CTe de Multa e Juros;;;;;regra da SEFAZ, sem campo
+cte;1079;Rejeição: O tomador do CTe referenciado deve ser o mesmo do CTe de Multa e Juros;;;;;regra da SEFAZ, sem campo
+cte;1080;Rejeição: Início e fim de prestação do CTe referenciado em Multa e Juros deve ser o mesmo do CTe de Multa e Juros;;;;;regra da SEFAZ, sem campo
+cte;1081;Rejeição: Classificação tributária do CTe referenciado deve ser a mesma do CTe de Multa e Juros;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;;falta resposta
+cte;1082;Rejeição: Tipo de CTe do CTe referenciado deve ser o mesmo do CTe de Multa e Juros;;;;;regra da SEFAZ, sem campo
+cte;1083;Rejeição: Tipo de Serviço do CTe referenciado deve ser o mesmo do CTe de Multa e Juros;;;;;regra da SEFAZ, sem campo
+cte;1085;Rejeição: CTe Globalizado não pode ser utilizado;;sim;;indglobalizado;falta campo CAVOK
+cte;1086;Rejeição: A chave de acesso do idEvento deve ser igual a chave de acesso do CTe;;;;idevento;falta campo CAVOK
+cte;1087;Rejeição: Tipo de evento não permitido para ser referenciado no evento de estorno de apropriação de crédito presumido;;;;idevento;falta campo CAVOK
+cte;1088;Rejeição: Evento informado em idEvento não existe;;;;idevento;falta campo CAVOK
+cte;1089;Rejeição: Estorno da Apropriação de crédito presumido permitida apenas para CTe emitido por TAC ou MEI.;;;cteos: Tipo de Documento;procemi;falta resposta
+cte;1090;Rejeição: Tipo de Regime de Apuração incompatível com contribuinte Optante pelo Simples Nacional;;;;tpregimeibscbs;falta campo CAVOK
+cte;1091;Rejeição: Tipo de Regime de Apuração incompatível com contribuinte do Regime Normal;;;;tpregimeibscbs;falta campo CAVOK
+cte;1092;Rejeição: Tipo de Regime de Apuração não deve ser informado para MEI;;;;tpregimeibscbs;falta campo CAVOK
+cte;1100;Rejeição: Grupo de informações do IBS e CBS (gIBSCBS) NÃO PODE ser informado para optante sem regime regular;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;tpregimeibscbs;falta resposta
+cte;1101;Rejeição: Grupo de tributação do Simples Nacional (gTribSN) obrigatório para optante sem regime regular;sim;;;gcbssn gibssn gtribsn tpregimeibscbs;falta campo CAVOK
+cte;1102;Rejeição: Grupo de tributação do Simples Nacional (gTribSN) não deve ser informado para contribuinte no regime regular;sim;;;gtribsn tpregimeibscbs;falta campo CAVOK
+cte;1103;Rejeição: Para excesso de sublimite sem regime regular o grupo gCBSSN deve ser informado;sim;;;gcbssn gtribsn tpregimeibscbs;falta campo CAVOK
+cte;1104;Rejeição: Para excesso de sublimite sem regime regular o grupo gIBSSN Não deve ser informado;sim;;;gibssn gtribsn tpregimeibscbs;falta campo CAVOK
+cte;1106;Rejeição: Para opção pendente CRT=2, informar apenas gCBSSN no grupo gTribSN;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbssn gibssn gtribsn tpregimeibscbs;falta resposta
+cte;1107;Rejeição: Grupos gIBSCBS e gTribSN não devem ser preenchidos para MEI;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gtribsn;falta resposta
+cte;1108;Rejeição: Alíquota do IBS do Simples Nacional deve ser zero para compras governamentais da União nos anos de 2027 e 2028;sim;;;gcompragov gibssn gtribsn pibssn tpentegov;falta campo CAVOK
+cte;1109;Rejeição: Valor do IBS do Simples Nacional deve ser zero para compras governamentais da União nos anos de 2027 e 2028;sim;;;gcompragov gibssn gtribsn tpentegov vibssn;falta campo CAVOK
+cte;1110;Rejeição: Total de Tributação SN deve ser informada se existir tributação de Simples Nacional no documento;;;;gtribsn;falta campo CAVOK
+cte;1111;Rejeição: Total de IBS SN difere da soma dos itens;sim;;;vibssn;falta campo CAVOK
+cte;1112;Rejeição: Total de CBS SN difere da soma dos itens;sim;;;vcbssn;falta campo CAVOK
+nfe;113;Rejeicao: SVC-[XX] será desabilitada para a UF informada às HH:MM;;;;;regra da SEFAZ, sem campo
+nfe;114;Rejeição: SVC não ativada para a SEFAZ do Emitente;;;;;regra da SEFAZ, sem campo
+nfe;121;Rejeição: SEFAZ do emitente não permite Ambiente de Contingência EPEC;;;;;regra da SEFAZ, sem campo
+nfe;126;Rejeição: Enviado lote com mais de 1 NFC-e;;;;;regra da SEFAZ, sem campo
+nfe;127;Rejeição: Enviado lote com mais de 1 NF-e;;;;nserie;falta campo CAVOK
+nfe;129;Rejeição: A autorização deve ser solicitada de forma síncrona.;;;;indsinc;falta campo CAVOK
+nfe;142;Rejeição: Ambiente de Contingência EPEC bloqueado para o Emitente;;;;;regra da SEFAZ, sem campo
+nfe;156;Rejeição: NFC-e não pode ser emitida por contribuinte exclusivo do IBS/CBS.;sim;;;;regra da SEFAZ, sem campo
+nfe;157;Rejeição: Obrigatório informar CNPJ do emitente para contribuinte exclusivo do IBS/CBS.;sim;;;;regra da SEFAZ, sem campo
+nfe;158;Rejeição: Proibido informar IEST para contribuinte exclusivo do IBS/CBS;sim;;;;regra da SEFAZ, sem campo
+nfe;159;Rejeição: Operação não permitida para contribuinte exclusivo do IBS/CBS. [nItem:999];sim;;nfe: Finalidade | nfe: Tipo de Nota de Crédito;indexcibscbs nitem;falta resposta
+nfe;161;Rejeição: Proibido informar ICMS para contribuinte exclusivo do IBS/CBS [nItem:999];sim;;nfe: Finalidade | nfe: Tipo de Nota de Crédito;nitem;falta resposta
+nfe;162;Rejeição: Grupo IBS/CBS obrigatório para contribuinte exclusivo do IBS/CBS [nItem:999];sim;;;nitem;falta campo CAVOK
+nfe;163;Rejeição: Emitente possui inscrição estadual ativa no cadastro da UF;;;;csitie tpie;falta campo CAVOK
+nfe;164;Rejeição: Emitente com situação irregular na UF;;;;csitcnpj csitie;falta campo CAVOK
+nfe;165;Rejeição: IE do Local de Retirada com situação irregular na UF;;;;csitcnpj;falta campo CAVOK
+nfe;166;Rejeição: UF de autorização não permitida para contribuinte exclusivo do IBS/CBS;sim;;;;regra da SEFAZ, sem campo
+nfe;167;Rejeição: IE do local de retirada não está ativa na UF;;;;csitie;falta campo CAVOK
+nfe;168;Rejeição: IE do local de retirada não informada;;;cteos: Tipo de Documento;csitie;falta resposta
+nfe;169;Rejeição: CNPJ do Local de Retirada com situação irregular na UF;;;;csitcnpj;falta campo CAVOK
+nfe;170;Rejeição: CNPJ do Autor de Evento com situação irregular na Receita Federal;;;;indcontribteste;falta campo CAVOK
+nfe;171;Rejeição: IE do local de entrega não cadastrada;;;cteos: Tipo de Documento;csitie;falta resposta
+nfe;173;Rejeição: IE do Local de Entrega com situação irregular na UF;;;;csitcnpj;falta campo CAVOK
+nfe;175;Rejeição: IE do local de Entrega não está ativa na UF;;;;csitie;falta campo CAVOK
+nfe;176;Rejeição: IE do local de Entrega não informada;;;cteos: Tipo de Documento;csitie;falta resposta
+nfe;177;Rejeição: CNPJ do Local de Entrega com situação irregular na UF;;;;csitcnpj;falta campo CAVOK
+nfe;178;Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do emitente não cadastrado na Receita Federal;;;;csitcnpj indcontribteste;falta campo CAVOK
+nfe;179;Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do emitente com situação irregular na Receita;;;;csitcnpj indcontribteste;falta campo CAVOK
+nfe;180;Rejeição: Código Regime Tributário do emitente diverge do cadastro na Receita;;;;indcontribteste regtrib;falta campo CAVOK
+nfe;181;Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do destinatário não cadastrado na Receita;;;;csitcnpj;falta campo CAVOK
+nfe;182;Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do Destinatário com situação irregular na Receita Federal (*1) Utilizar a LCC-RFB do ambiente de Produção, mesmo no Web Serv;;;;csitcnpj;falta campo CAVOK
+nfe;183;Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Retirada não cadastrado na Receita Federal;;;;csitcnpj;falta campo CAVOK
+nfe;184;Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Retirada com situação irregular na Receita Federal (*1) Utilizar a LCC-RFB do ambiente de Produção, mesmo no Web;;;;csitcnpj;falta campo CAVOK
+nfe;185;Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Entrega não cadastrado na Receita;;;;csitcnpj;falta campo CAVOK
+nfe;186;Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Entrega com situação irregular na Receita Federal (*1) Utilizar a LCC-RFB do ambiente de Produção, mesmo no Web ;;;;csitcnpj;falta campo CAVOK
+nfe;187;Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do Autor de Evento não cadastrado na Receita;;;;csitcnpj indcontribteste;falta campo CAVOK
+nfe;188;Rejeição: Evento de NF-e de contribuinte exclusivo do IBS/CBS deve ser autorizado na SVRS (*1) Utilizar a LCC-RFB do ambiente de Produção, mesmo no Web Service ;sim;;;;regra da SEFAZ, sem campo
+nfe;203;Rejeição: Emissor não habilitado para emissão da NF-e;;;;;regra da SEFAZ, sem campo
+nfe;204;Rejeição: Duplicidade de NF-e [nRec:999999999999999];;;;nrec;falta campo CAVOK
+nfe;205;Rejeição: NF-e está denegada na base de dados da SEFAZ [nRec:999999999999999];;;;nrec;falta campo CAVOK
+nfe;206;Rejeição: NF-e já está inutilizada na Base de Dados da SEFAZ;;;;;regra da SEFAZ, sem campo
+nfe;207;Rejeição: CNPJ do emitente inválido;;;;;regra da SEFAZ, sem campo
+nfe;208;Rejeição: CNPJ do destinatário inválido;;;;;regra da SEFAZ, sem campo
+nfe;209;Rejeição: IE do emitente inválida;;sim;;;regra da SEFAZ, sem campo
+nfe;210;Rejeição: IE do destinatário inválida;;;;;regra da SEFAZ, sem campo
+nfe;211;Rejeição: IE do substituto inválida;;;;tpop;falta campo CAVOK
+nfe;212;Rejeição: Data de emissão NF-e posterior a data de recebimento;;;;;regra da SEFAZ, sem campo
+nfe;213;Rejeição: CNPJ-Base do Emitente difere do CNPJ-;;;;;regra da SEFAZ, sem campo
+nfe;215;Rejeição: Falha no esquema XML;;;;gpgtovinc npag;falta campo CAVOK
+nfe;217;Rejeição: NF-e não consta na base de dados da SEFAZ;;;;;regra da SEFAZ, sem campo
+nfe;218;Rejeição: NF-e já está cancelada na base de dados da SEFAZ [nRec:999999999999999];;;;nrec;falta campo CAVOK
+nfe;219;Rejeição: Circulação da NF-e verificada;;;;tpevento;falta campo CAVOK
+nfe;220;Rejeição: Destinatário com identificação igual à identificação do emitente;;;;;regra da SEFAZ, sem campo
+nfe;222;Rejeição: Protocolo de Autorização de Uso difere do cadastrado;;;;;regra da SEFAZ, sem campo
+nfe;223;Rejeição: CNPJ/CPF do transmissor do lote difere do CNPJ/CPF do transmissor da consulta;;;;;regra da SEFAZ, sem campo
+nfe;226;Rejeição: Código da UF do Emitente diverge da UF autorizadora;;;;;regra da SEFAZ, sem campo
+nfe;227;Rejeição: CPF do Emitente difere do CPF do Certificado Digital;;;;;regra da SEFAZ, sem campo
+nfe;228;Rejeição: Data de Emissão muito atrasada;;;;;regra da SEFAZ, sem campo
+nfe;229;Rejeição: IE do emitente não informada;;;;;regra da SEFAZ, sem campo
+nfe;230;Rejeição: IE do emitente não cadastrada;;;;;regra da SEFAZ, sem campo
+nfe;231;Rejeição: IE do emitente não vinculada ao CNPJ;;;;;regra da SEFAZ, sem campo
+nfe;232;Rejeição: IE do destinatário não informada;;;cteos: Tipo de Documento;csitie;falta resposta
+nfe;233;Rejeição: IE do destinatário não cadastrada;;;;;regra da SEFAZ, sem campo
+nfe;234;Rejeição: IE do destinatário não vinculada ao CNPJ;;;;;regra da SEFAZ, sem campo
+nfe;235;Rejeição: Inscrição SUFRAMA inválida;;;;;regra da SEFAZ, sem campo
+nfe;236;Rejeição: Chave de Acesso com dígito verificador inválido;;;;chnfe;falta campo CAVOK
+nfe;237;Rejeição: CPF do destinatário inválido;;;;;regra da SEFAZ, sem campo
+nfe;238;Rejeição: Cabeçalho - Versão do arquivo XML superior a Versão vigente;;;;;regra da SEFAZ, sem campo
+nfe;239;Rejeição: Cabeçalho - Versão do arquivo XML não suportada;;;;;regra da SEFAZ, sem campo
+nfe;240;Rejeição: Irregularidade fiscal do emitente;;;;;regra da SEFAZ, sem campo
+nfe;241;Rejeição: Um número da faixa já foi utilizado;;;;;regra da SEFAZ, sem campo
+nfe;242;Rejeicao: Elemento nfeCabecMsg inexistente no SOAP;;;;nfecabecmsg;falta campo CAVOK
+nfe;244;Rejeição: Processo de Emissão pelo Contribuinte incompatível com a Série da NF;;;;procemi;falta campo CAVOK
+nfe;246;Rejeição: CNPJ Destinatário não cadastrado;;;;;regra da SEFAZ, sem campo
+nfe;247;Rejeição: Sigla da UF do Emitente diverge da UF autorizadora;;;;;regra da SEFAZ, sem campo
+nfe;249;Rejeição: UF da Chave de Acesso diverge da UF autorizadora;;;;;regra da SEFAZ, sem campo
+nfe;250;Rejeição: UF diverge da UF autorizadora;;;;;regra da SEFAZ, sem campo
+nfe;251;Rejeição: UF/Município destinatário não pertence a SUFRAMA;;;;;regra da SEFAZ, sem campo
+nfe;252;Rejeição: Ambiente informado diverge do Ambiente de recebimento;;;;;regra da SEFAZ, sem campo
+nfe;253;Rejeição: Digito Verificador da chave de acesso composta inválida;;;;;regra da SEFAZ, sem campo
+nfe;254;Rejeição: NF-e complementar não possui NF referenciada;;;nfe: Finalidade;;falta resposta
+nfe;255;Rejeição: NF-e complementar possui mais de uma NF referenciada;;;;;regra da SEFAZ, sem campo
+nfe;257;Rejeição: Solicitante não habilitado para emissão da NF-e K02a Se Certificado de Transmissão = e-CPF:;;;;;regra da SEFAZ, sem campo
+nfe;266;Rejeição: Série utilizada fora da faixa permitida no Web;;;;procemi;falta campo CAVOK
+nfe;267;Rejeição: Chave de Acesso referenciada inexistente [nRef: xxx];;;cteos: Tipo de Documento | nfe: Finalidade;nref;falta resposta
+nfe;268;Rejeição: NF Complementar referencia uma outra NF-e Complementar;;;nfe: Finalidade;;falta resposta
+nfe;269;Rejeição: CNPJ Emitente da NF Complementar difere do CNPJ da NF Referenciada;;;;;regra da SEFAZ, sem campo
+nfe;270;Rejeição: Código Município do Fato Gerador: dígito inválido;;;;;regra da SEFAZ, sem campo
+nfe;271;Rejeição: Código Município do Fato Gerador: difere da UF do emitente;;;;;regra da SEFAZ, sem campo
+nfe;272;Rejeição: Código Município do Emitente: dígito inválido;;;;;regra da SEFAZ, sem campo
+nfe;273;Rejeição: Código Município do Emitente: difere da UF do emitente;;;;;regra da SEFAZ, sem campo
+nfe;274;Rejeição: Código Município do Destinatário: dígito inválido;;;;;regra da SEFAZ, sem campo
+nfe;275;Rejeição: Código Município do Destinatário: difere da UF do Destinatário;;;;;regra da SEFAZ, sem campo
+nfe;276;Rejeição: Código Município do Local de Retirada: dígito inválido;;;;;regra da SEFAZ, sem campo
+nfe;277;Rejeição: Código Município do Local de Retirada: difere da UF do Local de Retirada;;;;;regra da SEFAZ, sem campo
+nfe;278;Rejeição: Código Município do Local de Entrega: dígito inválido;;;;;regra da SEFAZ, sem campo
+nfe;279;Rejeição: Código Município do Local de Entrega: difere da UF do Local de Entrega;;;;;regra da SEFAZ, sem campo
+nfe;282;Rejeição: Certificado Transmissor sem CNPJ/CPF;;;;;regra da SEFAZ, sem campo
+nfe;287;Rejeição: Código Município do FG - ISSQN: dígito inválido;;;;cmunfg;falta campo CAVOK
+nfe;288;Rejeição: Código Município do FG - Transporte: dígito inválido;;;;;regra da SEFAZ, sem campo
+nfe;292;Rejeição: Certificado de Assinatura sem;;;;;regra da SEFAZ, sem campo
+nfe;300;Rejeição: Tipo da IE do Destinatário difere de Não Contribuinte no cadastro da UF;;;cliente: Contribuinte ICMS;tpie;falta resposta
+nfe;304;Rejeição: Pedido de Cancelamento para NF-e com evento da Suframa;;;;tpevento;falta campo CAVOK
+nfe;305;Rejeição: Destinatário bloqueado na UF;;;;csitcnpj;falta campo CAVOK
+nfe;306;Rejeição: IE do destinatário não está ativa na UF;;;;csitie;falta campo CAVOK
+nfe;308;Rejeição: CPF inválido para Responsável Técnico do;;;;;regra da SEFAZ, sem campo
+nfe;309;Rejeição: Nenhum item da NF-e é defensivo agrícola e informada receita de agrotóxico.;;;;;regra da SEFAZ, sem campo
+nfe;310;Rejeição: Informação indevida de Guia de Trânsito Animal;;;;tpguia;falta campo CAVOK
+nfe;311;Rejeição: Não Informada Guia de Trânsito Vegetal [nItem: 999];;;;nitem tpguia;falta campo CAVOK
+nfe;312;Rejeição: Informação Indevida de Guia de Trânsito Vegetal;;;;tpguia;falta campo CAVOK
+nfe;315;Rejeição: Data de Emissão anterior ao início da autorização de Nota Fiscal na UF;;;;;regra da SEFAZ, sem campo
+nfe;316;Rejeição: Chave de Acesso referenciada com a mesma;;;;;regra da SEFAZ, sem campo
+nfe;317;Rejeição: NF modelo 1 referenciada com data de emissão inválida [nOcor:nnn];;;;nocor refnf;falta campo CAVOK
+nfe;318;Rejeição: Contranota de Produtor sem Nota Fiscal referenciada;;;nfe: Finalidade | nfe: Tipo de Documento;refnfp;falta resposta
+nfe;319;Rejeição: Contranota de Produtor não pode referenciar somente Nota Fiscal de entrada;;;nfe: Finalidade | nfe: Tipo de Documento;refnfp;falta resposta
+nfe;320;Rejeição: Contranota de Produtor referencia somente;;;;refnfp;falta campo CAVOK
+nfe;321;Rejeição: NF-e de devolução de mercadoria não possui documento fiscal referenciado;;;nfe: Finalidade;;falta resposta
+nfe;322;Rejeição: NF-e de devolução de mercadoria com mais de um documento fiscal referenciado;;;;;regra da SEFAZ, sem campo
+nfe;323;Rejeição: CNPJ autorizado para download inválido;;;;;regra da SEFAZ, sem campo
+nfe;325;Rejeição: CPF autorizado para download inválido;;;;;regra da SEFAZ, sem campo
+nfe;326;Rejeição: CPF do destinatário já autorizado para download;;;;;regra da SEFAZ, sem campo
+nfe;327;Rejeição: CFOP inválido para NF-e com finalidade de devolução de mercadoria;;sim;nfe: Finalidade;;coberto
+nfe;328;Rejeição: CFOP de devolução de mercadoria para NF- e que não tem finalidade de devolução de mercadoria;;;nfe: Finalidade;;falta resposta
+nfe;329;Rejeição: Número da DI /DSI inválido;;;;;regra da SEFAZ, sem campo
+nfe;330;Rejeição: Informar o Valor da AFRMM na importação por via marítima;;;documentoimportacao: Declaração de Importação (DI/DUIMP);vafrmm;falta resposta
+nfe;331;Rejeição: Informar o CNPJ do adquirente ou do encomendante nesta forma de importação;;;documentoimportacao: Declaração de Importação (DI/DUIMP);;falta resposta
+nfe;332;Rejeição: CNPJ do adquirente ou do encomendante da importação inválido;;;;;regra da SEFAZ, sem campo
+nfe;333;Rejeição: Informar a UF do adquirente ou do encomendante nesta forma de importação;;;documentoimportacao: Declaração de Importação (DI/DUIMP);;falta resposta
+nfe;334;Rejeição: Número do processo de drawback não informado na importação;;;;;regra da SEFAZ, sem campo
+nfe;335;Rejeição: Número do processo de drawback na importação inválido;;;;;regra da SEFAZ, sem campo
+nfe;336;Rejeição: Informado o grupo de exportação no item para CFOP que não é de exportação;;;;detexport;falta campo CAVOK
+nfe;337;Rejeição: Não informado o grupo de exportação no item;;;;detexport;falta campo CAVOK
+nfe;338;Rejeição: Número do processo de drawback não informado na exportação;;;;;regra da SEFAZ, sem campo
+nfe;339;Rejeição: Número do processo de drawback na exportação inválido;;;;;regra da SEFAZ, sem campo
+nfe;340;Rejeição: Não informado o grupo de exportação indireta no item;;;;detexport exportind;falta campo CAVOK
+nfe;341;Rejeição: Número do registro de exportação inválido;;;;detexport exportind;falta campo CAVOK
+nfe;342;Rejeição: Chave de Acesso informada na Exportação Indireta com DV inválido;;;;chnfe exportind;falta campo CAVOK
+nfe;343;Rejeição: Modelo da NF-e informada na Exportação Indireta diferente de 55;;;;;regra da SEFAZ, sem campo
+nfe;344;Rejeição: Duplicidade de NF-e informada na Exportação Indireta (Chave de Acesso informada mais de uma vez);;;;chnfe exportind;falta campo CAVOK
+nfe;345;Rejeição: Chave de Acesso informada na Exportação Indireta não consta como NF-e referenciada;;sim;;;regra da SEFAZ, sem campo
+nfe;346;Rejeição: Somatório das quantidades informadas na Exportação Indireta não corresponde a quantidade total do item;;;;qcom qexport;falta campo CAVOK
+nfe;347;Rejeição: Descrição do Combustível diverge da descrição adotada pela ANP;;;;;regra da SEFAZ, sem campo
+nfe;348;Rejeição: NFC-e com grupo RECOPI;;;;nrecopi;falta campo CAVOK
+nfe;349;Rejeição: Número RECOPI não informado;;;;nrecopi;falta campo CAVOK
+nfe;350;Rejeição: Número RECOPI inválido;;;;;regra da SEFAZ, sem campo
+nfe;354;Rejeição: Informado grupo de devolução de tributos para NF-e que não tem finalidade de devolução de mercadoria;;;;;regra da SEFAZ, sem campo
+nfe;355;Rejeição: Informar o local de saída do Pais no caso da exportação;;;nfe: Tipo de Documento | nfe: Tipo de Operação;;falta resposta
+nfe;356;Rejeição: Informar o local de saída do Pais somente no caso da exportação ZB. Informação de Compra;;;nfe: Tipo de Documento | nfe: Tipo de Operação;;falta resposta
+nfe;357;Rejeição: Chave de Acesso do grupo de Exportação Indireta inexistente [nRef: xxx];;;;chnfe detexport exportind nref;falta campo CAVOK
+nfe;358;Rejeição: Chave de Acesso do grupo de Exportação Indireta cancelada ou denegada [nRef: xxx];;;;nref;falta campo CAVOK
+nfe;359;Rejeição: NF-e de venda a Órgão Público sem informar a Nota de Empenho;;;tabela2: ICMS/Motivo Desoneração;;falta resposta
+nfe;360;Rejeição: NF-e com Nota de Empenho inválida para a UF.;;;;;regra da SEFAZ, sem campo
+nfe;361;Rejeição: NF-e com Nota de Empenho inexistente na UF.;;;;;regra da SEFAZ, sem campo
+nfe;362;Rejeição: Venda de combustível sem informação do Transportador;;;nfe: Finalidade;;falta resposta
+nfe;363;Rejeição: IE do substituto tributário idêntica à IE do emitente ou do destinatário;;;;;regra da SEFAZ, sem campo
+nfe;364;Rejeição: Total do valor da dedução do ISS difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;365;Rejeição: Total de outras retenções difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;366;Rejeição: Total do desconto incondicionado ISS difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;367;Rejeição: Total do desconto condicionado ISS difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;368;Rejeição: Total de ISS retido difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;369;Rejeição: Não informado o grupo avulsa na emissão pelo Fisco;;;;procemi;falta campo CAVOK
+nfe;370;Rejeição: Nota Fiscal Avulsa com tipo de emissão inválido;;;cteos: Tipo de Documento;procemi;falta resposta
+nfe;372;Rejeição: Destinatário com identificação de estrangeiro com caracteres inválidos;;;cliente: CNPJ/CPF;;falta resposta
+nfe;373;Rejeição: Descrição do primeiro item diferente de NOTA FISCAL EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL [nItem:nnn];;;;nitem tpamb tpimp xprod;falta campo CAVOK
+nfe;374;Rejeição: CFOP incompatível com o grupo de tributação [nItem:nnn];;;;nitem;falta campo CAVOK
+nfe;375;Rejeição: NF-e com lançamento relativo a Cupom;;;nfe: Finalidade;;falta resposta
+nfe;376;Rejeição: Data do Desembaraço Aduaneiro inválida [nItem:nnn];;;;nitem;falta campo CAVOK
+nfe;377;Rejeição: Grupo de Combustível para CFOP diferente dos permitidos [nItem:nnn];;;;nitem;falta campo CAVOK
+nfe;378;Rejeição: Grupo de Combustível sem a informação de Encerrante [nItem:nnn];;;;cprodanp nitem;falta campo CAVOK
+nfe;379;Rejeição: Grupo de Encerrante na NF-e (modelo 55) para CFOP diferente de venda de combustível para consumidor final [nItem:nnn];;;;nitem;falta campo CAVOK
+nfe;380;Rejeição: Valor do Encerrante final não é superior ao Encerrante inicial [nItem:nnn];;;;nitem;falta campo CAVOK
+nfe;381;Rejeição: Grupo de tributação ICMS90, informando dados do ICMS-ST [nItem:nnn];;;tabela2: Situação Tributária ST;nitem;falta resposta
+nfe;382;Rejeição: CFOP não permitido para o CST informado [nItem:nnn];;;;nitem;falta campo CAVOK
+nfe;383;Rejeição: Item com CSOSN indevido [nItem:nnn];;;;nitem;falta campo CAVOK
+nfe;384;Rejeição: CSOSN não permitido para a UF [nItem:nnn];;;;nitem;falta campo CAVOK
+nfe;385;Rejeição: Grupo de tributação ICMSSN900, informando dados do ICMS-ST [nItem:nnn];;;tabela2: Situação Tributária ST;nitem;falta resposta
+nfe;386;Rejeição: CFOP não permitido para o CSOSN informado [nItem:nnn];;;;nitem;falta campo CAVOK
+nfe;387;Rejeição: Código de Enquadramento Legal do IPI inválido [nItem:nnn];;;tabela2: IPI (CST, enquadramento e alíquota);nitem;falta resposta
+nfe;388;Rejeição: Código de Situação Tributária do IPI incompatível com o Código de Enquadramento;;;tabela2: IPI (CST, enquadramento e alíquota);;falta resposta
+nfe;390;Rejeição: Nota Fiscal com grupo de devolução de tributos[nItem:nnn];;;;nitem;falta campo CAVOK
+nfe;392;Rejeição: Não informados os dados da operação de pagamento por cartão de crédito / débito;;;;caut tpintegra;falta campo CAVOK
+nfe;393;Rejeição: NF-e com o grupo de Informações;;;;;regra da SEFAZ, sem campo
+nfe;394;Rejeição: Nota Fiscal sem a informação do QR-Code;;;;;regra da SEFAZ, sem campo
+nfe;395;Rejeição: Endereço do site da UF da Consulta via QR-;;;;;regra da SEFAZ, sem campo
+nfe;396;Rejeição: Parâmetro do QR-Code inexistente (cIdToken);;;;cidtoken;falta campo CAVOK
+nfe;397;Rejeição: Parâmetro do QR-Code divergente da Nota;;;cliente: CNPJ/CPF;;falta resposta
+nfe;398;Rejeição Parâmetro nVersao do QR-Code difere do previsto;;;;nversao;falta campo CAVOK
+nfe;399;Rejeição: Parâmetro de Identificação do destinatário no QR-Code para Nota Fiscal sem identificação do destinatário;;;;;regra da SEFAZ, sem campo
+nfe;400;Rejeição: Parâmetro do QR-Code não está no formato hexadecimal (digVal);;;;digval;falta campo CAVOK
+nfe;401;Rejeição: CPF do remetente inválido;;;;;regra da SEFAZ, sem campo
+nfe;403;Rejeição: O grupo de informações da NF-e avulsa é de uso exclusivo do Fisco;;;;procemi;falta campo CAVOK
+nfe;407;Rejeição: O CPF só pode ser informado no campo emitente para a NF-e avulsa;;;;;regra da SEFAZ, sem campo
+nfe;408;Rejeição: Evento não disponível para Autor pessoa física;;;;;regra da SEFAZ, sem campo
+nfe;409;Rejeição: Elemento nfeCabecMsg inexistente no SOAP;;;;nfecabecmsg;falta campo CAVOK
+nfe;410;Rejeição: UF informada no campo cUF não é atendida pelo WebService;;;;;regra da SEFAZ, sem campo
+nfe;411;Rejeição: Campo versaoDados inexistente no elemento nfeCabecMsg do SOAP Header;;;;nfecabecmsg versaodados;falta campo CAVOK
+nfe;417;Rejeição: Total do ICMS superior ao valor limite estabelecido;;;;;regra da SEFAZ, sem campo
+nfe;418;Rejeição: Total do ICMS ST superior ao valor limite estabelecido;;;;;regra da SEFAZ, sem campo
+nfe;421;Rejeição: Informado o CNPJ/CPF do Emitente;;;;;regra da SEFAZ, sem campo
+nfe;422;Rejeição: Informado o CNPJ/CPF do Destinatário;;;;;regra da SEFAZ, sem campo
+nfe;423;Rejeição: CNPJ/CPF já está autorizado a acessar o XML da NF-e;;;;autxml;falta campo CAVOK
+nfe;434;Rejeição: NF-e sem indicativo do intermediador;;;nfe: Finalidade | nfe: Presença do Comprador | nfe: Tipo de Documento;;falta resposta
+nfe;435;Rejeição: NF-e não pode ter o indicativo do intermediador;;;nfe: Presença do Comprador;;falta resposta
+nfe;436;Rejeição: Código do meio de pagamento inexistente.;;;nfe: Forma de pagamento;;falta resposta
+nfe;437;Rejeição: CNPJ da instituição de pagamento inválido;;;;;regra da SEFAZ, sem campo
+nfe;438;Rejeição: Obrigatória as informações do intermediador da transação para operação por site de terceiros;;;nfe: Presença do Comprador;infintermed;falta resposta
+nfe;439;Rejeição: Informações do intermediador da transação para operação por site de terceiros preenchido indevidamente;;;nfe: Presença do Comprador;infintermed;falta resposta
+nfe;440;Rejeição: CNPJ do intermediador da transação inválido;;;;;regra da SEFAZ, sem campo
+nfe;441;Rejeição: Descrição do pagamento obrigatória para meio de pagamento 99- outros;;;nfe: Forma de pagamento;xpag;falta resposta
+nfe;443;Rejeição: Código da bandeira de cartão de crédito e/ou débito inexistente.;;;nfe: Forma de pagamento;;falta resposta
+nfe;444;Rejeição: NFC-e com qrCode na versão 2 para Pessoa Física;;;;qrcode;falta campo CAVOK
+nfe;445;Rejeição: Parâmetro assinatura não deve ser informado no qrCode;;;cteos: Tipo de Documento;qrcode;falta resposta
+nfe;449;Rejeição: Modalidade de Frete não é por conta do Destinatário;;;nfe: Transportador e volumes;;falta resposta
+nfe;450;Rejeição: Modelo da NF-e diferente de 55;;;;;regra da SEFAZ, sem campo
+nfe;451;Rejeição: Processo de emissão informado inválido;;;;procemi;falta campo CAVOK
+nfe;452;Rejeição: Solicitada resposta assíncrona para Lote com somente 1 (uma) NF-e;;;;indsinc;falta campo CAVOK
+nfe;455;Rejeição: Órgão Autor do evento difere da UF da Chave de Acesso;;;;corgaoautor tpevento;falta campo CAVOK
+nfe;459;Rejeição: Cancelamento de Evento inexistente;;;;nseqevento tpevento;falta campo CAVOK
+nfe;460;Rejeição: Protocolo do Evento difere do cadastrado;;;;chnfe nseqevento tpevento;falta campo CAVOK
+nfe;461;Rejeição: Informado percentual de Gás Natural na mistura para produto diferente de GLP;;;;cprodanp pmixgn;falta campo CAVOK
+nfe;462;Rejeição: Código Identificador do CSC no QR-Code não cadastrado na SEFAZ;;;;;regra da SEFAZ, sem campo
+nfe;463;Rejeição: Código Identificador do CSC no QR-Code foi revogado pela empresa;;;;;regra da SEFAZ, sem campo
+nfe;464;Rejeição: Código de Hash no QR-Code difere do calculado;;;;;regra da SEFAZ, sem campo
+nfe;465;Rejeição: Número de Controle da FCI inexistente;;;;nfci;falta campo CAVOK
+nfe;466;Rejeição: Evento com Tipo de Autor incompatível;;;;;regra da SEFAZ, sem campo
+nfe;467;Rejeição: Dados da NF-e divergentes do EPEC [tag:xxxx];;;cliente: CNPJ/CPF;;falta resposta
+nfe;468;Rejeição: NF-e com Tipo Emissão = 4, sem;;;;;regra da SEFAZ, sem campo
+nfe;471;Rejeição: Informado NCM=00 indevidamente;;;;;regra da SEFAZ, sem campo
+nfe;474;Rejeição: FCP não deve ser destacado na NF-e conforme legislação estadual [nItem:999];;;;nitem;falta campo CAVOK
+nfe;476;Rejeição: Código da UF diverge da UF da primeira NF- e do Lote;;;;;regra da SEFAZ, sem campo
+nfe;478;Rejeição: Local da entrega não informado para faturamento direto de veículos novos;;;;tpop;falta campo CAVOK
+nfe;479;Rejeição: Data de Emissão anterior a data de credenciamento ou anterior a Data de Abertura do estabelecimento;;;;;regra da SEFAZ, sem campo
+nfe;480;Rejeição: Código Município do Emitente diverge do cadastrado na UF;;;;;regra da SEFAZ, sem campo
+nfe;481;Rejeição: Código Regime Tributário do emitente diverge do cadastro na SEFAZ;;;;;regra da SEFAZ, sem campo
+nfe;482;Rejeição: Código do Município do Destinatário diverge do cadastrado na UF;;;;;regra da SEFAZ, sem campo
+nfe;483;Rejeição: Valor do desconto maior que valor do produto [nItem:nnn];;;nfe: Valor Total;nitem;falta resposta
+nfe;484;Rejeição: Chave de Acesso com tipo de emissão diferente de 4 (posição 35 da Chave de Acesso);;;;;regra da SEFAZ, sem campo
+nfe;485;Rejeição: Duplicidade de numeração do EPEC (Modelo,;;;;tpevento;falta campo CAVOK
+nfe;486;Rejeição: Não informado o Grupo de Autorização para UF que exige a identificação do Escritório de Contabilidade na Nota Fiscal;;;;;regra da SEFAZ, sem campo
+nfe;487;Rejeição: Escritório de Contabilidade não cadastrado na SEFAZ;;;;;regra da SEFAZ, sem campo
+nfe;488;Rejeição: Vendas do Emitente incompatíveis com o Porte da Empresa;;;;;regra da SEFAZ, sem campo
+nfe;489;Rejeição: CNPJ informado inválido (DV ou zeros);;;;;regra da SEFAZ, sem campo
+nfe;490;Rejeição: CPF informado inválido (DV ou zeros);;;;;regra da SEFAZ, sem campo
+nfe;491;Rejeição: tpEvento informado inválido;;;;tpevento;falta campo CAVOK
+nfe;494;Rejeição: Chave de Acesso inexistente [chNFe:99999999999999999999999999999999 999999999999];;;;chnfe tpevento;falta campo CAVOK
+nfe;495;Rejeição: CPF do Emitente com Série incompatível;;;;;regra da SEFAZ, sem campo
+nfe;496;Rejeição: Não informado o tipo de integração no pagamento com cartão de crédito / débito;;;;tpintegra;falta campo CAVOK
+nfe;501;Rejeição: Prazo de cancelamento superior ao previsto na Legislação 2P12-18;;sim;;chnfe tpevento;falta campo CAVOK
+nfe;502;Rejeição: Erro na Chave de Acesso - Campo Id não corresponde à concatenação dos campos correspondentes;;;;;regra da SEFAZ, sem campo
+nfe;503;Rejeição: Série utilizada fora da faixa permitida no SCAN (900-999);;;;;regra da SEFAZ, sem campo
+nfe;504;Rejeição: Data de Entrada/Saída posterior ao permitido;;;;dhsaient;falta campo CAVOK
+nfe;505;Rejeição: Data de Entrada/Saída anterior ao permitido;;;;dhsaient tpemi;falta campo CAVOK
+nfe;506;Rejeição: Data de Saída menor que a Data de Emissão;;;nfe: Tipo de Documento;demis dhsaient dsaient;falta resposta
+nfe;508;Rejeição: CST incompatível na operação com Não Contribuinte [nItem:999];;sim;cliente: Contribuinte ICMS | nfe: Finalidade | nfe: Tipo de Documento | nfe: Tipo de Operação;nitem veicprod;coberto
+nfe;509;Rejeição: Informado código de município diferente de “9999999” para operação com o exterior;;;;;regra da SEFAZ, sem campo
+nfe;510;Rejeição: Operação com Exterior e Código País destinatário é 1058 (Brasil) ou não informado;;;nfe: Tipo de Operação;;falta resposta
+nfe;511;Rejeição: Não é de Operação com Exterior e Código;;;nfe: Tipo de Operação;cpais;falta resposta
+nfe;512;Rejeição: CNPJ do Local de Retirada inválido;;;;;regra da SEFAZ, sem campo
+nfe;513;Rejeição: Código Município do Local de Retirada deve ser 9999999 para UF retirada = “EX”.;;;;;regra da SEFAZ, sem campo
+nfe;514;Rejeição: CNPJ do Local de Entrega inválido;;;;;regra da SEFAZ, sem campo
+nfe;518;Rejeição: CFOP de entrada para NF-e de saída;;;nfe: Tipo de Documento;;falta resposta
+nfe;519;Rejeição: CFOP de saída para NF-e de entrada;;;nfe: Tipo de Documento;;falta resposta
+nfe;520;Rejeição: CFOP de Operação com Exterior e UF destinatário difere de “EX”;;;;;regra da SEFAZ, sem campo
+nfe;521;Rejeição: CFOP de Operação Estadual e UF do emitente difere da UF do destinatário para destinatário contribuinte do ICMS;;;nfe: Transportador e volumes;;falta resposta
+nfe;522;Rejeição: CFOP de Operação Estadual e UF emitente difere da UF remetente para remetente contribuinte do ICMS;;;;;regra da SEFAZ, sem campo
+nfe;523;Rejeição: CFOP não é de Operação Estadual e UF emitente igual à UF destinatário;;;;;regra da SEFAZ, sem campo
+nfe;524;Rejeição: CFOP de Operação com Exterior e não informado;;;;;regra da SEFAZ, sem campo
+nfe;525;Rejeição: CFOP de Importação e não informado dados da DI;;;;;regra da SEFAZ, sem campo
+nfe;527;Rejeição: Operação de Exportação com informação de ICMS incompatível;;;nfe: Finalidade;;falta resposta
+nfe;528;Rejeição: Valor do ICMS difere do produto BC e Alíquota;;;nfe: Finalidade;;falta resposta
+nfe;529;Rejeição: NCM de informação obrigatória para produto tributado pelo IPI;;;;;regra da SEFAZ, sem campo
+nfe;530;Rejeição: Operação com tributação de ISSQN sem informar a Inscrição Municipal;;;;;regra da SEFAZ, sem campo
+nfe;531;Rejeição: Total da BC ICMS difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;532;Rejeição: Total do ICMS difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;533;Rejeição: Total da BC ICMS-ST difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;534;Rejeição: Total do ICMS-ST difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;535;Rejeição: Total do Frete difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;536;Rejeição: Total do Seguro difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;537;Rejeição: Total do Desconto difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;538;Rejeição: Total do IPI difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;539;Rejeição: Duplicidade de NF-e com diferença na Chave de Acesso [chNFe: 999999999999999999999999999999999999999999 99][nRec:999999999999999];;;;chnfe nrec;falta campo CAVOK
+nfe;540;Rejeição: CPF do Local de Retirada inválido;;;;;regra da SEFAZ, sem campo
+nfe;541;Rejeição: CPF do Local de Entrega inválido;;;;;regra da SEFAZ, sem campo
+nfe;542;Rejeição: CNPJ do Transportador inválido;;;;;regra da SEFAZ, sem campo
+nfe;543;Rejeição: CPF do Transportador inválido;;;;;regra da SEFAZ, sem campo
+nfe;544;Rejeição: IE do Transportador inválida;;;;;regra da SEFAZ, sem campo
+nfe;545;Rejeição: NF-e de devolução com valor total superior a NF-e devolvida;;;nfe: Finalidade | nfe: Tipo de Operação;;falta resposta
+nfe;546;Rejeição: NF-e de devolução com valor do ICMS superior a NF-e devolvida;;;nfe: Finalidade | tabela2: Alíquota (%);;falta resposta
+nfe;547;Rejeição: Dígito Verificador da Chave de Acesso da NF-e Referenciada inválido;;;nfe: Finalidade;;falta resposta
+nfe;548;Rejeição: CNPJ da NF referenciada inválido.;;;;;regra da SEFAZ, sem campo
+nfe;549;Rejeição: CNPJ da NF referenciada de produtor inválido.;;;;;regra da SEFAZ, sem campo
+nfe;550;Rejeição: CPF da NF referenciada de produtor inválido.;;;;;regra da SEFAZ, sem campo
+nfe;551;Rejeição: IE da NF referenciada de produtor inválido.;;;;;regra da SEFAZ, sem campo
+nfe;552;Rejeição: Dígito Verificador da Chave de Acesso do CT-e referenciado inválido;;;;refcte;falta campo CAVOK
+nfe;554;Rejeição: IE do Emitente informada como;;;;;regra da SEFAZ, sem campo
+nfe;556;Rejeição: Justificativa de entrada em contingência não deve ser informada para tipo de emissão normal;;;cteos: Tipo de Documento;dhcont xjust;falta resposta
+nfe;557;Rejeição: A Justificativa de entrada em contingência deve ser informada;;;cteos: Tipo de Documento;dhcont xjust;falta resposta
+nfe;558;Rejeição: Data de entrada em contingência posterior a data de recebimento;;;;;regra da SEFAZ, sem campo
+nfe;559;Rejeição: UF do Transportador não informada;;;;;regra da SEFAZ, sem campo
+nfe;560;Rejeição: CNPJ base do emitente difere do CNPJ base da primeira NF-e do lote recebido;;;;;regra da SEFAZ, sem campo
+nfe;562;Rejeição: Código Numérico informado na Chave de Acesso difere do Código Numérico da NF-e [chNFe:99999999999999999999999999999999999 999999999];;;;chnfe;falta campo CAVOK
+nfe;564;Rejeição: Total do Produto / Serviço difere do somatório dos itens;;;;indtot;falta campo CAVOK
+nfe;566;Rejeição: NF-e de devolução com valor do FCP superior a NF-e devolvida;;;nfe: Finalidade | tabela2: ICMS/Total FCP;;falta resposta
+nfe;567;Rejeição: NF-e de devolução com valor do ICMS da UF Destino superior a NF-e devolvida;;;nfe: Finalidade | tabela2: ICMS/Total UF Destino;;falta resposta
+nfe;569;Rejeição: Data de entrada em contingência muito atrasada;;;;;regra da SEFAZ, sem campo
+nfe;570;Rejeição: Tipo de Emissão 3, 6 ou 7 só é válido nas contingências SCAN/SVC;;;cteos: Tipo de Documento;;falta resposta
+nfe;571;Rejeição: Tipo de Emissão informado diferente de 3 para contingência SCAN;;;cteos: Tipo de Documento;;falta resposta
+nfe;572;Rejeição: Erro Atributo ID do evento não corresponde a concatenação dos campos (“ID” + tpEvento + chNFe + nSeqEvento);;;;chnfe nseqevento tpevento;falta campo CAVOK
+nfe;573;Rejeição: Duplicidade de Evento;;;;nseqevento tpevento;falta campo CAVOK
+nfe;574;Rejeição: Autor do evento diverge do emissor da NF-e;;;;;regra da SEFAZ, sem campo
+nfe;575;Rejeição: Autor do evento diverge do destinatário da NF-e 2P21-14 - Se tpAutor=2-Empresa Destinatário:;;;;tpautor;falta campo CAVOK
+nfe;577;Rejeição: A data do evento não pode ser menor que a data de emissão da NF-e 2P13-14;;;;;regra da SEFAZ, sem campo
+nfe;578;Rejeição: A data do evento não pode ser maior que a data do processamento;;;;;regra da SEFAZ, sem campo
+nfe;579;Rejeição: A data do evento não pode ser menor que a data de autorização da NF-e 2P23-10;;;cteos: Tipo de Documento;;falta resposta
+nfe;580;Rejeição: Evento exige uma NF- e autorizada;;;;;regra da SEFAZ, sem campo
+nfe;581;Rejeição: NF-e de devolução com valor do FCP da UF Destino superior a NF-e devolvida;;;nfe: Finalidade | tabela2: ICMS/Total UF Destino;;falta resposta
+nfe;582;Rejeição: UF não atendida pela SVC-[AN/RS];;;;;regra da SEFAZ, sem campo
+nfe;583;Rejeição: Versão da mensagem inferior a 2.00;;;;versaodados;falta campo CAVOK
+nfe;584;Rejeição: Tipo de Emissão 3, 6 ou 7 só é válido na contingência SCAN/SVC;;;cteos: Tipo de Documento;;falta resposta
+nfe;585;Rejeição: Transportador não autorizado a emitir evento para esse documento fiscal.;;;;corgaoautor nseqevento tpautor tpautorizacao tpevento;falta campo CAVOK
+nfe;586;Rejeição: Serviço não disponível na SVC;;;;;regra da SEFAZ, sem campo
+nfe;590;Rejeição: Informado CST para emissor do Simples;;;;;regra da SEFAZ, sem campo
+nfe;591;Rejeição: Informado CSOSN para emissor que não é do Simples Nacional (CRT diferente de 1);;;;;regra da SEFAZ, sem campo
+nfe;592;Rejeição: A NF-e deve ter pelo menos um item de produto sujeito ao ICMS.;;;;;regra da SEFAZ, sem campo
+nfe;594;Rejeição: Número de sequência do evento informado é maior do que o permitido;;;;;regra da SEFAZ, sem campo
+nfe;595;Rejeição: Obrigatória a informação da justificativa do evento.;;;;;regra da SEFAZ, sem campo
+nfe;596;Rejeição: Evento apresentado fora do prazo: [prazo vigente];;;;;regra da SEFAZ, sem campo
+nfe;597;Rejeição: CFOP de Importação e não informado dados de IPI;;;;;regra da SEFAZ, sem campo
+nfe;598;Rejeição: NF-e emitida em ambiente de homologação com Razão Social do destinatário diferente de NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO -;;;;tpamb xnome;falta campo CAVOK
+nfe;599;Rejeição: CFOP de Importação e não informado dados de II;;;;;regra da SEFAZ, sem campo
+nfe;600;Rejeição: CSOSN incompatível na operação com Não Contribuinte [nItem:999];;;cliente: Contribuinte ICMS | nfe: Tipo de Documento;nitem;falta resposta
+nfe;601;Rejeição: Total do II difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;602;Rejeição: Total do PIS difere do somatório dos itens sujeitos ao ICMS;;;tabela2: PIS e COFINS (CST e alíquotas);;falta resposta
+nfe;603;Rejeição: Total da COFINS difere do somatório dos itens sujeitos ao ICMS;;;tabela2: PIS e COFINS (CST e alíquotas);;falta resposta
+nfe;604;Rejeição: Total do vOutro difere do somatório dos itens;;;nfe: Valor Total;;falta resposta
+nfe;605;Rejeição: Total do vServ difere do somatório do vProd dos itens sujeitos ao ISSQN;;;nfe: Valor Total;vserv;falta resposta
+nfe;606;Rejeição: Total do vBC do ISS difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;607;Rejeição: Total do ISS difere do somatório dos itens;;;;viss;falta campo CAVOK
+nfe;608;Rejeição: Total do PIS difere do somatório dos itens sujeitos ao ISSQN;;;tabela2: PIS e COFINS (CST e alíquotas);;falta resposta
+nfe;609;Rejeição: Total da COFINS difere do somatório dos itens sujeitos ao ISSQN;;;tabela2: PIS e COFINS (CST e alíquotas);;falta resposta
+nfe;610;Rejeição: Total da NF difere do somatório dos Valores compõe o valor Total da NF.;;;nfe: Valor Total | tabela2: ICMS/Motivo Desoneração | tabela2: IPI (CST, enquadramento e alíquota);tpop vserv;falta resposta
+nfe;611;Rejeição: cEAN inválido;;;tabela2: GTIN (código de barras);;falta resposta
+nfe;612;Rejeição: cEANTrib inválido;;;tabela2: GTIN (código de barras);;falta resposta
+nfe;614;Rejeição: Chave de Acesso inválida (Código UF inválido);;;;;regra da SEFAZ, sem campo
+nfe;615;Rejeição: Chave de Acesso inválida (Ano < 06 ou Ano maior que Ano corrente);;;;;regra da SEFAZ, sem campo
+nfe;616;Rejeição: Chave de Acesso inválida (Mês < 1 ou Mês > 12);;;;;regra da SEFAZ, sem campo
+nfe;617;Rejeição: Chave de Acesso inválida (CNPJ/CPF zerado ou dígito inválido);;;;;regra da SEFAZ, sem campo
+nfe;618;Rejeição: Chave de Acesso inválida (modelo diferente de 55/65);;;;;regra da SEFAZ, sem campo
+nfe;619;Rejeição: Chave de Acesso inválida (número NF = 0);;;;;regra da SEFAZ, sem campo
+nfe;621;Rejeição: CPF Emitente não cadastrado;;;;;regra da SEFAZ, sem campo
+nfe;622;Rejeição: IE emitente não vinculada ao CPF;;;;;regra da SEFAZ, sem campo
+nfe;623;Rejeição: CPF Destinatário não cadastrado;;;;;regra da SEFAZ, sem campo
+nfe;624;Rejeição: IE Destinatário não vinculada ao CPF;;;;;regra da SEFAZ, sem campo
+nfe;625;Rejeição: Inscrição SUFRAMA deve ser informada na venda com isenção para ZFM;;;tabela2: ICMS/Motivo Desoneração;;falta resposta
+nfe;626;Rejeição: CFOP de operação isenta para ZFM diferente do previsto;;;tabela2: ICMS/Motivo Desoneração;;falta resposta
+nfe;627;Rejeição: O valor do ICMS desonerado deve ser informado;;;tabela2: ICMS/Motivo Desoneração;;falta resposta
+nfe;628;Rejeição: Total da NF superior ao valor limite estabelecido pela SEFAZ [Limite];;;;;regra da SEFAZ, sem campo
+nfe;629;Rejeição: Valor do Produto difere do produto Valor;;sim;nfe: Finalidade | nfe: Valor Total;qcom vuncom;coberto
+nfe;630;Rejeição: Valor do Produto difere do produto Valor;;sim;nfe: Valor Total;qtrib vuntrib;coberto
+nfe;631;Rejeição: Ambiente de autorização não suporta esta operação;;;;procemi;falta campo CAVOK
+nfe;633;Rejeição: Ambiente de autorização inválido para emissão pelo PAA;;;;nserie tpevento;falta campo CAVOK
+nfe;635;Rejeição: NF-e com mesmo número e série já transmitida e aguardando processamento;;;;nrec;falta campo CAVOK
+nfe;650;"Rejeição: Evento de ""Ciência da Emissão"" para NF-e Cancelada ou Denegada";;;;;regra da SEFAZ, sem campo
+nfe;651;"Rejeição: Evento de ""Desconhecimento da Operação"" para NF-e Cancelada ou Denegada";;;;;regra da SEFAZ, sem campo
+nfe;652;Rejeição: NF-e para emitente pessoa física;;;;;regra da SEFAZ, sem campo
+nfe;655;Rejeição: Evento de Ciência da Emissão informado após a manifestação final do destinatário;;;;;regra da SEFAZ, sem campo
+nfe;656;Rejeição: Consumo indevido pelo aplicativo da empresa [det: Quantidade de rejeições encontradas: XXX, Inutilização: ID_INUT];;;;;regra da SEFAZ, sem campo
+nfe;657;Rejeição: Data de Pagamento inválida [nOcor:999];;;;nocor;falta campo CAVOK
+nfe;658;Rejeição: UF do destinatário da Chave de Acesso diverge da UF autorizadora;;;;;regra da SEFAZ, sem campo
+nfe;659;Rejeicao: Ano-Mes da Data de Emissao diverge do Ano-Mes da Chave de Acesso;;;;dhemi;falta campo CAVOK
+nfe;660;Rejeição: CFOP de Combustível e não informado grupo de combustível da NF-e;;;;;regra da SEFAZ, sem campo
+nfe;661;Rejeição: NF-e já existente para o número do EPEC informado;;;;;regra da SEFAZ, sem campo
+nfe;662;Rejeição: Numeração do EPEC está inutilizada na Base de Dados da SEFAZ;;;;;regra da SEFAZ, sem campo
+nfe;663;Rejeição: Alíquota do ICMS com valor superior a 4 por cento na operação de saída interestadual com produtos importados;;;cliente: Contribuinte ICMS | nfe: Finalidade;cprodanp refnf tpop veicprod;falta resposta
+nfe;664;Rejeição: Informado código de crédito presumido (cCredPresumido) incorreto, inexistente ou incompatível na UF [nItem: nnn];;;tabela2: Código de Benefício Fiscal;nitem;falta resposta
+nfe;665;Rejeição: Não informado código de benefício fiscal de redução de BC (cBenefRBC) quando percentual de redução de BC for maior que zero;;;tabela2: Redução BC (%);cbenefrbc;falta resposta
+nfe;666;Rejeição: Informado código de benefício fiscal de redução de BC (cBenefRBC) incorreto, inexistente ou incompatível na UF [nItem: nnn];;;nfe: Finalidade | nfe: Tipo de Documento | nfe: Tipo de Operação;cbenefrbc nitem;falta resposta
+nfe;667;Rejeição: Processo de Emissão pelo PAA incompatível com a Série da NF;;;;procemi;falta campo CAVOK
+nfe;669;Rejeição: Local de retirada informado indevidamente;;;;tpimp;falta campo CAVOK
+nfe;670;Rejeição: CNPJ do PAA inválido;;;;infpaa;falta campo CAVOK
+nfe;671;Rejeição: Provedor de Assinatura e Autorização não existe na base da SEFAZ;;;;infpaa;falta campo CAVOK
+nfe;672;Rejeição: Emitente não associado ao PAA;;;;infpaa;falta campo CAVOK
+nfe;678;Rejeição: NF referenciada com UF diferente da NF-e complementar;;;;;regra da SEFAZ, sem campo
+nfe;679;Rejeição: Modelo da NF-e referenciada diferente de 55;;;;;regra da SEFAZ, sem campo
+nfe;680;Rejeição: Duplicidade de NF-e referenciada (Chave de Acesso referenciada mais de uma vez);;;nfe: Finalidade;;falta resposta
+nfe;681;Rejeição: Duplicidade de NF Modelo 1 referenciada (CNPJ, Modelo, Série e Número);;;;refnf;falta campo CAVOK
+nfe;682;Rejeição: Duplicidade de NF de Produtor referenciada (IE, Modelo, Série e Número);;;;refnfp;falta campo CAVOK
+nfe;683;Rejeição: Modelo do CT-e referenciado diferente de 57;;;;;regra da SEFAZ, sem campo
+nfe;684;Rejeição: Duplicidade de Cupom Fiscal referenciado (Modelo, Número de Ordem e COO);;;;refecf;falta campo CAVOK
+nfe;685;Rejeição: Total do Valor Aproximado dos Tributos difere do somatório dos itens;;;nfe: Valor Total Tributos;;falta resposta
+nfe;686;Rejeição: NF Complementar referencia uma NF-e cancelada;;;nfe: Finalidade;;falta resposta
+nfe;687;Rejeição: NF Complementar referencia uma NF-e denegada;;;nfe: Finalidade;;falta resposta
+nfe;688;Rejeição: NF referenciada de Produtor com IE inexistente [nRef: xxx];;;;nref refnfp;falta campo CAVOK
+nfe;689;Rejeição: NF referenciada de Produtor com IE não vinculada ao CNPJ/CPF informado [nRef: xxx];;;;nref;falta campo CAVOK
+nfe;690;Rejeição: Pedido de Cancelamento para NF-e com CT-e / MDF-e 4P15-22;;sim;;tpevento;falta campo CAVOK
+nfe;691;Rejeição: Chave de Acesso da NF-e diverge da Chave de Acesso do EPEC [Chave EPEC: xxxxxxxxx];;;;;regra da SEFAZ, sem campo
+nfe;692;Rejeição: Existe EPEC registrado para esta Série e Número [Chave EPEC: xxxxxxxxxxx];;;;;regra da SEFAZ, sem campo
+nfe;693;Rejeição: Alíquota de ICMS superior à definida para a operação interestadual [nItem:999];;;cliente: Contribuinte ICMS | cliente: Endereço | nfe: Finalidade | nfe: Tipo de Documento | nfe: Tipo de Operação | tabela2: Alíquota (%);enderemit nitem;falta resposta
+nfe;694;Rejeição: Não informado o grupo de ICMS para a UF de destino [nItem:999];;;cliente: Contribuinte ICMS | nfe: Consumidor Final | nfe: Finalidade | nfe: Tipo de Documento | nfe: Tipo de Operação;enderemit nitem;falta resposta
+nfe;695;Rejeição: Informado indevidamente o grupo de ICMS para a UF de destino [nItem:999];;;cliente: Contribuinte ICMS | nfe: Consumidor Final | nfe: Finalidade | nfe: Tipo de Operação;enderemit nitem;falta resposta
+nfe;696;Rejeição: Operação com não contribuinte deve indicar operação com consumidor final;;;cliente: Contribuinte ICMS | nfe: Consumidor Final | nfe: Tipo de Operação;;falta resposta
+nfe;697;Rejeição: Alíquota interestadual do ICMS com origem diferente do previsto [nItem:999];;sim;tabela2: ICMS/Total UF Destino;nitem;coberto
+nfe;698;Rejeição: Alíquota interestadual do ICMS incompatível com as UF envolvidas na operação [nItem:999];;;cliente: Endereço | nfe: Finalidade | nfe: Tipo de Documento | tabela2: ICMS/Total UF Destino;enderemit nitem;falta resposta
+nfe;699;Rejeição: Percentual do ICMS Interestadual para a UF de destino difere do previsto para o ano da Data de Emissão [nItem:999];;;nfe: Finalidade;nitem picmsinterpart;falta resposta
+nfe;700;Rejeição: Total da quantidade tributada do ICMS monofásico próprio difere do somatório dos itens.;;;tabela2: ICMS monofásico (combustíveis);;falta resposta
+nfe;701;Rejeição: NF-e não pode utilizar a versão 3.00;;;;;regra da SEFAZ, sem campo
+nfe;702;Rejeição: NFC-e não é aceita pela UF do Emitente;;;;;regra da SEFAZ, sem campo
+nfe;703;Rejeição: Data-Hora de Emissão posterior ao horário de recebimento;;;;;regra da SEFAZ, sem campo
+nfe;704;Rejeição: NFC-e com Data-Hora de emissão atrasada;;;;;regra da SEFAZ, sem campo
+nfe;705;Rejeição: NFC-e com data de entrada/saída;;;;;regra da SEFAZ, sem campo
+nfe;706;Rejeição: NFC-e para operação de entrada;;;nfe: Tipo de Documento;;falta resposta
+nfe;707;Rejeição: NFC-e para operação interestadual ou com o exterior;;;nfe: Tipo de Operação;;falta resposta
+nfe;708;Rejeição: NFC-e não pode referenciar documento fiscal;;;;;regra da SEFAZ, sem campo
+nfe;709;Rejeição: NFC-e com formato de DANFE inválido;;;;tpimp;falta campo CAVOK
+nfe;710;Rejeição: NF-e com formato de DANFE inválido;;;;tpimp;falta campo CAVOK
+nfe;711;Rejeição: NF-e com contingência off-line;;;cteos: Tipo de Documento;;falta resposta
+nfe;712;Rejeição: NFC-e com contingência off-line para a UF;;;cteos: Tipo de Documento;;falta resposta
+nfe;713;Rejeição: Tipo de Emissão diferente de 6 ou 7 para contingência da SVC acessada;;;cteos: Tipo de Documento;;falta resposta
+nfe;714;Rejeição: NFC-e com contingência DPEC inexistente;;;cteos: Tipo de Documento;;falta resposta
+nfe;715;Rejeição: NFC-e com finalidade inválida;;;nfe: Finalidade;;falta resposta
+nfe;716;Rejeição: NFC-e em operação não destinada a consumidor final;;;nfe: Consumidor Final;;falta resposta
+nfe;717;Rejeição: NFC-e em operação não presencial;;;nfe: Presença do Comprador;;falta resposta
+nfe;718;Rejeição: NFC-e não deve informar IE de Substituto;;;;;regra da SEFAZ, sem campo
+nfe;719;Rejeição: NF-e sem a identificação do destinatário;;;;infnfe;falta campo CAVOK
+nfe;720;Rejeição: Na operação com Exterior deve ser informada tag idEstrangeiro;;;cliente: CNPJ/CPF | nfe: Tipo de Operação;;falta resposta
+nfe;721;Rejeição: Operação interestadual deve informar CNPJ ou CPF.;;;cliente: CNPJ/CPF | nfe: Tipo de Operação;;falta resposta
+nfe;722;Rejeição: CFOP de Transporte Inexistente;;;;indtransp;falta campo CAVOK
+nfe;723;Rejeição: Operação interna com idEstrangeiro informado deve ser para consumidor final;;;cliente: CNPJ/CPF | nfe: Consumidor Final | nfe: Tipo de Operação;;falta resposta
+nfe;724;Rejeição: NF-e sem o nome do destinatário;;;;xnome;falta campo CAVOK
+nfe;725;Rejeição: NFC-e com CFOP inválido;;;;;regra da SEFAZ, sem campo
+nfe;726;Rejeição: NF-e sem a informação de endereço do destinatário;;;cliente: Endereço;;falta resposta
+nfe;727;Rejeição: Operação com Exterior e UF diferente de EX;;;;;regra da SEFAZ, sem campo
+nfe;728;Rejeição: NF-e sem informação da IE do destinatário;;;cliente: Contribuinte ICMS;;falta resposta
+nfe;729;Rejeição: NFC-e com informação da IE do destinatário;;;;;regra da SEFAZ, sem campo
+nfe;730;Rejeição: NFC-e com Inscrição Suframa;;;;;regra da SEFAZ, sem campo
+nfe;731;Rejeição: CFOP de operação com Exterior e idDest <>;;;nfe: Tipo de Operação;;falta resposta
+nfe;732;Rejeição: CFOP de operação interestadual e idDest <>;;;nfe: Tipo de Operação;;falta resposta
+nfe;733;Rejeição: CFOP de operação interna e idDest <> 1;;;nfe: Tipo de Operação;;falta resposta
+nfe;734;Rejeição: NFC-e com Unidade de Comercialização inválida;;;;ucom;falta campo CAVOK
+nfe;735;Rejeição: NFC-e com Unidade de Tributação inválida;;;;utrib;falta campo CAVOK
+nfe;736;Rejeição: NFC-e com grupo de Veículos novos;;;;veicprod;falta campo CAVOK
+nfe;737;Rejeição: NFC-e com grupo de Medicamentos;;;;;regra da SEFAZ, sem campo
+nfe;738;Rejeição: NFC-e com grupo de Armamentos;;;;;regra da SEFAZ, sem campo
+nfe;739;Rejeição: NFC-e com grupo de Combustível;;;;;regra da SEFAZ, sem campo
+nfe;740;Rejeição: NFC-e com CST 51-Diferimento;;;;;regra da SEFAZ, sem campo
+nfe;741;Rejeição: NFC-e com Partilha de ICMS entre UF;;;;;regra da SEFAZ, sem campo
+nfe;742;Rejeição: NFC-e com grupo do IPI;;;;;regra da SEFAZ, sem campo
+nfe;743;Rejeição: NFC-e com grupo do II;;;;;regra da SEFAZ, sem campo
+nfe;744;Rejeição: Total da quantidade tributada do ICMS monofásico retido anteriormente difere do somatório dos itens.;;;;qbcmonoret;falta campo CAVOK
+nfe;745;Rejeição: NF-e sem grupo do PIS;;;;;regra da SEFAZ, sem campo
+nfe;746;Rejeição: NFC-e com grupo do PIS-ST;;;;;regra da SEFAZ, sem campo
+nfe;747;Rejeição: Não permitido o preenchimento do grupo de UF de origem do combustível [nItem:999];;;;cprodanp nitem;falta campo CAVOK
+nfe;748;Rejeição: NF-e sem grupo da COFINS;;;;;regra da SEFAZ, sem campo
+nfe;749;Rejeição: NFC-e com grupo da COFINS-ST;;;;;regra da SEFAZ, sem campo
+nfe;750;Rejeição: NFC-e ou NF-e com DANFE Simplificado;;;;idestrang tpimp;falta campo CAVOK
+nfe;751;Rejeição: NFC-e com valor total superior ao permitido para destinatário não identificado (Nome) [Limite];;;;xnome;falta campo CAVOK
+nfe;752;Rejeição: NFC-e com valor total superior ao permitido para destinatário não identificado (Endereço) [Limite];;;cliente: Endereço;;falta resposta
+nfe;753;Rejeição: NFC-e com Frete;;;nfe: Presença do Comprador | nfe: Transportador e volumes;;falta resposta
+nfe;754;Rejeição: NFC-e com dados do Transportador;;;nfe: Presença do Comprador;;falta resposta
+nfe;755;Rejeição: NFC-e com dados de Retenção do ICMS no Transporte;;;;rettransp;falta campo CAVOK
+nfe;756;Rejeição: NFC-e com dados do veículo de Transporte;;;;veictransp;falta campo CAVOK
+nfe;757;Rejeição: NFC-e com dados de Reboque do veículo de Transporte;;;;;regra da SEFAZ, sem campo
+nfe;758;Rejeição: NFC-e com dados do Vagão de Transporte;;;;;regra da SEFAZ, sem campo
+nfe;759;Rejeição: NFC-e com dados da Balsa de Transporte;;;;;regra da SEFAZ, sem campo
+nfe;760;Rejeição: NFC-e com dados de cobrança (Fatura,;;;;;regra da SEFAZ, sem campo
+nfe;761;Rejeição: Código de Produto ANP inexistente [nItem:999];;;;cprodanp nitem;falta campo CAVOK
+nfe;762;Rejeição: NFC-e com dados de compras (Empenho,;;;;;regra da SEFAZ, sem campo
+nfe;763;Rejeição: NFC-e com dados de aquisição de Cana;;;;;regra da SEFAZ, sem campo
+nfe;765;Rejeição: Lote só poderá conter NF-e ou NFC-e;;;;;regra da SEFAZ, sem campo
+nfe;766;Rejeição: NFC-e com CST 50-Suspensão;;;;;regra da SEFAZ, sem campo
+nfe;767;Rejeição: NFC-e com somatório dos pagamentos diferente do total da Nota Fiscal;;;;;regra da SEFAZ, sem campo
+nfe;768;Rejeição: NF-e não deve possuir o grupo de Formas de Pagamento;;;;;regra da SEFAZ, sem campo
+nfe;769;Rejeição: A critério da UF NFC-e deve possuir o grupo de Formas de Pagamento;;;;;regra da SEFAZ, sem campo
+nfe;770;Rejeição: CFOP Inexistente [nItem:nnn];;;;indnfe nitem;falta campo CAVOK
+nfe;771;Rejeição: Operação Interestadual e UF de destino com EX;;;nfe: Tipo de Operação;;falta resposta
+nfe;772;Rejeição: Operação Interestadual e UF de destino igual à UF do emitente;;;nfe: Tipo de Operação;;falta resposta
+nfe;773;Rejeição: Operação Interna e UF de destino difere da UF do emitente;;;nfe: Tipo de Operação;;falta resposta
+nfe;774;Rejeição: NFC-e com indicador de item não participante do total;;;;indtot;falta campo CAVOK
+nfe;775;Rejeição: Modelo da NFC-e diferente de 65;;;;;regra da SEFAZ, sem campo
+nfe;776;Rejeição: Solicitada resposta síncrona para UF que não disponibiliza este atendimento;;;;indsinc;falta campo CAVOK
+nfe;777;Rejeição: Obrigatória a informação do NCM completo;;;;;regra da SEFAZ, sem campo
+nfe;778;Rejeição: Informado NCM inexistente.;;sim;;;regra da SEFAZ, sem campo
+nfe;779;Rejeição: Informado Capítulo do NCM inexistente;;;;;regra da SEFAZ, sem campo
+nfe;780;Rejeição: Total da NFC-e superior ao valor limite estabelecido pela SEFAZ [Limite];;;;;regra da SEFAZ, sem campo
+nfe;781;Rejeição: Emissor não habilitado para emissão da NFC-e;;;;;regra da SEFAZ, sem campo
+nfe;782;Rejeição: NFC-e não é autorizada pelo SCAN;;;;;regra da SEFAZ, sem campo
+nfe;783;Rejeição: NFC-e não é autorizada pela SVC;;;;;regra da SEFAZ, sem campo
+nfe;785;Rejeição: NFC-e com entrega a domicílio não permitida pela UF;;;;;regra da SEFAZ, sem campo
+nfe;786;Rejeição: NFC-e de entrega a domicílio sem dados do Transportador;;;nfe: Presença do Comprador;;falta resposta
+nfe;787;Rejeição: NFC-e de entrega a domicílio sem a identificação do destinatário;;;nfe: Presença do Comprador;infnfe;falta resposta
+nfe;788;Rejeição: NFC-e de entrega a domicílio sem o endereço do destinatário;;;cliente: Endereço | nfe: Presença do Comprador;;falta resposta
+nfe;789;Rejeição: NFC-e para destinatário contribuinte de ICMS;;;cliente: Contribuinte ICMS;;falta resposta
+nfe;790;Rejeição: Operação com Exterior para destinatário;;;cliente: Contribuinte ICMS | nfe: Tipo de Operação;;falta resposta
+nfe;791;Rejeição: NF-e com indicação de destinatário isento de IE, com a informação da IE do destinatário;;;cliente: Contribuinte ICMS;;falta resposta
+nfe;792;Rejeição: Informada a IE do destinatário para operação com destinatário no Exterior;;;cliente: Endereço;;falta resposta
+nfe;793;Rejeição: Informado Capítulo do NCM inexistente;;;;;regra da SEFAZ, sem campo
+nfe;794;Rejeição: NF-e com indicativo de NFC-e com entrega a domicílio;;;nfe: Presença do Comprador;;falta resposta
+nfe;795;Rejeição: Total do ICMS desonerado difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;796;Rejeição: CNPJ recebedor do pagamento inválido [nOcor:999];;;;nocor;falta campo CAVOK
+nfe;797;Rejeição: Data de vencimento da parcela superior a 10 anos da data atual [nOcor: 999];;;;dvenc nocor;falta campo CAVOK
+nfe;798;Rejeição: Valor total do ICMS relativo Fundo de Combate à Pobreza (FCP) da UF de destino difere do somatório do valor dos itens;;;tabela2: ICMS/Total UF Destino;;falta resposta
+nfe;799;Rejeição: Valor total do ICMS Interestadual da UF de destino difere do somatório dos itens;;;tabela2: ICMS/Total UF Destino;;falta resposta
+nfe;800;Rejeição: Valor total do ICMS Interestadual da UF do remetente difere do somatório dos itens;;;tabela2: ICMS/Total UF Destino;;falta resposta
+nfe;805;Rejeição: A SEFAZ do destinatário não permite;;;cliente: Contribuinte ICMS | nfe: Tipo de Operação | tabela2: Situação Tributária ST;;falta resposta
+nfe;806;Rejeição: Operação com ICMS-ST sem informação do CEST.;;;tabela2: Situação Tributária ST;;falta resposta
+nfe;807;Rejeição: NFC-e com grupo de ICMS para a UF do destinatário;;;;;regra da SEFAZ, sem campo
+nfe;811;Rejeição: Pedido de Prorrogação deferido impede o cancelamento da NFe;;;;;regra da SEFAZ, sem campo
+nfe;812;Rejeição: Regime Tributário SN, com excesso de sublimite não é permitido para Emitentes desta UF;;;;;regra da SEFAZ, sem campo
+nfe;813;Rejeição: QR-Code com sequência de escape para o e-comercial. Usar CDATA;;;;qrcode;falta campo CAVOK
+nfe;814;Rejeição: Nota Fiscal com grupo de comércio exterior;;;;;regra da SEFAZ, sem campo
+nfe;815;Rejeição: Valor do ICMS Interestadual para UF de Destino difere do calculado [nItem:999] (Valor;;;tabela2: ICMS/Total UF Destino;nitem picmsinterpart;falta resposta
+nfe;816;Rejeição: Valor do ICMS Interestadual para UF do Remetente difere do calculado [nItem:999] (Valor;;;tabela2: ICMS/Total UF Destino;nitem;falta resposta
+nfe;818;Rejeição: CNPJ incorreto na assinatura da NFF;;;cteos: Tipo de Documento;;falta resposta
+nfe;819;Rejeição: Informação de Solicitação de NFF não pode estar preenchido;;;cteos: Tipo de Documento;infsolicnff;falta resposta
+nfe;820;Rejeição: Informado produto fiscal de NFF;;;cteos: Tipo de Documento;infprodnff procemi;falta resposta
+nfe;821;Rejeição: Data-Hora de Entrega superior a data de emissão do evento;;;;;regra da SEFAZ, sem campo
+nfe;822;Rejeição: Data-Hora do Hash do Comprovante de Entrega superior a data de emissão do evento;;;;;regra da SEFAZ, sem campo
+nfe;823;Rejeição: Data-Hora de Entrega inferior a data de emissão da NF-e 2P36-10 Data-Hora do Hash do Comprovante de Entrega inferior a data de emissão da NF-e;;;;;regra da SEFAZ, sem campo
+nfe;824;Rejeição: Data-Hora do Hash do Comprovante de Entrega inferior a data de emissão da NF-e;;;;;regra da SEFAZ, sem campo
+nfe;825;Rejeição: Não permitido mais de um Evento deste tipo para a NF-e;;;;tpevento;falta campo CAVOK
+nfe;827;Rejeição: Obrigatório informar o tipo de autorização;;;;tpautorizacao;falta campo CAVOK
+nfe;828;Rejeição: Não permitido informar o campo tipo de autorização;;;;tpautorizacao;falta campo CAVOK
+nfe;829;Rejeição: Condição de uso não informado para o tipo de autorização de uso;;;;tpautorizacao xconduso;falta campo CAVOK
+nfe;832;Rejeição: CNPJ incorreto na transmissão da NFF;;;cteos: Tipo de Documento;;falta resposta
+nfe;833;Rejeição: Informada embalagem do produto;;;cteos: Tipo de Documento;infprodemb procemi;falta resposta
+nfe;834;Rejeição: Informação de Solicitação de NFF não preenchida;;;cteos: Tipo de Documento;infsolicnff;falta resposta
+nfe;835;Rejeição: Em algum item da NF-e foi informado produto;;;;;regra da SEFAZ, sem campo
+nfe;836;Rejeição: Não informada Guia de Trânsito Animal [nItem: 999];;;nfe: Finalidade;nitem tpguia;falta resposta
+nfe;837;Rejeição: Guia de trânsito inválida;;;;;regra da SEFAZ, sem campo
+nfe;838;Rejeição: Guia de trânsito já utilizada;;;;;regra da SEFAZ, sem campo
+nfe;839;Rejeição: Madeira sem documento de origem [nItem:;;;;nitem;falta campo CAVOK
+nfe;840;Rejeição: NCM de medicamento e não informado o grupo de medicamento (med) [nItem:nnn];;;;cprodanvisa nitem;falta campo CAVOK
+nfe;841;Rejeição: Código do Tipo de Veículo Inexistente [nItem:nnn];;;;nitem tpveic;falta campo CAVOK
+nfe;842;Rejeição: Código da espécie de Veículo Inexistente [nItem:nnn];;;;espveic nitem;falta campo CAVOK
+nfe;843;Rejeição: Código da espécie de Veículo incompatível com o tipo do Veículo. [nItem:nnn];;;;espveic nitem tpveic;falta campo CAVOK
+nfe;844;Rejeição: Código de Item da Lista de Serviços inexistente. [nItem:nnn];;;;clistserv nitem;falta campo CAVOK
+nfe;845;Rejeição: O Grupo Transportador não pode ser preenchido para Modalidade do frete informada;;;nfe: Transportador e volumes;;falta resposta
+nfe;846;Rejeição: Transporte próprio por conta do Remetente e CNPJ Base ou CPF do Transportador difere do CNPJ Base ou CPF do Remetente;;;nfe: Tipo de Documento | nfe: Transportador e volumes;;falta resposta
+nfe;847;Rejeição: Transporte não é próprio por conta do Remetente e CNPJ;;;nfe: Tipo de Documento | nfe: Transportador e volumes;indcomb;falta resposta
+nfe;848;Rejeição: Transporte próprio por conta do Destinatário e CNPJ Base ou CPF do Transportador difere do CNPJ Base ou CPF do Destinatário;;;nfe: Tipo de Documento | nfe: Transportador e volumes;;falta resposta
+nfe;849;Rejeição: Transporte não é próprio por conta do Destinatário e CNPJ;;;nfe: Tipo de Documento | nfe: Transportador e volumes;indcomb;falta resposta
+nfe;850;Rejeição: Data de vencimento da parcela não informada ou menor que a Data de vencimento da parcela anterior [nOcor:999];;;;dvenc nocor;falta campo CAVOK
+nfe;851;Rejeição: Soma do valor das parcelas difere do Valor;;;;vdup vliq;falta campo CAVOK
+nfe;852;Rejeição: Número da parcela inválido ou não informado [nOcor:999];;;;ndup nocor;falta campo CAVOK
+nfe;853;Rejeição: Dados de cobrança não devem ser informados para pagamento à vista;;;;dhemi dvenc;falta campo CAVOK
+nfe;854;Rejeição: Unidade Tributável (tag:uTrib) incompatível com produto informado [nItem:nnn];;;;cprodanp nitem utrib;falta campo CAVOK
+nfe;856;Rejeição: Campo valor de partida não preenchido para produto GLP [nItem: nnn].;;;;cprodanp nitem vpart;falta campo CAVOK
+nfe;857;Rejeição: Informado Duplicata Mercantil como;;;nfe: Forma de pagamento;;falta resposta
+nfe;858;Rejeição: Grupo de Tributação informado indevidamente [nItem: nnn];;;;nitem;falta campo CAVOK
+nfe;859;Rejeição: Total do FCP retido anteriormente por;;;;;regra da SEFAZ, sem campo
+nfe;860;Rejeição: Valor do FCP informado difere de base de cálculo*alíquota [nItem: nnn];;;nfe: Finalidade | tabela2: ICMS/Total FCP;nitem vbcfcpst;falta resposta
+nfe;861;Rejeição: Total do FCP difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;862;Rejeição: Total do FCP ST difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;863;Rejeição: Total do IPI devolvido difere do somatório dos itens;;;;;regra da SEFAZ, sem campo
+nfe;864;Rejeição: NF-e com indicativo de Operação presencial, fora do estabelecimento e não informada NF referenciada;;;nfe: Finalidade | nfe: Presença do Comprador;refnf;falta resposta
+nfe;865;Rejeição: Total dos pagamentos menor que o total da nota;;;nfe: Finalidade | nfe: Forma de pagamento;;falta resposta
+nfe;866;Rejeição: Ausência de troco quando o valor dos pagamentos informados for maior que o total da nota;;;nfe: Forma de pagamento;vtroco;falta resposta
+nfe;867;Rejeição: Grupo Duplicata não deve ser preenchido;;;nfe: Forma de pagamento;;falta resposta
+nfe;868;Rejeição: Grupos Veiculo Transporte e Reboque não devem ser informados;;;cliente: Cidade | nfe: Tipo de Operação;veictransp;falta resposta
+nfe;869;Rejeição: Valor do troco incorreto;;;nfe: Forma de pagamento;vtroco;falta resposta
+nfe;870;Rejeição: Data de validade incompatível com data de fabricação [nItem:nnn];;;;dfab dval nitem;falta campo CAVOK
+nfe;871;Rejeição: O campo Meio de Pagamento deve ser preenchido com a opção Sem Pagamento;;;nfe: Finalidade | nfe: Forma de pagamento;;falta resposta
+nfe;872;Rejeição: Informado Duplicata Mercantil como;;;nfe: Forma de pagamento;;falta resposta
+nfe;873;Rejeição: Operação com medicamentos e não informado os campos de rastreabilidade [nItem:nnn];;;;nitem;falta campo CAVOK
+nfe;874;Rejeição: Percentual de FCP inválido [nItem: nnn];;;;enderemit nitem;falta campo CAVOK
+nfe;875;Rejeição: Percentual de FCPST inválido [nItem: nnn];;;cliente: Endereço;nitem;falta resposta
+nfe;876;Rejeição: Operação interestadual para Consumidor;;;cliente: Contribuinte ICMS | nfe: Consumidor Final | nfe: Tipo de Operação | tabela2: ICMS/Total FCP | tabela2: ICMS/Total UF Destino;;falta resposta
+nfe;877;Rejeição: Nota Fiscal sem a informação da URL de consulta por chave de acesso;;;;urlchave;falta campo CAVOK
+nfe;878;Rejeição: Endereço do site da UF da Consulta por chave de acesso diverge do previsto;;;;;regra da SEFAZ, sem campo
+nfe;879;Rejeição: Informado item “Produzido em Escala NÃO Relevante” e não informado CNPJ do Fabricante [nItem:nnn];;;tabela2: Código CEST;nitem;falta resposta
+nfe;880;Rejeição: Percentual de FCP igual a zero [nItem: nnn];;;;nitem;falta campo CAVOK
+nfe;881;Rejeição: Percentual de FCPST igual a zero [nItem: nnn];;;;nitem;falta campo CAVOK
+nfe;882;Rejeição: GTIN (cEAN) com prefixo inválido [nItem:999];;;tabela2: GTIN (código de barras);nitem;falta resposta
+nfe;883;Rejeição: GTIN (cEAN) sem informação [nItem:999];;;tabela2: GTIN (código de barras);nitem;falta resposta
+nfe;884;Rejeição: GTIN da unidade tributável (cEANTrib) com prefixo inválido [nItem:999];;;tabela2: GTIN (código de barras);nitem;falta resposta
+nfe;885;Rejeição: GTIN informado, mas não informado o GTIN da unidade tributável [nItem:999];;;tabela2: GTIN (código de barras);nitem;falta resposta
+nfe;886;Rejeição: GTIN da unidade tributável informado, mas não informado o GTIN [nItem:999];;;tabela2: GTIN (código de barras);nitem;falta resposta
+nfe;888;Rejeição: GTIN da unidade tributável (cEANTrib) sem informação [nItem:999];;;tabela2: GTIN (código de barras);nitem;falta resposta
+nfe;889;Rejeição: Obrigatória a informação do GTIN para o produto [nItem:999];;;tabela2: GTIN (código de barras);nitem;falta resposta
+nfe;890;Rejeição: GTIN inexistente no Cadastro;;;tabela2: GTIN (código de barras);;falta resposta
+nfe;891;"Rejeição: GTIN incompatível com a NCM [nItem:999; NCM esperada: 99999999]";;;tabela2: GTIN (código de barras);nitem;falta resposta
+nfe;892;"Rejeição: GTIN incompatível com CEST [nItem:999; CEST esperado: 9999999]";;;tabela2: GTIN (código de barras);nitem;falta resposta
+nfe;893;"Rejeição: GTIN da unidade tributável diverge do GTIN Contido cadastrado no CCG [nItem:999; GTIN Contido esperado: 99999999999999]";;;tabela2: GTIN (código de barras);nitem;falta resposta
+nfe;894;Rejeição: GTIN da unidade tributável inexistente no Cadastro Centralizado de GTIN (CCG) [nItem:999];;;tabela2: GTIN (código de barras);nitem sitgtin;falta resposta
+nfe;895;"Rejeição: GTIN da unidade tributável incompatível com a NCM [nItem:999; NCM esperada: 99999999]";;;nfe: Tipo de Operação | tabela2: GTIN (código de barras);nitem;falta resposta
+nfe;896;"Rejeição: GTIN da unidade tributável incompatível com CEST [nItem:999; CEST esperado: 9999999]";;;tabela2: GTIN (código de barras);nitem;falta resposta
+nfe;897;Rejeição: Valor Fatura maior que Valor Total da NF- e;;;;vliq;falta campo CAVOK
+nfe;898;Rejeição: Data de vencimento da parcela não informada ou menor que Data de Autorização [nOcor:999];;;;dvenc nocor;falta campo CAVOK
+nfe;899;Rejeição: Informado incorretamente o campo meio de pagamento;;;;;regra da SEFAZ, sem campo
+nfe;900;Rejeição: Data de vencimento da parcela não informada ou menor que Data de Emissão [nOcor:999];;;;dvenc nocor;falta campo CAVOK
+nfe;901;Rejeição: Valor do Desconto da Fatura maior que Valor Original da Fatura;;;nfe: Valor Total;vorig;falta resposta
+nfe;902;Rejeição: Valor Liquido da Fatura difere do Valor;;;nfe: Valor Total;vliq vorig;falta resposta
+nfe;903;Rejeição Versão informada no QR-Code (“100”) não é mais válida para a data de emissão;;;;;regra da SEFAZ, sem campo
+nfe;904;Rejeição: Informado indevidamente campo valor de pagamento;;;nfe: Forma de pagamento;;falta resposta
+nfe;905;Rejeição: Campos do grupo Fatura não informados;;;nfe: Valor Total;nfat vliq vorig;falta resposta
+nfe;907;Rejeição: Grupo de combustível não pode ter o índice de mistura do Biocombustível. [nItem:999];;;;cprodanp nitem pbio;falta campo CAVOK
+nfe;908;Rejeição: Obrigatório o preenchimento do índice de mistura do Biocombustível. [nItem:999];;;nfe: Consumidor Final | nfe: Finalidade;cprodanp nitem pbio;falta resposta
+nfe;909;Rejeição: Obrigatório o preenchimento do grupo de UF de origem do combustível [nItem:999];;;nfe: Consumidor Final | nfe: Finalidade;nitem pgni pgnn;falta resposta
+nfe;910;Rejeição: Chave de Acesso NF-e Substituta inválida (Mês);;;;;regra da SEFAZ, sem campo
+nfe;911;Rejeição: Chave de Acesso NF-e Substituta incorreta (CNPJ/CPF);;;;;regra da SEFAZ, sem campo
+nfe;913;Rejeição: NF-e Substituta;;;;chnferef tpevento;falta campo CAVOK
+nfe;914;Rejeição: Data de emissão da NF-e Substituta maior que 2 horas da data de emissão da NF-e a ser cancelada;;;;chnfe chnferef;falta campo CAVOK
+nfe;915;Rejeição: Valor total da NF-e Substituta difere do valor da NF-e a ser cancelada;;;;chnfe chnferef;falta campo CAVOK
+nfe;916;Rejeição: Valor total do ICMS da NF-e Substituta difere do valor da NF-e a ser cancelada;;;;chnfe chnferef;falta campo CAVOK
+nfe;917;Rejeição: Identificação do destinatário da NF-e Substituta difere da identificação do destinatário da NF-e a ser cancelada.;;;;chnfe chnferef;falta campo CAVOK
+nfe;918;Rejeição: Quantidade de itens da NF-e Substituta difere da quantidade de itens da NF-e a ser cancelada.;;;;chnfe chnferef;falta campo CAVOK
+nfe;919;Rejeição: Item da NF-e Substituta difere do mesmo item da NF-e a ser cancelada.;;;nfe: Valor Total | tabela2: GTIN (código de barras);chnfe chnferef cprod indtot qcom ucom vuncom xprod;falta resposta
+nfe;920;Rejeição: Tipo de Emissão inválido no Cancelamento por;;;cteos: Tipo de Documento;chnferef tpevento;falta resposta
+nfe;922;Rejeição: Contranota de Produtor só pode referenciar NF-e ou NF de Produtor Modelo 4;;;;;regra da SEFAZ, sem campo
+nfe;923;Rejeição: Referenciado documento de operação interna em operação interestadual ou com o exterior;;;nfe: Tipo de Operação;refecf refnf;falta resposta
+nfe;924;Rejeição: Informado Cupom Fiscal referenciado;;;;refecf;falta campo CAVOK
+nfe;925;Rejeição: NF-e com identificação de estrangeiro e inscrição estadual informada para destinatário;;;cliente: CNPJ/CPF;;falta resposta
+nfe;926;Rejeição: Operação com Exterior e país de destino igual a Brasil;;;;cpais;falta campo CAVOK
+nfe;927;Rejeição: Número do item fora da ordem sequencial.;;;;nitem;falta campo CAVOK
+nfe;928;Rejeição: Informado código de benefício fiscal para CST sem benefício fiscal [nItem: nnn];;;;nitem;falta campo CAVOK
+nfe;929;Rejeição: Informado CST de diferimento sem as informações de diferimento [nItem: nnn];;;tabela2: Alíquota (%) | tabela2: Modalidade BC | tabela2: Redução BC (%);nitem pdif vicmsdif vicmsop;falta resposta
+nfe;930;Rejeição: CST com benefício fiscal e não informado o código de benefício fiscal [nItem: nnn];;;nfe: Tipo de Operação | tabela2: Código de Benefício Fiscal | tabela2: Redução BC (%) | tabela2: Situação Tributária ST;nitem;falta resposta
+nfe;931;Rejeição: CST não corresponde ao tipo de código de benefício fiscal [nItem: nnn];;;tabela2: Código de Benefício Fiscal;nitem;falta resposta
+nfe;932;Rejeição: Informada modalidade de determinação da BC da ST como MVA e não informado o campo pMVAST [nItem: nnn];;sim;tabela2: Situação Tributária ST;nitem;coberto
+nfe;933;Rejeição: Informada modalidade de determinação da BC da ST diferente de MVA e informado o campo pMVAST [nItem: nnn];;sim;tabela2: Situação Tributária ST;nitem;coberto
+nfe;934;Rejeição: Não informado valor do ICMS desonerado ou o Motivo de desoneração [nItem: nnn];;;nfe: Finalidade | nfe: Tipo de Documento | nfe: Tipo de Operação | tabela2: ICMS/Motivo Desoneração | tabela2: Redução BC (%) | tabela2: Situação Tributária ST;nitem;falta resposta
+nfe;935;Rejeição: Valor total da Base de Cálculo superior ao valor limite estabelecido [Valor Limite: R$ XXX.XXX,XX] (valor definido pela UF);;;;;regra da SEFAZ, sem campo
+nfe;936;Rejeição: Razão Social do emitente diverge do informado no cadastro da SEFAZ;;;;xnome;falta campo CAVOK
+nfe;938;Rejeição: Não informada vBCSTRet, pST, vICMSSubstituto e vICMSSTRet [nItem: 999];;;nfe: Consumidor Final | tabela2: Situação Tributária ST;nitem vicmssubstituto;falta resposta
+nfe;942;Rejeição: IE do local de retirada não cadastrada;;;;;regra da SEFAZ, sem campo
+nfe;943;Rejeição: IE do local de retirada não vinculada ao CNPJ;;;;;regra da SEFAZ, sem campo
+nfe;944;Rejeição: IE do local de retirada não vinculada ao CPF;;;;;regra da SEFAZ, sem campo
+nfe;945;Rejeição: IE do local de entrega não cadastrada;;;;;regra da SEFAZ, sem campo
+nfe;946;Rejeição: Informado código de benefício fiscal incorreto ou inexistente na UF [nItem: nnn];;;nfe: Finalidade | nfe: Tipo de Documento | nfe: Tipo de Operação;nitem;falta resposta
+nfe;947;Rejeição: IE do local de entrega não vinculada ao CNPJ;;;;;regra da SEFAZ, sem campo
+nfe;948;Rejeição: IE do local de entrega não vinculada ao CPF;;;;;regra da SEFAZ, sem campo
+nfe;953;Rejeição: Informado ECF referenciado para CFOP;;;;refecf;falta campo CAVOK
+nfe;957;Rejeição: Tipo de emissão incompatível com o Processo de Emissão C. Identificação do Emitente;;;cteos: Tipo de Documento;procemi;falta resposta
+nfe;958;Rejeição: Somatório dos percentuais originários para a UF do combustível diverge de 100. [nItem:999];;;;cprodanp indimport nitem origcomb porig;falta campo CAVOK
+nfe;959;Rejeição: NF-e não pode ter preenchimento de Grupo de Tributação do ICMS monofásica sobre combustíveis. [nItem:999];;;;cprodanp nitem;falta campo CAVOK
+nfe;960;Rejeição: Obrigatório o preenchimento de Grupo de Tributação do ICMS monofásica sobre combustíveis. [nItem:999];;;;cprodanp nitem;falta campo CAVOK
+nfe;961;Rejeição: CNPJ transacional do pagamento inválido [nOcor:999);;;;nocor;falta campo CAVOK
+nfe;962;Rejeição: Valor do ICMS próprio difere do calculado. [nItem:999];;;nfe: Finalidade;nitem;falta resposta
+nfe;963;Rejeição: Tipo de pagamento não aceita o grupo de cartões ou boletos. [nOcor:999];;;nfe: Forma de pagamento;nocor;falta resposta
+nfe;964;Rejeição: Valor do ICMS com retenção difere do calculado. [nItem:999];;;nfe: Finalidade;nitem;falta resposta
+nfe;965;Rejeição: Valor do troco acima do permitido;;;;vtroco;falta campo CAVOK
+nfe;966;Rejeição: Obrigatório o preenchimento da origem da mercadoria [nItem:nnn];;;;nitem;falta campo CAVOK
+nfe;967;Rejeição: Total do ICMS monofásico próprio difere do somatório dos itens.;;;tabela2: ICMS monofásico (combustíveis);;falta resposta
+nfe;968;Rejeição: Total do ICMS monofásico sujeito a retenção difere do somatório dos itens.;;;tabela2: ICMS monofásico (combustíveis);;falta resposta
+nfe;969;Rejeição: Total do ICMS monofásico retido anteriormente difere do somatório dos itens.;;;tabela2: ICMS monofásico (combustíveis);;falta resposta
+nfe;970;Rejeição: Código de País inexistente [local de retirada/entrega];;;;cpais;falta campo CAVOK
+nfe;971;Rejeição: IE inválida [local de retirada/entrega];;;;;regra da SEFAZ, sem campo
+nfe;972;Rejeição: Obrigatória as informações do responsável técnico;;;;;regra da SEFAZ, sem campo
+nfe;973;Rejeição: CNPJ do responsável técnico inválido;;;;;regra da SEFAZ, sem campo
+nfe;974;Rejeição: CNPJ do responsável técnico diverge do cadastrado;;;cteos: Tipo de Documento;;falta resposta
+nfe;975;Rejeição: Obrigatória a informação do identificador do CSRT e do Hash do CSRT;;;cteos: Tipo de Documento;hashcsrt idcsrt;falta resposta
+nfe;976;Rejeição: Identificador do CSRT não cadastrado na SEFAZ;;;cteos: Tipo de Documento;idcsrt;falta resposta
+nfe;977;Rejeição: Identificador do CSRT revogado;;;cteos: Tipo de Documento;idcsrt;falta resposta
+nfe;978;Rejeição: Hash do CSRT diverge do calculado;;;cteos: Tipo de Documento;hashcsrt;falta resposta
+nfe;998;Rejeição: Serviço Desativado.;;;;;regra da SEFAZ, sem campo
+nfe;1000;Rejeição: Município do fato gerador do IBS informado indevidamente;sim;;nfe: Presença do Comprador;cmunfgibs;falta resposta
+nfe;1001;Rejeição: NF-e com finalidade de débito ou crédito somente para IBS/CBS;sim;;nfe: Finalidade | nfe: Tipo de Nota de Crédito | nfe: Tipo de Nota de Débito;tpopergov;falta resposta
+nfe;1002;Rejeição: NF-e sem informação de ICMS / ISSQN;;;nfe: Finalidade;tpopergov;falta resposta
+nfe;1003;Rejeição: NF-e de crédito faz referência a documento fiscal diferente de NF-e modelo 55;;;nfe: Finalidade;;falta resposta
+nfe;1004;Rejeição: Valor total da NF-e com IBS / CBS / IS (vNFTot) não informado;sim;;;vnftot;falta campo CAVOK
+nfe;1005;Rejeição: Operação presencial fora do estabelecimento sem informação do município do fato gerador do IBS;sim;;nfe: Presença do Comprador;cmunfgibs;falta resposta
+nfe;1007;Rejeição: CST do IBS/CBS informado não permite informação de redução de alíquota municipal [nItem: 999];sim;;tabela2: IBS/CBS: alíquotas e redução;gcompragov gibsmun nitem predutor;falta resposta
+nfe;1008;Rejeição: Nota de compra governamental e alíquota dos outros entes informada incorretamente;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;tpentegov;falta resposta
+nfe;1009;Rejeição: Não informado tipo de nota de débito;;;nfe: Finalidade | nfe: Tipo de Nota de Débito;;falta resposta
+nfe;1010;Rejeição: NF-e com referenciamento de documento a nível de nota e a nível de item [nItem: 999];;;;nitem;falta campo CAVOK
+nfe;1011;Rejeição: Não é permitido uso do Imposto Seletivo para esta classificação da operação [nItem: 999];sim;;;cclasstribis nitem;falta campo CAVOK
+nfe;1012;Rejeição: É exigido o uso do Imposto Seletivo para esta classificação da operação [nItem: 999];sim;;;cclasstribis nitem;falta campo CAVOK
+nfe;1013;Rejeição: É exigido o uso do Imposto Seletivo para esta classificação da operação para este NCM [nItem: 999];sim;;;nitem;falta campo CAVOK
+nfe;1014;Rejeição: CST do Imposto Seletivo informado inexistente [nItem: 999];sim;;;nitem;falta campo CAVOK
+nfe;1015;Rejeição: Classificação Tributária do Imposto Seletivo informada inexistente [nItem: 999];sim;;;cclasstribis nitem;falta campo CAVOK
+nfe;1016;Rejeição: CST do Imposto Seletivo obriga informação de alíquota de Imposto Seletivo [nItem: 999];sim;;;nitem;falta campo CAVOK
+nfe;1017;Rejeição: Obrigatório informação de alíquota específica de Imposto Seletivo [nItem: 999];sim;;;nitem pisespec;falta campo CAVOK
+nfe;1018;Rejeição: Unidade tributável (uTrib) e Quantidade tributável (qTrib) do imposto seletivo não informados [nItem: 999];sim;;;nitem qtrib utrib;falta campo CAVOK
+nfe;1019;Rejeição: Valor do Imposto Seletivo difere do calculado [nItem: 999];sim;;;nitem pisespec qtrib vbcis;falta campo CAVOK
+nfe;1020;Rejeição: CST do IBS/CBS informado inexistente [nItem: 999];sim;;;nitem;falta campo CAVOK
+nfe;1021;Rejeição: Grupo gIBSCBS informado indevidamente [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;nitem;falta resposta
+nfe;1022;Rejeição: Grupo gIBSCBS não informado [nItem: 999];sim;;nfe: Finalidade | nfe: Tipo de Nota de Crédito | nfe: Tipo de Nota de Débito | tabela2: IBS/CBS: Situação Tributária e cClassTrib;nitem tpregimeibscbs;falta resposta
+nfe;1023;Rejeição: Classificação Tributária do IBS/CBS informada inexistente [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;nitem;falta resposta
+nfe;1024;Rejeição: Classificação Tributária do IBS e da CBS incompatível com o CST informado [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;nitem;falta resposta
+nfe;1025;Rejeição: cClassTrib do IBS/CBS não permitido neste modelo de DFe [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;indnfce indnfe nitem;falta resposta
+nfe;1026;Rejeição: Alíquota do IBS da UF inválida [nItem: 999];sim;;nfe: Finalidade | nfe: Tipo de Nota de Crédito | nfe: Tipo de Nota de Débito | tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;gcompragov gibsuf nitem tpentegov;falta resposta
+nfe;1027;Rejeição: NF referenciada informada indevidamente;;;nfe: Tipo de Nota de Crédito;;falta resposta
+nfe;1028;Rejeição: CST do IBS/CBS informado não permite informação de redução de alíquota da CBS [nItem: 999];sim;;tabela2: IBS/CBS: alíquotas e redução;gcbs gcompragov nitem predutor;falta resposta
+nfe;1029;Rejeição: CST do IBS/CBS informado não permite informação de diferimento Estadual [nItem: 999];sim;;;gdif gibsuf nitem;falta campo CAVOK
+nfe;1030;Rejeição: CST do IBS/CBS informado obriga informação de diferimento Estadual [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gdif gibsuf nitem;falta resposta
+nfe;1031;Rejeição: Valor do Diferimento da UF difere do calculado [nItem: 999];;;tabela2: IBS/CBS: alíquotas e redução;gdif gibsuf nitem pdif vdif;falta resposta
+nfe;1032;Rejeição: CST do IBS/CBS informado não permite informação de redução de alíquota Estadual [nItem: 999];sim;;tabela2: IBS/CBS: alíquotas e redução;gcompragov gibsuf nitem predutor;falta resposta
+nfe;1033;Rejeição: Não informado o grupo de redução de alíquota Estadual [nItem: 999];;;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;gcompragov gibsuf nitem;falta resposta
+nfe;1034;Rejeição: Percentual de redução de alíquota da UF não é válido para este cClassTrib [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;gcompragov gibsuf nitem predutor;falta resposta
+nfe;1035;Rejeição: Valor da Alíquota Efetiva do IBS da UF calculado incorretamente [nItem: 999];sim;;tabela2: IBS/CBS: alíquotas e redução;gcompragov gibsuf nitem predutor;falta resposta
+nfe;1036;Rejeição: Alíquota do IBS do Município inválida [nItem: 999];sim;;nfe: Finalidade | nfe: Tipo de Nota de Crédito | nfe: Tipo de Nota de Débito | tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;gcompragov gibsmun nitem tpentegov;falta resposta
+nfe;1037;Rejeição: Alíquota da CBS inválida [nItem: 999];sim;sim;nfe: Tipo de Nota de Crédito | tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;nitem;coberto
+nfe;1038;Rejeição: DFeReferenciado não informado [nItem: 999];;;nfe: Tipo de Documento | nfe: Tipo de Nota de Crédito | nfe: Tipo de Nota de Débito;gestornocred indbemmovelusado nitem;falta resposta
+nfe;1039;Rejeição: nItem do DFeReferenciado informado indevidamente [nItem: 999];;;nfe: Tipo de Nota de Débito;nitem;falta resposta
+nfe;1040;Rejeição: Valor do Tributo Regular da UF difere do calculado [nItem: 999];;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gtribregular nitem paliqefetregibsuf vtribregibsuf;falta resposta
+nfe;1041;Rejeição: Valor do IBS da UF difere do calculado [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;gibsuf nitem vdevtrib vdif vibsuf vredbcibs;falta resposta
+nfe;1042;Rejeição: NF-e com referenciamento a nível de item informado indevidamente [nItem: 999];;;nfe: Finalidade | nfe: Tipo de Nota de Crédito;nitem;falta resposta
+nfe;1043;Rejeição: Índice de mistura do Biocombustível inferior ao obrigatório para esta Classificação Tributária do IBS e CBS [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;cprodanp nitem pbio;falta resposta
+nfe;1044;Rejeição: CST do IBS/CBS informado obriga informação de diferimento Municipal [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gdif gibsmun nitem;falta resposta
+nfe;1045;Rejeição: Valor do Diferimento do Município difere do calculado [nItem: 999];;;tabela2: IBS/CBS: alíquotas e redução;gdif gibsmun nitem pdif vdif;falta resposta
+nfe;1046;Rejeição: Percentual de redução de alíquota do Município não é válido para este cClassTrib [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;gcompragov gibsmun nitem predutor;falta resposta
+nfe;1047;Rejeição: Valor da Alíquota Efetiva do IBS do Município calculado incorretamente [nItem: 999];sim;;tabela2: IBS/CBS: alíquotas e redução;gcompragov gibsmun nitem predutor;falta resposta
+nfe;1048;Rejeição: nItem do DFeReferenciado não informado [nItem: 999];;;nfe: Tipo de Nota de Débito;chaveacesso nitem;falta resposta
+nfe;1049;Rejeição: Não é permitido o uso de Crédito Presumido na NFC-e modelo 65 [nItem: 999];;;;gcredpresoper nitem;falta campo CAVOK
+nfe;1050;Rejeição: Crédito Presumido para a CBS informado indevidamente [nItem: 999];sim;;;ccredpres gcbscredpres gcredpresoper nitem;falta campo CAVOK
+nfe;1051;Rejeição: Valor do Tributo Regular do Município difere do calculado [nItem: 999];;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gtribregular nitem paliqefetregibsmun vtribregibsmun;falta resposta
+nfe;1052;Rejeição: Valor do IBS Municipal difere do calculado [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;gibsmun nitem vdevtrib vdif vibsmun vredbcibs;falta resposta
+nfe;1053;Rejeição: Crédito Presumido para o IBS informado indevidamente [nItem: 999];sim;;;ccredpres gcredpresoper gibscredpres nitem;falta campo CAVOK
+nfe;1054;Rejeição: Crédito Presumido para o IBS não informado [nItem: 999];sim;;;ccredpres gcredpresoper gibscredpres nitem;falta campo CAVOK
+nfe;1055;Rejeição: Código de Crédito Presumido (cCredPres) da Operação inexistente [nItem: 999];;;;ccredpres gcredpresoper nitem;falta campo CAVOK
+nfe;1056;Rejeição: Valor do Crédito Presumido em condição suspensiva do IBS informado indevidamente [nItem: 999];sim;;;ccredpres gibscredpres nitem vcredprescondsus;falta campo CAVOK
+nfe;1058;Rejeição: Crédito Presumido para a CBS não informado [nItem: 999];sim;;;ccredpres gcbscredpres gcredpresoper nitem;falta campo CAVOK
+nfe;1059;Rejeição: Índice de mistura do Biocombustível superior ao obrigatório para esta Classificação Tributária do IBS e CBS [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;cprodanp nitem pbio;falta resposta
+nfe;1060;Rejeição: Valor do Crédito Presumido da CBS informado indevidamente [nItem: 999];sim;;;ccredpres gcbscredpres nitem vcredprescondsus;falta campo CAVOK
+nfe;1061;Rejeição: CST do IBS/CBS informado obriga informação de diferimento da CBS [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbs gdif nitem;falta resposta
+nfe;1062;Rejeição: Valor do Diferimento da CBS difere do calculado [nItem: 999];sim;;tabela2: IBS/CBS: alíquotas e redução;gcbs gdif nitem pdif vdif;falta resposta
+nfe;1063;Rejeição: Percentual de redução de alíquota da CBS não é válido para este cClassTrib [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;gcbs gcompragov nitem predutor;falta resposta
+nfe;1064;Rejeição: Valor da Alíquota Efetiva da CBS calculado incorretamente [nItem: 999];sim;;tabela2: IBS/CBS: alíquotas e redução;gcbs gcompragov nitem predutor;falta resposta
+nfe;1065;Rejeição: Classificação Tributária do IBS e da CBS informada obriga informação da tributação regular [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gtribregular nitem;falta resposta
+nfe;1066;Rejeição: CST do IBS e da CBS informado no grupo de tributação regular inexistente [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gtribregular nitem;falta resposta
+nfe;1067;Rejeição: Classificação Tributária do IBS e da CBS informada no grupo de tributação regular inexistente [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;cclasstribreg gtribregular nitem;falta resposta
+nfe;1068;Rejeição: Valor do Tributo Regular da CBS difere do calculado [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gtribregular nitem paliqefetregcbs vtribregcbs;falta resposta
+nfe;1069;Rejeição: Valor da CBS difere do calculado [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;gcbs nitem vdevtrib vdif vredbccbs;falta resposta
+nfe;1070;Rejeição: Valor do IBS monofásico difere do calculado [nItem: 999];sim;;;gibscbsmono nitem vibsmono vibsmonoreten vtotibsmonoitem;falta campo CAVOK
+nfe;1071;Rejeição: Valor da CBS monofásico difere do calculado [nItem: 999];sim;;;gibscbsmono nitem vcbsmono vcbsmonoreten vtotcbsmonoitem;falta campo CAVOK
+nfe;1072;Rejeição: DFe/Item referenciado em duplicidade [nItem: 999];;;nfe: Tipo de Nota de Débito;chaveacesso nitem;falta resposta
+nfe;1073;Rejeição: Total de IS informado indevidamente;;;;;regra da SEFAZ, sem campo
+nfe;1074;Rejeição: Não informado o grupo de redução de alíquota Municipal [nItem: 999];;;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;gcompragov gibsmun nitem;falta resposta
+nfe;1075;Rejeição: Total do Imposto Seletivo difere da soma dos itens;sim;;;;regra da SEFAZ, sem campo
+nfe;1076;Rejeição: Total da BC do IBS e da CBS difere da soma dos itens;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;;falta resposta
+nfe;1077;Rejeição: Total de Diferimento do IBS UF difere da soma dos itens;sim;;;vdif;falta campo CAVOK
+nfe;1078;Rejeição: Total Devolvido do IBS UF difere da soma dos itens;sim;;;vdevtrib;falta campo CAVOK
+nfe;1079;Rejeição: Não informado o grupo de redução de alíquota da CBS [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;gcbs gcompragov nitem;falta resposta
+nfe;1080;Rejeição: Total de IBS UF difere da soma dos itens;sim;;;vibsuf;falta campo CAVOK
+nfe;1081;Rejeição: Total de Diferimento do IBS Municipal difere da soma dos itens;sim;;;vdif;falta campo CAVOK
+nfe;1082;Rejeição: Total Devolvido do IBS Municipal difere da soma dos itens;sim;;;vdevtrib;falta campo CAVOK
+nfe;1084;Rejeição: Total de IBS Municipal difere da soma dos itens;sim;;;vibsmun;falta campo CAVOK
+nfe;1085;Rejeição: Total do IBS difere da soma do vIBS dos itens;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;;falta resposta
+nfe;1086;Rejeição: Total de Crédito Presumido do IBS UF difere da soma dos itens;sim;;;vcredpres;falta campo CAVOK
+nfe;1087;Rejeição: Total de Crédito Presumido da CBS difere da soma dos itens;sim;;;vcredpres;falta campo CAVOK
+nfe;1088;Rejeição: Total de Diferimento da CBS difere da soma dos itens;sim;;;vdif;falta campo CAVOK
+nfe;1089;Rejeição: Total Devolvido da CBS difere da soma dos itens;sim;;;vdevtrib;falta campo CAVOK
+nfe;1091;Rejeição: Total de CBS difere da soma dos itens;sim;;tabela2: IBS/CBS: alíquotas e redução;;falta resposta
+nfe;1092;Rejeição: Total do IBS monofásico difere da soma dos itens;sim;;;vibsmono;falta campo CAVOK
+nfe;1093;Rejeição: Total da CBS monofásica difere da soma dos itens;sim;;;vcbsmono;falta campo CAVOK
+nfe;1094;Rejeição: Total da NFe difere da soma do total dos itens da Nota;;;;vitem vnftot;falta campo CAVOK
+nfe;1095;Rejeição: Chave de acesso referenciada deve existir e não estar cancelada [nRef: xxx];;;nfe: Finalidade | nfe: Tipo de Nota de Crédito;nref;falta resposta
+nfe;1099;Rejeição: Não é permitido o uso do código indicador do local da operação de fornecimento na NFC-e modelo 65;;;;cindop;falta campo CAVOK
+nfe;1102;Rejeição: Código indicador do local de operação de fornecimento não permitido neste modelo de DFe;;;;cindop indnfe;falta campo CAVOK
+nfe;1103;Rejeição: Valor da Base de cálculo do Imposto;;;nfe: Valor Total | tabela2: Alíquota (%) | tabela2: ICMS/Total FCP | tabela2: ICMS/Total UF Destino | tabela2: PIS e COFINS (CST e alíquotas);vbcis vserv;falta resposta
+nfe;1105;Rejeição: Valor total do Item (vItem) difere do somatório dos valores que o compõem [nItem: 999];;;nfe: Valor Total | tabela2: IBS/CBS: alíquotas e redução | tabela2: ICMS monofásico (combustíveis) | tabela2: ICMS/Dedução Desoneração | tabela2: ICMS/Motivo Desoneração | tabela2: ICMS/Total FCP | tabela2: IPI (CST, enquadramento e alíquota) | tabela2: PIS e COFINS (CST e alíquotas) | tabela2: Situação Tributária ST;nitem tpop vitem vserv vtotcbsmonoitem vtotibsmonoitem;falta resposta
+nfe;1106;Rejeição: Não informado grupo de combustível para cClassTrib de Combustível [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;nitem;falta resposta
+nfe;1107;Rejeição: Valor do Crédito Presumido do IBS não pode ser superior a vProd [nItem: 999];sim;;nfe: Valor Total;ccredpres gibscredpres nitem vcredpres;falta resposta
+nfe;1108;Rejeição: Não informada a Tributação Monofásica;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gibsmonoadrem gmonoret;falta resposta
+nfe;1109;Rejeição: Informada indevidamente a Tributação Monofásica Retida Anteriormente do IBS Ad Rem [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gibsmonoadrem gmonoret nitem;falta resposta
+nfe;1110;Rejeição: Local de Retirada não informado;;;;cindop;falta campo CAVOK
+nfe;1111;Rejeição: Grupo de Devolução do IBS da UF informado indevidamente [nItem: 999];sim;;;gdevtrib gibsuf nitem;falta campo CAVOK
+nfe;1112;Rejeição: Grupo de Devolução do IBS do Município informado indevidamente [nItem: 999];sim;;;gdevtrib gibsmun nitem;falta campo CAVOK
+nfe;1113;Rejeição: Autor do Evento de Cancelamento diverge do Autor do Evento a ser cancelado;;;;;regra da SEFAZ, sem campo
+nfe;1114;Rejeição: Classificação Tributária do IBS e da CBS informada não permite informação da tributação regular [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gtribregular nitem;falta resposta
+nfe;1115;Rejeição: Grupo IBSCBS não informado [nItem: 999];sim;;nfe: Finalidade;cprodanp nitem;falta resposta
+nfe;1116;Rejeição: Grupo gIBSCBSMono não informado [nItem: 999];sim;;nfe: Finalidade | nfe: Tipo de Nota de Crédito | nfe: Tipo de Nota de Débito;gibscbsmono nitem;falta resposta
+nfe;1117;Rejeição: Total de IS não informado;;;;;regra da SEFAZ, sem campo
+nfe;1118;Rejeição: Total de IBS e CBS informado indevidamente;sim;;;;regra da SEFAZ, sem campo
+nfe;1119;Rejeição: Total de IBS e CBS não informado;sim;;;;regra da SEFAZ, sem campo
+nfe;1120;Rejeição: Total do IBS monofásico sujeito a retenção difere da soma dos itens;sim;;;vibsmonoreten;falta campo CAVOK
+nfe;1121;Rejeição: Total da CBS monofásica sujeita a retenção difere da soma dos itens;sim;;;vcbsmonoreten;falta campo CAVOK
+nfe;1122;Rejeição: Total do IBS monofásico retido anteriormente difere da soma dos itens;sim;;;vibsmonoret;falta campo CAVOK
+nfe;1123;Rejeição: Total da CBS monofásica retida anteriormente difere da soma dos itens;sim;;;vcbsmonoret;falta campo CAVOK
+nfe;1124;Rejeição: Valor do Crédito Presumido da CBS não pode ser superior a vProd [nItem: 999];sim;;nfe: Valor Total;ccredpres gcbscredpres nitem vcredpres;falta resposta
+nfe;1126;Rejeição: Informada indevidamente a Tributação Monofásica Padrão de Combustível do IBS Ad Rem [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gibsmonoadrem gmonopadrao nitem;falta resposta
+nfe;1127;Rejeição: Não informada a Tributação Monofásica de Combustível com Retenção do IBS Ad Rem [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gibsmonoadrem gmonoreten nitem;falta resposta
+nfe;1128;Rejeição: Informada indevidamente a Tributação Monofásica de Combustível com Retenção do IBS Ad;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gibsmonoadrem gmonoreten;falta resposta
+nfe;1129;Rejeição: Valor do IBS ou da CBS deve ser maior que zero na transferência de crédito. [nItem: 999];sim;;tabela2: IBS/CBS: alíquotas e redução;gtransfcred nitem;falta resposta
+nfe;1130;Rejeição: Mais de um documento fiscal referenciado [nItem: 999];;;nfe: Finalidade | nfe: Tipo de Nota de Débito;chaveacesso nitem;falta resposta
+nfe;1131;Rejeição: Grupo de transferência de crédito incompatível com o CST [nItem: 999];;;;gtransfcred nitem;falta campo CAVOK
+nfe;1132;Rejeição: Grupo de transferência de crédito não informado [nItem: 999];;;;gtransfcred nitem;falta campo CAVOK
+nfe;1133;Rejeição: Finalidade de Emissão da Nota Fiscal incompatível com o Grupo de Transferência de Crédito [nItem: 999];;;nfe: Finalidade;gtransfcred nitem;falta resposta
+nfe;1134;Rejeição: CST do IBS/CBS informado não permite informação do grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM [nItem: 999];sim;;;gcredpresibszfm nitem;falta campo CAVOK
+nfe;1135;Rejeição: CST do IBS/CBS informado exige a informação do grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM [nItem: 999];sim;;;gcredpresibszfm nitem;falta campo CAVOK
+nfe;1136;Rejeição: Não é possível repetir o Tipo de Classificação para o cálculo do crédito presumido na ZFM neste DFe [nItem: 999];;;;gcredpresibszfm nitem tpcredpresibszfm;falta campo CAVOK
+nfe;1137;Rejeição: Valor total do Item (vItem) não informado [nItem: 999];;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;nitem vitem;falta resposta
+nfe;1138;Rejeição: Não é permitido o uso de Crédito Presumido;;;;gcredpresibszfm;falta campo CAVOK
+nfe;1139;Rejeição: Tipo de nota de débito informado indevidamente;;;nfe: Finalidade | nfe: Tipo de Nota de Débito;;falta resposta
+nfe;1140;Rejeição: NF-e de recebimento de pagamento do ente governamental sem nota de fornecimento referenciada;;;nfe: Finalidade;tpopergov;falta resposta
+nfe;1141;Rejeição: Grupo de informações da composição do valor do IBS e da CBS em compras governamentais não informado [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcompragov gtribcompragov nitem;falta resposta
+nfe;1142;Rejeição: Soma dos valores de IBS e CBS em compras governamentais divergente [nItem: 999];sim;;tabela2: IBS/CBS: alíquotas e redução;gcbs gibsmun gibsuf gtribcompragov nitem vibsmun vibsuf vtribcbs vtribibsmun vtribibsuf;falta resposta
+nfe;1143;Rejeição: NF-e referenciada de pagamento antecipado deve ser do tipo débito, pagamento antecipado [nOcor:nnn];;;nfe: Tipo de Nota de Débito;gpagantecipado grefnfe nocor;falta resposta
+nfe;1144;Rejeição: Grupo de informações da composição do valor do IBS e da CBS em compras governamentais informado indevidamente [nItem: 999];sim;;;gcompragov gtribcompragov nitem;falta campo CAVOK
+nfe;1145;Rejeição: Tipo de nota de crédito só pode ser usado a partir de janeiro/2029.;;;nfe: Tipo de Nota de Crédito;;falta resposta
+nfe;1146;Rejeição: Nota Fiscal de Antecipação de Pagamento referenciada indevidamente [nItem: 999];;;;gpagantecipado nitem;falta campo CAVOK
+nfe;1147;Rejeição: NF-e referenciada de pagamento antecipado inexistente ou cancelada [nOcor:nnn];;;cteos: Tipo de Documento;gpagantecipado grefnfe nocor;falta resposta
+nfe;1148;Rejeição: Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório da CBS Monofásica;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbsmonoadrem gpbiodiferenca;falta resposta
+nfe;1149;Rejeição: Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório da CBS;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbsmonoadrem gpbiodiferenca;falta resposta
+nfe;1150;Rejeição: Valor do IBS do Item (vIBS) difere do calculado [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;ccredpres inddeduzcredpres nitem vcredpres vibsmun vibsuf;falta resposta
+nfe;1151;Rejeição: Grupo gIBSCBSMono informado indevidamente [nItem: 999];sim;;;gibscbsmono nitem;falta campo CAVOK
+nfe;1152;Rejeição: Tipo de Operação incompatível com NF-e de Crédito do tipo Retorno;;;nfe: Tipo de Documento | nfe: Tipo de Nota de Crédito;;falta resposta
+nfe;1153;Rejeição: NFC-e com data de previsão de entrega;;;;dpreventrega;falta campo CAVOK
+nfe;1154;Rejeição: Data de previsão de entrega posterior ao permitido;;;;dpreventrega;falta campo CAVOK
+nfe;1155;Rejeição: Data de previsão de entrega anterior ao permitido;;;;dpreventrega;falta campo CAVOK
+nfe;1156;Rejeição: Data de previsão de entrega não permitida para a finalidade de emissão informada;;;nfe: Finalidade;dpreventrega;falta resposta
+nfe;1157;Rejeição: Data de previsão de entrega não permitida para a modalidade de frete informada;;;nfe: Transportador e volumes;dpreventrega;falta resposta
+nfe;1158;Rejeição: Tipo de Nota de Crédito não permite o grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM [nItem: 999];sim;;nfe: Tipo de Nota de Crédito;gcredpresibszfm nitem;falta resposta
+nfe;1159;Rejeição: Tipo de Nota de Crédito exige o grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM [nItem: 999];sim;;nfe: Tipo de Nota de Crédito;gcredpresibszfm nitem;falta resposta
+nfe;1160;Rejeição: Ano e mês referência do período de apuração superior ao ano e mês atual [nItem: 999];;;;competapur gcredpresibszfm nitem;falta campo CAVOK
+nfe;1161;Rejeição: Tipo de Operação incompatível com NF-e de Crédito;;;nfe: Finalidade | nfe: Tipo de Documento;;falta resposta
+nfe;1162;Rejeição: Tipo de Operação incompatível com NF-e de Débito;;;nfe: Finalidade | nfe: Tipo de Documento;;falta resposta
+nfe;1163;Rejeição: Tipo de nota de crédito informado indevidamente;;;nfe: Finalidade | nfe: Tipo de Nota de Crédito;;falta resposta
+nfe;1164;Rejeição: Não informado tipo de nota de crédito;;;nfe: Finalidade | nfe: Tipo de Nota de Crédito;;falta resposta
+nfe;1165;Rejeição: Não é permitido informar a classificação para subapuração do IBS na ZFM na NFC-e modelo 65 [nItem: 999];sim;;;nitem tpcredpresibszfm;falta campo CAVOK
+nfe;1166;Rejeição: Classificação para subapuração do IBS na ZFM informado indevidamente. [nItem: 999];sim;;;nitem tpcredpresibszfm;falta campo CAVOK
+nfe;1167;Rejeição: Classificação para subapuração do IBS na ZFM não informada [nItem: 999];sim;;;nitem tpcredpresibszfm;falta campo CAVOK
+nfe;1168;Rejeição: Tipo de Nota de Débito ou Crédito incompatível com o Grupo de Transferência de Crédito [nItem: 999];;;nfe: Tipo de Nota de Crédito | nfe: Tipo de Nota de Débito;gtransfcred nitem;falta resposta
+nfe;1169;Rejeição: Grupo de Ajuste de Competência informado indevidamente [nItem: 999];;;;gajustecompet nitem;falta campo CAVOK
+nfe;1170;Rejeição: Grupo de Ajuste de Competência não informado [nItem: 999];;;;gajustecompet nitem;falta campo CAVOK
+nfe;1171;Rejeição: Valor do IBS ou da CBS deve ser maior que zero no ajuste de competência [nItem: 999];sim;;tabela2: IBS/CBS: alíquotas e redução;gajustecompet nitem;falta resposta
+nfe;1172;Rejeição: Grupo de Estorno de Crédito informado indevidamente [nItem: 999];;;nfe: Tipo de Nota de Débito | tabela2: IBS/CBS: Situação Tributária e cClassTrib;gestornocred nitem;falta resposta
+nfe;1173;Rejeição: Grupo de Estorno de Crédito não informado [nItem: 999];;;nfe: Tipo de Nota de Débito | tabela2: IBS/CBS: Situação Tributária e cClassTrib;gestornocred nitem;falta resposta
+nfe;1174;Rejeição: Valor do IBS ou da CBS deve ser maior que zero no estorno de crédito [nItem: 999];sim;;nfe: Tipo de Nota de Débito | tabela2: IBS/CBS: alíquotas e redução;gestornocred nitem;falta resposta
+nfe;1175;Rejeição: Grupo de Crédito Presumido na Operação informado indevidamente [nItem: 999];;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;ccredpres gcredpresoper indbemmovelusado nitem;falta resposta
+nfe;1176;Rejeição: Total do IBS estornado difere da soma dos itens;sim;;tabela2: IBS/CBS: alíquotas e redução;gestornocred;falta resposta
+nfe;1177;Rejeição: Total da CBS estornada difere da soma dos itens;sim;;tabela2: IBS/CBS: alíquotas e redução;gestornocred;falta resposta
+nfe;1178;Rejeição: Órgão do Autor do Evento de Cancelamento diverge do órgão do Autor do Evento a ser cancelado;;;;corgaoautor;falta campo CAVOK
+nfe;1179;Rejeição: CFOP inválido para Nota Fiscal de devolução ou de retorno de mercadoria emitida por MEI [nItem: 999];;;nfe: Finalidade | nfe: Tipo de Nota de Crédito | nfe: Tipo de Nota de Débito | nfe: Tipo de Operação;nitem;falta resposta
+nfe;1180;Rejeição: CNPJ do PAA inválido;;;;;regra da SEFAZ, sem campo
+nfe;1185;Rejeição: Município do Emitente não pertence à área incentivada - CBS;sim;;cliente: Cidade;;falta resposta
+nfe;1186;Rejeição: Inscrição do emitente na Suframa com dígito verificador inválido;;;;;regra da SEFAZ, sem campo
+nfe;1187;Rejeição: Grupo de Devolução da CBS informado indevidamente [nItem: 999];sim;;;gcbs gdevtrib nitem;falta campo CAVOK
+nfe;1188;Rejeição: Percentual de devolução da CBS não informado [nItem: 999];sim;;;gcbs gdevtrib nitem pdevtrib;falta campo CAVOK
+nfe;1189;Rejeição: Valor da CBS devolvida difere do calculado [nItem: 999];sim;;tabela2: IBS/CBS: alíquotas e redução;gcbs gdevtrib nitem pdevtrib vdevtrib;falta resposta
+nfe;1190;Rejeição: Inscrição do emitente na Suframa não informado;;;;galczfmcbs gcbs;falta campo CAVOK
+nfe;1191;Rejeição: Grupo de operações em áreas incentivadas (ALC/ZFM) - CBS (alíquota zero) não permitido [nItem: 999];sim;;;galczfmcbs gcbs nitem;falta campo CAVOK
+nfe;1192;Rejeição: Número do processo na Suframa não informado [nItem: 999];;;;galczfmcbs gcbs nitem nprocsuframa tpalczfmcbs;falta campo CAVOK
+nfe;1193;Rejeição: Emitente das NFe Referenciadas deve ser o mesmo em todos os itens [nItem: 999];;;nfe: Finalidade;nitem;falta resposta
+nfe;1194;Rejeição: Destinatário da NF-e deve ser igual ao Emitente da NF referenciada [nItem: 999];;;nfe: Finalidade | nfe: Tipo de Documento;nitem;falta resposta
+nfe;1195;Rejeição: Referenciado indevidamente DFe anterior em operação com ente governamental na operação de fornecimento com pagamento posterior;;;;gcompragov refdfeant tpopergov;falta campo CAVOK
+nfe;1196;Rejeição: Não referenciado DFe anterior em operação com ente governamental na operação de recebimento do pagamento com fornecimento já realizado;;;;gcompragov refdfeant tpopergov;falta campo CAVOK
+nfe;1197;Rejeição: Referenciado mais de um DFe anterior em operação com ente governamental na operação de recebimento do pagamento com fornecimento já realizado;;;;refdfeant tpopergov;falta campo CAVOK
+nfe;1198;Rejeição: Não referenciado DFe anterior em operação com ente governamental na operação de fornecimento com pagamento já realizado;;;;gcompragov refdfeant tpopergov;falta campo CAVOK
+nfe;1199;Rejeição: Referenciado indevidamente DFe anterior em operação com ente governamental na operação de recebimento do pagamento com fornecimento posterior;;;;gcompragov refdfeant tpopergov;falta campo CAVOK
+nfe;1200;Rejeição: cClassTrib incompatível com o tipo de Nota de Débito [nItem: 999];sim;;nfe: Tipo de Nota de Débito | tabela2: IBS/CBS: Situação Tributária e cClassTrib;nitem;falta resposta
+nfe;1201;Rejeição: cClassTrib incompatível com o tipo de Nota de Crédito [nItem: 999];sim;;nfe: Tipo de Nota de Crédito | tabela2: IBS/CBS: Situação Tributária e cClassTrib;nitem;falta resposta
+nfe;1202;Rejeição: cClassTrib incompatível com a finalidade da nota ou com o tipo de Nota de Débito ou Crédito [nItem: 999];sim;;nfe: Tipo de Nota de Crédito | nfe: Tipo de Nota de Débito | tabela2: IBS/CBS: Situação Tributária e cClassTrib;nitem;falta resposta
+nfe;1203;Rejeição: DFe referenciado em operação com ente governamental com tamanho inválido [nOcor:nnn];;;;gcompragov nocor refdfeant;falta campo CAVOK
+nfe;1204;Rejeição: DFe referenciado em operação com ente governamental com Dígito Verificador inválido [nOcor:nnn];;;;gcompragov nocor refdfeant;falta campo CAVOK
+nfe;1205;Rejeição: DFe referenciado em operação com ente governamental com UF inválida [nOcor:nnn];;;;gcompragov nocor refdfeant;falta campo CAVOK
+nfe;1206;Rejeição: DFe referenciado em operação com ente governamental com Ano inválido [nOcor:nnn];;;;gcompragov nocor refdfeant;falta campo CAVOK
+nfe;1207;Rejeição: DFe referenciado em operação com ente governamental com Mês inválido [nOcor:nnn];;;;gcompragov nocor refdfeant;falta campo CAVOK
+nfe;1208;Rejeição: DFe referenciado em operação com ente governamental com CNPJ/CPF inválido [nOcor:nnn];;;cteos: Tipo de Documento;gcompragov nocor refdfeant;falta resposta
+nfe;1209;Rejeição: DFe referenciado em operação com ente governamental com Modelo inválido [nOcor:nnn];;;;gcompragov nocor refdfeant;falta campo CAVOK
+nfe;1210;Rejeição: DFe referenciado em operação com ente governamental com Número inválido [nOcor:nnn];;;;gcompragov nocor refdfeant;falta campo CAVOK
+nfe;1211;Rejeição: DFe referenciado em operação com ente governamental em duplicidade [nOcor:nnn];;;;gcompragov nocor refdfeant;falta campo CAVOK
+nfe;1212;Rejeição: DFe referenciado em operação com ente governamental com a mesma Chave de Acesso da Nota Fiscal atual [nOcor:nnn];;;;gcompragov nocor refdfeant;falta campo CAVOK
+nfe;1213;Rejeição: DFe referenciado em operação com ente governamental com tipo de emissão inválido [nOcor:nnn];;;;gcompragov nocor refdfeant;falta campo CAVOK
+nfe;1214;Rejeição: DFe referenciado em operação com ente governamental deve existir e não estar cancelada [nOcor:nnn];;;cteos: Tipo de Documento;gcompragov nocor refdfeant;falta resposta
+nfe;1215;Rejeição: DFe referenciado em operação com ente governamental deve possuir o mesmo CNPJ base ou CPF do emitente do documento [nOcor:nnn];;;;gcompragov nocor refdfeant;falta campo CAVOK
+nfe;1216;Rejeição: DFe referenciado em operação com ente governamental deve ser de fornecimento com pagamento posterior [nOcor:nnn];;;;gcompragov nocor refdfeant tpopergov;falta campo CAVOK
+nfe;1217;Rejeição: DFe referenciado em operação com ente governamental deve ser de recebimento do pagamento com fornecimento posterior [nOcor:nnn];;;;gcompragov nocor refdfeant tpopergov;falta campo CAVOK
+nfe;1218;Rejeição: Valor da CBS para operação fora de áreas ou regimes incentivado difere do calculado [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;galczfmcbs gcbs nitem paliqefetregcbs vtribregcbs;falta resposta
+nfe;1219;Rejeição: Tributação Monofásica Ad Rem do IBS informada indevidamente [nItem: 999];sim;;;dhemi gibscbsmono gibsmonoadrem nitem;falta campo CAVOK
+nfe;1220;Rejeição: Não informada Tributação Monofásica Ad;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;dhemi gibscbsmono gibsmonoadrem;falta resposta
+nfe;1221;Rejeição: Valor do IBS Monofásico Padrão Ad Rem difere do calculado [nItem: 999];sim;;tabela2: ICMS monofásico (combustíveis);adremibs gibsmonoadrem gmonopadrao nitem vibsmono;falta resposta
+nfe;1222;Rejeição: Valor do IBS Monofásico Ad Rem com Retenção difere do calculado [nItem: 999];sim;;;adremibsreten gibsmonoadrem gmonoreten nitem qbcmonoreten vibsmonoreten;falta campo CAVOK
+nfe;1223;Rejeição: Valor do IBS Monofásico Ad Rem retido anteriormente difere do calculado [nItem: 999];sim;;;adremibs adremibsbiocomb adremibscombpetro cprodanp gibsmonoadrem gmonoret nitem pbio pbioobrig qbiocomb qcombpetro qtrib vibsmonoret;falta campo CAVOK
+nfe;1224;Rejeição: Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório do IBS Monofásico;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gibsmonoadrem gpbiodiferenca;falta resposta
+nfe;1225;Rejeição: Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório do IBS;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gibsmonoadrem gpbiodiferenca;falta resposta
+nfe;1226;Rejeição: Quantidade de Biocombustível (EAC) a recolher ou a ressarcir do IBS Monofásico Ad Rem difere do calculado [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;cprodanp gibsmonoadrem gpbiodiferenca nitem pbio pbioobrig qbcbiocomb qtrib;falta resposta
+nfe;1227;Rejeição: Valor do IBS Monofásico Ad Rem correspondente a diferença em relação ao pBioObrigatorio difere do calculado [nItem: 999];sim;;;adremibsbiocomb gibsmonoadrem gpbiodiferenca nitem pbioobrigatorio qbcbiocomb vibsdiferenca;falta campo CAVOK
+nfe;1228;Rejeição: Tributação Monofásica Ad Valorem do IBS informada indevidamente [nItem: 999];sim;;;dhemi gibscbsmono gibsmonoadvalorem nitem;falta campo CAVOK
+nfe;1229;Rejeição: Não informada Tributação Monofásica Ad;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;dhemi gibscbsmono gibsmonoadvalorem;falta resposta
+nfe;1230;Rejeição: Não informada a Tributação Monofásica;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gibsmonoadvalorem gmonopadrao;falta resposta
+nfe;1231;Rejeição: Informada indevidamente a Tributação Monofásica Padrão de Combustível do IBS Ad;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gibsmonoadvalorem gmonopadrao;falta resposta
+nfe;1232;Rejeição: Valor do IBS Monofásico Padrão Ad;sim;;;gibsmonoadvalorem gmonopadrao paliqmonouf vbcmono vibsmonouf;falta campo CAVOK
+nfe;1233;Rejeição: Valor do IBS Monofásico Padrão Ad;sim;;;gibsmonoadvalorem gmonopadrao paliqmonomun vbcmono vibsmonomun;falta campo CAVOK
+nfe;1234;Rejeição: Valor do IBS Monofásico Padrão Ad;sim;;;gibsmonoadvalorem gmonopadrao vibsmono vibsmonomun vibsmonouf;falta campo CAVOK
+nfe;1235;Rejeição: Não informada a Tributação Monofásica de Combustível com Retenção do IBS Ad Valorem [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gibsmonoadvalorem gmonoreten nitem;falta resposta
+nfe;1236;Rejeição: Informada indevidamente a Tributação Monofásica de Combustível com Retenção do IBS Ad;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gibsmonoadvalorem gmonoreten;falta resposta
+nfe;1237;Rejeição: Valor do IBS Monofásico Ad Valorem com Retenção difere do calculado [nItem: 999];sim;;;gibsmonoadvalorem gmonoreten nitem paliqmonoreten vbcmonoreten vibsmonoreten;falta campo CAVOK
+nfe;1238;Rejeição: Não informada a Tributação Monofásica;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gibsmonoadvalorem gmonoret;falta resposta
+nfe;1239;Rejeição: Informada indevidamente a Tributação Monofásica Retida Anteriormente do IBS Ad Valorem [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gibsmonoadvalorem gmonoret nitem;falta resposta
+nfe;1240;Rejeição: Valor do IBS Monofásico Ad Valorem retido anteriormente difere do calculado [nItem: 999];sim;;;cprodanp gibsmonoadvalorem gmonoret nitem paliqibs paliqibsbiocomb paliqibscombpetro pbio pbioobrig qbiocomb qcombpetro qtrib vibsmonoret vrefbiocomb vrefcombpetro;falta campo CAVOK
+nfe;1241;Rejeição: Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório do IBS Monofásico;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gibsmonoadvalorem gpbiodiferenca;falta resposta
+nfe;1242;Rejeição: Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório do IBS;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gibsmonoadvalorem gpbiodiferenca;falta resposta
+nfe;1243;Rejeição: Quantidade de Biocombustível (EAC) a recolher ou a ressarcir do IBS Monofásico Ad Valorem difere do calculado [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;cprodanp gibsmonoadvalorem gpbiodiferenca nitem pbio pbioobrig qbcbiocomb qtrib;falta resposta
+nfe;1244;Rejeição: Valor do IBS Monofásico Ad Valorem correspondente a diferença em relação ao pBioObrigatorio difere do calculado [nItem: 999];sim;;;gibsmonoadvalorem gpbiodiferenca nitem paliqibsbiocomb pbioobrigatorio qbcbiocomb vibsdiferenca vrefbiocomb;falta campo CAVOK
+nfe;1245;Rejeição: Tributação Monofásica Ad Rem da CBS informada indevidamente [nItem: 999];sim;;;dhemi gcbsmonoadrem gibscbsmono nitem;falta campo CAVOK
+nfe;1246;Rejeição: Não informada Tributação Monofásica Ad;;;nfe: Finalidade | nfe: Tipo de Nota de Crédito | nfe: Tipo de Nota de Débito | tabela2: IBS/CBS: Situação Tributária e cClassTrib;dhemi gcbsmonoadrem gibscbsmono;falta resposta
+nfe;1247;Rejeição: Não informada a Tributação Monofásica;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbsmonoadrem gmonopadrao;falta resposta
+nfe;1248;Rejeição: Informada indevidamente a Tributação Monofásica Padrão de Combustível da CBS Ad Rem [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbsmonoadrem gmonopadrao nitem;falta resposta
+nfe;1249;Rejeição: Valor da CBS Monofásica Padrão Ad Rem difere do calculado [nItem: 999];sim;;tabela2: ICMS monofásico (combustíveis);adremcbs gcbsmonoadrem gmonopadrao nitem vcbsmono;falta resposta
+nfe;1250;Rejeição: Não informada a Tributação Monofásica de Combustível com Retenção da CBS Ad Rem [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbsmonoadrem gmonoreten nitem;falta resposta
+nfe;1251;Rejeição: Informada indevidamente a Tributação Monofásica de Combustível com Retenção da CBS Ad;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbsmonoadrem gmonoreten;falta resposta
+nfe;1252;Rejeição: Valor da CBS Monofásica Ad Rem com Retenção difere do calculado [nItem: 999];sim;;;adremcbsreten gcbsmonoadrem gmonoreten nitem qbcmonoreten vcbsmonoreten;falta campo CAVOK
+nfe;1253;Rejeição: Não informada a Tributação Monofásica;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbsmonoadrem gmonoret;falta resposta
+nfe;1254;Rejeição: Informada indevidamente a Tributação Monofásica Retida Anteriormente da CBS Ad Rem [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbsmonoadrem gmonoret nitem;falta resposta
+nfe;1255;Rejeição: Valor da CBS Monofásica Ad Rem retido anteriormente difere do calculado [nItem: 999];sim;;;adremcbsbiocomb adremcbscombpetro cprodanp gcbsmonoadrem gmonoret nitem qbiocomb qcombpetro vcbsmonoret;falta campo CAVOK
+nfe;1256;Rejeição: Quantidade de Biocombustível (EAC) a recolher ou a ressarcir da CBS Monofásica Ad Rem difere do calculado [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;cprodanp gcbsmonoadrem gpbiodiferenca nitem pbio pbioobrig qbcbiocomb qtrib;falta resposta
+nfe;1257;Rejeição: Valor da CBS Monofásica Ad Rem correspondente a diferença em relação ao pBioObrigatorio difere do calculado [nItem: 999];sim;;;adremcbsbiocomb gcbsmonoadrem gpbiodiferenca nitem pbioobrigatorio qbcbiocomb vcbsdiferenca;falta campo CAVOK
+nfe;1258;Rejeição: Tributação Monofásica Ad Valorem da CBS informada indevidamente [nItem: 999];sim;;nfe: Finalidade | nfe: Tipo de Nota de Crédito | nfe: Tipo de Nota de Débito;dhemi gcbsmonoadvalorem gibscbsmono nitem;falta resposta
+nfe;1259;Rejeição: Não informada Tributação Monofásica Ad;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;dhemi gcbsmonoadrem gcbsmonoadvalorem gibscbsmono;falta resposta
+nfe;1260;Rejeição: Não informada a Tributação Monofásica;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbsmonoadvalorem gmonopadrao;falta resposta
+nfe;1261;Rejeição: Informada indevidamente a Tributação Monofásica Padrão de Combustível da CBS Ad;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbsmonoadvalorem;falta resposta
+nfe;1262;Rejeição: Valor da CBS Monofásica Padrão Ad;sim;;;gcbsmonoadvalorem gmonopadrao paliqmonocbs vbcmono vcbsmono;falta campo CAVOK
+nfe;1263;Rejeição: Não informada a Tributação Monofásica de Combustível com Retenção da CBS Ad Valorem [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbsmonoadvalorem gmonoreten nitem;falta resposta
+nfe;1264;Rejeição: Informada indevidamente a Tributação Monofásica de Combustível com Retenção da CBS Ad;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbsmonoadvalorem gmonoreten;falta resposta
+nfe;1265;Rejeição: Valor da CBS Monofásica Ad Valorem com Retenção difere do calculado [nItem: 999];sim;;;gcbsmonoadvalorem gmonoreten nitem paliqmonoreten vbcmonoreten vcbsmonoreten;falta campo CAVOK
+nfe;1266;Rejeição: Não informada a Tributação Monofásica;;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbsmonoadvalorem gmonoret;falta resposta
+nfe;1267;Rejeição: Informada indevidamente a Tributação Monofásica Retida Anteriormente da CBS Ad Valorem [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbsmonoadvalorem gmonoret nitem;falta resposta
+nfe;1268;Rejeição: Valor da CBS Monofásica Ad Valorem retido anteriormente difere do calculado [nItem: 999];sim;;;gcbsmonoadvalorem gmonoret nitem vcbsmonoret;falta campo CAVOK
+nfe;1269;Rejeição: Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório da CBS Monofásica;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbsmonoadvalorem gpbiodiferenca;falta resposta
+nfe;1270;Rejeição: Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório da CBS;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gcbsmonoadvalorem gpbiodiferenca;falta resposta
+nfe;1271;Rejeição: Quantidade de Biocombustível (EAC) a recolher ou a ressarcir da CBS Monofásica Ad;sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;cprodanp gcbsmonoadvalorem gpbiodiferenca pbio pbioobrig qbcbiocomb qtrib;falta resposta
+nfe;1272;Rejeição: Valor da CBS Monofásica Ad Valorem correspondente a diferença em relação ao pBioObrigatorio difere do calculado [nItem: 999];sim;;;gcbsmonoadvalorem gpbiodiferenca nitem paliqcbsbiocomb pbioobrigatorio qbcbiocomb vcbsdiferenca vrefbiocomb;falta campo CAVOK
+nfe;1273;Rejeição: Meio de pagamento inválido [nPag: 999];;;;gpgto gpgtovinc npag tpmeiopgto;falta campo CAVOK
+nfe;1274;Rejeição: CNPJ do recebedor do pagamento inválido [nPag: 999];;;;npag;falta campo CAVOK
+nfe;1275;Rejeição: Grupo de totais do IBS e da CBS para o Simples Nacional não informado;sim;;;gtribsn;falta campo CAVOK
+nfe;1276;Rejeição: Grupo de totais do IBS e da CBS para o Simples Nacional informado indevidamente;sim;;;gtribsn;falta campo CAVOK
+nfe;1277;Rejeição: Total do IBS para o Simples Nacional difere da soma dos itens;sim;;;gtribsn vibssn;falta campo CAVOK
+nfe;1280;Rejeição: Grupo do ICMS Previsto no Pagamento;;;;;regra da SEFAZ, sem campo
+nfe;1282;Rejeição: Total Líquido não informado;;;;vprodliq vprodliqtot;falta campo CAVOK
+nfe;1283;Rejeição: Total Líquido difere do somatório dos itens;;;;vprodliq vprodliqtot;falta campo CAVOK
+nfe;1284;Rejeição Total da CBS para o Simples Nacional difere da soma dos itens;sim;;;gtribsn vcbssn;falta campo CAVOK
+nfe;1289;Rejeição: Tipo de nota de débito bloqueado;;;nfe: Finalidade | nfe: Tipo de Nota de Débito;;falta resposta
+nfe;1290;Rejeição: Grupo de notas de antecipação de pagamento do cabeçalho informado indevidamente.;;;;;regra da SEFAZ, sem campo
+nfe;1291;Rejeição: CPF adicional do Emitente informado indevidamente;;;;gidentificacaoadicional;falta campo CAVOK
+nfe;1292;Rejeição: CPF adicional do Emitente inválido;;;;;regra da SEFAZ, sem campo
+nfe;1293;Rejeição: CNPJ adicional do Emitente informado indevidamente;;;;gidentificacaoadicional;falta campo CAVOK
+nfe;1294;Rejeição: CNPJ adicional do Emitente inválido;;;;;regra da SEFAZ, sem campo
+nfe;1295;Rejeição: Não é permitido o uso do Grupo de informações de Contranota de Produtor Rural na NFC-e modelo 65;;;;gcontranotapr;falta campo CAVOK
+nfe;1296;Rejeição: Grupo de informações de Contranota de Produtor Rural informado indevidamente;;;nfe: Finalidade | nfe: Tipo de Documento;gcontranotapr;falta resposta
+nfe;1297;Rejeição: Indicador do tipo de operação da contranota de produtor rural exige Nota Fiscal referenciada de saída;;;nfe: Finalidade | nfe: Tipo de Documento;cindopcn gcontranotapr;falta resposta
+nfe;1298;Rejeição: CNPJ Base ou CPF do Emitente da NF-e Referenciada difere do CNPJ Base ou CPF do Destinatário da NF-e atual;;;nfe: Finalidade;cindopcn gcontranotapr;falta resposta
+nfe;1299;Rejeição: CPF adicional do Destinatário informado indevidamente;;;;gidentificacaoadicional;falta campo CAVOK
+nfe;1300;Rejeição: CPF adicional do Destinatário inválido;;;;;regra da SEFAZ, sem campo
+nfe;1301;Rejeição: CNPJ adicional do Destinatário informado indevidamente;;;;gidentificacaoadicional;falta campo CAVOK
+nfe;1302;Rejeição: CNPJ adicional do Destinatário inválido;;;;;regra da SEFAZ, sem campo
+nfe;1303;Rejeição: Número do DPI não permitido na NFC-e modelo 65 [nItem: 999];;;documentoimportacao: Declaração de Importação (DI/DUIMP);nitem;falta resposta
+nfe;1304;Rejeição: Número do DPI inválido [nItem: 999];;;documentoimportacao: Declaração de Importação (DI/DUIMP);nitem;falta resposta
+nfe;1305;Rejeição: Grupo do Imposto de Importação não informado [nItem: 999];;;documentoimportacao: Declaração de Importação (DI/DUIMP);nitem;falta resposta
+nfe;1306;Rejeição: Indicador de Bem Móvel Usado não permitido na NFC-e modelo 65 [nItem: 999];;;;indbemmovelusado nitem;falta campo CAVOK
+nfe;1307;Rejeição: Grupo IBSCBS informado indevidamente [nItem: 999];sim;;nfe: Finalidade;nitem;falta resposta
+nfe;1308;Rejeição: Grupo de Redução da Base de Cálculo informado indevidamente [nItem: 999];;;;gredbc indbemmovelusado nitem;falta campo CAVOK
+nfe;1309;Rejeição: Grupo de Redução da Base de Cálculo não informado [nItem: 999];;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;gredbc indbemmovelusado nitem;falta resposta
+nfe;1310;Rejeição: Nenhum valor informado no Grupo de Redução da Base de Cálculo do IBS e CBS [nItem: 999];sim;;;gredbc nitem vredbccbs vredbcibs;falta campo CAVOK
+nfe;1311;Rejeição: Valor da Redução da Base de Cálculo do IBS maior que a base de cálculo do IBS [nItem: 999];sim;;;nitem vredbcibs;falta campo CAVOK
+nfe;1312;Rejeição: Valor da Redução da Base de Cálculo da CBS maior que a base de cálculo da CBS [nItem: 999];sim;;;nitem vredbccbs;falta campo CAVOK
+nfe;1313;Rejeição: Alíquota do IBS da UF inválida na compra governamental [nItem: 999];sim;;tabela2: IBS/CBS: alíquotas e redução;dhemi gcompragov gibsuf nitem tpentegov;falta resposta
+nfe;1314;Rejeição: Alíquota do IBS do Município inválida na compra governamental [nItem: 999];sim;;nfe: Finalidade | nfe: Tipo de Nota de Crédito | nfe: Tipo de Nota de Débito | tabela2: IBS/CBS: Situação Tributária e cClassTrib | tabela2: IBS/CBS: alíquotas e redução;dhemi gcompragov gibsmun nitem tpentegov;falta resposta
+nfe;1315;Rejeição: Indicador de enquadramento no Artigo 408 da LC 214/25 informado indevidamente [nItem: 999];;;;indtransicao408 nitem;falta campo CAVOK
+nfe;1316;Rejeição: Indicador de enquadramento no Artigo 408 da LC 214/25 não permitido para a finalidade de emissão informada [nItem: 999];;;nfe: Finalidade;indtransicao408 nitem;falta resposta
+nfe;1317;Rejeição: Nota de Perda em Estoque sem informação de estorno de crédito e sem informação de ICMS [nItem: 999];;;nfe: Tipo de Nota de Débito;gestornocred nitem;falta resposta
+nfe;1318;Rejeição: Data da perda não informada [nItem: 999];;;nfe: Tipo de Nota de Débito;dperda gestornocred nitem;falta resposta
+nfe;1319;Rejeição: Data da perda informada indevidamente [nItem: 999];;;nfe: Tipo de Nota de Débito;dperda gestornocred nitem;falta resposta
+nfe;1320;Rejeição: Data da perda menor que a data permitida [nItem: 999];;;;dperda gestornocred nitem;falta campo CAVOK
+nfe;1321;Rejeição: Data da perda maior que a data atual [nItem: 999];;;;dperda gestornocred nitem;falta campo CAVOK
+nfe;1322;Rejeição: cClassTrib incompatível com o cCredPres informado [nItem: 999];sim;;tabela2: IBS/CBS: Situação Tributária e cClassTrib;ccredpres gcredpresoper nitem;falta resposta
+nfe;1323;Rejeição: cCredPres informado exige indBemMovelUsado igual a 1 [nItem: 999];;;;ccredpres gcredpresoper indbemmovelusado nitem;falta campo CAVOK
+nfe;1324;Rejeição: Declaração de Pagamento ao Fornecedor informada indevidamente;;;;ccredpres inddecpag xdecpag;falta campo CAVOK
+nfe;1325;Rejeição: Declaração de Pagamento ao Fornecedor não informada;;;;ccredpres inddecpag xdecpag;falta campo CAVOK
+nfe;1326;Rejeição: Informado mais de uma ocorrência do grupo;;;nfe: Tipo de Nota de Débito;;falta resposta
+nfe;1327;Rejeição: DFeReferenciado não informado para IBS/CBS na Nota de Perda em Estoque [nItem: 999];sim;;nfe: Tipo de Nota de Débito;gestornocred indrefperda nitem;falta resposta
+nfe;1328;Rejeição: DFe referenciado no item com a mesma;;;;;regra da SEFAZ, sem campo
+nfe;1329;Rejeição: Chave de Acesso do DFe referenciado no item inválida [nItem: 999];;;;indbemmovelusado nitem;falta campo CAVOK
+nfe;1330;Rejeição: Emitente da NF-e deve ser igual ao Emitente da NF referenciada [nItem: 999];;;nfe: Finalidade | nfe: Tipo de Documento;nitem;falta resposta
+nfe;1331;Rejeição: Indicador do tributo a ser estornado do DF-e referenciado informado indevidamente [nItem: 999];;;nfe: Tipo de Nota de Débito;indrefperda nitem;falta resposta
+nfe;1332;Rejeição: Indicador do tributo a ser estornado do DF-e referenciado não informado [nItem: 999];;;nfe: Tipo de Nota de Débito;indrefperda nitem;falta resposta
+nfe;1333;Rejeição: Indicador do tributo a ser estornado do DF-e referenciado exige grupo IBSCBS [nItem: 999];sim;;nfe: Tipo de Nota de Débito;indrefperda nitem;falta resposta
+nfe;1334;Rejeição: Indicador do tributo a ser estornado do DF-e referenciado incompatível com o cClassTrib [nItem: 999];sim;;nfe: Tipo de Nota de Débito | tabela2: IBS/CBS: Situação Tributária e cClassTrib;indrefperda nitem;falta resposta
+nfe;1335;Rejeição: Indicador do tributo a ser estornado do DF-e referenciado exige grupo ICMS [nItem: 999];;;nfe: Tipo de Nota de Débito;indrefperda nitem;falta resposta
+nfe;1336;Rejeição: Indicador do tributo a ser estornado do DF-e referenciado incompatível com o grupo IBSCBS [nItem: 999];sim;;nfe: Tipo de Nota de Débito | tabela2: IBS/CBS: Situação Tributária e cClassTrib;indrefperda nitem;falta resposta
+nfe;1337;Rejeição: Indicador do tributo a ser estornado do DF-e referenciado incompatível com o grupo ICMS [nItem: 999];;;nfe: Tipo de Nota de Débito;indrefperda nitem;falta resposta
+nfe;1338;Rejeição: Informada Nota Fiscal de Antecipação de Pagamento no item e no cabeçalho [nItem: 999];;;;gpagantecipado nitem;falta campo CAVOK
+nfe;1339;Rejeição: Informado mais de uma vez uma mesma chave de acesso de Antecipação de Pagamento [nItem: 999];;;nfe: Finalidade;gpagantecipado grefnfe nitem;falta resposta
+nfe;1340;Rejeição: Nota Fiscal de Antecipação de Pagamento com Chave de Acesso inválida [nItem: 999];;;nfe: Finalidade;gpagantecipado grefnfe nitem;falta resposta
+nfe;1341;Rejeição: Chave de Acesso da Nota Fiscal de Antecipação de Pagamento com modelo diferente de;;;nfe: Finalidade;gpagantecipado grefnfe;falta resposta
+nfe;1342;Rejeição: Referenciada Nota Fiscal de antecipação de pagamento com a mesma Chave de Acesso da Nota;;;nfe: Finalidade;gpagantecipado grefnfe;falta resposta
+nfe;1343;Rejeição: DF-e Referenciado inexistente ou cancelado [nItem: 999];;;cteos: Tipo de Documento;chaveacesso nitem;falta resposta
+nfe;1344;Rejeição: NF-e de devolução referencia outra NF-e de devolução ou nota de débito ou nota de crédito ou nota cancelada [nItem: 999];;;nfe: Finalidade;chaveacesso nitem;falta resposta
+nfe;1345;Rejeição: Grupo de informações de Contranota de Produtor Rural não informado;;;nfe: Finalidade | nfe: Tipo de Documento;csitie gcontranotapr tpie;falta resposta
+nfe;1346;Rejeição: Informado grupo de informações de Contranota de Produtor Rural para Destinatário não Produtor Rural;;;;csitie gcontranotapr tpie;falta campo CAVOK
+nfe;1347;Rejeição: Autor do evento incompatível com a operação 2.12. Evento: Solicitação de Estorno de Crédito presumido apropriado via evento;;;;tpautor;falta campo CAVOK
+nfe;1348;Rejeição: Chave de Acesso referenciada inválida [nOcor:nnn];;;nfe: Finalidade;gpagantecipado grefnfe nocor;falta resposta
+nfe;1349;Rejeição: Nota referenciada não é de antecipação de pagamento [nOcor:nnn];;;cteos: Tipo de Documento | nfe: Finalidade | nfe: Tipo de Nota de Débito;gpagantecipado grefnfe nocor;falta resposta
+nfe;1350;Rejeição: Chave de Acesso do idEvento difere da Chave de Acesso da NF-e;;;;idevento;falta campo CAVOK
+nfe;1351;Rejeição: Tipo de Evento do idEvento não permitido;;;;idevento;falta campo CAVOK
+nfe;1352;Rejeição: Evento informado não existe ou está cancelado;;;;idevento nseqevento tpevento;falta campo CAVOK
+nfe;1353;Rejeição: Evento incompatível com o tipo da NF-e;;;;tpopergov;falta campo CAVOK
+nfe;1354;Rejeição: Evento não disponível;;;;;regra da SEFAZ, sem campo
+nfe;1355;Rejeição: Ambiente de Autorização difere de Ambiente;;;;;regra da SEFAZ, sem campo
+nfe;1356;Rejeição: Ambiente de Autorização difere de SVRS;;;;;regra da SEFAZ, sem campo
+nfe;1357;Rejeição: Valor do IBS maior que zero em ano anterior a 2029;sim;;tabela2: IBS/CBS: alíquotas e redução;dhevento;falta resposta
+nfe;1358;Rejeição: Valor do crédito presumido do IBS difere do calculado [nItem: 999];sim;;;gibscredpres nitem pcredpres vbccredpres vcredpres;falta campo CAVOK
+nfe;1359;Rejeição: Valor do crédito presumido da CBS difere do calculado [nItem: 999];sim;;;gcbscredpres nitem pcredpres vbccredpres vcredpres;falta campo CAVOK
+nfe;1360;Rejeição: NF-e emitida há mais de 5 anos;;;;;regra da SEFAZ, sem campo
+nfe;1361;Rejeição: Nota referenciada na nota de devolução/recusa não é anterior a 2027;;;;;regra da SEFAZ, sem campo
+nfe;1362;Rejeição: Código IBGE da UF repetido;;;;cufentegov;falta campo CAVOK
+nfe;1363;Rejeição: Código IBGE do Município repetido;;;;cmunentegov;falta campo CAVOK
+nfe;1364;Rejeição: Código da União repetido;;;;cuniao;falta campo CAVOK
+nfe;1365;Rejeição: A soma dos percentuais de participação deve ser 100;;;;pparticipacao;falta campo CAVOK
+nfe;1366;Rejeição: Código do Órgão do Autor do Evento não autorizado;;;;corgaoautor;falta campo CAVOK
+nfe;1367;Rejeição: CNPJ não autorizado;;;;corgaoautor;falta campo CAVOK
+nfe;1368;Rejeição: Código de Crédito Presumido (cCredPres) da Operação não permitido [nItem: 999];;;;ccredpres gcredpresoper nitem;falta campo CAVOK
+nfe;9491;Rejeição: GTIN com dígito verificador inválido;;;;;regra da SEFAZ, sem campo
+nfe;9492;Rejeição: GTIN não possui prefixo 789 ou 790 (Brasil);;;;;regra da SEFAZ, sem campo
+nfe;9495;Rejeição: GTIN existe no CCG com situação inválida. Solicitar ao dono da marca que entre em contato com a GS1;;;;sitgtin;falta campo CAVOK
+nfe;9496;Rejeição: GTIN existe no CCG, mas dono da marca não autorizou a publicação das informações. Entrar em contato com o dono da marca;;;;indnaoautoriza;falta campo CAVOK
+nfe;9497;Rejeição: GTIN existe no CCG com NCM não cadastrado;;;;;regra da SEFAZ, sem campo
+nfe;9498;Rejeição: GTIN existe no CCG com NCM inválido;;;;;regra da SEFAZ, sem campo
