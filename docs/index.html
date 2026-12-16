@@ -138,6 +138,7 @@
         </div>
       </div>
       <div id="deteccao" class="deteccao" aria-live="polite"></div>
+      <p class="aviso-ia">O Revisor é uma IA e pode cometer erros. Valide as orientações com a contabilidade responsável.</p>
       <p class="dica-teclado" id="dicaTeclado">Enter valida. Shift + Enter quebra a linha. Também dá para arrastar um JSON, um XML ou um ZIP com várias notas para o campo.</p>
     </div>
 
@@ -5243,14 +5244,14 @@
     function seguimentoDaConversa(pergunta) {
       const cod = codigoDaMensagem(pergunta);
       if (cod && conversaCopiloto.codigo && cod !== conversaCopiloto.codigo) reiniciarTurnos();
-      // A conversa só segue enquanto o Copiloto espera a resposta de uma triagem;
-      // depois de uma solução, a próxima mensagem é um assunto novo.
-      if (!conversaCopiloto.aguardando) reiniciarTurnos();
+      // A conversa segue até "Nova conversa" ou um código de rejeição diferente:
+      // a IA responde no contexto do que já foi dito.
       return conversaCopiloto.turnos.length > 0;
     }
     function resumoParaConversa(res) {
       const sup = res && res.ia && res.ia.suporte;
       if (sup && sup.cenario === 'triagem') return `${sup.erro || ''} Pergunta: ${sup.pergunta_triagem || ''}`.trim();
+      if (sup && sup.cenario === 'conversa' && sup.mensagem) return sup.mensagem.replace(/\s+/g, ' ').slice(0, 600);
       if (sup && sup.causa_raiz) return sup.causa_raiz;
       return (res && res.ia && res.ia.resposta) || '';
     }
@@ -5619,6 +5620,18 @@
       const cert = r.certeza ? certezaHtml(r.certeza) : '';
       const origem = r.origemTexto ? `<p class="resumo-origem">${escapeHtml(r.origemTexto)}</p>` : '';
 
+      // Conversa livre: o consultor responde em parágrafos, sem rótulos.
+      if (sup.cenario === 'conversa') {
+        const paragrafos = String(sup.mensagem || '').split(/\n\s*\n/).filter(Boolean)
+          .map((p) => `<p>${escapeHtml(comNomesAmigaveis(p))}</p>`).join('');
+        return `<section class="bloco resumo sup-conversa" ${dados} data-cenario="conversa" data-sup-cliente>
+          <h4 class="bloco-titulo"><span>${prefixo}Resposta</span>${cert}
+            <button type="button" class="btn btn-pequeno" data-copiar-cliente>Copiar resposta</button></h4>
+          ${origem}
+          <div class="sup-cliente-texto sup-conversa-texto">${paragrafos}</div>
+        </section>`;
+      }
+
       // Cenário A: faltam dados. Uma frase sobre o erro e uma pergunta só.
       if (sup.cenario === 'triagem') {
         return `<section class="bloco resumo sup-triagem" ${dados} data-cenario="triagem">
@@ -5691,7 +5704,7 @@
     function respostaPadraoHtml(r) {
       const passos = (r.passos || []).filter(Boolean);
       const pontos = (r.pontos || []).filter(Boolean);
-      const sup = r.suporte && (r.suporte.erro || r.suporte.pergunta_triagem || r.suporte.causa_raiz || r.suporte.onde_ajustar || r.suporte.resumo_tecnico) ? r.suporte : null;
+      const sup = r.suporte && ((r.suporte.cenario === 'conversa' && r.suporte.mensagem) || r.suporte.erro || r.suporte.pergunta_triagem || r.suporte.causa_raiz || r.suporte.onde_ajustar || r.suporte.resumo_tecnico) ? r.suporte : null;
       if (sup) {
         return `<div class="resposta-padrao" data-formato="suporte" data-origem="${escapeHtml(r.origem || '')}">
           ${suporteHtml(sup, r)}
@@ -6037,7 +6050,8 @@
       const triagem = !!(supIA && supIA.cenario === 'triagem');
       const recente = /\b(nt\s*\d|nota t[eé]cnica|reforma|ibs|cbs|imposto seletivo|cclasstrib)\b/i.test(pergunta);
       const precisaWeb = semBase || (!triagem && (iaCob === 'parcial' || (recente && iaCob !== 'completa')));
-      if ((web || (precisaWeb && PARECE_FISCAL.test(contextoBusca))) && authState.session && card.querySelector('[data-web-search]')) runWebAnswer(card);
+      // Por ora a web só entra quando a pessoa marca "Complementar com a web".
+      if (web && authState.session && card.querySelector('[data-web-search]')) runWebAnswer(card);
       // Métricas do chat (Painel > Qualidade do chat).
       if (res) {
         contarUso('chat_resposta');

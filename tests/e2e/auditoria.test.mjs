@@ -79,7 +79,8 @@ const respostaTroco = (pergunta, docType) => ({
 });
 // Erro de IE sem tela conhecida: a IA pergunta a tela e oferece as do
 // documento; a resposta seguinte (com a tela) já traz a solução.
-const respostaTriagem = (pergunta, docType, conversa) => (conversa || []).length
+// Responde a solução só quando a mensagem anterior do Copiloto foi a pergunta de triagem.
+const respostaTriagem = (pergunta, docType, conversa) => (conversa || []).some((t) => /Pergunta:/.test(t && t.resposta || ''))
   ? { pergunta, doc_type: docType || 'nfe', cobertura: 'completa', trechos: [], calculo: null, codigos: [], resumo: [],
       tela: { nome: 'Cadastro de clientes', menu: 'Cadastros > Clientes', rota: '/cvk/cadastros/clientes/' },
       campos: [{ tela: 'cliente', menu: 'Cadastros > Clientes', rota: '/cvk/cadastros/clientes/', campo: 'Inscrição Estadual', grau: 'afetado', tags: ['IE'] }],
