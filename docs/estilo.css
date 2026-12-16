@@ -1757,3 +1757,13 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
   .fontes-lista p { margin-top: 0.3rem; font-size: var(--t-sec); color: var(--tinta-2); max-width: 72ch; }
   .fontes-lista mark { background: var(--marca-texto); color: inherit; border-radius: 1px; }
 }
+
+/* Resoluções já confirmadas pela equipe no chat (migration 026) */
+.bloco-resolucoes { border-left: 3px solid var(--caneta); }
+.resolucoes-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.resolucoes-lista > li + li { border-top: 1px solid var(--linha-suave); padding-top: 0.75rem; }
+.resolucoes-lista p { margin: 0 0 0.35rem; }
+.resolucoes-lista ol { margin: 0.25rem 0 0.35rem; padding-left: 1.2rem; }
+.resolucao-problema { font-weight: 600; }
+.resolucao-meta, .resolucao-nota { font-size: var(--t-meta); color: var(--grafite); }
+.resolucao-nota { margin: 0.6rem 0 0; }

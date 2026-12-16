@@ -48,6 +48,7 @@ import { perguntarCompativelComFormato, perguntarIA, perguntarIACompativel } fro
 import { consultar, FORMATO_CONSULTOR } from '../_shared/consultor.ts';
 import { textoDoFormato } from '../_shared/formato_suporte.ts';
 import { entendimentoParaMaterial } from '../_shared/curador.ts';
+import { lerResolucao, RANK_MINIMO, resolucaoParaMaterial, type ResolucaoAchada } from '../_shared/resolucoes.ts';
 import { buscarNoTavily } from '../_shared/consultor_ferramentas.ts';
 // deno-lint-ignore no-explicit-any
 const FiscalCore = (globalThis as any).FiscalCore;
@@ -324,6 +325,18 @@ async function responderPergunta(
     }
   }
 
+  // Resoluções que a equipe já confirmou no chat ("Isso ajudou? Sim") e que
+  // ainda valem (migration 026). A prova de qualidade mede só a base: pula.
+  let resolucoes: ResolucaoAchada[] = [];
+  if (!o.avaliacao) {
+    const { data: rs, error: rsErr } = await adminClient.rpc('buscar_resolucoes', {
+      p_q: perguntaBusca, p_doc_type: docBusca || null, p_codigos: codigos.map((c) => c.codigo), p_limit: 3,
+    });
+    // Sem a tabela (migration 026 não aplicada), segue sem resoluções.
+    if (!rsErr) resolucoes = ((rs || []) as ResolucaoAchada[]).filter((r) => Number(r.rank) >= RANK_MINIMO).slice(0, 2);
+    if (resolucoes.length) adminClient.rpc('contar_uso_resolucoes', { p_ids: resolucoes.map((r) => r.id) }).then(() => {}, () => {});
+  }
+
   const material = {
     pergunta,
     docType: docBusca,
@@ -332,7 +345,7 @@ async function responderPergunta(
     regrasDoCodigo: codigos.flatMap((c) => c.regras.map((r: any) => ({ ...r, codigo_rejeicao: c.codigo }))),
     regrasPorTermo,
     regrasCavok,
-    trechos: [...entendimentos, ...trechos.map((t) => t.texto || t.trecho || '')],
+    trechos: [...resolucoes.map(resolucaoParaMaterial), ...entendimentos, ...trechos.map((t) => t.texto || t.trecho || '')],
     calculo: calculo ? calculo.resumo : null,
   };
 
@@ -359,6 +372,10 @@ async function responderPergunta(
     trechos,
     calculo,
     divergencias,
+    resolucoes: resolucoes.map((r) => ({
+      id: r.id, pergunta: r.pergunta, resposta: r.resposta, passos: r.passos || [], status: r.status,
+      votos_sim: r.votos_sim, confirmado_em: r.confirmado_em,
+    })),
     cobertura: coverageLevel(codigos.filter((c) => c.regras.length > 0).length, trechos.length + regrasPorTermo.length),
   } };
 }
@@ -1504,7 +1521,31 @@ Deno.serve(async (req) => {
       }
       if (typeof body?.resolveu !== 'boolean') return jsonResponse({ error: 'Informe "resolveu": true ou false.' }, 400);
       const docType = typeof body.doc_type === 'string' && DOC_TYPES.has(body.doc_type) ? body.doc_type : null;
-      if (body.resolveu) return jsonResponse({ ok: true });
+      const { user, role } = await getAuthContext(req, supabaseUrl, anonKey);
+      if (body.resolveu) {
+        // "Sim": a conversa e a resposta viram resolução para as próximas
+        // perguntas parecidas (migration 026). Sem resposta útil, só agradece.
+        const conversaTexto = (Array.isArray(body.conversa) ? body.conversa : []).map((t: any) => String(t?.pergunta || '')).join(' ');
+        const nova = user ? lerResolucao(body, extractRejectionCodes(`${conversaTexto} ${pergunta}`)) : null;
+        if (!nova) return jsonResponse({ ok: true });
+        const { data: id, error } = await adminClient.rpc('registrar_resolucao', {
+          p_user_id: user!.id, p_revisor: ['revisor', 'admin'].includes(role), p_pergunta: nova.pergunta,
+          p_conversa: nova.conversa, p_resposta: nova.resposta, p_passos: nova.passos, p_doc_type: nova.doc_type,
+          p_codigos: nova.codigos, p_source_ids: nova.source_ids, p_fontes: nova.fontes,
+        });
+        if (error) {
+          console.warn('resolucoes: não registrou:', error.message);
+          return jsonResponse({ ok: true });
+        }
+        return jsonResponse({ ok: true, resolucao: { id, aprovada: ['revisor', 'admin'].includes(role) } });
+      }
+      // "Não" numa resposta que usou resoluções: elas perdem a confirmação.
+      const usadas = (Array.isArray(body.resolucoes) ? body.resolucoes : []).map(String)
+        .filter((id: string) => /^[0-9a-f-]{36}$/i.test(id)).slice(0, 5);
+      if (user && usadas.length) {
+        const { error } = await adminClient.rpc('desaprovar_resolucoes', { p_user_id: user.id, p_ids: usadas });
+        if (error) console.warn('resolucoes: não desaprovou:', error.message);
+      }
       const codigo = extractRejectionCodes(pergunta)[0] || null;
       const { error } = await adminClient.rpc('registrar_lacuna', {
         p_pergunta: pergunta, p_doc_type: docType, p_codigo: codigo, p_tipo: 'nao_resolveu',
