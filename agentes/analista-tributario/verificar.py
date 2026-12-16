@@ -132,10 +132,33 @@ def texto_rfb(fonte: dict) -> str:
     return '\n'.join(html_para_texto(a.get('ementa') or '') for a in atos)
 
 
+def texto_da_base(url: str) -> str | None:
+    """Texto oficial que a coleta (NTs, MOCs, leis) já guardou em legal_sources.
+
+    Os portais da Fazenda e do CGIBS recusam a nuvem; a cópia da base foi
+    baixada do mesmo endereço pelos workflows de sincronização."""
+    if os.environ.get('VERIFICAR_SEM_BASE'):
+        return None
+    u = url.replace("'", "''")
+    try:
+        linhas = executar_sql(
+            "select texto_extraido from legal_sources where (url = '%s' or arquivo_original_url = '%s') "
+            "and coalesce(texto_extraido, '') <> '' order by data_coletada desc nulls last limit 1" % (u, u))
+    except (urllib.error.URLError, ValueError, OSError):
+        return None
+    if isinstance(linhas, list) and linhas and linhas[0].get('texto_extraido'):
+        return linhas[0]['texto_extraido']
+    return None
+
+
 def texto_da_fonte(fonte: dict, cache: dict) -> str:
     url = fonte['url']
     if url in cache:
         return cache[url]
+    da_base = texto_da_base(url)
+    if da_base:
+        cache[url] = da_base
+        return da_base
     if 'receita.fazenda.gov.br' in url and ('consulta/externa' in url or 'idAto=' in url):
         texto = texto_rfb(fonte)
     else:

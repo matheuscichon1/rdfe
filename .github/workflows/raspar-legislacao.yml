@@ -14,25 +14,33 @@ on:
 jobs:
   raspar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Raspar páginas de legislação
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          falhou=0
+          # Poucos alvos por chamada: leis grandes (LC 214, regulamento da CBS)
+          # estouram a memória da Edge Function. Uma rodada que falha não para
+          # as outras; o job só fica vermelho se nenhuma rodada deu certo.
+          ok=0; erros=0
           antes=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          for rodada in $(seq 1 15); do
+          for rodada in $(seq 1 40); do
             echo "▸ rodada $rodada"
-            resp=$(curl -sS -m 150 -X POST "$SUPABASE_URL/functions/v1/scrape-normatives?limite=6&antes=$antes" \
-              -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY") || { falhou=1; break; }
+            resp=$(curl -sS -m 150 -X POST "$SUPABASE_URL/functions/v1/scrape-normatives?limite=2&antes=$antes" \
+              -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY") || resp='{"erro":"curl"}'
             echo "$resp"
-            echo "$resp" | grep -q '"ok":true' || { falhou=1; break; }
+            if ! echo "$resp" | grep -q '"ok":true'; then
+              erros=$((erros+1)); echo "::warning::rodada $rodada falhou"
+              [ "$erros" -ge 5 ] && break
+              continue
+            fi
+            ok=$((ok+1))
             # Quando todos os alvos já rodaram nesta execução, para.
             echo "$resp" | grep -q '"processed":0' && break
           done
-          exit $falhou
+          [ "$ok" -gt 0 ]
 
       # Depois da raspagem, o agente curador lê as fontes novas, confronta com o
       # Copiloto (até 3 rodadas) e publica o entendimento. Falha aqui não derruba

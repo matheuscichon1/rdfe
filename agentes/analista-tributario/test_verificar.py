@@ -68,5 +68,23 @@ class Verificador(unittest.TestCase):
         self.assertEqual(s.count(f'${tag}$'), 2)
 
 
+class CopiaDaBase(unittest.TestCase):
+    def test_usa_copia_da_base_quando_existe(self):
+        original = v.executar_sql
+        v.executar_sql = lambda sql: [{'texto_extraido': TEXTO}]
+        try:
+            self.assertEqual(v.texto_da_fonte({'url': 'https://www.nfe.fazenda.gov.br/nt.pdf'}, {}), TEXTO)
+        finally:
+            v.executar_sql = original
+
+    def test_sem_copia_na_base_volta_para_a_rede(self):
+        original = v.executar_sql
+        v.executar_sql = lambda sql: []
+        try:
+            self.assertIsNone(v.texto_da_base('https://exemplo.gov.br/x'))
+        finally:
+            v.executar_sql = original
+
+
 if __name__ == '__main__':
     unittest.main()
