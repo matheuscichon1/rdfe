@@ -112,7 +112,7 @@ BUSCADOR_SEEDS=https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp87.htm BUSCADOR
 
 ## Ligar ao Revisor automático
 
-O botão "Buscar na web" do modo Perguntar do revisor automático pode usar este buscador em vez da busca com IA. Não precisa de chave nem tem cota.
+A opção "Complementar com a web" do chat do revisor automático pode usar este buscador em vez da busca com IA. Não precisa de chave nem tem cota.
 
 1. Publique a API do buscador num endereço que a função `api-v1` do Supabase alcance (um servidor com HTTPS, por exemplo `https://buscador.suaempresa.com.br`). O endereço `127.0.0.1` da sua máquina não serve: a função roda nos servidores do Supabase.
 2. No Supabase, em Edge Functions, Secrets, crie `BUSCADOR_URL` com esse endereço.
@@ -226,7 +226,7 @@ A API continua útil para consultar o banco local (`/search`, `/status`). Ela li
 
 ### Índice publicado (sem servidor)
 
-O modo Perguntar busca direto no navegador sobre `docs/data/buscador.json`: título e começo do texto de até 4 000 páginas, ranqueados por BM25 (título pesa 10, acentos ignorados, frases e prefixos como na API). Esse arquivo é gerado pelo workflow **Índice do buscador** (`.github/workflows/buscador-indice.yml`), que roda todo dia às 05:23 (BRT), a cada mudança no código do buscador na main e sob demanda em Actions → Índice do buscador → Run workflow. Ele retoma a fila da execução anterior (banco guardado no cache do Actions), visita até 800 páginas, exporta o índice e grava na main; se a main não aceitar push do bot, abre um pull request.
+O chat busca direto no navegador sobre `docs/data/buscador.json`: título e começo do texto de até 4 000 páginas, ranqueados por BM25 (título pesa 10, acentos ignorados, frases e prefixos como na API). Esse arquivo é gerado pelo workflow **Índice do buscador** (`.github/workflows/buscador-indice.yml`), que roda todo dia às 05:23 (BRT), a cada mudança no código do buscador na main e sob demanda em Actions → Índice do buscador → Run workflow. Ele retoma a fila da execução anterior (banco guardado no cache do Actions), visita até 800 páginas, exporta o índice e grava na main; se a main não aceitar push do bot, abre um pull request.
 
 Para gerar o mesmo arquivo a partir do seu banco local:
 

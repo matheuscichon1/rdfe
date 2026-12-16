@@ -55,7 +55,7 @@ Corpo (JSON, até 5 MB):
 |---|---|---|
 | `cStat` | sim | Código da rejeição (3 ou 4 dígitos). |
 | `xMotivo` | não | Mensagem da SEFAZ. Melhora a busca. |
-| `xml` | não | XML da nota rejeitada. Para NF-e e NFC-e, traz os valores. |
+| `xml` | não | XML da nota rejeitada. Para NF-e, traz os valores. |
 | `doc_type` | não | `nfe`, `nfce`, `cte`, `mdfe`, `nfse`... Sem ele, vem do XML ou vale NF-e. |
 | `ia` | não | `false` desliga a IA e devolve só o resumo da base. |
 
@@ -97,7 +97,7 @@ Resposta:
 - `grau`: `afetado` quando a regra cita o campo; `possivel` quando só pode
   estar envolvido. Com algum campo `afetado`, os `possivel` não vêm.
 - `confirmar: true`: o nome do campo no CAVOK ainda precisa ser conferido.
-- `valores`: só com `xml` de NF-e ou NFC-e. `sugerido` é o valor calculado
+- `valores`: só com `xml` de NF-e. `sugerido` é o valor calculado
   pela auditoria; confira antes de usar.
 
 Erros: `400` (corpo inválido, `cStat` ausente), `413` (mais de 5 MB),
@@ -145,7 +145,7 @@ https://matheuscichon1.github.io/rdfe/#perguntar=<pergunta com encodeURIComponen
 
 - `#validar=` aceita a mensagem de rejeição, o JSON ou o XML da nota e roda a
   validação na hora.
-- `#perguntar=` abre o modo Perguntar e faz a pergunta (até 2.000 caracteres).
+- `#perguntar=` abre o chat e faz a pergunta (até 2.000 caracteres).
 - O texto sai do endereço assim que a página abre e não fica no histórico do
   navegador.
 
@@ -169,7 +169,7 @@ window.open(url, '_blank', 'noopener');
 
 ## Para o time do CAVOK
 
-1. Carregar `cavok-conserto.js` na tela de emissão (NF-e, NFC-e, CT-e,
+1. Carregar `cavok-conserto.js` na tela de emissão (NF-e, CT-e, CT-e OS,
    MDF-e).
 2. No retorno com rejeição, chamar `CavokConserto.abrir` com `cStat`,
    `xMotivo` e o XML.
