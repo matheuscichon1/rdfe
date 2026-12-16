@@ -8,7 +8,7 @@ name: Raspar legislação
 # Edge Function); o laço chama de novo enquanto houver pendentes.
 on:
   schedule:
-    - cron: '29 9 * * 3' # quartas, 06:29 (BRT)
+    - cron: '29 4 * * *' # todo dia, 01:29 (BRT), antes do agente noturno
   workflow_dispatch:
 
 jobs:

@@ -2,7 +2,7 @@ name: Sincronizar Notas Técnicas
 
 on:
   schedule:
-    - cron: '17 9 * * 1' # segundas, 06:17 (BRT)
+    - cron: '17 3 * * *' # todo dia, 00:17 (BRT), antes do agente noturno
   workflow_dispatch:
     inputs:
       limit:
