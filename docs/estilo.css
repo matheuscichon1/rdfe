@@ -2025,7 +2025,9 @@ details.demonstracao > table { margin-top: 0.5rem; }
   .resposta details.recolhido:not(.onde-mexer):not(.laudo-detalhes):not([data-cavok-location]) {
     display: none;
   }
-  .resposta .resposta-topo {
+  .resposta .resposta-topo,
+  .resposta .aguardando,
+  .resposta .bloco:has(> .aguardando:only-child) {
     display: none;
   }
 
