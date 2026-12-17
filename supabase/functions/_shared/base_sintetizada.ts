@@ -105,6 +105,12 @@ export const BASE_SINTETIZADA: ConhecimentoSintetizado[] = [
       'Rejeição de NCM (778/779) acontece quando o código NCM do produto não existe na tabela vigente da TIPI/SEFAZ ou está incompatível com a operação. Atualize o NCM no cadastro do produto antes de reemitir.',
     passos: ['Conferir e atualizar o NCM do produto no cadastro do CAVOK.'],
   },
+  {
+    chave: /\b(checklist|evitar rejei[çc][aã]o|antes de enviar|pr[eé]-envio)\b/i,
+    resposta:
+      'Checklist rápido antes de transmitir NF-e ou NFS-e: 1) NCM/NBS e CFOP válidos para a operação; 2) CST e cClassTrib compatíveis; 3) Alíquotas e totais de IBS/CBS calculados por fora sem somar indevidamente na base antiga; 4) Endereço e município do destinatário/prestação corretos.',
+    passos: ['Validar NCM/CFOP', 'Conferir CST × cClassTrib', 'Checar totais de IBS/CBS no CAVOK'],
+  },
 ];
 
 export function consultarBaseSintetizada(pergunta: string): ConhecimentoSintetizado | null {
