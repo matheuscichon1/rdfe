@@ -1,4 +1,5 @@
 import { comNomesAmigaveis, type CampoAfetado, type Material } from './resumo_base.ts';
+import { consultarGuiaReforma } from './reforma_guia.ts';
 
 export interface ParecerAgente {
   agente: 'sefaz_norma' | 'cavok_operacao' | 'auditor_divergencia';
@@ -43,6 +44,9 @@ export function executarConsensoAgentes(params: {
   for (const t of material.trechos.slice(0, 2)) {
     const txt = limpar(t);
     if (txt) entSefaz.push(comNomesAmigaveis(txt));
+  }
+  for (const g of consultarGuiaReforma(material.pergunta)) {
+    entSefaz.push(`${g.titulo} (${g.baseLegal}): ${g.resumo}`);
   }
 
   // 2. Agente Operacional CAVOK
