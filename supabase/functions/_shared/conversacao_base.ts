@@ -1,5 +1,6 @@
 import { comNomesAmigaveis, type CampoAfetado, type Material } from './resumo_base.ts';
 import { consultarGuiaReforma } from './reforma_guia.ts';
+import { consultarBaseSintetizada } from './base_sintetizada.ts';
 
 export type ModoConversacao =
   | 'respiro_humano'
@@ -86,8 +87,10 @@ export function montarConversacaoBase(params: {
   // 1b. Especialização Tributária (automática para dúvidas tributárias/legislativas sem código específico,
   // ou quando o usuário pede explicitamente boletim/artigo/leitura).
   const guiaReforma = consultarGuiaReforma(pergunta);
+  const sintese = consultarBaseSintetizada(pergunta);
   const temConteudoBase =
     guiaReforma.length > 0 ||
+    Boolean(sintese) ||
     material.trechos.length > 0 ||
     (material.duvidas?.length || 0) > 0 ||
     material.regrasPorTermo.length > 0 ||
@@ -100,7 +103,12 @@ export function montarConversacaoBase(params: {
     );
     const linhas: string[] = [];
 
-    if (guiaReforma.length > 0 && ehConceitual) {
+    if (sintese) {
+      linhas.push(sintese.resposta);
+      if (sintese.passos?.length) {
+        passos.push(...sintese.passos);
+      }
+    } else if (guiaReforma.length > 0 && ehConceitual) {
       for (const g of guiaReforma.slice(0, 2)) {
         linhas.push(`${g.resumo} (${g.baseLegal})`);
       }
