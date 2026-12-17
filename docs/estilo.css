@@ -1831,3 +1831,117 @@ details.demonstracao > table { margin-top: 0.5rem; }
 .sup-conversa-texto p { font-size: var(--t-corpo); line-height: 1.6; }
 .aviso-ia { margin: 0.4rem 0 0; text-align: center; font-size: var(--t-meta); color: var(--apagado); }
 @media (hover: none) { body.com-resultados .aviso-ia { display: none; } }
+
+@layer acabamento {
+  /* ── Scrolling moderno ── */
+  html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--grafite) 35%, transparent) transparent;
+  }
+
+  /* ── Foco acessível e transições suaves ── */
+  :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ia, var(--caneta));
+    outline-offset: 2px;
+  }
+
+  :is(button, a, .chip-trocar, .resposta, .card, tr) {
+    transition:
+      background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) {
+    button:not(:disabled):hover,
+    [role="button"]:not([aria-disabled="true"]):hover {
+      transform: translateY(-1px);
+    }
+    button:not(:disabled):active,
+    [role="button"]:not([aria-disabled="true"]):active {
+      transform: translateY(0);
+    }
+  }
+
+  /* ── Tabelas: alinhamento numérico, cabeçalho fixo e hover limpo ── */
+  table {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: color-mix(in oklab, var(--folha) 92%, transparent);
+    backdrop-filter: blur(8px);
+    text-align: left;
+  }
+  table td,
+  table th {
+    vertical-align: middle;
+  }
+  table tbody tr:hover td {
+    background: color-mix(in oklab, var(--tinta) 3.5%, var(--folha));
+  }
+  .num,
+  td[data-num],
+  th[data-num] {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Popups, Modais e Popovers ── */
+  dialog,
+  [popover] {
+    overscroll-behavior: contain;
+    transition:
+      opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      display 180ms allow-discrete,
+      overlay 180ms allow-discrete;
+  }
+  dialog::backdrop {
+    background: color-mix(in oklab, oklch(12% 0.01 255) 45%, transparent);
+    backdrop-filter: blur(6px);
+  }
+  @starting-style {
+    dialog[open],
+    [popover]:popover-open {
+      opacity: 0;
+      transform: translateY(6px) scale(0.985);
+    }
+  }
+
+  /* ── Toasts ── */
+  .toast,
+  #toast {
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 32px -12px color-mix(in oklab, var(--tinta) 28%, transparent);
+    transition:
+      opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ── Menu e navegação ── */
+  nav a[aria-current="page"],
+  .menu-item.ativo,
+  .nav-link.ativo {
+    font-weight: 600;
+    color: var(--caneta-escura);
+    background: var(--caneta-clara);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
