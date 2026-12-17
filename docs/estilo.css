@@ -1937,6 +1937,71 @@ details.demonstracao > table { margin-top: 0.5rem; }
     background: var(--caneta-clara);
   }
 
+  /* ── Modernização visual geral (hierarquia, superfícies e acabamento) ── */
+  body {
+    background-image:
+      radial-gradient(900px 420px at 50% -120px, color-mix(in oklab, var(--ia) 9%, transparent), transparent 70%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .topo {
+    background: color-mix(in oklab, var(--papel) 82%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--linha-suave);
+  }
+
+  .trilho {
+    background: color-mix(in oklab, var(--folha) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-right: 1px solid var(--linha-suave);
+  }
+  .trilho button {
+    border-radius: 10px;
+  }
+  .trilho button[aria-current="true"] {
+    background: color-mix(in oklab, var(--ia) 12%, var(--folha));
+    color: var(--ia);
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ia) 24%, transparent);
+  }
+
+  .abertura h1 {
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .abertura p {
+    text-wrap: pretty;
+    color: var(--grafite);
+  }
+
+  .compositor {
+    background: var(--folha);
+    border: 1px solid var(--linha);
+    box-shadow:
+      0 1px 2px color-mix(in oklab, var(--tinta) 5%, transparent),
+      0 14px 34px -20px color-mix(in oklab, var(--tinta) 16%, transparent);
+  }
+
+  .btn {
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  .base-status {
+    border-radius: 999px;
+    background: var(--folha);
+    border: 1px solid var(--linha);
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--tinta) 4%, transparent);
+  }
+
+  .resposta {
+    background: var(--folha);
+    border: 1px solid var(--linha-suave);
+    border-left: 3px solid var(--ia);
+    box-shadow: 0 6px 22px -16px color-mix(in oklab, var(--tinta) 18%, transparent);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after {
