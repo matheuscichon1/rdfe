@@ -410,7 +410,15 @@ async function responderPergunta(
   const perguntaTela = !tela && !campos.length && relataErro;
   (material as any).telas = linhasDeTela(tela, telasDoDocumento(docBusca), perguntaTela);
   // { "ia": false } pede só o resumo extrativo (testes, comparação).
-  const ia = o.iaDesligada ? { ia: null, ia_motivo: 'desligada' } : await respostaDaIA(adminClient, material, campos, resumo, o.userId, o.avaliacao);
+  // Timeout curto (4.5s) na IA externa para não travar o chat quando o provedor estiver lento ou sem cota.
+  const ia = o.iaDesligada
+    ? { ia: null, ia_motivo: 'desligada' }
+    : await Promise.race([
+        respostaDaIA(adminClient, material, campos, resumo, o.userId, o.avaliacao),
+        new Promise<{ ia: null; ia_motivo: string }>((resolve) =>
+          setTimeout(() => resolve({ ia: null, ia_motivo: 'timeout_4500ms' }), 4500),
+        ),
+      ]);
   const conversacao = montarConversacaoBase({
     material,
     campos,
