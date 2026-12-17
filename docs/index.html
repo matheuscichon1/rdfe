@@ -5727,6 +5727,7 @@
           <h4 class="bloco-titulo"><span>O que fazer</span></h4>
           <ol class="resumo-passos">${passos.map((p) => `<li>${escapeHtml(comNomesAmigaveis(p))}</li>`).join('')}</ol>
         </section>` : ''}
+        ${(r.sugestoes || []).length ? `<div class="telas-opcoes rp-sugestoes">${r.sugestoes.map((s) => `<button type="button" class="btn btn-sec" data-sugestao="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join('')}</div>` : ''}
         ${camposHtml(r.campos || [])}
         ${r.extraHtml || ''}
         ${r.fontesHtml ? baseLegalHtml(r.fontesHtml, 'Base legal e fontes') : ''}
@@ -8297,6 +8298,16 @@
       else if (ev.key === 'x') { const a = $('.achado.em-foco'); if (a) { ev.preventDefault(); alternarCorrigido(a); } }
     });
     document.addEventListener('click', (ev) => {
+      const sug = ev.target.closest && ev.target.closest('[data-sugestao]');
+      if (sug) {
+        const inp = document.getElementById('jsonPayloadInput');
+        const btn = document.getElementById('validateBtn');
+        if (inp && btn) {
+          inp.value = sug.getAttribute('data-sugestao') || '';
+          btn.click();
+        }
+        return;
+      }
       const a = ev.target.closest && ev.target.closest('.achado');
       $$('.achado.em-foco').forEach((x) => { if (x !== a) x.classList.remove('em-foco'); });
     });
