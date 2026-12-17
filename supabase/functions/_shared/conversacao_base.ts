@@ -1,4 +1,5 @@
 import { comNomesAmigaveis, type CampoAfetado, type Material } from './resumo_base.ts';
+import { consultarGuiaReforma } from './reforma_guia.ts';
 
 export type ModoConversacao =
   | 'respiro_humano'
@@ -24,6 +25,15 @@ const RE_CONSULTOR_TRIBUTARIO =
 
 function limparTexto(s: string | null | undefined): string {
   return String(s || '').replace(/\s+/g, ' ').trim();
+}
+
+function limparRuidoSefaz(s: string | null | undefined): string {
+  return limparTexto(s)
+    .replace(/\[chNFe:[^\]]+\]/gi, '')
+    .replace(/\[nRec:[^\]]+\]/gi, '')
+    .replace(/\bEfeito\s+Descri[çc][aã]o\s+Erro\s+[A-Z0-9-]+\s+[\d/]+\s+Acesso\s+BD\s+[A-Z]+\s*\([^)]+\)\s*:\s*[–-]?\s*/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function extrairCamposConversa(campos: CampoAfetado[]): { tela: string; campo: string; motivo: string }[] {
@@ -75,7 +85,9 @@ export function montarConversacaoBase(params: {
 
   // 1b. Especialização Tributária (automática para dúvidas tributárias/legislativas sem código específico,
   // ou quando o usuário pede explicitamente boletim/artigo/leitura).
+  const guiaReforma = consultarGuiaReforma(pergunta);
   const temConteudoBase =
+    guiaReforma.length > 0 ||
     material.trechos.length > 0 ||
     (material.duvidas?.length || 0) > 0 ||
     material.regrasPorTermo.length > 0 ||
@@ -83,56 +95,35 @@ export function montarConversacaoBase(params: {
     Boolean(limparTexto(material.calculo));
 
   if (RE_CONSULTOR_TRIBUTARIO.test(pergunta) || (material.regrasDoCodigo.length === 0 && temConteudoBase)) {
-    const leitura: string[] = [];
-    for (const d of (material.duvidas || []).slice(0, 2)) {
-      const txt = typeof d === 'string' ? limparTexto(d) : limparTexto((d as { resposta?: string }).resposta);
-      if (txt) leitura.push(comNomesAmigaveis(txt));
-    }
-    for (const t of material.trechos.slice(0, 3)) {
-      const txt = limparTexto(t);
-      if (txt) leitura.push(comNomesAmigaveis(txt));
-    }
-    for (const r of [...material.regrasDoCodigo, ...material.regrasPorTermo].slice(0, 2)) {
-      const txt = limparTexto(r.mensagem_oficial || r.descricao_regra);
-      if (txt) {
-        leitura.push(`${r.codigo_rejeicao ? `Rejeição ${r.codigo_rejeicao}: ` : ''}${comNomesAmigaveis(txt)}`);
-      }
-    }
-
-    if (leitura.length === 0 && !limparTexto(resumo)) {
-      return {
-        modo: 'fora_da_base',
-        resposta:
-          'Não encontrei base normativa suficiente para montar esse boletim/parecer sem inventar dados. Me informe o tema específico (ex.: IBS/CBS, LC 214/2025, NT ou código de rejeição) que eu cruzo tudo o que temos na base.',
-        passos: [],
-        campos: [],
-      };
-    }
-
-    const contraLeitura: string[] = [];
-    for (const div of divergencias) {
-      if (div.descricao) contraLeitura.push(`Divergência: ${limparTexto(div.descricao)}`);
-    }
-    for (const av of avisosVigencia) {
-      contraLeitura.push(`Vigência: ${av}`);
-    }
-    for (const rc of material.regrasCavok.slice(0, 3)) {
-      const sug = limparTexto(rc.correction_suggestion || rc.rule_desc);
-      if (sug) {
-        const onde = rc.screen_key && rc.field_label ? `${rc.screen_key} → ${rc.field_label}: ` : '';
-        contraLeitura.push(`${onde}${comNomesAmigaveis(sug)}`);
-      }
-    }
-    if (contraLeitura.length === 0) {
-      contraLeitura.push('Sem divergências ou alertas de vigência registrados na base para este recorte.');
-    }
-
+    const ehConceitual = /\b(como funciona|o que [eé]|quais s[aã]o|quando|para que serve|explica|resumo|cronograma|transi[çc][aã]o|simples nacional)\b/i.test(
+      pergunta,
+    );
     const linhas: string[] = [];
-    if (leitura.length) {
-      linhas.push(leitura.slice(0, 2).join(' '));
+
+    if (guiaReforma.length > 0 && ehConceitual) {
+      for (const g of guiaReforma.slice(0, 2)) {
+        linhas.push(`${g.resumo} (${g.baseLegal})`);
+      }
     } else {
-      linhas.push(comNomesAmigaveis(limparTexto(resumo)));
+      const leitura: string[] = [];
+      for (const g of guiaReforma.slice(0, 1)) {
+        leitura.push(`${g.resumo} (${g.baseLegal})`);
+      }
+      for (const d of (material.duvidas || []).slice(0, 2)) {
+        const txt = typeof d === 'string' ? limparTexto(d) : limparTexto((d as { resposta?: string }).resposta);
+        if (txt) leitura.push(comNomesAmigaveis(txt));
+      }
+      for (const t of material.trechos.slice(0, 2)) {
+        const txt = limparTexto(t);
+        if (txt) leitura.push(comNomesAmigaveis(txt));
+      }
+      if (leitura.length) {
+        linhas.push(leitura.slice(0, 2).join(' '));
+      } else {
+        linhas.push(comNomesAmigaveis(limparTexto(resumo)));
+      }
     }
+
     if (divergencias.length > 0 && divergencias[0].descricao) {
       linhas.push(`Atenção: ${limparTexto(divergencias[0].descricao)}`);
     }
@@ -159,13 +150,13 @@ export function montarConversacaoBase(params: {
   if (material.regrasDoCodigo.length > 0) {
     const r = material.regrasDoCodigo[0];
     const cod = r.codigo_rejeicao ? `Rejeição ${r.codigo_rejeicao}` : 'Essa rejeição';
-    const msg = limparTexto(r.mensagem_oficial || r.descricao_regra);
-    const desc = limparTexto(r.descricao_regra);
+    const msg = limparRuidoSefaz(r.mensagem_oficial || r.descricao_regra);
+    const desc = limparRuidoSefaz(r.descricao_regra);
 
     const partes: string[] = [];
     partes.push(
       msg
-        ? `${cod} bate direto nisso: ${comNomesAmigaveis(msg)}.`
+        ? `${cod}: ${comNomesAmigaveis(msg)}.`
         : `${cod} está ligada a uma validação oficial na base.`,
     );
     if (desc && desc !== msg) {
