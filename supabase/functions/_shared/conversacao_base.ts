@@ -127,19 +127,21 @@ export function montarConversacaoBase(params: {
       contraLeitura.push('Sem divergências ou alertas de vigência registrados na base para este recorte.');
     }
 
-    const ehBoletimOuArtigo = /\b(boletim|artigo|parecer)\b/i.test(pergunta);
-    const cabecalho = ehBoletimOuArtigo
-      ? `**${/\bartigo\b/i.test(pergunta) ? 'Artigo Técnico' : 'Boletim Tributário'} — KMM Fiscal**${docType ? ` (${docType.toUpperCase()})` : ''}`
-      : `**Análise Tributária (Leitura × Contra-leitura)**${docType ? ` — ${docType.toUpperCase()}` : ''}`;
-
-    const corpo = [
-      cabecalho,
-      `**Leitura da Base / Norma:**\n${leitura.length ? leitura.map((l) => `- ${l}`).join('\n') : comNomesAmigaveis(limparTexto(resumo))}`,
-      `**Contra-leitura & Pontos de Atenção:**\n${contraLeitura.map((c) => `- ${c}`).join('\n')}`,
-    ];
+    const linhas: string[] = [];
+    if (leitura.length) {
+      linhas.push(leitura.slice(0, 2).join(' '));
+    } else {
+      linhas.push(comNomesAmigaveis(limparTexto(resumo)));
+    }
+    if (divergencias.length > 0 && divergencias[0].descricao) {
+      linhas.push(`Atenção: ${limparTexto(divergencias[0].descricao)}`);
+    }
+    if (avisosVigencia.length > 0) {
+      linhas.push(`Vigência: ${avisosVigencia[0]}`);
+    }
 
     if (limparTexto(material.calculo)) {
-      passos.push(`Exemplo de cálculo da base: ${limparTexto(material.calculo)}`);
+      passos.push(`Exemplo de cálculo: ${limparTexto(material.calculo)}`);
     }
     for (const c of camposOut) {
       passos.push(`Conferir no CAVOK (${c.tela} → ${c.campo})`);
@@ -147,7 +149,7 @@ export function montarConversacaoBase(params: {
 
     return {
       modo: 'consultor_tributario',
-      resposta: corpo.join('\n\n'),
+      resposta: linhas.join('\n\n'),
       passos,
       campos: camposOut,
     };
