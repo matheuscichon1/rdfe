@@ -15,7 +15,7 @@ export interface RespostaConversacional {
 }
 
 const RE_SAUDACAO =
-  /^\s*(oi+|ol[aá]+|bom dia|boa tarde|boa noite|e a[ií]|tudo bem\??|td bem\??|opa|fala)\s*[!?.]*\s*$/i;
+  /^\s*(oi+|ol[aá]+|bom dia|boa tarde|boa noite|e a[ií]|opa|fala)(\s*[,!.]?\s*(tudo bem|td bem|como vai|pessoal|equipe))?\s*[!?.]*\s*$/i;
 const RE_AGRADECIMENTO =
   /^\s*(valeu|obrigad[oa]|muito obrigad[oa]|vlw|tmj|deu certo|funcionou|resolveu|show|perfeito|beleza|blz)\s*[!?.]*\s*$/i;
 

@@ -419,11 +419,23 @@ async function responderPergunta(
     divergencias,
     telasOpcoes: perguntaTela ? telasDoDocumento(docBusca).map((t) => t.nome) : [],
   });
+  const iaFinal = ia.ia
+    ? ia
+    : {
+        ...ia,
+        ia: {
+          resposta: conversacao.resposta,
+          passos: conversacao.passos,
+          campos: conversacao.campos,
+          modo: conversacao.modo,
+          origem: 'base',
+        },
+      };
 
   return { status: 200, body: {
     pergunta,
     doc_type: docBusca,
-    ...ia,
+    ...iaFinal,
     conversacao,
     resumo,
     campos,
