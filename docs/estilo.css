@@ -2027,7 +2027,10 @@ details.demonstracao > table { margin-top: 0.5rem; }
   }
   .resposta .resposta-topo,
   .resposta .aguardando,
-  .resposta .bloco:has(> .aguardando:only-child) {
+  .resposta .bloco:has(> .aguardando:only-child),
+  .compositor-topo,
+  label.alternador:has(#askWebToggle),
+  .aviso-ia {
     display: none;
   }
 
