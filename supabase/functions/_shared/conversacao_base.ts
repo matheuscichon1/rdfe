@@ -186,9 +186,6 @@ export function montarConversacaoBase(params: {
     if (avisosVigencia.length > 0) {
       partes.push(`Vigência: ${avisosVigencia[0]}`);
     }
-    if (telasOpcoes.length > 0 && !camposOut.length) {
-      partes.push(`Em qual tela do CAVOK isso apareceu (${telasOpcoes.slice(0, 4).join(', ')})?`);
-    }
 
     return {
       modo: 'destrave_rapido',
@@ -283,10 +280,9 @@ export function montarConversacaoBase(params: {
   }
 
   // 4. Fora da base: honestidade construtiva sem inventar.
-  const docHint = docType ? ` em ${docType.toUpperCase()}` : '';
   return {
     modo: 'fora_da_base',
-    resposta: `Dei uma varrida na base${docHint} e não encontrei esse cenário ou código documentado aqui ainda — prefiro não chutar. Me diz qual documento está emitindo (NF-e, NFS-e, CT-e OS) e, se houver, o código exato da rejeição para eu buscar mais perto.`,
+    resposta: 'Não encontrei esse cenário ou código documentado na base ainda — prefiro não chutar. Se puder colar a mensagem completa do erro ou detalhar a operação, eu verifico para você.',
     passos: [],
     campos: [],
   };
