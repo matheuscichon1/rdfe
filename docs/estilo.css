@@ -2030,7 +2030,9 @@ details.demonstracao > table { margin-top: 0.5rem; }
   .resposta .bloco:has(> .aguardando:only-child),
   .compositor-topo,
   label.alternador:has(#askWebToggle),
-  .aviso-ia {
+  .aviso-ia,
+  .abertura p,
+  .compositor-rodape .exemplos {
     display: none;
   }
 
