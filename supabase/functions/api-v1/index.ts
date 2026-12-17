@@ -45,6 +45,7 @@ import { detectarDivergencia, type Divergencia } from '../_shared/divergencia.ts
 import { BuscadorError, buscarNoBuscador, respostaDaTavily } from '../_shared/buscador.ts';
 import { buscarReferencias } from '../_shared/referencias.ts';
 import { campoDoDocumento, camposAfetados, camposCitadosNaResposta, docCitado, montarResumo, termosParaBusca, type CampoAfetado, type Material } from '../_shared/resumo_base.ts';
+import { montarConversacaoBase } from '../_shared/conversacao_base.ts';
 import { IA_MODEL, IA_SYSTEM, montarPromptIA, verificarResposta } from '../_shared/ia_tributaria.ts';
 import { SUPORTE_REGRAS } from '../_shared/formato_suporte.ts';
 import { perguntarCompativelComFormato, perguntarIA, perguntarIACompativel } from '../_shared/ia_client.ts';
@@ -409,11 +410,21 @@ async function responderPergunta(
   (material as any).telas = linhasDeTela(tela, telasDoDocumento(docBusca), perguntaTela);
   // { "ia": false } pede só o resumo extrativo (testes, comparação).
   const ia = o.iaDesligada ? { ia: null, ia_motivo: 'desligada' } : await respostaDaIA(adminClient, material, campos, resumo, o.userId, o.avaliacao);
+  const conversacao = montarConversacaoBase({
+    material,
+    campos,
+    resumo,
+    docType: docBusca,
+    avisosVigencia,
+    divergencias,
+    telasOpcoes: perguntaTela ? telasDoDocumento(docBusca).map((t) => t.nome) : [],
+  });
 
   return { status: 200, body: {
     pergunta,
     doc_type: docBusca,
     ...ia,
+    conversacao,
     resumo,
     campos,
     ...(tela ? { tela: { nome: tela.nome, menu: tela.menu, rota: tela.rota } } : {}),

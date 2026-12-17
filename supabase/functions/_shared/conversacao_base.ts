@@ -1,0 +1,171 @@
+import { comNomesAmigaveis, type CampoAfetado, type Material } from './resumo_base.ts';
+
+export type ModoConversacao =
+  | 'respiro_humano'
+  | 'destrave_rapido'
+  | 'legislacao_base'
+  | 'investigacao_guiada'
+  | 'fora_da_base';
+
+export interface RespostaConversacional {
+  modo: ModoConversacao;
+  resposta: string;
+  passos: string[];
+  campos: { tela: string; campo: string; motivo: string }[];
+}
+
+const RE_SAUDACAO =
+  /^\s*(oi+|ol[aá]+|bom dia|boa tarde|boa noite|e a[ií]|tudo bem\??|td bem\??|opa|fala)\s*[!?.]*\s*$/i;
+const RE_AGRADECIMENTO =
+  /^\s*(valeu|obrigad[oa]|muito obrigad[oa]|vlw|tmj|deu certo|funcionou|resolveu|show|perfeito|beleza|blz)\s*[!?.]*\s*$/i;
+
+function limparTexto(s: string | null | undefined): string {
+  return String(s || '').replace(/\s+/g, ' ').trim();
+}
+
+function extrairCamposConversa(campos: CampoAfetado[]): { tela: string; campo: string; motivo: string }[] {
+  return (campos || []).slice(0, 5).map((c) => ({
+    tela: c.tela,
+    campo: c.campo,
+    motivo: c.tags?.length ? `Tags relacionadas: ${c.tags.join(', ')}` : 'Campo mapeado para este cenário no CAVOK.',
+  }));
+}
+
+/**
+ * Monta uma resposta conversacional determinística (sem IA / sem alucinação)
+ * a partir exclusivamente do que foi encontrado na base (regras, legislações,
+ * leis complementares, trechos, cálculos e campos do CAVOK).
+ */
+export function montarConversacaoBase(params: {
+  material: Material;
+  campos: CampoAfetado[];
+  resumo: string;
+  docType?: string | null;
+  avisosVigencia?: string[];
+  divergencias?: { tipo?: string; descricao?: string }[];
+  telasOpcoes?: string[];
+}): RespostaConversacional {
+  const { material, campos, resumo, docType, avisosVigencia = [], divergencias = [], telasOpcoes = [] } = params;
+  const pergunta = limparTexto(material.pergunta);
+
+  // 1. Respiro humano: saudação ou agradecimento sem acionar base à toa.
+  if (RE_SAUDACAO.test(pergunta)) {
+    return {
+      modo: 'respiro_humano',
+      resposta:
+        'Oi! Aqui é o KMM Fiscal. Me manda o código da rejeição, a dúvida da legislação ou o campo que está travando no CAVOK que a gente já vê direto na base.',
+      passos: [],
+      campos: [],
+    };
+  }
+  if (RE_AGRADECIMENTO.test(pergunta)) {
+    return {
+      modo: 'respiro_humano',
+      resposta: 'Boa, problema a menos! Se pintar o próximo erro ou dúvida fiscal, só chamar.',
+      passos: [],
+      campos: [],
+    };
+  }
+
+  const camposOut = extrairCamposConversa(campos);
+  const passos: string[] = [];
+
+  // 2. Destrave rápido: código de rejeição identificado ou regra forte do CAVOK.
+  if (material.regrasDoCodigo.length > 0) {
+    const r = material.regrasDoCodigo[0];
+    const cod = r.codigo_rejeicao ? `Rejeição ${r.codigo_rejeicao}` : 'Essa rejeição';
+    const msg = limparTexto(r.mensagem_oficial || r.descricao_regra);
+    const desc = limparTexto(r.descricao_regra);
+
+    const partes: string[] = [];
+    partes.push(
+      msg
+        ? `${cod} bate direto nisso: ${comNomesAmigaveis(msg)}.`
+        : `${cod} está ligada a uma validação oficial na base.`,
+    );
+    if (desc && desc !== msg) {
+      partes.push(comNomesAmigaveis(desc));
+    }
+
+    for (const rc of material.regrasCavok.slice(0, 3)) {
+      const sug = limparTexto(rc.correction_suggestion || rc.rule_desc);
+      if (sug) {
+        const onde = rc.screen_key && rc.field_label ? `${rc.screen_key} → ${rc.field_label}: ` : '';
+        passos.push(`${onde}${comNomesAmigaveis(sug)}`);
+      }
+    }
+
+    if (divergencias.length > 0 && divergencias[0].descricao) {
+      partes.push(`Atenção à divergência na base: ${limparTexto(divergencias[0].descricao)}`);
+    }
+    if (avisosVigencia.length > 0) {
+      partes.push(`Vigência: ${avisosVigencia[0]}`);
+    }
+    if (telasOpcoes.length > 0 && !camposOut.length) {
+      partes.push(`Em qual tela do CAVOK isso apareceu (${telasOpcoes.slice(0, 4).join(', ')})?`);
+    }
+
+    return {
+      modo: 'destrave_rapido',
+      resposta: partes.join(' '),
+      passos,
+      campos: camposOut,
+    };
+  }
+
+  // 3. Legislação, Leis Complementares, Reforma, Dúvidas aprovadas ou Trechos da base.
+  const temTrechos = material.trechos.length > 0;
+  const temDuvidas = (material.duvidas?.length || 0) > 0;
+  const temRegrasTermo = material.regrasPorTermo.length > 0;
+  const temCalculo = Boolean(limparTexto(material.calculo));
+
+  if (temTrechos || temDuvidas || temRegrasTermo || temCalculo) {
+    // Se há múltiplas regras por termo sem código específico e sem trecho dominante, guia o usuário.
+    if (!temTrechos && !temDuvidas && !temCalculo && material.regrasPorTermo.length >= 2) {
+      const opcoes = material.regrasPorTermo
+        .slice(0, 3)
+        .map((r) => `${r.codigo_rejeicao ? `Rejeição ${r.codigo_rejeicao}` : 'Regra'}: ${limparTexto(r.mensagem_oficial || r.descricao_regra)}`)
+        .join(' | ');
+      return {
+        modo: 'investigacao_guiada',
+        resposta: `Achei mais de uma regra parecida na base${docType ? ` para ${docType.toUpperCase()}` : ''}: ${opcoes}. Qual delas é o seu caso?`,
+        passos: [],
+        campos: camposOut,
+      };
+    }
+
+    const textoBase = limparTexto(resumo);
+    const partes: string[] = [];
+    if (textoBase) {
+      partes.push(comNomesAmigaveis(textoBase));
+    } else if (temTrechos) {
+      partes.push(comNomesAmigaveis(limparTexto(material.trechos[0])));
+    }
+
+    if (temCalculo) {
+      passos.push(`Exemplo de cálculo da base: ${limparTexto(material.calculo)}`);
+    }
+    if (avisosVigencia.length > 0) {
+      partes.push(`Vigência: ${avisosVigencia[0]}`);
+    }
+    if (divergencias.length > 0 && divergencias[0].descricao) {
+      partes.push(`Divergência identificada: ${limparTexto(divergencias[0].descricao)}`);
+    }
+
+    return {
+      modo: 'legislacao_base',
+      resposta: partes.join(' '),
+      passos,
+      campos: camposOut,
+    };
+  }
+
+  // 4. Fora da base: honestidade construtiva sem inventar.
+  const docHint = docType ? ` em ${docType.toUpperCase()}` : '';
+  return {
+    modo: 'fora_da_base',
+    resposta: `Dei uma varrida na base${docHint} e não encontrei esse cenário ou código documentado aqui ainda — prefiro não chutar. Me diz qual documento está emitindo (NF-e, NFS-e, CT-e OS) e, se houver, o código exato da rejeição para eu buscar mais perto.`,
+    passos: [],
+    campos: [],
+  };
+}
