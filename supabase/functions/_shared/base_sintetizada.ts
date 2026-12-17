@@ -62,6 +62,28 @@ export const BASE_SINTETIZADA: ConhecimentoSintetizado[] = [
       'Na NFS-e, a emissão segue o padrão nacional via DPS (Declaração de Prestação de Serviços), exigindo código de tributação nacional (cTribNac), local de incidência no destino/prestação conforme a regra do serviço e destaque separado de IBS e CBS durante a transição gradual do ISS.',
     passos: ['Conferir código de serviço (cTribNac/NBS), município de incidência e destaque IBS/CBS no CAVOK.'],
   },
+  {
+    chave: /\b(cfop|natureza da opera[çc][aã]o)\b/i,
+    resposta:
+      'O CFOP identifica a natureza da operação (venda, devolução, remessa, transferência) e precisa estar alinhado ao CST/CSOSN e ao cClassTrib do item. CFOP de devolução ou operação isenta com CST tributado gera divergência na validação da SEFAZ.',
+    passos: ['Validar CFOP × CST/cClassTrib na regra fiscal do item no CAVOK.'],
+  },
+  {
+    chave: /\b(devolu[çc][aã]o|nota de cr[eé]dito|estorno)\b/i,
+    resposta:
+      'Na devolução de mercadoria ou emissão de nota de crédito/débito, os valores e alíquotas de IBS/CBS devem espelhar a operação original referenciada (chave de acesso), ajustando o crédito/débito na apuração assistida.',
+    passos: ['Informar a chave da NF-e referenciada e conferir a finalidade de devolução/crédito no CAVOK.'],
+  },
+  {
+    chave: /\b(cancelamento|substitui[çc][aã]o|carta de corre[çc][aã]o|cc-?e)\b/i,
+    resposta:
+      'Na NF-e, o cancelamento só é aceito dentro do prazo legal e sem circulação; erros de valor ou imposto exigem nota complementar ou de ajuste (CC-e não altera valores). Na NFS-e Nacional, a correção de dados da DPS é feita por substituição de NFS-e.',
+  },
+  {
+    chave: /\b(conting[eê]ncia|epec|svc-?an|svc-?rs)\b/i,
+    resposta:
+      'Em indisponibilidade da SEFAZ autorizadora, a NF-e pode ser emitida em contingência (SVC-AN, SVC-RS ou EPEC) mantendo a mesma numeração e série configuradas, com transmissão posterior obrigatória assim que o serviço normalizar.',
+  },
 ];
 
 export function consultarBaseSintetizada(pergunta: string): ConhecimentoSintetizado | null {

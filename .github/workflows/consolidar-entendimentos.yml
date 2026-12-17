@@ -21,17 +21,36 @@ jobs:
         run: |
           deno eval "
             import { executarConsensoAgentes } from './supabase/functions/_shared/agentes_consenso.ts';
-            const amostra = executarConsensoAgentes({
-              material: {
-                pergunta: 'Consolidação automática SEFAZ x CAVOK',
-                regrasDoCodigo: [],
-                regrasPorTermo: [],
-                regrasCavok: [],
-                trechos: ['LC 214/2025 e NTs vigentes da SEFAZ'],
-              },
-              campos: [],
-              avisosVigencia: [],
-              divergencias: [],
-            });
-            console.log(JSON.stringify(amostra, null, 2));
+            import { TOPICOS_REFORMA } from './supabase/functions/_shared/reforma_guia.ts';
+            import { BASE_SINTETIZADA } from './supabase/functions/_shared/base_sintetizada.ts';
+
+            const resultados = [];
+            for (const t of TOPICOS_REFORMA) {
+              const c = executarConsensoAgentes({
+                material: {
+                  pergunta: t.titulo,
+                  regrasDoCodigo: [],
+                  regrasPorTermo: [],
+                  regrasCavok: [],
+                  trechos: [t.resumo + ' (' + t.baseLegal + ')'],
+                },
+                campos: [],
+              });
+              resultados.push({ topico: t.titulo, divergencia: c.houveDivergencia, sintese: c.sinteseParaIA });
+            }
+            for (const b of BASE_SINTETIZADA) {
+              const c = executarConsensoAgentes({
+                material: {
+                  pergunta: b.resposta.slice(0, 60),
+                  regrasDoCodigo: [],
+                  regrasPorTermo: [],
+                  regrasCavok: [],
+                  trechos: [b.resposta],
+                },
+                campos: [],
+              });
+              resultados.push({ topico: b.resposta.slice(0, 45), divergencia: c.houveDivergencia });
+            }
+            console.log('Total consolidados:', resultados.length);
+            console.log(JSON.stringify(resultados, null, 2));
           "
