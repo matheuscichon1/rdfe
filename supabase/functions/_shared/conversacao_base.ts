@@ -15,6 +15,7 @@ export interface RespostaConversacional {
   resposta: string;
   passos: string[];
   campos: { tela: string; campo: string; motivo: string }[];
+  sugestoes?: string[];
 }
 
 const RE_SAUDACAO =
@@ -84,10 +85,19 @@ export function montarConversacaoBase(params: {
   const camposOut = extrairCamposConversa(campos);
   const passos: string[] = [];
 
-  // 1b. Especialização Tributária (automática para dúvidas tributárias/legislativas sem código específico,
-  // ou quando o usuário pede explicitamente boletim/artigo/leitura).
-  const guiaReforma = consultarGuiaReforma(pergunta);
-  const sintese = consultarBaseSintetizada(pergunta);
+  // 1b. Especialização Tributária (com suporte a continuação de conversa e cálculo rápido por fora)
+  const ultimaCliente = (material.conversa || [])
+    .filter((t) => /^Cliente:/i.test(t))
+    .slice(-1)[0]
+    ?.replace(/^Cliente:\s*/i, '');
+  const perguntaContexto =
+    pergunta.length < 45 && ultimaCliente ? `${ultimaCliente} ${pergunta}` : pergunta;
+
+  const guiaReforma = consultarGuiaReforma(perguntaContexto);
+  const sintese = consultarBaseSintetizada(perguntaContexto);
+  const matchCalc = /\b(quanto d[aá]|calcul[ae]|simula|valor)\b/i.test(pergunta)
+    ? pergunta.match(/(\d+(?:[.,]\d{1,2})?)/)
+    : null;
   const temConteudoBase =
     guiaReforma.length > 0 ||
     Boolean(sintese) ||
@@ -99,14 +109,29 @@ export function montarConversacaoBase(params: {
 
   if (RE_CONSULTOR_TRIBUTARIO.test(pergunta) || (material.regrasDoCodigo.length === 0 && temConteudoBase)) {
     const ehConceitual = /\b(como funciona|o que [eé]|quais s[aã]o|quando|para que serve|explica|resumo|cronograma|transi[çc][aã]o|simples nacional)\b/i.test(
-      pergunta,
+      perguntaContexto,
     );
     const linhas: string[] = [];
+    const sugestoes: string[] = [];
+
+    if (matchCalc) {
+      const base = Number(matchCalc[1].replace(',', '.'));
+      if (Number.isFinite(base) && base > 0) {
+        const cbs2026 = (base * 0.009).toFixed(2).replace('.', ',');
+        const ibs2026 = (base * 0.001).toFixed(2).replace('.', ',');
+        linhas.push(
+          `Simulação (ano de teste 2026, cálculo por fora sobre R$ ${base.toFixed(2).replace('.', ',')}): CBS (0,9%) = R$ ${cbs2026} | IBS (0,1%) = R$ ${ibs2026}.`,
+        );
+      }
+    }
 
     if (sintese) {
       linhas.push(sintese.resposta);
       if (sintese.passos?.length) {
         passos.push(...sintese.passos);
+      }
+      if (sintese.sugestoes?.length) {
+        sugestoes.push(...sintese.sugestoes);
       }
     } else if (guiaReforma.length > 0 && ehConceitual) {
       for (const g of guiaReforma.slice(0, 2)) {
@@ -151,6 +176,7 @@ export function montarConversacaoBase(params: {
       resposta: linhas.join('\n\n'),
       passos,
       campos: camposOut,
+      ...(sugestoes.length ? { sugestoes } : {}),
     };
   }
 

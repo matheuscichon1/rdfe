@@ -444,6 +444,7 @@ async function responderPergunta(
           campos: conversacao.campos,
           modo: conversacao.modo,
           origem: 'base',
+          ...(conversacao.sugestoes?.length ? { sugestoes: conversacao.sugestoes } : {}),
           consenso: {
             houve_divergencia: consenso.houveDivergencia,
             ensino_cruzado: consenso.ensinoCruzado,
