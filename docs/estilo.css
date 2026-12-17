@@ -1937,13 +1937,34 @@ details.demonstracao > table { margin-top: 0.5rem; }
     background: var(--caneta-clara);
   }
 
-  /* ── Modernização visual geral (hierarquia, superfícies e acabamento) ── */
-  body {
+  /* ── Modernização visual geral (alinhada à identidade de entrar.css) ── */
+  body:not(.tela-login) {
+    --ia: light-dark(#4A5FD6, #8EA2FF);
+    --ia-clara: color-mix(in oklab, var(--ia) 11%, var(--folha));
+    --ia-brilho: 0 0 0 1px var(--ia), 0 12px 32px -14px color-mix(in oklab, var(--ia) 45%, transparent);
     background-image:
-      radial-gradient(900px 420px at 50% -120px, color-mix(in oklab, var(--ia) 9%, transparent), transparent 70%);
+      radial-gradient(55% 40% at 85% 0%, rgb(91 115 240 / 0.08), transparent 70%),
+      radial-gradient(45% 35% at 10% 100%, rgb(142 162 255 / 0.07), transparent 70%),
+      linear-gradient(to right, color-mix(in oklab, var(--tinta) 3%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--tinta) 3%, transparent) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
     background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  #composerWrapper #validateBtn {
+    background: #4A5FD6;
+    color: #fff;
+    border-color: #4A5FD6;
+    font-weight: 600;
+  }
+  @media (hover: hover) {
+    #composerWrapper #validateBtn:not(:disabled):hover {
+      background: #3d51c4;
+      border-color: #3d51c4;
+      box-shadow: 0 8px 20px -10px rgb(74 95 214 / 0.65);
+    }
   }
 
   .topo {
