@@ -46,6 +46,7 @@ import { BuscadorError, buscarNoBuscador, respostaDaTavily } from '../_shared/bu
 import { buscarReferencias } from '../_shared/referencias.ts';
 import { campoDoDocumento, camposAfetados, camposCitadosNaResposta, docCitado, montarResumo, termosParaBusca, type CampoAfetado, type Material } from '../_shared/resumo_base.ts';
 import { montarConversacaoBase } from '../_shared/conversacao_base.ts';
+import { executarConsensoAgentes } from '../_shared/agentes_consenso.ts';
 import { IA_MODEL, IA_SYSTEM, montarPromptIA, verificarResposta } from '../_shared/ia_tributaria.ts';
 import { SUPORTE_REGRAS } from '../_shared/formato_suporte.ts';
 import { perguntarCompativelComFormato, perguntarIA, perguntarIACompativel } from '../_shared/ia_client.ts';
@@ -419,6 +420,12 @@ async function responderPergunta(
     divergencias,
     telasOpcoes: perguntaTela ? telasDoDocumento(docBusca).map((t) => t.nome) : [],
   });
+  const consenso = executarConsensoAgentes({
+    material,
+    campos,
+    avisosVigencia,
+    divergencias,
+  });
   const iaFinal = ia.ia
     ? ia
     : {
@@ -429,6 +436,11 @@ async function responderPergunta(
           campos: conversacao.campos,
           modo: conversacao.modo,
           origem: 'base',
+          consenso: {
+            houve_divergencia: consenso.houveDivergencia,
+            ensino_cruzado: consenso.ensinoCruzado,
+            sintese: consenso.sinteseParaIA,
+          },
         },
       };
 
@@ -437,6 +449,7 @@ async function responderPergunta(
     doc_type: docBusca,
     ...iaFinal,
     conversacao,
+    consenso_agentes: consenso,
     resumo,
     campos,
     ...(tela ? { tela: { nome: tela.nome, menu: tela.menu, rota: tela.rota } } : {}),
