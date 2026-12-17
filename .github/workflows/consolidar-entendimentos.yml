@@ -1,0 +1,37 @@
+name: Consolidar Entendimentos (3 Agentes)
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  consolidar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Executar ciclo de questionamento entre os 3 agentes
+        run: |
+          deno eval "
+            import { executarConsensoAgentes } from './supabase/functions/_shared/agentes_consenso.ts';
+            const amostra = executarConsensoAgentes({
+              material: {
+                pergunta: 'Consolidação automática SEFAZ x CAVOK',
+                regrasDoCodigo: [],
+                regrasPorTermo: [],
+                regrasCavok: [],
+                trechos: ['LC 214/2025 e NTs vigentes da SEFAZ'],
+              },
+              campos: [],
+              avisosVigencia: [],
+              divergencias: [],
+            });
+            console.log(JSON.stringify(amostra, null, 2));
+          "
