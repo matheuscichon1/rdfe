@@ -117,11 +117,12 @@ export function montarConversacaoBase(params: {
   const temTrechos = material.trechos.length > 0;
   const temDuvidas = (material.duvidas?.length || 0) > 0;
   const temRegrasTermo = material.regrasPorTermo.length > 0;
+  const temRegrasCavok = material.regrasCavok.length > 0;
   const temCalculo = Boolean(limparTexto(material.calculo));
 
-  if (temTrechos || temDuvidas || temRegrasTermo || temCalculo) {
-    // Se há múltiplas regras por termo sem código específico e sem trecho dominante, guia o usuário.
-    if (!temTrechos && !temDuvidas && !temCalculo && material.regrasPorTermo.length >= 2) {
+  if (temTrechos || temDuvidas || temRegrasTermo || temRegrasCavok || temCalculo) {
+    // Se há múltiplas regras por termo sem código específico e sem trecho/dúvida dominante, guia o usuário.
+    if (!temTrechos && !temDuvidas && !temCalculo && !temRegrasCavok && material.regrasPorTermo.length >= 2) {
       const opcoes = material.regrasPorTermo
         .slice(0, 3)
         .map((r) => `${r.codigo_rejeicao ? `Rejeição ${r.codigo_rejeicao}` : 'Regra'}: ${limparTexto(r.mensagem_oficial || r.descricao_regra)}`)
@@ -134,12 +135,48 @@ export function montarConversacaoBase(params: {
       };
     }
 
-    const textoBase = limparTexto(resumo);
     const partes: string[] = [];
+    const textoBase = limparTexto(resumo);
     if (textoBase) {
       partes.push(comNomesAmigaveis(textoBase));
-    } else if (temTrechos) {
-      partes.push(comNomesAmigaveis(limparTexto(material.trechos[0])));
+    }
+
+    if (temDuvidas) {
+      for (const d of (material.duvidas || []).slice(0, 2)) {
+        const txt = typeof d === 'string' ? limparTexto(d) : limparTexto((d as { resposta?: string }).resposta);
+        if (txt && !partes.some((p) => p.includes(txt.slice(0, 40)))) {
+          partes.push(comNomesAmigaveis(txt));
+        }
+      }
+    }
+
+    if (temTrechos) {
+      for (const t of material.trechos.slice(0, 3)) {
+        const txt = limparTexto(t);
+        if (txt && !partes.some((p) => p.includes(txt.slice(0, 40)))) {
+          partes.push(comNomesAmigaveis(txt));
+        }
+      }
+    }
+
+    if (temRegrasTermo) {
+      for (const r of material.regrasPorTermo.slice(0, 2)) {
+        const txt = limparTexto(r.mensagem_oficial || r.descricao_regra);
+        if (txt) {
+          const prefixo = r.codigo_rejeicao ? `Rejeição ${r.codigo_rejeicao}: ` : '';
+          passos.push(`${prefixo}${comNomesAmigaveis(txt)}`);
+        }
+      }
+    }
+
+    if (temRegrasCavok) {
+      for (const rc of material.regrasCavok.slice(0, 3)) {
+        const sug = limparTexto(rc.correction_suggestion || rc.rule_desc);
+        if (sug) {
+          const onde = rc.screen_key && rc.field_label ? `${rc.screen_key} → ${rc.field_label}: ` : '';
+          passos.push(`${onde}${comNomesAmigaveis(sug)}`);
+        }
+      }
     }
 
     if (temCalculo) {
@@ -154,7 +191,7 @@ export function montarConversacaoBase(params: {
 
     return {
       modo: 'legislacao_base',
-      resposta: partes.join(' '),
+      resposta: partes.join('\n\n'),
       passos,
       campos: camposOut,
     };
