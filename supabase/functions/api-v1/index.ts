@@ -419,20 +419,25 @@ async function responderPergunta(
           setTimeout(() => resolve({ ia: null, ia_motivo: 'timeout_4500ms' }), 4500),
         ),
       ]);
+  const avisosTexto = avisosVigencia.map((a) => a.aviso);
+  const divergenciasTexto = divergencias.map((d: any) => ({
+    tipo: d.tipo,
+    descricao: d.descricao || d.aviso || d.texto || '',
+  }));
   const conversacao = montarConversacaoBase({
     material,
     campos,
-    resumo,
+    resumo: resumo.join('\n'),
     docType: docBusca,
-    avisosVigencia,
-    divergencias,
+    avisosVigencia: avisosTexto,
+    divergencias: divergenciasTexto,
     telasOpcoes: perguntaTela ? telasDoDocumento(docBusca).map((t) => t.nome) : [],
   });
   const consenso = executarConsensoAgentes({
     material,
     campos,
-    avisosVigencia,
-    divergencias,
+    avisosVigencia: avisosTexto,
+    divergencias: divergenciasTexto,
   });
   const iaFinal = ia.ia
     ? ia
