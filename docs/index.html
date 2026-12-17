@@ -6007,9 +6007,8 @@
       // Dentro da conversa, o documento já escolhido ou informado continua valendo:
       // só pergunta quando ainda não há um, ou quando a mensagem cita outro.
       if (docType === null && conversaCopiloto.docType) docType = conversaCopiloto.docType;
-      const escolheu = docType === null;
-      if (escolheu) docType = await perguntarDocumento();
-      usarDocumentoNosNomes(docType);
+      const escolheu = false;
+      if (docType) usarDocumentoNosNomes(docType);
       const card = document.createElement('article');
       card.className = 'resposta entra';
       card.setAttribute('data-answer', 'perguntar');
