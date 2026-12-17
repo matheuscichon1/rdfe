@@ -73,8 +73,16 @@ export function montarConversacaoBase(params: {
   const camposOut = extrairCamposConversa(campos);
   const passos: string[] = [];
 
-  // 1b. Especialização Tributária: Leitura x Contra-leitura, Boletim e Artigo.
-  if (RE_CONSULTOR_TRIBUTARIO.test(pergunta)) {
+  // 1b. Especialização Tributária (automática para dúvidas tributárias/legislativas sem código específico,
+  // ou quando o usuário pede explicitamente boletim/artigo/leitura).
+  const temConteudoBase =
+    material.trechos.length > 0 ||
+    (material.duvidas?.length || 0) > 0 ||
+    material.regrasPorTermo.length > 0 ||
+    material.regrasCavok.length > 0 ||
+    Boolean(limparTexto(material.calculo));
+
+  if (RE_CONSULTOR_TRIBUTARIO.test(pergunta) || (material.regrasDoCodigo.length === 0 && temConteudoBase)) {
     const leitura: string[] = [];
     for (const d of (material.duvidas || []).slice(0, 2)) {
       const txt = typeof d === 'string' ? limparTexto(d) : limparTexto((d as { resposta?: string }).resposta);
