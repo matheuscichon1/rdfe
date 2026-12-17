@@ -87,6 +87,24 @@ export const BASE_SINTETIZADA: ConhecimentoSintetizado[] = [
     resposta:
       'Em indisponibilidade da SEFAZ autorizadora, a NF-e pode ser emitida em contingência (SVC-AN, SVC-RS ou EPEC) mantendo a mesma numeração e série configuradas, com transmissão posterior obrigatória assim que o serviço normalizar.',
   },
+  {
+    chave: /\b(duplicidade|204|539)\b/i,
+    resposta:
+      'Duplicidade na NF-e (204/539) indica que já existe nota autorizada com o mesmo número/série/CNPJ. Se for exatamente a mesma nota (204), consulte e baixe o protocolo já autorizado; se mudou a chave (539), ajuste o número ou consulte a nota anterior antes de reenviar.',
+    passos: ['Consultar a chave/número já autorizado no CAVOK antes de gerar novo envio.'],
+  },
+  {
+    chave: /\b(schema|215|225|xml inv[aá]lido)\b/i,
+    resposta:
+      'Falha de schema XML (215/225) ocorre quando alguma tag obrigatória está ausente, vazia ou fora do padrão esperado pelo layout vigente (ex.: cClassTrib com tamanho errado ou tag de grupo IBS/CBS incompleta).',
+    passos: ['Validar os campos obrigatórios do item e do destinatário no CAVOK antes de transmitir.'],
+  },
+  {
+    chave: /\b(ncm|778|779)\b/i,
+    resposta:
+      'Rejeição de NCM (778/779) acontece quando o código NCM do produto não existe na tabela vigente da TIPI/SEFAZ ou está incompatível com a operação. Atualize o NCM no cadastro do produto antes de reemitir.',
+    passos: ['Conferir e atualizar o NCM do produto no cadastro do CAVOK.'],
+  },
 ];
 
 export function consultarBaseSintetizada(pergunta: string): ConhecimentoSintetizado | null {

@@ -10,6 +10,7 @@ export interface ParecerAgente {
 export interface ConsensoAgentes {
   agentes: ParecerAgente[];
   houveDivergencia: boolean;
+  confianca: 'alta' | 'media' | 'baixa';
   ensinoCruzado: string[];
   sinteseParaIA: string;
 }
@@ -83,6 +84,12 @@ export function executarConsensoAgentes(params: {
   }
 
   const houveDivergencia = divergencias.length > 0 || (entSefaz.length > 0) !== (entCavok.length > 0);
+  const confianca: 'alta' | 'media' | 'baixa' =
+    entSefaz.length > 0 && entCavok.length > 0 && !houveDivergencia
+      ? 'alta'
+      : entSefaz.length > 0 || entCavok.length > 0
+      ? 'media'
+      : 'baixa';
 
   const agentes: ParecerAgente[] = [
     { agente: 'sefaz_norma', titulo: 'Agente Normativo SEFAZ', entendimento: entSefaz },
@@ -98,6 +105,7 @@ export function executarConsensoAgentes(params: {
   return {
     agentes,
     houveDivergencia,
+    confianca,
     ensinoCruzado,
     sinteseParaIA: blocos.join(' | '),
   };
