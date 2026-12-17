@@ -4,6 +4,7 @@ export type ModoConversacao =
   | 'respiro_humano'
   | 'destrave_rapido'
   | 'legislacao_base'
+  | 'consultor_tributario'
   | 'investigacao_guiada'
   | 'fora_da_base';
 
@@ -18,6 +19,8 @@ const RE_SAUDACAO =
   /^\s*(oi+|ol[aá]+|bom dia|boa tarde|boa noite|e a[ií]|opa|fala)(\s*[,!.]?\s*(tudo bem|td bem|como vai|pessoal|equipe))?\s*[!?.]*\s*$/i;
 const RE_AGRADECIMENTO =
   /^\s*(valeu|obrigad[oa]|muito obrigad[oa]|vlw|tmj|deu certo|funcionou|resolveu|show|perfeito|beleza|blz)\s*[!?.]*\s*$/i;
+const RE_CONSULTOR_TRIBUTARIO =
+  /\b(boletim|artigo|parecer|leitura|contra[-\s]?leitura|contraletura|an[aá]lise tribut[aá]ria|comparativo|impacto tribut[aá]rio|consultor)\b/i;
 
 function limparTexto(s: string | null | undefined): string {
   return String(s || '').replace(/\s+/g, ' ').trim();
@@ -69,6 +72,78 @@ export function montarConversacaoBase(params: {
 
   const camposOut = extrairCamposConversa(campos);
   const passos: string[] = [];
+
+  // 1b. Especialização Tributária: Leitura x Contra-leitura, Boletim e Artigo.
+  if (RE_CONSULTOR_TRIBUTARIO.test(pergunta)) {
+    const leitura: string[] = [];
+    for (const d of (material.duvidas || []).slice(0, 2)) {
+      const txt = typeof d === 'string' ? limparTexto(d) : limparTexto((d as { resposta?: string }).resposta);
+      if (txt) leitura.push(comNomesAmigaveis(txt));
+    }
+    for (const t of material.trechos.slice(0, 3)) {
+      const txt = limparTexto(t);
+      if (txt) leitura.push(comNomesAmigaveis(txt));
+    }
+    for (const r of [...material.regrasDoCodigo, ...material.regrasPorTermo].slice(0, 2)) {
+      const txt = limparTexto(r.mensagem_oficial || r.descricao_regra);
+      if (txt) {
+        leitura.push(`${r.codigo_rejeicao ? `Rejeição ${r.codigo_rejeicao}: ` : ''}${comNomesAmigaveis(txt)}`);
+      }
+    }
+
+    if (leitura.length === 0 && !limparTexto(resumo)) {
+      return {
+        modo: 'fora_da_base',
+        resposta:
+          'Não encontrei base normativa suficiente para montar esse boletim/parecer sem inventar dados. Me informe o tema específico (ex.: IBS/CBS, LC 214/2025, NT ou código de rejeição) que eu cruzo tudo o que temos na base.',
+        passos: [],
+        campos: [],
+      };
+    }
+
+    const contraLeitura: string[] = [];
+    for (const div of divergencias) {
+      if (div.descricao) contraLeitura.push(`Divergência: ${limparTexto(div.descricao)}`);
+    }
+    for (const av of avisosVigencia) {
+      contraLeitura.push(`Vigência: ${av}`);
+    }
+    for (const rc of material.regrasCavok.slice(0, 3)) {
+      const sug = limparTexto(rc.correction_suggestion || rc.rule_desc);
+      if (sug) {
+        const onde = rc.screen_key && rc.field_label ? `${rc.screen_key} → ${rc.field_label}: ` : '';
+        contraLeitura.push(`${onde}${comNomesAmigaveis(sug)}`);
+      }
+    }
+    if (contraLeitura.length === 0) {
+      contraLeitura.push('Sem divergências ou alertas de vigência registrados na base para este recorte.');
+    }
+
+    const ehBoletimOuArtigo = /\b(boletim|artigo|parecer)\b/i.test(pergunta);
+    const cabecalho = ehBoletimOuArtigo
+      ? `**${/\bartigo\b/i.test(pergunta) ? 'Artigo Técnico' : 'Boletim Tributário'} — KMM Fiscal**${docType ? ` (${docType.toUpperCase()})` : ''}`
+      : `**Análise Tributária (Leitura × Contra-leitura)**${docType ? ` — ${docType.toUpperCase()}` : ''}`;
+
+    const corpo = [
+      cabecalho,
+      `**Leitura da Base / Norma:**\n${leitura.length ? leitura.map((l) => `- ${l}`).join('\n') : comNomesAmigaveis(limparTexto(resumo))}`,
+      `**Contra-leitura & Pontos de Atenção:**\n${contraLeitura.map((c) => `- ${c}`).join('\n')}`,
+    ];
+
+    if (limparTexto(material.calculo)) {
+      passos.push(`Exemplo de cálculo da base: ${limparTexto(material.calculo)}`);
+    }
+    for (const c of camposOut) {
+      passos.push(`Conferir no CAVOK (${c.tela} → ${c.campo})`);
+    }
+
+    return {
+      modo: 'consultor_tributario',
+      resposta: corpo.join('\n\n'),
+      passos,
+      campos: camposOut,
+    };
+  }
 
   // 2. Destrave rápido: código de rejeição identificado ou regra forte do CAVOK.
   if (material.regrasDoCodigo.length > 0) {
