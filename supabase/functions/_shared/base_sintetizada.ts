@@ -50,6 +50,18 @@ export const BASE_SINTETIZADA: ConhecimentoSintetizado[] = [
     resposta:
       'A Zona Franca de Manaus (ZFM) e as Áreas de Livre Comércio mantêm tratamento constitucional diferenciado na Reforma Tributária, preservando o diferencial competitivo com regras próprias de IPI, IBS e CBS na LC 214/2025.',
   },
+  {
+    chave: /\b(nf-?e|nota fiscal eletr[oô]nica|modelo 55|danfe)\b/i,
+    resposta:
+      'Na NF-e (modelo 55), os grupos de IBS e CBS entram por item (com CST, cClassTrib, base de cálculo, alíquota e valor) e são totalizados nos totais da nota, calculados por fora do valor dos produtos. Erros comuns vêm de divergência entre NCM, CST/cClassTrib, alíquota efetiva ou soma dos totais.',
+    passos: ['Conferir CST/cClassTrib do item, grupo gIBSCBS e totais no CAVOK.'],
+  },
+  {
+    chave: /\b(nfs-?e|nota fiscal de servi[çc]o|iss|lc 116|servi[çc]o)\b/i,
+    resposta:
+      'Na NFS-e, a emissão segue o padrão nacional via DPS (Declaração de Prestação de Serviços), exigindo código de tributação nacional (cTribNac), local de incidência no destino/prestação conforme a regra do serviço e destaque separado de IBS e CBS durante a transição gradual do ISS.',
+    passos: ['Conferir código de serviço (cTribNac/NBS), município de incidência e destaque IBS/CBS no CAVOK.'],
+  },
 ];
 
 export function consultarBaseSintetizada(pergunta: string): ConhecimentoSintetizado | null {
