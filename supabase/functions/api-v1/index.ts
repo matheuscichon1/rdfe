@@ -453,11 +453,35 @@ async function responderPergunta(
           ...(conversacao.sugestoes?.length ? { sugestoes: conversacao.sugestoes } : {}),
           consenso: {
             houve_divergencia: consenso.houveDivergencia,
+            confianca: consenso.confianca,
             ensino_cruzado: consenso.ensinoCruzado,
             sintese: consenso.sinteseParaIA,
           },
         },
       };
+
+  // Auto-aprendizado fechado (não-bloqueante): grava consensos de alta confiança na base.
+  if (
+    consenso.confianca === 'alta' &&
+    !consenso.houveDivergencia &&
+    conversacao.modo !== 'respiro_humano' &&
+    conversacao.modo !== 'fora_da_base' &&
+    iaFinal.ia?.resposta
+  ) {
+    adminClient
+      .from('resolucoes')
+      .upsert(
+        {
+          pergunta: pergunta.slice(0, 500),
+          resposta: String(iaFinal.ia.resposta).slice(0, 4000),
+          passos: iaFinal.ia.passos || [],
+          doc_type: docBusca || 'nfe',
+          status: 'aprendida',
+        },
+        { onConflict: 'pergunta', ignoreDuplicates: true },
+      )
+      .then(() => {}, () => {});
+  }
 
   return { status: 200, body: {
     pergunta,
