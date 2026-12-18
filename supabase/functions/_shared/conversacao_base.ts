@@ -95,6 +95,7 @@ export function montarConversacaoBase(params: {
 
   const guiaReforma = consultarGuiaReforma(perguntaContexto);
   const sintese = consultarBaseSintetizada(perguntaContexto);
+  const temXmlColado = /<[A-Za-z0-9_:-]+>/.test(pergunta);
   const matchCalc = /\b(quanto d[aá]|calcul[ae]|simula|valor)\b/i.test(pergunta)
     ? pergunta.match(/(\d+(?:[.,]\d{1,2})?)/)
     : null;

@@ -47,6 +47,7 @@ import { buscarReferencias } from '../_shared/referencias.ts';
 import { campoDoDocumento, camposAfetados, camposCitadosNaResposta, docCitado, montarResumo, termosParaBusca, type CampoAfetado, type Material } from '../_shared/resumo_base.ts';
 import { montarConversacaoBase } from '../_shared/conversacao_base.ts';
 import { executarConsensoAgentes } from '../_shared/agentes_consenso.ts';
+import { executarCicloProfessor } from '../_shared/agente_professor.ts';
 import { IA_MODEL, IA_SYSTEM, montarPromptIA, verificarResposta } from '../_shared/ia_tributaria.ts';
 import { SUPORTE_REGRAS } from '../_shared/formato_suporte.ts';
 import { perguntarCompativelComFormato, perguntarIA, perguntarIACompativel } from '../_shared/ia_client.ts';
@@ -1506,6 +1507,12 @@ Deno.serve(async (req) => {
       return jsonResponse({ eventos: montarCalendario(linhas) });
     }
 
+    if (req.method === 'GET' && path === '/v1/professor') {
+      return new Response(JSON.stringify(executarCicloProfessor()), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
     if (req.method === 'POST' && path === '/v1/ask') {
       const body = await readJsonObject(req);
       if (!body) return jsonResponse({ error: 'Envie um JSON com o campo "pergunta".' }, 400);
