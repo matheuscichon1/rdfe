@@ -1,9 +1,20 @@
+import dicionario from './cavok_campos.json' with { type: 'json' };
+
 export interface MapeamentoTagFocusCavok {
   tagSefaz: string;
   tagFocus: string;
   campoCavok: string;
   padrao: RegExp;
 }
+
+interface EntradaCavok {
+  tela: string;
+  campo: string;
+  tags: string[];
+}
+
+const CAMPOS_CAVOK = (dicionario as { campos: EntradaCavok[] }).campos || [];
+const ROTULOS_XML = (dicionario as { rotulos: Record<string, string> }).rotulos || {};
 
 export const MAPA_TAGS_FOCUS_CAVOK: MapeamentoTagFocusCavok[] = [
   {
@@ -58,11 +69,27 @@ export const MAPA_TAGS_FOCUS_CAVOK: MapeamentoTagFocusCavok[] = [
 
 /**
  * Agente Validador de Tags (SEFAZ × Focus × CAVOK):
- * Cruza as tags do XML oficial da SEFAZ com os campos da API Focus e as telas do CAVOK.
+ * Cruza as tags do XML oficial da SEFAZ (incluindo todo o dicionário cavok_campos.json)
+ * com os campos da API Focus e as telas do CAVOK para ensinar os demais agentes.
  */
 export function validarTagsFocusCavok(texto: string): string[] {
-  const achados = MAPA_TAGS_FOCUS_CAVOK.filter((m) => m.padrao.test(texto));
-  return achados.slice(0, 4).map(
+  const achados = MAPA_TAGS_FOCUS_CAVOK.filter((m) => m.padrao.test(texto)).map(
     (m) => `SEFAZ (${m.tagSefaz}) ↔ Focus (${m.tagFocus}) ↔ CAVOK (${m.campoCavok})`,
   );
+
+  // Busca dinâmica em todas as tags XML conhecidas no cavok_campos.json
+  const lower = texto.toLowerCase();
+  for (const tag of Object.keys(ROTULOS_XML)) {
+    if (tag.length >= 3 && lower.includes(tag.toLowerCase())) {
+      const entrada = CAMPOS_CAVOK.find((c) => c.tags?.includes(tag));
+      const rotulo = ROTULOS_XML[tag];
+      const item = entrada
+        ? `XML <${tag}> (${rotulo}) ↔ CAVOK (${entrada.tela} → ${entrada.campo})`
+        : `XML <${tag}> (${rotulo})`;
+      if (!achados.includes(item)) achados.push(item);
+    }
+    if (achados.length >= 6) break;
+  }
+
+  return achados.slice(0, 6);
 }
