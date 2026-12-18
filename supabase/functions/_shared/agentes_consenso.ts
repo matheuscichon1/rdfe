@@ -1,8 +1,9 @@
 import { comNomesAmigaveis, type CampoAfetado, type Material } from './resumo_base.ts';
 import { consultarGuiaReforma } from './reforma_guia.ts';
+import { validarTagsFocusCavok } from './agente_validador_tags.ts';
 
 export interface ParecerAgente {
-  agente: 'sefaz_norma' | 'cavok_operacao' | 'auditor_divergencia';
+  agente: 'sefaz_norma' | 'cavok_operacao' | 'auditor_divergencia' | 'validador_tags';
   titulo: string;
   entendimento: string[];
 }
@@ -91,9 +92,14 @@ export function executarConsensoAgentes(params: {
       ? 'media'
       : 'baixa';
 
+  const entValidador = validarTagsFocusCavok(
+    `${material.pergunta} ${entSefaz.join(' ')} ${entCavok.join(' ')}`,
+  );
+
   const agentes: ParecerAgente[] = [
     { agente: 'sefaz_norma', titulo: 'Agente Normativo SEFAZ', entendimento: entSefaz },
     { agente: 'cavok_operacao', titulo: 'Agente Operacional CAVOK', entendimento: entCavok },
+    { agente: 'validador_tags', titulo: 'Agente Validador (SEFAZ × Focus × CAVOK)', entendimento: entValidador },
     { agente: 'auditor_divergencia', titulo: 'Agente Auditor (Ensino Cruzado)', entendimento: ensinoCruzado },
   ];
 
