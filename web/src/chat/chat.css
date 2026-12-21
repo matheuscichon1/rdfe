@@ -36,3 +36,8 @@ body.com-resultados #inicioRapido { display: none; }
   :where(#tabPanelReforma) :where(button) { border: 0; background: none; font: inherit; color: inherit; padding: 0; }
   :where(#tabPanelReforma) :where(ul, ol) { list-style: none; margin: 0; padding: 0; }
 }
+
+/* Compositor: os botões antigos ficam no DOM para o script antigo, escondidos. */
+[data-legado] { display: none !important; }
+#compositorAcoes { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+#compositorWeb { display: inline-flex; }

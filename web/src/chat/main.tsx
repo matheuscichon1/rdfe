@@ -6,6 +6,7 @@ import { TemaApp, type Modo } from '../compartilhado/tema';
 import { Mesa } from './Mesa';
 import { Gavetas } from './Historico';
 import { Reforma } from './Reforma';
+import { Compositor } from './Compositor';
 
 // O tema é do chat antigo (data-tema no <html>); o Astryx só acompanha.
 const raiz = document.documentElement;
@@ -23,6 +24,7 @@ function App() {
     <TemaApp modo={modo}>
       <Gavetas />
       <Reforma />
+      <Compositor />
       <Mesa alvoDeteccao={document.getElementById('deteccao')!} alvoInicio={inicio} />
     </TemaApp>
   );

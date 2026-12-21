@@ -118,22 +118,25 @@
         <div id="composerInfo" class="compositor-info hidden" aria-live="polite">
           <span id="composerInfoSintaxe" class="compositor-sintaxe"></span>
           <span id="composerInfoTamanho" class="compositor-tamanho"></span>
-          <button id="composerFormatBtn" type="button" class="btn-texto hidden">Formatar</button>
+          <button id="composerFormatBtnLegado" type="button" class="btn-texto hidden" data-legado>Formatar</button>
+          <span id="compositorFormatar"></span>
         </div>
         <div class="compositor-rodape">
           <div class="exemplos" data-for-mode="perguntar">
-            <label class="alternador" title="Cada busca na web usa uma cota diária. É preciso entrar na conta.">
+            <span id="compositorWeb"></span>
+            <label class="alternador" title="Cada busca na web usa uma cota diária. É preciso entrar na conta." data-legado>
               <input type="checkbox" id="askWebToggle"> Complementar com a web
             </label>
           </div>
-          <div class="compositor-acoes">
-            <button id="attachJsonBtn" type="button" class="btn-icone" aria-label="Abrir JSON, XML ou ZIP com várias notas">
+          <div id="compositorAcoes" class="compositor-acoes"></div>
+          <div class="compositor-acoes" data-legado>
+            <button id="attachJsonBtnLegado" type="button" class="btn-icone" aria-label="Abrir JSON, XML ou ZIP com várias notas">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg>
             </button>
-            <button id="clearInputBtn" type="button" class="btn-icone hidden" aria-label="Limpar o campo">
+            <button id="clearInputBtnLegado" type="button" class="btn-icone hidden" aria-label="Limpar o campo">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </button>
-            <button id="validateBtn" type="button" class="btn btn-primario">Validar</button>
+            <button id="validateBtnLegado" type="button" class="btn btn-primario">Validar</button>
           </div>
         </div>
       </div>
@@ -3513,8 +3516,8 @@
       clearTimeout(digitandoTimer);
       digitandoTimer = setTimeout(() => document.body.classList.remove('digitando'), 350);
     });
-    const validateBtn = document.getElementById('validateBtn');
-    const clearInputBtn = document.getElementById('clearInputBtn');
+    const validateBtn = document.getElementById('validateBtnLegado');
+    const clearInputBtn = document.getElementById('clearInputBtnLegado');
 
     // Com respostas na tela o campo fica compacto: texto de exemplo curto,
     // para sobrar espaço às respostas (principalmente no celular).
@@ -4559,7 +4562,7 @@
     const composerInfo = document.getElementById('composerInfo');
     const composerInfoSintaxe = document.getElementById('composerInfoSintaxe');
     const composerInfoTamanho = document.getElementById('composerInfoTamanho');
-    const composerFormatBtn = document.getElementById('composerFormatBtn');
+    const composerFormatBtn = document.getElementById('composerFormatBtnLegado');
 
     function composerCodeKind(text) {
       const t = String(text || '').trimStart();
@@ -4686,7 +4689,7 @@
     const composerDropCard = document.getElementById('composerDropCard');
     const dropOverlayBadge = document.getElementById('dropOverlayBadge');
     const jsonFileInput = document.getElementById('jsonFileInput');
-    const attachJsonBtn = document.getElementById('attachJsonBtn');
+    const attachJsonBtn = document.getElementById('attachJsonBtnLegado');
     const attachedFilePill = document.getElementById('attachedFilePill');
     const attachedFileName = document.getElementById('attachedFileName');
     const removeAttachedFileBtn = document.getElementById('removeAttachedFileBtn');
