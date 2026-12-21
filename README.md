@@ -109,4 +109,4 @@ cd web && npm install && npm run build
 ```
 
 Depois de mudar algo em `web/`, rode o build e faça commit também do que mudou
-em `docs/`. Já migrada: `entrar.html`.
+em `docs/`. Já migradas: `entrar.html` e `admin.html`.

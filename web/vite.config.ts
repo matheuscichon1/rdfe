@@ -16,7 +16,7 @@ export default defineConfig({
     assetsDir: 'app',
     rollupOptions: {
       input: {
-        entrar: resolve(__dirname, 'entrar.html'),
+        entrar: resolve(__dirname, 'entrar.html'), admin: resolve(__dirname, 'admin.html'),
       },
     },
   },
