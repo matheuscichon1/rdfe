@@ -270,7 +270,7 @@ for (const tela of Object.keys(TELAS)) {
       // Base normativa e suas abas
       await pagina.click('#openScraperBtn');
       for (const aba of ['rules', 'nts', 'reforma', 'ingest', 'logs']) {
-        await pagina.click(`.drawer-tab-btn[data-tab="${aba}"]`);
+        await pagina.click(`#baseAbas [role="tab"][data-tab-value="${aba}"]`);
         await pagina.waitForTimeout(500);
         await capturar(pagina, `${tela}-09-base-${aba}`);
         await semEstouro(pagina, `base normativa, aba ${aba}`);
