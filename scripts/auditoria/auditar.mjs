@@ -17,9 +17,9 @@ if (!EMAIL || !SENHA) {
   process.exit(0);
 }
 
-// A anon key é pública por design (está em entrar.html).
-const ANON = readFileSync(new URL('../../docs/entrar.html', import.meta.url), 'utf8').match(/eyJ[\w-]+\.[\w-]+\.[\w-]+/)?.[0];
-if (!ANON) { console.error('Não achei a anon key em docs/entrar.html.'); process.exit(1); }
+// A anon key é pública por design (está no index.html e no config do app).
+const ANON = readFileSync(new URL('../../docs/index.html', import.meta.url), 'utf8').match(/eyJ[\w-]+\.[\w-]+\.[\w-]+/)?.[0];
+if (!ANON) { console.error('Não achei a anon key em docs/index.html.'); process.exit(1); }
 
 const resultados = [];
 async function item(nome, fn) {
