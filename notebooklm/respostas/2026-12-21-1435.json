@@ -1,0 +1,718 @@
+{
+  "notebook": "Soluções",
+  "gerado_em": "2026-12-21T14:35:26",
+  "itens": [
+    {
+      "pergunta": "Como identificar se a nota anterior já foi aprovada e resolver a rejeição por duplicidade de NF-e (códigos 204 ou 539) antes de reenviar o documento à Sefaz [1, 2]?",
+      "resposta": "A rejeição por duplicidade ocorre quando uma nota fiscal com o mesmo **Número**, **Série** ou **Chave** é transmitida mais de uma vez à Sefaz — situação comum em casos de oscilação de internet, *timeout* no retorno, tentativa manual repetida ou falha de integração entre o sistema e a Sefaz. Nos retornos da Sefaz, o código **204** indica duplicidade de NF-e e o código **539** aponta duplicidade com diferença na **Chave** de acesso.\n\n### Como identificar se a nota anterior já foi aprovada\n\nAntes de tentar qualquer reenvio, é fundamental confirmar se o documento realmente não foi autorizado:\n\n1. **Consulte no sistema e na Sefaz:** Verifique a **Chave** ou o **Número** (junto da **Série**) no sistema emissor, no painel de gestão fiscal ou diretamente no ambiente da Sefaz.\n2. **Analise o histórico de eventos e retornos:** Abra a nota no sistema que realizou a transmissão e confira o protocolo, o **Status**, o **Status SEFAZ**, a **Mensagem SEFAZ** e eventual **Data de Autorização** para validar se o documento está autorizado, rejeitado, denegado ou ainda em processamento.\n\n### Como resolver antes de reenviar à Sefaz\n\n* **Se a nota anterior já estiver autorizada:** Não se deve emitir ou reenviar outro documento para a mesma operação, pois a obrigação fiscal já foi concluída com a autorização existente.\n* **Se não houver autorização anterior (rejeição efetiva):** Leia o código e a **Mensagem SEFAZ** completos, revise o **URL/XML** gerado e confira os dados e a parametrização da nota que originaram a inconsistência. Em seguida, corrija as informações necessárias, gere um novo arquivo XML (assinando novamente, se preciso), reenvie à Sefaz e monitore o retorno até a confirmação da autorização.\n\n*(Observação: as fontes identificam o código **539** como duplicidade com diferença na **Chave** de acesso e trazem o fluxo geral de conferência e correção para duplicidades, mas não detalham regras técnicas específicas de ajuste individual para esse código além da revisão do documento e do XML.)*\n\n🔍 Quer que eu detalhe os procedimentos para evitar novas rejeições recorrentes na emissão de NF-e ou verificar outro código de erro específico?",
+      "doc_type": "nfe",
+      "codigos": [
+        "204",
+        "539"
+      ],
+      "fontes": [
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como corrigir rejeições por erros cadastrais na NF-e, como CNPJ ou CPF do destinatário inválido (códigos 481 e 482) e ausência ou inconsistência na Inscrição Estadual (código 728) [1-3]?",
+      "resposta": "### O que aconteceu\n\nAs rejeições cadastrais ocorrem quando a Sefaz cruza os dados informados na NF-e com os registros oficiais e identifica divergências no cadastro do destinatário. Os códigos **481** e **482** indicam, respectivamente, **CNPJ** do destinatário inválido e **CPF** do destinatário inválido. \n\nQuanto ao código **728**, as fontes deste notebook não trazem o detalhamento específico da regra de validação para esse número exato, mas cobrem as rejeições causadas por ausência ou inconsistência na **Inscrição Estadual** e por indicação incorreta de contribuinte do ICMS na NF-e.\n\n---\n\n### Como corrigir e liberar a nota\n\n#### 1. Para erros de CNPJ ou CPF do destinatário (códigos 481 e 482)\n1. Consulte o código e a **Mensagem SEFAZ** completos no histórico de eventos da nota no seu emissor ou no ambiente da Sefaz.\n2. Acesse o cadastro do destinatário (ou a tela de edição do rascunho da NF-e) e confira os campos **CNPJ** ou **CPF**, verificando se não há dígitos trocados ou numeração incompleta.\n3. Aproveite para validar também os campos **Razão Social**, **CEP**, **Município** e **UF** do destinatário, garantindo que correspondam ao cadastro oficial na Receita Federal.\n4. Salve a alteração no cadastro e no rascunho da nota, gere um novo envio e acompanhe o retorno até a autorização.\n\n#### 2. Para ausência ou inconsistência na Inscrição Estadual\n1. Realize uma consulta de **Inscrição Estadual** pelo **CNPJ** junto à Sefaz do estado do destinatário (ou via Sintegra) para confirmar o número exato e a situação cadastral.\n2. Verifique se a **UF** está correta e se a quantidade de dígitos da **Inscrição Estadual** segue o padrão do estado (por exemplo, 12 dígitos em SP, 8 no RJ, 13 em MG ou 9 em SC).\n3. Confira a situação cadastral retornada: apenas empresas com situação **Habilitada / Ativa** operam regularmente no ICMS; cadastros **Suspensos**, **Não Habilitados** ou **Baixados / Cancelados** exigem regularização na Sefaz estadual.\n4. Ajuste corretamente o enquadramento tributário do cliente no documento fiscal:\n   * **Contribuinte ICMS:** informe obrigatoriamente a **Inscrição Estadual do destinatário**.\n   * **Contribuinte isento de Inscrição no cadastro de Contribuintes do ICMS:** selecione a opção correspondente à isenção.\n   * **Não Contribuinte** (como empresas prestadoras de serviços sujeitas apenas ao ISS municipal, que não são obrigadas a ter IE): selecione a opção de não contribuinte.\n5. Salve os ajustes cadastrais, retransmita a NF-e e monitore o processamento até constar a confirmação de autorização pela Sefaz.\n\n---\n\n### Prevenção de novas rejeições\n\nQuando esses erros se repetem em várias notas, o ideal é corrigir o processo na origem — mantendo uma rotina frequente de validação cadastral (confirmando **CNPJ** ativo e **Inscrição Estadual** habilitada antes do faturamento) para evitar novos bloqueios.\n\n🔍 Quer que eu detalhe também como revisar **NCM**, **CFOP** e **Código de Benefício Fiscal** para evitar rejeições na parametrização dos itens da NF-e?",
+      "doc_type": "nfe",
+      "codigos": [
+        "481",
+        "728"
+      ],
+      "fontes": [
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        },
+        {
+          "titulo": "https://www.inscricaoestadualfacil.com.br/",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 na Nota Fiscal",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "O que revisar na parametrização fiscal quando a NF-e é rejeitada por NCM inexistente (código 778), CFOP inválido para a operação (código 779) ou código de benefício fiscal incorreto (códigos 931 e 946) [1, 4, 5]?",
+      "resposta": "### 1. Rejeição 778 — NCM inexistente\n\n* **O que aconteceu:** A Sefaz rejeitou a NF-e porque o código **NCM** informado em um ou mais itens não existe ou está inválido perante a tabela oficial. *(As fontes registram o código **778** para NCM inexistente e orientam a revisão cadastral e da parametrização do item, sem detalhar regras adicionais de exceção para esse código.)*\n* **O que revisar na parametrização fiscal:**\n  1. Acesse o cadastro do produto ou a tela de edição do rascunho da NF-e e abra a aba de parametrização fiscal do item.\n  2. Confira o campo **NCM**, validando se a numeração está correta e vigente.\n  3. Salve a alteração e reenvie o documento fiscal.\n\n---\n\n### 2. Rejeição 779 — CFOP inválido para a operação\n\n* **O que aconteceu:** A Sefaz identificou que o **CFOP** parametrizado não corresponde à operação real, à UF envolvida ou ao tipo de movimentação fiscal. *(Nota: em listagem específica para NFC-e, o código **779** também aparece associado a NCM incompatível.)*\n* **O que revisar na parametrização fiscal:**\n  1. Verifique o campo **CFOP** do item ou da operação, garantindo que ele não apresente conflitos típicos, como uso de CFOP interno em venda interestadual, CFOP de devolução em venda comum ou código de remessa em operação de faturamento.\n  2. Confirme a coerência do **CFOP** com os campos **Natureza** da operação, **Tipo de Operação** (interna ou interestadual conforme a UF do destinatário), **Consumidor Final** e o **CST** (ou CSOSN) aplicado ao produto.\n  3. Revise a regra de **CFOP** por tipo de saída no sistema caso a rejeição ocorra em vários documentos, salve o ajuste e retransmita.\n\n---\n\n### 3. Rejeições 931 e 946 — Código de Benefício Fiscal incorreto ou incompatível\n\n* **O que aconteceu:** A rejeição **931** indica que o **Código de Benefício Fiscal** informado é incompatível com o **CST** e a UF da operação. Já a rejeição **946** ocorre quando o **Código de Benefício Fiscal** está incorreto ou não existe na tabela da UF.\n* **O que revisar na parametrização fiscal:**\n  1. Acesse a parametrização tributária vinculada individualmente a cada item da nota que possua tratamento diferenciado de ICMS (isenção, não incidência, redução de base de cálculo, diferimento, suspensão ou regime especial).\n  2. Confira se o **Código de Benefício Fiscal** informado consta na tabela oficial publicada pela Sefaz da sua UF e se corresponde exatamente à fundamentação legal da operação — evitando códigos genéricos para benefícios distintos ou confusão com benefícios de tributos federais (como PIS e COFINS).\n  3. Valide o cruzamento entre o **Código de Benefício Fiscal**, a UF e o **CST** do ICMS parametrizado no item, garantindo que o sistema esteja atualizado para preencher o campo corretamente.\n  4. Caso a operação seja tributada normalmente, sem benefício estadual de ICMS, remova o **Código de Benefício Fiscal** do item.\n\n---\n\n### Confirmação da liberação\n\nApós salvar os ajustes na parametrização e reenviar a NF-e, acompanhe o retorno no histórico do documento até que o **Status** seja atualizado com a autorização da Sefaz.\n\n🔍 Quer que eu detalhe também como corrigir falhas de validação de XML ou divergências entre o **Valor Total** da nota e o somatório dos itens?",
+      "doc_type": "nfe",
+      "codigos": [
+        "778",
+        "779",
+        "931",
+        "946"
+      ],
+      "fontes": [
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 na Nota Fiscal",
+          "url": null
+        },
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "cBenef em São Paulo: obrigatoriedade nas NF-e em 2026 - Facilite Contabilidade Online",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como corrigir rejeições por falha na validação do XML (códigos 215 e 225) ou por divergência entre o Valor Total da nota e o somatório dos itens (códigos 564 e 610) [1, 5]?",
+      "resposta": "### 1. Falhas na validação do XML (códigos 215 e 225)\n\n**O que aconteceu:**\nOs códigos **215** (falha no schema XML) e **225** (falha de validação do XML) ocorrem quando o arquivo estrutural da nota quebra o padrão técnico exigido pela Sefaz em relação a campos, sequência ou regras de preenchimento, fazendo com que a nota seja rejeitada antes da autorização. Esse cenário é comum em integrações com sistemas de vendas, e-commerce, ERP ou APIs mal parametrizadas, e envolve erros como:\n* Campo obrigatório ausente ou preenchido em formato inválido;\n* Data em formato incorreto ou valor numérico com casas decimais fora do padrão;\n* Versão do layout incompatível;\n* Caractere especial indevido em campos livres;\n* Somatórios divergentes entre os itens e o total da nota.\n\n**Como corrigir e liberar a nota:**\n1. Consulte o código de rejeição e a **Mensagem SEFAZ** completa no histórico de eventos da nota (no emissor, ERP ou ambiente da Sefaz) para identificar exatamente qual campo ou regra gerou a quebra de padrão.\n2. Não se baseie apenas na visualização em PDF; revise o arquivo **URL/XML** gerado e a parametrização da integração no sistema.\n3. Confira o preenchimento dos campos obrigatórios, formatos de **Data de Emissão** e **Data de Entrada/Saída**, quantidade de casas decimais e eventuais caracteres especiais em campos livres como **Informações adicionais (Fisco)** e **Informações adicionais (Contribuinte)**.\n4. Salve as correções, gere um novo arquivo XML e reenvie o documento à Sefaz.\n\n---\n\n### 2. Divergência entre o Valor Total da nota e o somatório dos itens (códigos 564 e 610)\n\n**O que aconteceu:**\nEssas rejeições apontam inconsistência nos cálculos ou na totalização do documento fiscal:\n* **Código 564:** o total do produto difere do valor unitário multiplicado pela quantidade.\n* **Código 610:** o **Valor Total** da NF difere do somatório dos valores que compõem o total da nota.\n\n**Como corrigir e liberar a nota:**\n1. Leia a **Mensagem SEFAZ** completa no histórico da nota para identificar se a divergência está no cálculo de um item específico ou no fechamento do cabeçalho.\n2. Nos itens da nota, confira se a quantidade multiplicada pelo valor unitário corresponde exatamente ao total de cada produto, observando que a soma dos itens deve corresponder ao total da nota.\n3. No cabeçalho da nota, revise os valores que compõem o fechamento — como **Valor Produtos**, **Valor Frete**, **Valor Seguro**, **Outras Despesas**, **Valor Desconto**, **ICMS/Total/ST**, **Valor IPI** e **II/Total** — garantindo que a soma e os indicadores de inclusão no total estejam coerentes com os itens e com o **Valor Total** informado.\n4. Ajuste a parametrização ou os valores divergentes, gere um novo arquivo e retransmita a NF-e.\n\n---\n\n### Status Final\nApós salvar os ajustes e reenviar a NF-e, monitore o retorno do processamento até que o **Status** e o **Status SEFAZ** confirmem a autorização da nota.\n\n🔍 Quer que eu detalhe agora as regras para evitar as rejeições **1001** e **1002** envolvendo **Finalidade**, **Total do IBS** e **Total da CBS** na NF-e?",
+      "doc_type": null,
+      "codigos": [
+        "215",
+        "564",
+        "610"
+      ],
+      "fontes": [
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        },
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como ajustar os campos Finalidade, Total do IBS, Total da CBS e os impostos tradicionais para evitar as rejeições 1001 e 1002 na emissão da NF-e [6-8]?",
+      "resposta": "Para evitar as rejeições **1001** e **1002** durante o período de transição da Reforma Tributária, o preenchimento dos tributos na NF-e deve acompanhar exatamente a opção selecionada no campo **Finalidade** (ou **Finalidade da Emissão**).\n\n---\n\n### 1. Como evitar a Rejeição 1001 (Nota de Crédito ou Nota de Débito)\n\n**O que aconteceu:**\nA Sefaz retorna a rejeição **1001** quando o documento é emitido com **Finalidade** de **Nota de Crédito** ou **Nota de Débito**, mas contém valores de impostos do regime tradicional — o que é proibido para esse tipo de ajuste.\n\n**Como ajustar os campos:**\n1. **Verifique a Finalidade:** Confirme se a operação realmente exige o campo **Finalidade** definido como **Nota de Crédito** ou **Nota de Débito**, pois essas finalidades são exclusivas para ajustes de IBS e CBS.\n2. **Zere ou deixe em branco os impostos tradicionais:** Para que a nota seja autorizada, nenhum imposto do regime antigo pode ser enviado. Certifique-se de zerar ou limpar:\n   * **ICMS/Total**, **ICMS/BC**, **ICMS/Total UF Destino** e **ICMS/Total/ST**;\n   * **Valor IPI** e **II/Total**;\n   * **Valor PIS**, **PIS/Valor Retido**, **Valor COFINS** e **COFINS/Valor Retido** (além de PIS ST e COFINS ST);\n   * **Classificação ISSQN** (em notas de serviço conjugadas) e valores de imposto devolvido.\n3. **Preencha apenas os tributos da Reforma Tributária:** Mantenha preenchidos somente os campos **Total do IBS**, **Total da CBS**, **BC do IBS e da CBS** (e suas derivações de diferimento/devolução, além do bloco do IS quando aplicável).\n\n---\n\n### 2. Como evitar a Rejeição 1002 (Emissões regulares sem ICMS ou ISSQN)\n\n**O que aconteceu:**\nA rejeição **1002** ocorre em emissões padrão — quando o campo **Finalidade** é diferente de **Nota de Crédito** e **Nota de Débito** —, mas os tributos obrigatórios do regime atual são omitidos ou enviados em branco.\n\n**Como ajustar os campos:**\n1. **Confirme a Finalidade:** Valide que o documento trata de uma operação regular (normal, complementar, de ajuste comum ou devolução, diferente de crédito/débito de IBS/CBS).\n2. **Informe os impostos tradicionais obrigatórios:** Durante a transição, a autoridade fiscal continua exigindo a declaração dos tributos vigentes:\n   * **Para operações com produtos:** preencha corretamente a situação tributária do ICMS e o campo **ICMS/Total** (ou **Valor Total do ICMS**);\n   * **Para notas conjugadas com serviços:** preencha o campo **Classificação ISSQN** (e a respectiva alíquota no cadastro do serviço).\n3. **Salve e reenvie:** Após garantir que os campos obrigatórios não estejam vazios ou zerados indevidamente, gere um novo envio e monitore o retorno da Sefaz até a autorização.\n\n---\n\n### Trava preventiva recomendada\n\nPara evitar bloqueios recorrentes, o ideal é configurar uma validação automática no sistema emissor: ao selecionar **Nota de Crédito** ou **Nota de Débito** no campo **Finalidade**, o sistema zera/bloqueia automaticamente os impostos antigos; nas demais finalidades, impede a transmissão caso **ICMS/Total** ou **Classificação ISSQN** estejam em branco.\n\n🔍 Quer que eu detalhe agora como evitar erros de validação no preenchimento de **IBS/CBS Situação Tributária**, **IBS/CBS Classificação Tributária** e diferimento?",
+      "doc_type": "nfe",
+      "codigos": [
+        "100"
+      ],
+      "fontes": [
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 na Nota Fiscal",
+          "url": null
+        },
+        {
+          "titulo": "Retenção de PIS e COFINS",
+          "url": null
+        },
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/articles/13746583-rejeicao-1001-nf-e-com-finalidade-de-debito-ou-credito-somente-para-ibs-cbs",
+          "url": null
+        },
+        {
+          "titulo": "Melhorias no Sistema FRAT",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como corrigir a NFC-e quando a Sefaz retorna as rejeições 394, 396 ou 398 por ausência do QR-Code, parâmetro inexistente ou versão divergente do previsto?",
+      "resposta": "##### **O que aconteceu:**\n\nEssas três rejeições ocorrem quando a Sefaz identifica inconsistências ou ausência de dados na geração do QR-Code da NFC-e:\n\n* **Rejeição 394:** Nota Fiscal sem a informação do QR-Code.\n* **Rejeição 396:** Parâmetro do QR-Code inexistente.\n* **Rejeição 398:** Parâmetro de versão informado no QR-Code diverge do previsto (\"2\").\n\nDe acordo com as fontes, falhas desse tipo — envolvendo informação obrigatória ausente, formato inválido ou versão incompatível — costumam acontecer em integrações com sistemas de vendas, e-commerce, ERP ou APIs mal parametrizadas.\n\n---\n\n##### **Como corrigir e liberar a nota:**\n\n1. Abra a nota no sistema emissor que realizou a transmissão e localize o histórico de eventos ou retorno da Sefaz para conferir o **Status SEFAZ** e a **Mensagem SEFAZ** completa.\n2. Consulte o arquivo **URL/XML** enviado (sem se basear apenas na visualização em PDF) para verificar se o bloco do QR-Code foi gerado, se os parâmetros existem e se a versão está compatível com o padrão exigido (\"2\").\n3. Como o erro envolve a geração automática do QR-Code pelo software ou integração, revise a parametrização fiscal e a versão do layout configurada no sistema emissor ou ERP — especialmente se a rejeição estiver se repetindo em várias emissões.\n4. Após ajustar a parametrização ou os dados do documento, gere um novo envio e acompanhe o retorno.\n\n---\n\n##### **Status Final e Observação sobre as Fontes:**\n\nA emissão será concluída assim que a NFC-e for reprocessada e o **Status** retornar como autorizado pela Sefaz. \n\nAs fontes deste notebook registram os títulos e significados exatos das rejeições **394**, **396** e **398** e o fluxo geral de conferência e correção de falhas de XML e parametrização, mas não detalham os parâmetros específicos de montagem da URL do QR-Code para cada um desses códigos.\n\n🔍 Se quiser, posso pesquisar na web os parâmetros técnicos exigidos no QR-Code versão 2 da NFC-e para resolver essas três rejeições e apresentar as fontes encontradas para você decidir se deseja importá-las.",
+      "doc_type": "nfce",
+      "codigos": [
+        "394",
+        "396",
+        "398"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "O que ajustar na geração do QR-Code da NFC-e para resolver a rejeição 399 por identificação indevida do destinatário e a rejeição 400 por parâmetro fora do formato hexadecimal?",
+      "resposta": "##### **O que aconteceu:**\n\nAs rejeições **399** e **400** indicam inconsistências nos parâmetros gerados para o QR-Code da NFC-e:\n\n* **Rejeição 399:** foi informado o parâmetro de identificação do destinatário no QR-Code em uma nota fiscal emitida sem identificação do destinatário.\n* **Rejeição 400:** um parâmetro do QR-Code não foi enviado no formato hexadecimal exigido.\n\nEm termos práticos, esse tipo de rejeição ocorre quando há dados fora do padrão no XML ou desalinhamento entre o que foi informado na nota e o que a regra fiscal espera receber, frequentemente ligado à parametrização do sistema emissor ou do ERP.\n\n---\n\n##### **Como corrigir e liberar a nota:**\n\nComo a nota rejeitada não chegou a ser autorizada pela Sefaz, ela não deve ser cancelada — o caminho é corrigir a origem do erro, gerar um novo arquivo e reenviar:\n\n1. **Consulte o retorno completo:** Abra a nota no sistema que realizou a transmissão, localize o histórico de eventos ou o retorno da Sefaz e leia o código de rejeição junto à mensagem completa para confirmar exatamente qual regra foi apontada.\n2. **Revise o XML e a parametrização do emissor:** Consulte o arquivo XML enviado para comparar os dados da nota e verifique a parametrização fiscal do seu emissor ou ERP responsável por montar o QR-Code:\n   * Para a **Rejeição 399**, certifique-se de que o parâmetro de identificação do destinatário no QR-Code esteja coerente com a ausência ou presença de identificação do destinatário na nota fiscal.\n   * Para a **Rejeição 400**, verifique na geração do QR-Code qual parâmetro está fora do formato hexadecimal esperado e ajuste a formatação no sistema.\n3. **Reenvie e acompanhe:** Após ajustar os dados ou a parametrização, gere um novo envio do documento e monitore o status até a confirmação da autorização pela Sefaz.\n\n---\n\n##### **Limitação das fontes:**\n\nAs fontes deste notebook registram apenas as descrições das rejeições **399** e **400** e o fluxo geral de conferência do XML e da parametrização, sem detalhar os parâmetros técnicos específicos da montagem do QR-Code ou a regra de conversão hexadecimal para cada campo. Quer que eu pesquise na web as especificações técnicas do QR-Code da NFC-e para detalhar exatamente quais parâmetros ajustar nesses dois códigos?",
+      "doc_type": "nfce",
+      "codigos": [
+        "399",
+        "400"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como regularizar a emissão de NFC-e quando ocorre a rejeição 463 informando que o Código Identificador do CSC no QR-Code foi revogado pela empresa?",
+      "resposta": "##### **O que aconteceu:**\n\nA Sefaz retornou a **Rejeição 463**, indicando que o Código Identificador do CSC informado no QR-Code da NFC-e foi revogado pela empresa. Como o documento foi rejeitado antes da autorização, ele não tem validade jurídica e não deve ser cancelado, sendo necessário corrigir a causa do bloqueio e realizar um novo envio.\n\n---\n\n##### **Como corrigir e liberar a nota:**\n\n1. Abra a nota no sistema que realizou a transmissão e localize o histórico de eventos ou retorno da Sefaz para conferir o **Status**, o **Status SEFAZ** e a **Mensagem SEFAZ** completa.\n2. Consulte o arquivo **URL/XML** enviado para comparar os dados transmitidos na emissão.\n3. Revise a parametrização fiscal da empresa no sistema emissor — especialmente se o erro estiver ocorrendo de forma recorrente em outras notas, caso em que a correção deve ser aplicada diretamente na parametrização e no processo de emissão.\n4. Após regularizar a parametrização com os dados válidos, gere um novo arquivo e reenvie a NFC-e à Sefaz.\n\n---\n\n##### **Status Final e Limitação das Fontes:**\n\nA emissão será concluída assim que o documento for reprocessado e o retorno confirmar a autorização pela Sefaz.\n\nAs fontes deste notebook registram apenas a descrição da **Rejeição 463** e o fluxo geral de conferência do XML, revisão de parametrização e reenvio, sem detalhar o passo a passo específico para geração de um novo CSC na Sefaz ou a substituição desse código no emissor.\n\n🔍 Quer que eu pesquise na web o procedimento completo de emissão de um novo CSC na Sefaz e atualização no sistema para resolver a Rejeição 463?",
+      "doc_type": "nfce",
+      "codigos": [
+        "463"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Por que a NFC-e retorna a rejeição 783 ao tentar autorizar pela SVC em contingência e qual procedimento adotar para concluir a emissão?",
+      "resposta": "##### **O que aconteceu:**\n\nA Sefaz retornou a **Rejeição 783**, indicando que a NFC-e não é autorizada pela SVC. Como o documento foi rejeitado antes da autorização, ele não existe juridicamente como nota autorizada e não pode ser cancelado, sendo necessário corrigir a causa do bloqueio e gerar um novo envio.\n\n---\n\n##### **Como corrigir e liberar a nota:**\n\n1. Abra a nota no sistema que realizou a transmissão e localize o histórico de eventos ou retorno da Sefaz para conferir o **Status**, o **Status SEFAZ** e a **Mensagem SEFAZ** completa.\n2. Consulte o arquivo **URL/XML** enviado para comparar os dados transmitidos, sem depender apenas da visualização em PDF.\n3. Revise a parametrização fiscal da emissão no sistema emissor ou ERP — verificando a configuração de contingência adotada, já que a documentação de integração prevê o uso do **Comunicador Offline** para emitir a NFC-e e, posteriormente, listar e efetivar as NFC-es pendentes em contingência.\n4. Após ajustar os dados ou a parametrização, gere um novo arquivo, reenvie o documento e acompanhe o retorno até a confirmação da autorização pela Sefaz.\n\n---\n\n##### **Limitação das fontes:**\n\nAs fontes deste notebook registram apenas a descrição da **Rejeição 783** (\"NFC-e não é autorizada pela SVC\"), a referência ao fluxo de contingência off-line pelo Comunicador Offline e o procedimento geral de conferência do **URL/XML**, revisão de parametrização e reenvio. Elas não detalham a regra específica da Sefaz sobre a impossibilidade de uso da SVC na NFC-e nem o passo a passo exato de alteração dos parâmetros de contingência para esse código.\n\n🔍 Quer que eu pesquise na web as regras da Sefaz para a Rejeição 783 e o procedimento específico de contingência da NFC-e?",
+      "doc_type": "nfce",
+      "codigos": [
+        "783"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        },
+        {
+          "titulo": "https://doc.focusnfe.com.br/reference/introducao?_gl=1*16oktdw*_gcl_aw*R0NMLjE3OTI2MDI2MjcuQ2p3S0NBand4ZUhXQmhCUEVpd0FpcXRRLVR6Q1lONUM5MFhBZjl2MHJiN09IQkEwbGRyaEltR2pfdHNOUF9FbU52LUxaWF9uZ2VvSXFob0N3SXNRQXZEX0J3RQ..*_gcl_au*MTQ1NDQ3Mjg5Ny4xNzg2MzkxMTA2*_ga*MTI3NDU4MDQ5OC4xNzc4MDc4MjY5*_ga_NJ6G95G1Q7*czE3OTI2MDI2MjckbzYzJGcxJHQxNzkyNjAyNjI3JGo2MCRsMCRoNjIzMTgxMTA.",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como tratar a rejeição 704 por Data de Emissão atrasada ao transmitir uma NFC-e em contingência e diferenciá-la da rejeição 711 por contingência off-line na NF-e?",
+      "resposta": "##### **O que aconteceu e como diferenciar as rejeições:**\n\nEmbora ambas envolvam problemas de transmissão e contingência, as rejeições **704** e **711** apontam cenários distintos:\n\n* **Rejeição 704 (NFC-e):** ocorre quando uma **NFC-e** é transmitida com a **Data de Emissão** atrasada em relação ao esperado pela regra de validação da Sefaz.\n* **Rejeição 711 (NF-e):** ocorre quando uma **NF-e** é enviada utilizando a modalidade de contingência off-line.\n\nEm ambos os casos, como o documento foi rejeitado antes da autorização, ele não existe juridicamente como nota autorizada e **não deve ser cancelado** — o caminho é corrigir a origem do erro, gerar um novo envio e acompanhar o retorno.\n\n---\n\n##### **Como tratar e liberar o documento:**\n\n1. **Consulte o retorno completo:** Abra o documento no sistema que realizou a transmissão e localize o histórico de eventos ou o retorno da Sefaz para conferir o **Status**, o **Status SEFAZ** e a **Mensagem SEFAZ** completa.\n2. **Revise o arquivo enviado:** Consulte o arquivo **URL/XML** transmitido para comparar os dados enviados com a operação realizada, sem depender apenas da visualização em PDF.\n3. **Ajuste os dados ou a parametrização:**\n   * Na **Rejeição 704**, revise o preenchimento da **Data de Emissão** da NFC-e e verifique se há falha de parametrização no sistema emissor ou ERP que esteja enviando o horário desatualizado.\n   * Na **Rejeição 711**, revise a parametrização de contingência no sistema emissor para garantir que a **NF-e** não seja transmitida em contingência off-line.\n4. **Reenvie e monitore:** Salve as correções, gere um novo arquivo, retransmita o documento à Sefaz e monitore o **Status** até a confirmação da autorização.\n\n---\n\n##### **Limitação das fontes:**\n\nAs fontes deste notebook registram apenas as descrições das rejeições **704** e **711** e o fluxo geral de conferência do arquivo **URL/XML**, revisão da parametrização e reenvio, sem detalhar os prazos máximos de tolerância da **Data de Emissão** na contingência da NFC-e nem as modalidades específicas de contingência aceitas para a NF-e.\n\n🔍 Quer que eu pesquise na web as regras técnicas da Sefaz sobre os prazos de transmissão em contingência da NFC-e (Rejeição 704) e as alternativas de contingência permitidas para a NF-e (Rejeição 711)?",
+      "doc_type": "nfe",
+      "codigos": [
+        "704",
+        "711"
+      ],
+      "fontes": [
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        },
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como preencher corretamente os campos Tomador de serviço, Indicador do papel do tomador na prestação do serviço e Inscrição Estadual para evitar rejeições quando o tomador for Outros ou não contribuinte do ICMS?",
+      "resposta": "Para evitar rejeições no CT-e envolvendo o tomador, o preenchimento deve manter coerência entre a seleção de **Tomador de serviço**, **Indicador do papel do tomador na prestação do serviço** e os dados cadastrais vinculados.\n\n---\n\n### 1. Quando o tomador for \"Outros\"\n\nOs campos específicos de identificação do tomador só devem ser preenchidos quando o campo obrigatório **Tomador de serviço** estiver definido como **Outros** (em vez de **Remetente**, **Expedidor**, **Recebedor** ou **Destinatário**):\n\n* **CNPJ do tomador** e **CPF do tomador**:\n  * Se o tomador for pessoa jurídica, preencha o **CNPJ do tomador** e omita o **CPF do tomador**.\n  * Se for pessoa física, preencha o **CPF do tomador** e omita o **CNPJ do tomador**.\n  * Para empresa não estabelecida no Brasil, preencha o **CNPJ do tomador** com zeros.\n* **Inscrição Estadual do tomador**: só deve ser utilizada quando **Tomador de serviço** for **Outros**, seguindo o enquadramento tributário do tomador.\n\n---\n\n### 2. Quando o tomador for \"Não Contribuinte\" do ICMS\n\nO campo obrigatório **Indicador do papel do tomador na prestação do serviço** define como a **Inscrição Estadual** deve ser tratada:\n\n* **Contribuinte ICMS:** informe o número da **Inscrição Estadual do tomador**.\n* **Contribuinte isento de inscrição:** preencha a **Inscrição Estadual do tomador** com **ISENTO**.\n* **Não Contribuinte:** **não informe** o campo **Inscrição Estadual do tomador** (deixe-o sem preenchimento). A mesma regra de não informar o campo quando não for contribuinte do ICMS se aplica à **Inscrição Estadual do remetente** e à **Inscrição Estadual do recebedor**.\n\n---\n\n### 3. Boas práticas para evitar rejeições cadastrais\n\n* **Valide o cadastro antes de emitir:** Empresas prestadoras de serviço sujeitas apenas ao ISS municipal podem ter CNPJ ativo e não possuir Inscrição Estadual. Antes de definir o **Indicador do papel do tomador na prestação do serviço**, consulte a Inscrição Estadual pelo CNPJ nos portais da Sefaz estadual ou no Sintegra para confirmar se o cadastro existe e se a situação cadastral está habilitada (e não suspensa, não habilitada ou baixada).\n* **Se o CT-e for rejeitado:** O documento rejeitado não tem validade e não deve ser cancelado. Consulte o código de rejeição e a mensagem completa no histórico de eventos do sistema emissor ou no retorno da Sefaz, revise o arquivo XML e os dados cadastrais do tomador, salve os ajustes e reenvie o documento até constar a autorização.\n\n*(Observação: as fontes deste notebook detalham as regras de preenchimento dos campos do tomador no CT-e e o fluxo geral de correção de rejeições, mas não trazem uma tabela com códigos numéricos específicos de rejeição de CT-e para erros de tomador.)*\n\n🔍 Quer que eu detalhe também como preencher os campos do CT-e para evitar rejeições em operações por modal ou com **Documentos de transporte anterior**?",
+      "doc_type": null,
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "https://www.inscricaoestadualfacil.com.br/",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Quando ocorre rejeição por divergência de tomador em um CT-e Substituto, em que situação devo preencher o campo Indicador CTe Alteração Tomador e informar a chave do documento original?",
+      "resposta": "##### **O que aconteceu:**\n\nA rejeição por divergência de tomador em um **CT-e Substituto** ocorre quando há inconsistência entre o preenchimento do campo **Indicador CTe Alteração Tomador**, os dados do tomador informados na substituição e o vínculo com a chave do documento original. Conforme a regra da documentação de emissão do CT-e, o campo **Indicador CTe Alteração Tomador** só deve ser preenchido quando realmente houver alteração do tomador em relação ao CT-e original; se não houver mudança de tomador, esse campo não deve ser informado.\n\n---\n\n##### **Como corrigir e liberar a nota:**\n\n1. **Consulte o retorno da Sefaz:** Como o documento rejeitado não foi autorizado e não possui validade jurídica, ele não deve ser cancelado. Abra o histórico de eventos do CT-e no sistema emissor e leia o código de rejeição junto à **Mensagem SEFAZ** completa para confirmar a inconsistência apontada.\n2. **Confirme o tipo de documento:** Verifique se o campo **Tipo de Documento** está definido corretamente como **CT-e Substituto**.\n3. **Ajuste o campo Indicador CTe Alteração Tomador conforme a operação:**\n   * **Quando houver alteração do tomador:** preencha o campo **Indicador CTe Alteração Tomador** com o valor **\"1\"**.\n   * **Quando NÃO houver alteração do tomador:** deixe o campo **Indicador CTe Alteração Tomador** sem preenchimento (omitido no envio).\n4. **Informe a chave do documento original:** Na emissão do **CT-e Substituto**, informe a chave de acesso de 44 dígitos do CT-e que está sendo substituído nos campos **Chave CTe Original** / **Chave CTe Substituído** (e, nos casos aplicáveis à substituição vinculada a anulação, revise também **Chave CTe Original Anulado** e **Data de Declaração de Anulação**).\n5. **Revise o XML e reenvie:** Confira no **URL/XML** se os dados enviados refletem o ajuste realizado, salve as alterações, gere um novo envio e retransmita o documento à Sefaz.\n\n---\n\n##### **Status Final:**\n\nA regularização estará concluída assim que o CT-e for reprocessado e o **Status** / **Status SEFAZ** retornar com a confirmação de autorização pela Sefaz.\n\n*(Observação: as fontes deste notebook detalham a regra de preenchimento de **Indicador CTe Alteração Tomador** e das chaves de substituição no CT-e, mas não trazem uma tabela específica com o código numérico exato da rejeição de divergência de tomador no CT-e.)*\n\n🔍 Quer que eu detalhe também como preencher os campos obrigatórios por modal ou os **Documentos de transporte anterior** no CT-e para evitar outras rejeições?",
+      "doc_type": "cte",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Quais informações obrigatórias por modal precisam ser revisadas no CT-e para evitar rejeições, como o código IATA ou OACI no modal Aéreo e a Chave de acesso do CT-e Multimodal no serviço vinculado a multimodal?",
+      "resposta": "Para evitar rejeições no CT-e relacionadas ao modal de transporte e ao tipo de serviço, é necessário alinhar o preenchimento do **Modal de transporte da CT-e** (Rodoviário, Aéreo, Aquaviário, Ferroviário, Dutoviário ou Multimodal) e do **Tipo do serviço prestado** com os campos específicos exigidos em cada operação.\n\n### 1. Modal Aéreo\n\nQuando o **Modal de transporte da CT-e** estiver definido como **Aéreo**, é obrigatório revisar os seguintes campos de identificação aeroportuária e itinerário:\n\n* **Sigla ou código interno da Filial/Porto/Estação/Aeroporto de Origem:** preenchimento obrigatório no modal aéreo, devendo incluir o código de três letras **IATA** do aeroporto de partida como primeira anotação ou, quando não for possível, a sigla **OACI**.\n* **Informações da Filial/Porto/Estação/Aeroporto de Passagem:** quando houver escalas ou passagens, o código interno também é obrigatório para o modal aéreo, seguindo a mesma regra do código **IATA** de três letras (ou sigla **OACI**) como primeira anotação e incluindo qualquer solicitação de itinerário.\n* **Sigla ou código interno da Filial/Porto/Estação/Aeroporto de Destino:** também exige preenchimento obrigatório no modal aéreo, informando o código **IATA** de três letras como primeira anotação ou a sigla **OACI** quando não for possível.\n\nNo contexto do **CT-e OS**, a estrutura de dados também contempla campos voltados ao transporte aéreo e à entrega, como **Número da Minuta**, **Número Operacional do Conhecimento Aéreo**, **Data Prevista da Entrega**, **Dimensões da Carga**, **Classe da Tarifa**, **Código da Tarifa**, **Valor da Tarifa**, **Informações de Manuseio** e **Voos**.\n\n---\n\n### 2. Serviço Vinculado a Multimodal\n\nQuando o **Tipo do serviço prestado** for selecionado como **Serviço Vinculado a Multimodal**, é necessário revisar o grupo de vínculo com o documento multimodal:\n\n* **Informações do CT-e multimodal vinculado:** deve conter a **Chave de acesso do CT-e Multimodal** (com 44 caracteres) referente ao documento multimodal ao qual o serviço está vinculado.\n\n---\n\n### 3. Demais Modais e Limitação das Fontes\n\nAs fontes deste notebook listam as opções de **Modal de transporte da CT-e** — **Rodoviário**, **Aquaviário**, **Ferroviário**, **Dutoviário** e **Multimodal** — e mencionam o campo **Percurso do Veículo** na estrutura do CT-e OS. No entanto, as passagens disponíveis da documentação do CT-e não detalham os grupos de campos obrigatórios específicos de cada um desses modais (como dados de registro rodoviário, embarcações, vagões ou dutos), nem listam códigos numéricos individuais de rejeição por modal.\n\n🔍 Se quiser, posso pesquisar na web os campos obrigatórios exigidos pela Sefaz para os modais Rodoviário, Aquaviário, Ferroviário, Dutoviário e Multimodal no CT-e e apresentar as fontes para você decidir se deseja importá-las.",
+      "doc_type": "cte",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como evitar rejeições ao vincular documentos de transporte anterior no CT-e, diferenciando o preenchimento de Emissores do documento de transporte anterior, Documentos de transporte anterior em papel e Documentos de transporte anterior eletrônicos?",
+      "resposta": "##### **O que aconteceu:**\n\nAs rejeições ao vincular documentos de transporte anterior no CT-e ocorrem quando há inconsistência ou preenchimento incompleto na identificação do emissor anterior ou na diferenciação entre documentos emitidos em papel e documentos eletrônicos. Como o documento rejeitado não chega a ser autorizado pela Sefaz, ele não deve ser cancelado — o procedimento adequado é revisar os dados enviados, corrigir a origem do erro e realizar um novo envio.\n\n---\n\n##### **Como corrigir e liberar o documento:**\n\n1. **Consulte o retorno da Sefaz:** Abra o CT-e no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz para identificar o código de rejeição e a mensagem completa, e confira o arquivo XML transmitido para validar o que foi enviado.\n\n2. **Preencha corretamente o grupo Emissores do documento de transporte anterior:**\n   * Informe obrigatoriamente a **Razão Social ou nome do expedidor**.\n   * Para pessoa jurídica, preencha o **CNPJ do emissor anterior** e omita o **CPF do emissor anterior** (caso seja empresa não estabelecida no Brasil, informe o **CNPJ do emissor anterior** com zeros).\n   * Para pessoa física, preencha o **CPF do emissor anterior** e omita o **CNPJ do emissor anterior**.\n   * Preencha também a **Inscrição Estadual do emissor anterior** e a **UF do emissor anterior**.\n\n3. **Diferencie corretamente o grupo Informações de identificação dos documentos de Transporte Anterior conforme o formato do documento:**\n   * **Para Documentos de transporte anterior em papel:**\n     * Selecione obrigatoriamente o **Tipo do Documento de Transporte Anterior** entre as opções previstas: **ATRE**, **DTA (Despacho de Transito Aduaneiro)**, **Conhecimento Aéreo Internacional**, **Conhecimento - Carta de Porte Internacional**, **Conhecimento Avulso**, **TIF (Transporte Internacional Ferroviário)** ou **BL (Bill of Lading)**.\n     * Preencha os dados de identificação do documento: **Série do Documento Fiscal**, **SubSérie do Documento Fiscal**, **Número do Documento Fiscal** e **Data de emissão**.\n   * **Para Documentos de transporte anterior eletrônicos:**\n     * Informe diretamente a **Chave de acesso do CT-e** (com 44 caracteres) correspondente ao documento eletrônico anterior.\n\n4. **Salve e reenvie:** Após ajustar o grupo correspondente ao formato do documento anterior e validar o vínculo com o emissor, salve as alterações, gere um novo envio e acompanhe o retorno.\n\n---\n\n##### **Status Final:**\n\nA emissão estará regularizada assim que o CT-e for reprocessado e retornar com a confirmação de autorização pela Sefaz. *(Observação: as fontes deste notebook detalham a estrutura e as regras de preenchimento desses três grupos no CT-e, mas não trazem uma lista de códigos numéricos específicos de rejeição para falhas em documentos de transporte anterior.)*\n\n🔍 Quer que eu explique também qual campo de chave referenciada usar em CT-e de Anulação, Substituto ou Complemento de Valores, e quando utilizar a **Chave de acesso do documento fiscal anterior** da Reforma Tributária?",
+      "doc_type": "cte",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Qual campo de chave referenciada deve ser preenchido para evitar rejeições ao emitir CT-e de Anulação, Substituto ou Complemento de Valores, e quando utilizar a Chave de acesso do documento fiscal anterior da Reforma Tributária?",
+      "resposta": "Para evitar rejeições ao referenciar documentos no CT-e, o preenchimento da chave de 44 caracteres deve corresponder exatamente à finalidade selecionada no campo **Tipo de Documento** (**CT-e de Complemento de Valores**, **CT-e de Anulação** ou **CT-e Substituto**).\n\n---\n\n##### **Qual campo de chave referenciada preencher em cada situação:**\n\n* **CT-e de Anulação:**\n  * Preencha o campo **Chave CTe Original Anulado** com a chave de acesso do CT-e original que será anulado e substituído.\n  * Informe também o campo **Data de Declaração de Anulação**, correspondente à data de emissão da declaração do tomador não contribuinte do ICMS.\n\n* **CT-e Substituto:**\n  * Preencha o campo **Chave CTe Substituído** (ou **Chave CTe Original**) com a chave de acesso do CT-e original a ser substituído.\n  * Caso haja mudança de tomador em relação ao documento original, informe o valor **\"1\"** no campo **Indicador CTe Alteração Tomador**; se não houver alteração de tomador, deixe esse campo sem preenchimento.\n\n* **CT-e de Complemento de Valores:**\n  * Preencha o campo **Chave CTe Complementado** com a chave de acesso do CT-e que está sendo complementado.\n\n*(Caso ocorra rejeição por divergência na referência, o documento rejeitado não possui validade e não deve ser cancelado: consulte o código de rejeição e a mensagem completa da Sefaz, confira o XML gerado, ajuste o campo correspondente e realize um novo envio.)*\n\n---\n\n##### **Quando utilizar a Chave de acesso do documento fiscal anterior (Reforma Tributária):**\n\nNa estrutura do CT-e, o campo **Chave de acesso do documento fiscal anterior** é uma coleção específica da **Reforma Tributária** que permite informar até 99 chaves de 44 caracteres. \n\nNo entanto, as fontes deste notebook apresentam apenas a definição estrutural desse campo no layout do CT-e, sem detalhar a regra negocial específica de em quais operações ou hipóteses ele se torna obrigatório.\n\n🔍 Se quiser, posso pesquisar na web as notas técnicas da Sefaz sobre o uso do grupo de documentos fiscais anteriores da Reforma Tributária no CT-e e apresentar as fontes encontradas para você decidir se deseja importá-las.",
+      "doc_type": "cte",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como preencher a Sigla das Unidades da Federação do percurso do veículo junto com a Sigla da UF de carregamento e a Sigla da UF de descarregamento no MDF-e, inclusive em operações com o exterior?",
+      "resposta": "Para o preenchimento correto do trajeto no MDF-e (versão 3.0), é necessário alinhar os campos de origem, destino e percurso conforme a estrutura do documento [32–34]:\n\n### 1. Sigla da UF de carregamento e Sigla da UF de descarregamento\n\n* **Sigla da UF de carregamento:** campo de preenchimento obrigatório com 2 caracteres para indicar a unidade da federação onde ocorre o carregamento.\n* **Sigla da UF de descarregamento:** campo de preenchimento obrigatório com 2 caracteres para indicar a unidade da federação onde ocorre o descarregamento.\n* **Operações com o exterior:** tanto na **Sigla da UF de carregamento** quanto na **Sigla da UF de descarregamento**, deve-se informar `'EX'` quando se tratar de operações com o exterior.\n* **Vínculo com o carregamento:** juntamente com a **Sigla da UF de carregamento**, deve ser preenchida a coleção **Informações dos Municípios de Carregamento** (com 1 a 50 ocorrências), informando obrigatoriamente o **Código do Município de Carregamento** e o **Nome do Município de Carregamento**.\n\n---\n\n### 2. Sigla das Unidades da Federação do percurso do veículo\n\n* **Informações dos Percursos do MDF-e:** trata-se de uma coleção opcional que aceita de 0 a 25 ocorrências.\n* **Sigla das Unidades da Federação do percurso do veículo:** quando um registro é incluído em **Informações dos Percursos do MDF-e**, este campo passa a ser obrigatório e deve receber a sigla da UF com 2 caracteres.\n\n---\n\n### Limitação das fontes\n\nAs fontes deste notebook detalham a estrutura e a obrigatoriedade desses campos no layout do MDF-e, mas não especificam regras adicionais de validação da Sefaz sobre em quais trajetos o preenchimento de **Informações dos Percursos do MDF-e** é exigido (como a exclusão ou não das UFs de início e fim ou a ordem de inserção das UFs intermediárias), nem detalham se há tratamento específico para `'EX'` dentro de **Sigla das Unidades da Federação do percurso do veículo**.\n\n🔍 Quer que eu pesquise na web as regras de validação da Sefaz para o preenchimento do percurso intermediário e operações com o exterior no MDF-e?",
+      "doc_type": "mdfe",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/mdfe/MDFeXML.html",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Conforme o Tipo de Emitente do MDF-e, quando devo vincular as chaves em Conhecimentos de Transporte (Chave da CT-e) em vez de informá-las em Notas Fiscais Eletrônicas (Chave da NF-e)?",
+      "resposta": "O vínculo das chaves no MDF-e (versão 3.0) deve respeitar a seleção feita no campo obrigatório **Tipo de Emitente**, que contempla três enquadramentos:\n\n* **Prestador de serviço de transporte**\n* **Transportador de Carga Própria**\n* **Prestador de serviço de transporte que emitirá CT-e Globalizado**\n\n### Quando vincular em Conhecimentos de Transporte (Chave da CT-e)\n\nDentro do grupo **Informações dos Municípios de Descarregamento**, você deve utilizar a coleção **Conhecimentos de Transporte** — preenchendo obrigatoriamente o campo **Chave da CT-e** — **quando o emitente for prestador de serviço de transporte**.\n\n### Quando informar em Notas Fiscais Eletrônicas (Chave da NF-e) e limitação das fontes\n\nA coleção **Notas Fiscais Eletrônicas** (com o campo obrigatório **Chave da NF-e**) também integra a estrutura do MDF-e para o relacionamento dos documentos transportados. No entanto, as passagens disponíveis da documentação deste notebook não trazem uma orientação expressa na descrição desse grupo sobre a regra de vínculo para **Transportador de Carga Própria** nem detalham se o **Prestador de serviço de transporte que emitirá CT-e Globalizado** deve informar a **Chave da NF-e** ou a **Chave da CT-e**.\n\n🔍 Quer que eu pesquise na web as regras de validação da Sefaz para o vínculo de **Chave da NF-e** nos casos de **Transportador de Carga Própria** e **Prestador de serviço de transporte que emitirá CT-e Globalizado**?",
+      "doc_type": "nfe",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/mdfe/MDFeXML.html",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como relacionar os documentos vinculados dentro das Informações dos Municípios de Descarregamento e quando preencher os campos Segundo código de barras e Indicador de Reentrega?",
+      "resposta": "### Como relacionar os documentos vinculados dentro das Informações dos Municípios de Descarregamento\n\nNo MDF-e, o grupo **Informações dos Municípios de Descarregamento** aceita de 1 a 100 municípios, sendo obrigatório informar o **Código do Município de descarregamento** e o **Nome do Município de descarregamento** para cada localidade.\n\nDentro de cada município informado, os documentos transportados são vinculados por meio de três coleções (cada uma com limite de até 20.000 ocorrências):\n\n* **Conhecimentos de Transporte:** deve ser utilizado quando o emitente for prestador de serviço de transporte, com o preenchimento obrigatório da **Chave da CT-e**.\n* **Notas Fiscais Eletrônicas:** utilizado para relacionar notas fiscais, com o preenchimento obrigatório da **Chave da NF-e**.\n* **Manifesto Eletrônico de Documentos Fiscais:** utilizado exclusivamente para o modal aquaviário (conforme as regras do MOC), informando a **Chave do MDF-e**.\n\nPara cada documento vinculado, também é possível detalhar as **Informações das Unidades de Transporte** (como carreta, reboque ou vagão), as **Informações das Unidades de Carga** (como contêineres, ULD ou paletes), os respectivos lacres, a **Quantidade rateada** e, no caso de cargas classificadas pela ONU como perigosas, o grupo **Produtos Perigosos** [32, 33, 35–39]. Ao final, os totalizadores do documento devem refletir os vínculos nos campos **Quantidade total de CT-e relacionados no Manifesto**, **Quantidade total de NF-e relacionados no Manifesto** e **Quantidade total de MDF-e relacionados no Manifesto Aquaviário**.\n\n---\n\n### Quando preencher Segundo código de barras e Indicador de Reentrega\n\nNa estrutura do MDF-e, os campos **Segundo código de barras** e **Indicador de Reentrega** são opcionais e ficam disponíveis dentro dos grupos **Conhecimentos de Transporte** e **Notas Fiscais Eletrônicas** — enquanto o grupo **Manifesto Eletrônico de Documentos Fiscais** (modal aquaviário) contempla apenas o **Indicador de Reentrega**.\n\n**Limitação das fontes:** A documentação deste notebook apresenta a localização e a estrutura desses dois campos no layout do MDF-e, mas **não detalha as regras de negócio ou situações práticas** em que o **Segundo código de barras** e o **Indicador de Reentrega** devem ser preenchidos.\n\n🔍 Quer que eu pesquise na web as regras do Manual de Orientação do Contribuinte (MOC) da Sefaz para o preenchimento do **Segundo código de barras** e do **Indicador de Reentrega** no MDF-e?",
+      "doc_type": null,
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/mdfe/MDFeXML.html",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Em que situações do trajeto devo preencher os campos Data e hora previstos para o início da viagem, Indicador de carregamento posterior e Indicador de participação do projeto Canal Verde no MDF-e?",
+      "resposta": "Na estrutura do MDF-e, o preenchimento desses três campos segue as definições abaixo:\n\n* **Data e hora previstos para o início da viagem:** Destina-se a registrar a data e a hora previstas para o início da viagem no manifesto.\n* **Indicador de carregamento posterior:** Deve ser preenchido com **1** para indicar que haverá carregamento posterior; caso contrário, o campo deve ser omitido.\n* **Indicador de participação do projeto Canal Verde:** Deve ser preenchido com **1** para indicar a participação no projeto Canal Verde; caso contrário, o campo deve ser omitido.\n\n---\n\n### Limitação das fontes\n\nAs fontes deste notebook apresentam a definição e a regra de preenchimento desses três campos no layout do MDF-e, mas **não detalham as regras de negócio ou as situações específicas de trajeto** em que cada um deles é exigido ou permitido pela Sefaz (como os critérios de adesão ao Canal Verde, as condições para emissão com carregamento posterior ou a obrigatoriedade da data prevista de início da viagem). Em relação ao trajeto, a documentação disponível detalha apenas o preenchimento de **Sigla da UF de carregamento**, **Sigla da UF de descarregamento**, **Informações dos Municípios de Carregamento**, **Informações dos Percursos do MDF-e** e **Sigla das Unidades da Federação do percurso do veículo**.\n\n🔍 Quer que eu pesquise na web as regras do Manual de Orientação do Contribuinte (MOC) do MDF-e sobre as situações de uso de **Data e hora previstos para o início da viagem**, **Indicador de carregamento posterior** e **Indicador de participação do projeto Canal Verde**?",
+      "doc_type": "mdfe",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/mdfe/MDFeXML.html",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Quais informações as fontes trazem sobre o encerramento do MDF-e e como resolver a Rejeição 656 quando a Chave de Acesso do MDF-e referenciado difere da existente em BD?",
+      "resposta": "### Encerramento do MDF-e\n\nA documentação de integração presente nas fontes registra apenas a existência da operação de **Encerrar** dentro do conjunto de eventos e ações disponíveis para o MDF-e (ao lado de emitir, consultar, cancelar, incluir condutor, incluir DF-e e solicitar reenvio de notificação).\n\nAs fontes deste notebook **não detalham os parâmetros, campos obrigatórios ou regras de validação** exigidos pela Sefaz para executar o encerramento do MDF-e.\n\n---\n\n### Rejeição 656 — Chave de Acesso do MDF-e referenciado difere da existente em BD\n\n#### **O que aconteceu:**\nA listagem de rejeições das fontes registra o título **Rejeição 656: Chave de Acesso do MDF-e referenciado difere da existente em BD** *(em outra tabela voltada à NF-e, o código 656 aparece associado a Consumo Indevido, tratando-se de cenário distinto)*. Entretanto, o conteúdo explicativo com a causa técnica específica e o procedimento detalhado de ajuste para essa rejeição do MDF-e **não consta nas fontes** deste notebook.\n\n#### **Como proceder pelo fluxo geral de tratamento de rejeições:**\nComo qualquer documento fiscal rejeitado pela Sefaz antes da autorização não tem validade jurídica e **não pode ser cancelado**, o caminho padrão indicado nas fontes é:\n\n1. **Consultar o retorno completo:** Abra o documento no sistema emissor, localize o histórico de eventos ou o retorno da Sefaz e leia o código junto à mensagem textual completa.\n2. **Conferir o arquivo enviado:** Consulte o arquivo XML transmitido (sem depender apenas da visualização em PDF) para comparar os dados informados — neste caso, verificando a **Chave do MDF-e** referenciada.\n3. **Corrigir e reenviar:** Ajuste a informação divergente na origem, gere um novo envio e monitore o processamento até constar a autorização pela Sefaz.\n\n🔍 Quer que eu pesquise na web os detalhes técnicos e campos exigidos para o evento de **encerramento do MDF-e** e o passo a passo específico para resolver a **Rejeição 656** do MDF-e?",
+      "doc_type": "mdfe",
+      "codigos": [
+        "656"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://doc.focusnfe.com.br/reference/introducao?_gl=1*16oktdw*_gcl_aw*R0NMLjE3OTI2MDI2MjcuQ2p3S0NBand4ZUhXQmhCUEVpd0FpcXRRLVR6Q1lONUM5MFhBZjl2MHJiN09IQkEwbGRyaEltR2pfdHNOUF9FbU52LUxaWF9uZ2VvSXFob0N3SXNRQXZEX0J3RQ..*_gcl_au*MTQ1NDQ3Mjg5Ny4xNzg2MzkxMTA2*_ga*MTI3NDU4MDQ5OC4xNzc4MDc4MjY5*_ga_NJ6G95G1Q7*czE3OTI2MDI2MjckbzYzJGcxJHQxNzkyNjAyNjI3JGo2MCRsMCRoNjIzMTgxMTA.",
+          "url": null
+        },
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "https://atendimento.tecnospeed.com.br/hc/pt-br/articles/4421365750167-Lista-de-Rejei%C3%A7%C3%B5es-NF-e",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como corrigir o cadastro do produto para evitar as rejeições 777, 778, 779 e 891 por NCM incompleto, inexistente ou incompatível com o código GTIN, e quando é permitido informar apenas o gênero ou o código 00?",
+      "resposta": "##### **O que aconteceu:**\n\nEssas rejeições ocorrem quando a Sefaz identifica inconsistências no preenchimento do **NCM** ou na relação entre o **NCM** e o **Código GTIN/EAN do produto** nos itens do documento fiscal:\n\n* **Rejeição 777:** Obrigatória a informação do NCM completo.\n* **Rejeição 778:** Informado NCM inexistente.\n* **Rejeição 779:** Na NFC-e, indica NCM incompatível *(na NF-e, o código 779 também aparece associado a CFOP inválido para a operação)*.\n* **Rejeição 891:** Código GTIN/EAN incompatível com o NCM informado no item, indicando na própria mensagem o NCM esperado.\n\n---\n\n##### **Quando é permitido informar apenas o gênero ou o código 00:**\n\nO preenchimento do **NCM** no item segue regras específicas conforme a operação:\n\n* **Apenas o gênero (posição do capítulo da NCM, com 2 dígitos):** é permitido somente se a operação **não for de comércio exterior** (importação ou exportação) ou se o produto **não for tributado pelo IPI**. Fora dessas hipóteses, deve-se informar o NCM completo (8 dígitos).\n* **Código 00:** deve ser informado exclusivamente em caso de **item de serviço** ou de **item que não tenha produto** (como transferência de crédito, crédito do ativo imobilizado etc.).\n\n---\n\n##### **Como corrigir o cadastro do produto e liberar a nota:**\n\nComo o documento rejeitado antes da autorização não tem validade jurídica, ele não deve ser cancelado. Para regularizar e reenviar:\n\n1. **Consulte o retorno completo:** Abra a nota no sistema emissor e verifique o histórico de eventos, o **Status SEFAZ** e a **Mensagem SEFAZ** completa para identificar qual item apresentou erro e, no caso da Rejeição 891, qual é o NCM esperado apontado pela Sefaz.\n2. **Revise o arquivo enviado:** Confira o arquivo **URL/XML** transmitido (sem se basear apenas na visualização em PDF) para validar os dados do item que foram enviados.\n3. **Ajuste o cadastro do produto:**\n   * **NCM:** informe um **NCM** existente e vigente na tabela oficial (com 8 dígitos completos quando exigido, aplicando o gênero ou o código **00** apenas nos casos permitidos).\n   * **Código de barras / GTIN:** confira o **Código GTIN/EAN do produto** para garantir que corresponda ao **NCM** cadastrado. Se o item utilizar um código de barras próprio diferente do padrão GTIN, utilize o campo de código de barras próprio em vez do campo GTIN.\n4. **Salve e reenvie:** Grave as alterações no cadastro do produto e no rascunho da nota, gere um novo envio à Sefaz e monitore o **Status** até a confirmação da autorização.\n\n---\n\n##### **Limitação das fontes:**\n\nAs fontes deste notebook trazem as definições das rejeições **777**, **778**, **779** e **891**, as regras de preenchimento do **NCM** (gênero e código **00**) e o fluxo geral de correção no cadastro e no XML, mas não detalham o procedimento específico de consulta ao Cadastro Centralizado de GTIN (CCG) nem listam quais NCMs específicos são considerados incompatíveis com a NFC-e na Rejeição 779.\n\n🔍 Quer que eu pesquise na web as regras do Cadastro Centralizado de GTIN (CCG) para a Rejeição 891 e a lista de NCMs incompatíveis com a NFC-e?",
+      "doc_type": null,
+      "codigos": [
+        "777",
+        "778",
+        "779",
+        "891"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Quando o CEST é obrigatório no cadastro do item para evitar a rejeição 806 em operações com ICMS-ST, e como resolver as rejeições 892 por GTIN incompatível com o CEST e 879 por ausência do CNPJ do fabricante em escala não relevante?",
+      "resposta": "##### **1. Quando o CEST é obrigatório para evitar a Rejeição 806**\n\n* **O que aconteceu:** A **Rejeição 806** ocorre quando é enviada uma operação com ICMS-ST sem a informação do CEST.\n* **Quando é obrigatório:** O **Código Especificador da Substituição Tributária – CEST** identifica a mercadoria sujeita aos regimes de substituição tributária e de antecipação do recolhimento do imposto, sendo de preenchimento **obrigatório para todo produto em que incide Substituição Tributária (ICMS-ST)**.\n* **Como corrigir e liberar a nota:**\n  1. Consulte o histórico de eventos da nota no sistema emissor (ou no ambiente da Sefaz) para ler a **Mensagem SEFAZ** completa e confirme o arquivo **URL/XML** transmitido.\n  2. No cadastro do produto ou na edição do item na nota, preencha o campo **Código Especificador da Substituição Tributária – CEST** (7 dígitos) para os itens sujeitos ao ICMS-ST.\n  3. Salve a alteração, gere um novo envio e acompanhe o retorno até a autorização — lembrando que nota rejeitada não deve ser cancelada, pois não chegou a ser autorizada.\n\n---\n\n##### **2. Como resolver a Rejeição 892 (GTIN incompatível com o CEST)**\n\n* **O que aconteceu:** A **Rejeição 892** indica que o código GTIN informado no item é incompatível com o CEST cadastrado, apontando na própria mensagem de retorno o item afetado e o CEST esperado pela Sefaz.\n* **Como corrigir:**\n  1. Leia a **Mensagem SEFAZ** completa no histórico da nota para identificar exatamente qual item apresentou a divergência e qual foi o **CEST esperado** informado no retorno.\n  2. Confira no arquivo **URL/XML** e no cadastro do produto os campos **Código GTIN/EAN do produto** e **Código Especificador da Substituição Tributária – CEST**.\n  3. Caso o produto utilize um código de barras interno ou próprio que não siga o padrão GTIN, informe-o no campo **Código de barras diferente do padrão GTIN** em vez do campo de GTIN.\n  4. Se o GTIN estiver correto, ajuste o **Código Especificador da Substituição Tributária – CEST** do item para o código compatível indicado pela Sefaz.\n  5. Salve os ajustes no cadastro do produto e na nota, gere um novo arquivo e retransmita à Sefaz.\n\n---\n\n##### **3. Como resolver a Rejeição 879 (Ausência do CNPJ do fabricante em escala não relevante)**\n\n* **O que aconteceu:** A **Rejeição 879** ocorre quando o item é informado como *\"Produzido em Escala NÃO Relevante\"*, mas o CNPJ do fabricante não é preenchido.\n* **Regra dos campos:** Quando o **Indicador de Produção em escala relevante** (conforme Cláusula 23 do Convênio ICMS 52/2017) estiver marcado como escala **não** relevante, torna-se obrigatório informar o campo **CNPJ do Fabricante da Mercadoria** (14 dígitos).\n* **Como corrigir:**\n  1. Consulte a **Mensagem SEFAZ** completa e o arquivo **URL/XML** transmitido para localizar o item que gerou o bloqueio.\n  2. No cadastro do produto ou na edição do item na nota, revise o campo **Indicador de Produção em escala relevante**:\n     * Se a mercadoria for efetivamente produzida em escala **não** relevante, preencha obrigatoriamente o **CNPJ do Fabricante da Mercadoria**.\n     * Se a mercadoria for produzida em escala relevante, ajuste o **Indicador de Produção em escala relevante** para a opção correta.\n  3. Salve as alterações, gere um novo envio e monitore o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n##### **Limitação das fontes**\n\nAs fontes deste notebook trazem as descrições das rejeições **806**, **892** e **879**, as regras de obrigatoriedade dos campos no layout da NF-e e o fluxo geral de correção no cadastro e no XML, mas não detalham o procedimento de consulta ao Cadastro Centralizado de GTIN (CCG) nem os critérios da Cláusula 23 do Convênio ICMS 52/2017 que definem quando uma mercadoria se enquadra em escala não relevante.\n\n🔍 Quer que eu pesquise na web as regras da Cláusula 23 do Convênio ICMS 52/2017 sobre produção em escala não relevante ou o procedimento de consulta ao Cadastro Centralizado de GTIN (CCG)?",
+      "doc_type": null,
+      "codigos": [
+        "806",
+        "879",
+        "892"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Quais erros de parametrização entre CST ou CSOSN, CFOP, UF e natureza da operação geram a rejeição 766 por CST indevido e como alinhar o cadastro fiscal do produto à operação?",
+      "resposta": "##### **O que aconteceu:**\n\nA **Rejeição 766** ocorre quando a Sefaz identifica que um item da nota fiscal foi enviado com um **CST** indevido para a operação. De modo geral, esse tipo de bloqueio decorre de um desalinhamento entre o que foi informado no documento e o que a regra fiscal espera receber, seja por erro humano ou por falha de parametrização do sistema emissor ou ERP.\n\n---\n\n##### **Erros de parametrização entre CST/CSOSN, CFOP, UF e Natureza que geram incompatibilidade:**\n\nAs fontes apontam que a incompatibilidade entre **UF**, **CST**, **NCM**, **Natureza** da operação e **Finalidade** da nota está entre as causas mais frequentes de recusa na Sefaz. No cruzamento com o **CFOP**, os erros típicos de parametrização incluem:\n\n* **CFOP sem relação com o CST ou CSOSN informado** no item;\n* **Conflito entre UF e Natureza da operação:** uso de **CFOP** de operação interna em venda interestadual para destinatário de outra **UF**;\n* **CFOP incompatível com Consumidor Final**;\n* **CFOP de devolução** parametrizado em operação de venda comum;\n* **Código de remessa** aplicado em operação de faturamento.\n\n---\n\n##### **Como alinhar o cadastro fiscal do produto à operação e corrigir a nota:**\n\nComo o documento rejeitado antes da autorização não tem validade jurídica e não deve ser cancelado, o ajuste deve ser feito na origem antes de reenviar:\n\n1. **Identifique o item e a regra no retorno:** Abra o histórico de eventos da nota no sistema emissor e leia o código de rejeição junto à **Mensagem SEFAZ** completa para localizar exatamente qual item e regra provocaram o bloqueio.\n2. **Revise o arquivo enviado e a parametrização do produto:** Confira o **URL/XML** transmitido e alinhe a parametrização fiscal do produto para que **CFOP**, **CST** (ou **CSOSN**), **NCM** e **Natureza** da operação reflitam a operação real, a **UF** envolvida e o tipo de movimentação fiscal.\n3. **Corrija o processo se o erro for recorrente:** Se a rejeição estiver acontecendo em vários documentos, revise a lógica de **CFOP** por tipo de saída e as regras de validação antes do envio final, evitando corrigir apenas a nota isolada.\n4. **Salve e retransmita:** Após alinhar o cadastro e a parametrização, gere um novo arquivo, reenvie a nota e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n##### **Limitação das fontes:**\n\nAs fontes deste notebook registram o código **766** (\"Item com CST indevido\") e detalham os erros gerais de cruzamento entre **CST**/**CSOSN**, **CFOP**, **UF** e **Natureza** da operação, mas não trazem a tabela específica da Sefaz com a lista exata de códigos de **CST** proibidos ou permitidos para essa regra de validação.\n\n🔍 Quer que eu pesquise na web a regra de validação específica da Sefaz para a **Rejeição 766** (incluindo os códigos de **CST** e modelos de documento abrangidos)?",
+      "doc_type": null,
+      "codigos": [
+        "766"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como evitar as rejeições 931, 946 e 934 ao vincular o Código de Benefício Fiscal (cBenef), o CST e os dados de ICMS desonerado ou motivo de desoneração no cadastro dos itens?",
+      "resposta": "##### **O que aconteceu:**\n\nAs rejeições relacionadas ao **Código de Benefício Fiscal** (cBenef) ocorrem quando há inconsistência entre o incentivo informado no item, o **CST ICMS** utilizado e a tabela vigente na **UF** do emitente:\n\n* **Rejeição 931:** foi informado um **Código de Benefício Fiscal** incompatível com o **CST ICMS** e a **UF** da operação.\n* **Rejeição 946:** foi informado um **Código de Benefício Fiscal** incorreto ou inexistente na tabela da **UF**.\n* **Rejeição 934:** a descrição específica e a regra de validação desse código não constam nas fontes deste notebook, embora a documentação registre as regras de preenchimento dos campos de ICMS desonerado e motivo de desoneração que costumam acompanhar o benefício fiscal.\n\n---\n\n##### **Como evitar as rejeições no cadastro dos itens e liberar a nota:**\n\nComo o documento rejeitado pela Sefaz antes da autorização não possui validade jurídica e **não deve ser cancelado**, o ajuste deve ser feito na origem antes de reenviar:\n\n1. **Consulte o retorno completo e o arquivo enviado:** Abra a nota no sistema emissor, verifique o histórico de eventos para ler o **Status SEFAZ** e a **Mensagem SEFAZ** completa e confira o arquivo **URL/XML** transmitido (sem se basear apenas na visualização em PDF) para identificar qual item gerou o bloqueio.\n2. **Alinhe o Código de Benefício Fiscal ao CST ICMS e à UF:**\n   * Vincule o **Código de Benefício Fiscal** individualmente a cada item amparado por benefício estadual de ICMS (isenção, não incidência, redução de base de cálculo, diferimento, suspensão ou regime especial), respeitando a tabela oficial publicada pela Sefaz da **UF**.\n   * Em operações tributadas normalmente, sem benefício fiscal, não informe o **Código de Benefício Fiscal**.\n   * Evite usar códigos genéricos para benefícios com fundamentações legais distintas e não confunda benefícios estaduais de ICMS com reduções de tributos federais (como PIS/COFINS).\n3. **Revise os campos de ICMS desonerado e motivo de desoneração no item:**\n   * Quando houver desoneração de ICMS próprio, confira o preenchimento do **Valor do ICMS desonerado** em conjunto com o **Motivo da desoneração do ICMS** (como táxi, produtor agropecuário, frotista/locadora, diplomático/consular, Amazônia Ocidental/áreas de livre comércio, SUFRAMA, deficiente condutor ou não condutor, órgão de fomento agropecuário ou outros).\n   * Verifique o indicador que define se o **Valor do ICMS desonerado** deduz ou não do valor do item e do **Valor Total** da NF-e, garantindo que o cálculo reflita corretamente em **ICMS/Total Desonerado** e no fechamento da nota.\n   * Nos casos de substituição tributária com **CST ICMS** 10, 70 ou 90, ao preencher o **Valor do ICMS-ST desonerado**, informe obrigatoriamente o **Motivo da desoneração do ICMS-ST** correspondente (uso na agropecuária, órgão de fomento e desenvolvimento agropecuário ou outros).\n4. **Salve e reenvie:** Grave as alterações no cadastro do item e na parametrização fiscal do emissor ou ERP, gere um novo envio e acompanhe o **Status** até a confirmação da autorização.\n\n---\n\n##### **Limitação das fontes:**\n\nAs fontes deste notebook registram os títulos das rejeições **931** e **946**, as regras de uso do **Código de Benefício Fiscal** e os critérios de preenchimento dos campos de desoneração do ICMS, mas não trazem a tabela de cruzamento exata de cada **CST ICMS** por **UF** nem a definição específica da **Rejeição 934**.\n\n🔍 Quer que eu pesquise na web a regra oficial da Sefaz para a **Rejeição 934** e as tabelas de compatibilidade entre **Código de Benefício Fiscal** e **CST ICMS**?",
+      "doc_type": null,
+      "codigos": [
+        "931",
+        "934",
+        "946"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "cBenef em São Paulo: obrigatoriedade nas NF-e em 2026 - Facilite Contabilidade Online",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como evitar as rejeições 1020 e 1024 garantindo que os campos de situação tributária e classificação tributária do IBS e da CBS estejam preenchidos de forma compatível no cadastro?",
+      "resposta": "##### **O que aconteceu:**\n\nAs rejeições **1020** e **1024** ocorrem quando a Sefaz identifica inconsistências ou códigos inválidos no preenchimento do grupo de IBS e CBS dos itens do documento fiscal:\n\n* **Rejeição 1020:** o código informado em **IBS CBS situação tributária** no item não existe na tabela vigente da Reforma Tributária.\n* **Rejeição 1024:** o código informado em **IBS CBS classificação tributária** é incompatível com o código preenchido em **IBS CBS situação tributária**.\n\nComo o documento rejeitado antes da autorização não possui validade jurídica e não deve ser cancelado, o procedimento correto é ajustar a origem do erro no cadastro e realizar um novo envio.\n\n---\n\n##### **Como alinhar os campos no cadastro e liberar a nota:**\n\n1. **Consulte o retorno completo e o arquivo enviado:** Abra a nota no sistema emissor, verifique o histórico de eventos para ler o **Status SEFAZ** e a **Mensagem SEFAZ** completa — identificando exatamente qual item provocou o bloqueio — e confira o arquivo **URL/XML** transmitido para validar os códigos enviados.\n2. **Garanta a obrigatoriedade e o formato no cadastro:** No cadastro do produto ou serviço, assegure que **IBS CBS situação tributária** (3 caracteres) e **IBS CBS classificação tributária** (6 caracteres) estejam configurados como obrigatórios e preenchidos com códigos vigentes da tabela oficial.\n3. **Verifique a compatibilidade entre situação e classificação tributária:**\n   * **Alinhamento pelo prefixo:** A **IBS CBS classificação tributária** deve pertencer ao mesmo enquadramento da **IBS CBS situação tributária** (por exemplo, classificações iniciadas em `550` correspondem à situação `550` de suspensão, e as iniciadas em `200` à situação `200` de alíquota reduzida).\n   * **Casos de suspensão (`550`):** Quando a **IBS CBS classificação tributária** tiver prefixo `550`, torna-se obrigatório preencher também **IBS CBS situação tributária regular** e **IBS CBS classificação tributária regular**.\n   * **Casos de alíquota reduzida (`200`):** Nas operações aplicáveis (como serviços), valide também a correlação entre o **Código NBS** e a **IBS CBS classificação tributária** conforme as tabelas da Reforma Tributária.\n   * **Casos sem exigência de tributação:** Para códigos de **IBS CBS situação tributária** que não exigem detalhamento (como isenção `400`, imunidade/não incidência `410` e tributação em documento específico `820`), os grupos e campos detalhados de tributação do IBS/CBS não devem ser preenchidos.\n4. **Salve e reenvie:** Grave as alterações no cadastro e na parametrização fiscal da nota, gere um novo envio e monitore o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n##### **Limitação das fontes:**\n\nAs fontes deste notebook registram os títulos das rejeições **1020** e **1024**, o fluxo de revisão do cadastro e reenvio e regras gerais de correlação da tabela oficial (como prefixos, suspensão, alíquota reduzida e isenção/imunidade), mas não contêm a tabela completa com todas as combinações válidas de **IBS CBS situação tributária** e **IBS CBS classificação tributária** para cada operação.\n\n🔍 Quer que eu pesquise na web a tabela oficial atualizada de correlação entre **IBS CBS situação tributária** e **IBS CBS classificação tributária** publicada pelo portal da NF-e/Reforma Tributária?",
+      "doc_type": null,
+      "codigos": [
+        "102"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        },
+        {
+          "titulo": "Melhorias no Sistema FRAT",
+          "url": null
+        },
+        {
+          "titulo": "Atenção às atualizações implementadas no Sistema de Emissão de NFS-e - Nota Fiscal Paulistana",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "nota-tecnica-009-se-cgnfs-e-v-1-01",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Em 2026, o destaque do IBS e da CBS nos documentos fiscais é obrigatório para quais empresas, e esses valores devem ser somados ao Total da NF considerando os impostos por fora IBS, CBS e IS?",
+      "resposta": "### 1. Para quais empresas o destaque de IBS e CBS é obrigatório em 2026\n\nEm 2026, o preenchimento dos campos de **IBS** (0,1%) e **CBS** (0,9%) nos documentos fiscais eletrônicos é obrigatório para as **empresas do regime regular (Regime Normal — Lucro Real e Lucro Presumido)**. \n\n* **Simples Nacional:** As empresas optantes pelo Simples Nacional não estão sujeitas a essa obrigatoriedade nessa etapa de 2026.\n* **Regime de teste e dispensa de recolhimento:** Como 2026 é um ano de testes operacionais, os contribuintes que cumprirem integralmente as obrigações acessórias — preenchendo corretamente os novos campos nos documentos fiscais — ficam dispensados do recolhimento efetivo de IBS e CBS sobre os fatos geradores ocorridos no período. Além disso, no início da fase de testes, a Receita Federal e o Encat preveem ativação gradual das validações técnicas para que a ausência dessas informações não gere rejeição imediata.\n\n---\n\n### 2. Soma ao campo **Total da NF considerando os impostos por fora IBS, CBS e IS** em 2026\n\nEmbora o IBS e a CBS sejam tributos calculados \"por fora\" (devendo compor o total da nota quando exigidos), **em 2026 esses valores não devem ser somados ao valor total da nota fiscal**:\n\n* **Regra para 2026:** Conforme a documentação técnica da Reforma Tributária para a NFS-e, o total da nota considerando os impostos por fora permanece igual ao valor líquido da operação, **sem adicionar** os valores de IBS e CBS.\n* **A partir de 2027:** Somente a partir de 2027 os valores de IBS e CBS passam a ser efetivamente somados ao valor líquido para compor o total da nota.\n\n*(Observação sobre a NF-e: as fontes deste notebook registram os totalizadores **Total da NF considerando os impostos por fora IBS, CBS e IS**, **Total do IBS**, **Total da CBS** e **Total do IS** na estrutura da NF-e, mas a fórmula explícita diferenciando o fechamento em 2026 e a partir de 2027 nas passagens disponíveis refere-se especificamente à Nota Técnica da NFS-e.)*\n\n🔍 Quer que eu pesquise na web a Nota Técnica vigente da NF-e para confirmar se a mesma regra de não soma ao **Total da NF considerando os impostos por fora IBS, CBS e IS** em 2026 também se aplica integralmente à NF-e e à NFC-e?",
+      "doc_type": null,
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "Reforma Tributária: o que muda para sua empresa em 2026 - Conta Azul",
+          "url": null
+        },
+        {
+          "titulo": "Reforma Tributária: o que é e quais as mudanças para 2026",
+          "url": null
+        },
+        {
+          "titulo": "Orientações sobre a emissão de NFS-e a partir de 1º de janeiro de 2026 - Secretaria Municipal da Fazenda - Prefeitura Municipal de São Paulo",
+          "url": null
+        },
+        {
+          "titulo": "Veja o que muda nas notas fiscais com a reforma tributária em 2026 - Sindifiscal/MS",
+          "url": null
+        },
+        {
+          "titulo": "nt-003-1-2-se-cgnfse-novo-layout-rtc",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Ao selecionar o campo Finalidade como Nota de Crédito ou Nota de Débito na NF-e, quais impostos tradicionais preciso zerar para preencher apenas o Total do IBS e o Total da CBS?",
+      "resposta": "##### **O que aconteceu:**\n\nAo selecionar o campo **Finalidade** como **Nota de Crédito** ou **Nota de Débito** na NF-e, o documento fiscal passa a ser restrito exclusivamente aos novos tributos da Reforma Tributária. Caso qualquer imposto do regime tradicional seja enviado junto, a Sefaz bloqueia a emissão com a **Rejeição 1001**.\n\n---\n\n##### **Quais impostos tradicionais devem ser zerados:**\n\nPara que a NF-e seja autorizada apenas com **Total do IBS** e **Total da CBS** (além de **BC do IBS e da CBS** e suas derivações de diferimento ou devolução), os seguintes impostos e campos tradicionais devem permanecer zerados ou sem preenchimento:\n\n* **ICMS:** **ICMS/Total**, **ICMS/BC**, **ICMS/Total/ST** e **ICMS/Total UF Destino**.\n* **IPI e Imposto Devolvido:** **Valor IPI** e valores de imposto devolvido.\n* **PIS e COFINS:** **Valor PIS**, **Valor COFINS**, **PIS/Valor Retido**, **COFINS/Valor Retido**, além de eventuais valores de PIS ST e COFINS ST.\n* **Imposto de Importação:** **II/Total**.\n* **ISSQN:** **Classificação ISSQN** (nos casos aplicáveis a serviços).\n\n---\n\n##### **Como corrigir e liberar a nota:**\n\nComo o documento rejeitado antes da autorização não possui validade jurídica e não deve ser cancelado, siga estes passos para regularizar o envio:\n\n1. **Verifique o retorno completo:** Consulte o código de rejeição e a mensagem completa no sistema emissor para confirmar a **Rejeição 1001**.\n2. **Revise a finalidade e zere os tributos antigos:** Confirme o preenchimento do campo **Finalidade** como **Nota de Crédito** ou **Nota de Débito** e certifique-se de que todos os campos de ICMS, IPI, II, PIS, COFINS, ISSQN e imposto devolvido listados acima estejam zerados ou em branco.\n3. **Mantenha apenas os campos do novo regime:** Preencha exclusivamente **Total do IBS**, **Total da CBS**, **BC do IBS e da CBS** e eventuais derivações de diferimento ou devolução aplicáveis à operação.\n4. **Salve e reenvie:** Grave os ajustes, gere um novo arquivo e retransmita a NF-e à Sefaz, acompanhando o retorno até a confirmação da autorização.\n\n---\n\n🔍 Quer que eu detalhe também quais campos ficam obrigatórios no cenário inverso — quando a **Finalidade** for uma operação normal e ocorrer a **Rejeição 1002** por falta de **ICMS/Total** ou **Classificação ISSQN**?",
+      "doc_type": "nfe",
+      "codigos": [
+        "100"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/articles/13746583-rejeicao-1001-nf-e-com-finalidade-de-debito-ou-credito-somente-para-ibs-cbs",
+          "url": null
+        },
+        {
+          "titulo": "Retenção de PIS e COFINS",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como o preenchimento dos campos IBS CBS situação tributária e IBS CBS classificação tributária define quando os grupos de cálculo do IBS e da CBS devem ser informados na NFS-e e no CT-e OS?",
+      "resposta": "O preenchimento de **IBS CBS situação tributária** e **IBS CBS classificação tributária** atua como um filtro prévio de enquadramento fiscal que determina se os grupos detalhados de cálculo e totalização do IBS e da CBS devem ou não ser declarados no documento.\n\n---\n\n### 1. Como a regra funciona na NFS-e\n\nNa estrutura atualizada da NFS-e padrão nacional, **IBS CBS situação tributária** e **IBS CBS classificação tributária** ficam posicionados antes do grupo de detalhamento tributário justamente para definir o comportamento dos demais blocos:\n\n* **Quando os grupos de cálculo devem ser informados:** Os campos e grupos de cálculo e totalização — incluindo **Código indicador da operação**, **BC do IBS e da CBS**, alíquotas, localidade de incidência e totais de IBS e CBS — só devem ser preenchidos quando o indicador de tributação associado ao código de **IBS CBS situação tributária** na tabela oficial apontar que há tributação a ser declarada. Isso ocorre, por exemplo, em enquadramentos como tributação integral (`000`), alíquota reduzida (`200`), diferimento (`510`) e suspensão (`550`).\n* **Quando os grupos de cálculo NÃO devem ser informados:** Nos enquadramentos em que não existe exigência de detalhamento tributário, os grupos de cálculo de IBS e CBS não devem ser preenchidos. Isso se aplica em especial aos códigos de **IBS CBS situação tributária** referentes a:\n  * **400 – Isenção**;\n  * **410 – Imunidade e não incidência**;\n  * **820 – Tributação em documento específico**.\n* **Regras condicionais adicionais por enquadramento:**\n  * **Suspensão (`550`):** Quando o código em **IBS CBS classificação tributária** iniciar com `550`, torna-se obrigatório preencher também **IBS CBS situação tributária regular** e **IBS CBS classificação tributária regular**.\n  * **Alíquota reduzida (`200`):** Quando **IBS CBS classificação tributária** iniciar com `200`, o emissor valida a correspondência entre o **Código NBS** do serviço e a classificação informada.\n  * **Diferimento e crédito presumido:** Conforme a classificação selecionada, são habilitados os campos específicos de percentuais de diferimento ou o **Código de Classificação do Crédito Presumido.** [25, 26, 49–51].\n\n---\n\n### 2. Aplicação no CT-e OS e limitação das fontes\n\n* **Estrutura mapeada:** No **CT-e OS**, a tabela oficial de situações e classificações tributárias também abrange esse modelo de documento, e o cadastro do sistema já prevê **IBS CBS situação tributária** e **IBS CBS classificação tributária** vinculados aos campos de **BC do IBS e da CBS**, alíquotas, diferimentos, reduções, estornos, **IBS CBS situação tributária regular**, **IBS CBS classificação tributária regular** e **Valor total do documento fiscal**.\n* **Limitação das fontes:** Embora as fontes detalhem expressamente na Nota Técnica da NFS-e a regra condicional que torna facultativos os grupos de cálculo conforme o indicador da tabela de **IBS CBS situação tributária** [45–48], a documentação disponível neste notebook sobre o **CT-e OS** apresenta apenas o mapeamento dos campos e as classificações aplicáveis [5, 6, 24–27], sem trazer uma nota técnica específica do CT-e detalhando quais grupos de cálculo ficam dispensados ou obrigatórios para cada código dentro desse documento.\n\n🔍 Quer que eu pesquise na web a Nota Técnica vigente do CT-e/CT-e OS para confirmar as regras exatas de dispensa ou obrigatoriedade dos grupos de cálculo do IBS e da CBS por **IBS CBS situação tributária**?",
+      "doc_type": "cteos",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "nota-tecnica-009-se-cgnfs-e-v-1-01",
+          "url": null
+        },
+        {
+          "titulo": "https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria",
+          "url": null
+        },
+        {
+          "titulo": "nt-003-1-2-se-cgnfse-novo-layout-rtc",
+          "url": null
+        },
+        {
+          "titulo": "Atenção às atualizações implementadas no Sistema de Emissão de NFS-e - Nota Fiscal Paulistana",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como calcular a BC do IBS e da CBS na NFS-e durante a transição com ISSQN, PIS e COFINS, e quais percentuais são obrigatórios ao informar valores de diferimento?",
+      "resposta": "Durante o período de transição da Reforma Tributária na NFS-e padrão nacional, o cálculo da **BC do IBS e da CBS** varia conforme a vigência de PIS, COFINS e ISSQN, e o uso do diferimento exige o preenchimento obrigatório de três percentuais específicos.\n\n---\n\n### 1. Como calcular a **BC do IBS e da CBS** na transição\n\nDe acordo com a Nota Técnica da NFS-e padrão nacional, a **BC do IBS e da CBS** (antes das reduções para o cálculo do tributo bruto) segue fórmulas distintas conforme o ano da operação:\n\n* **Até 2026 (convivência com ISSQN, PIS e COFINS):**\n  * **Fórmula:** Valor do serviço **menos** desconto incondicionado **menos** ajuste/dedução da base de cálculo (geral ou de locação de bens imóveis) **menos** valor do ISSQN **menos** **Valor PIS** **menos** **Valor COFINS** **mais** eventual ajuste de parcela excedente ao valor de mercado em operações com partes relacionadas no exterior.\n  * Nesse período, para que a base e os débitos reflitam corretamente a apuração, **Valor PIS** e **Valor COFINS** devem registrar exclusivamente os débitos da apuração própria do prestador, mantendo as retenções federais na fonte concentradas no campo unificado correspondente.\n\n* **De 2027 até 2032 (após a extinção de PIS/COFINS e convivência apenas com o ISSQN):**\n  * **Fórmula:** Valor do serviço **menos** desconto incondicionado **menos** ajuste/dedução da base de cálculo (geral ou de locação de bens imóveis) **menos** valor do ISSQN **mais** eventual ajuste de parcela excedente ao valor de mercado em operações com partes relacionadas no exterior.\n  * Como PIS e COFINS deixam de existir a partir de 2027, **Valor PIS** e **Valor COFINS** saem da fórmula de dedução da **BC do IBS e da CBS**.\n\n---\n\n### 2. Percentuais obrigatórios ao informar valores de diferimento\n\nQuando a operação na NFS-e possuir incidência de diferimento e o respectivo grupo for informado no documento, torna-se obrigatório preencher os três percentuais correspondentes:\n\n* **IBS percentual do diferimento da UF** — utilizado para apurar o **Valor total IBS do diferimento UF** (resultado da multiplicação do total do IBS estadual pelo percentual estadual de diferimento).\n* **IBS percentual do diferimento do município** — utilizado para apurar o **Valor total IBS do diferimento município** (resultado da multiplicação do total do IBS municipal pelo percentual municipal de diferimento).\n* **Percentual do diferimento** (referente à CBS) — obrigatório no mesmo grupo para declarar a parcela diferida da contribuição federal.\n\n*(Para evitar rejeições ou divergências no envio, certifique-se de que esses três percentuais também estejam devidamente gravados no cadastro do serviço quando houver previsão de diferimento.)*\n\n---\n\n🔍 Quer que eu detalhe também como funcionam os ajustes de dedução da base de cálculo para operações de locação de bens imóveis ou serviços prestados ao exterior durante essa transição?",
+      "doc_type": "nfse",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "nota-tecnica-009-se-cgnfs-e-v-1-01",
+          "url": null
+        },
+        {
+          "titulo": "nt-003-1-2-se-cgnfse-novo-layout-rtc",
+          "url": null
+        },
+        {
+          "titulo": "Melhorias no Sistema FRAT",
+          "url": null
+        },
+        {
+          "titulo": "Retenção de PIS e COFINS",
+          "url": null
+        },
+        {
+          "titulo": "Reforma Tributária: o que muda para sua empresa em 2026 - Conta Azul",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Quando o campo Total do IS se aplica nos documentos fiscais, e em que situações devo preencher a Chave de acesso do DF-e referenciado e o Código indicador da operação para o IBS e a CBS?",
+      "resposta": "### 1. Quando o campo **Total do IS** se aplica\n\nO campo **Total do IS** registra o valor total do **Imposto Seletivo** no documento fiscal (como na NF-e), integrando também o fechamento em **Total da NF considerando os impostos por fora IBS, CBS e IS**.\n\n* **Escopo de incidência:** O Imposto Seletivo tem caráter extrafiscal e incide sobre produtos e serviços considerados prejudiciais à saúde ou ao meio ambiente — incluindo cigarros, bebidas alcoólicas, veículos poluentes, produtos altamente açucarados, minério de ferro, petróleo e gás natural. Itens como armas e munições ficaram fora do escopo de aplicação.\n* **Limitação das fontes:** Embora as fontes detalhem o objetivo, os itens alcançados pelo Imposto Seletivo e o totalizador **Total do IS** na NF-e, elas não especificam a data exata em que o preenchimento do **Total do IS** passa a ser obrigatório nos documentos fiscais (registrando apenas que, em 2026, o destaque declaratório nas notas trata de IBS e CBS).\n\n---\n\n### 2. Quando preencher a **Chave de acesso do DF-e referenciado**\n\nNa NF-e, o campo **Chave de acesso do DF-e referenciado** — preenchido em conjunto com o **Número do item do documento referenciado** — integra o layout da Reforma Tributária para vincular um documento fiscal eletrônico anterior ao item da nota atual.\n\n* **Aplicação na NFS-e:** De forma equivalente, na NFS-e padrão nacional, o grupo **Chaves de acesso da NFS-e referenciada** (ou chave de documento do repositório nacional) é utilizado para referenciar documentos fiscais em **operações já tributadas**.\n* **Limitação das fontes:** As fontes deste notebook apresentam a definição estrutural de **Chave de acesso do DF-e referenciado** e **Número do item do documento referenciado** na NF-e, mas não detalham todas as hipóteses negociais específicas em que o preenchimento desse vínculo é obrigatório na NF-e (como em notas de crédito/débito ou devoluções).\n\n---\n\n### 3. Quando preencher o **Código indicador da operação** para o IBS e a CBS\n\nO **Código indicador da operação** é um código de 6 dígitos que especifica a operação de fornecimento de acordo com a tabela oficial baseada no art. 11 da Lei Complementar nº 214/2025.\n\n* **Definição do local de incidência:** Ele deve ser preenchido de modo a refletir exatamente a natureza da operação e o local onde o serviço ou fornecimento ocorre — diferenciando, por exemplo, serviços prestados no estabelecimento do prestador daqueles executados no local da prestação/fora do estabelecimento, serviços fruídos presencialmente por pessoa física, transporte de carga, exploração de via ou comunicação.\n* **Obrigatoriedade condicional (conforme **IBS CBS situação tributária**):** Na NFS-e padrão nacional, o **Código indicador da operação** só deve ser informado quando a combinação de **IBS CBS situação tributária** e **IBS CBS classificação tributária** indicar que existe tributação de IBS e CBS a declarar. Nos enquadramentos sem detalhamento tributário — como isenção (`400`), imunidade e não incidência (`410`) e tributação em documento específico (`820`) — esse campo **não deve ser preenchido**.\n* **Prevenção de rejeições:** Informar um **Código indicador da operação** incompatível com o local da prestação (como usar código de estabelecimento do prestador para um serviço tributado no local da execução) gera conflito com o município de incidência e provoca rejeições como o erro **E160**.\n\n---\n\n🔍 Quer que eu pesquise na web as Notas Técnicas vigentes da NF-e e do Imposto Seletivo para confirmar as hipóteses exatas de obrigatoriedade da **Chave de acesso do DF-e referenciado** e o cronograma de vigência do **Total do IS**?",
+      "doc_type": null,
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "Reforma Tributária: o que muda para sua empresa em 2026 - Conta Azul",
+          "url": null
+        },
+        {
+          "titulo": "LC 116: entenda o ISS, as alíquotas e as regras de recolhimento - Aurum",
+          "url": null
+        },
+        {
+          "titulo": "Reforma Tributária: o que é e quais as mudanças para 2026",
+          "url": null
+        },
+        {
+          "titulo": "Reforma Tributária do Consumo RTC Manual Versão I – 13/01/2026 - GOV.BR",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        },
+        {
+          "titulo": "nt-003-1-2-se-cgnfse-novo-layout-rtc",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfse_nacional/EmissaoDPSXml.html",
+          "url": null
+        }
+      ]
+    }
+  ]
+}
