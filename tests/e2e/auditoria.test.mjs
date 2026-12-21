@@ -353,7 +353,7 @@ for (const tela of Object.keys(TELAS)) {
       // casando por "total" e "pagamentos").
       await enviar('Rejeição: Ausência de troco quando o valor dos pagamentos informados for maior que o total da nota');
       await ultimaBusca(5);
-      const laudo = await pagina.locator('[data-answer="diagnostico"]').last().innerText();
+      const laudo = await pagina.locator('[data-answer="diagnostico"]').last().textContent(); // "Onde corrigir" vem recolhido
       await pagina.locator('[data-answer="diagnostico"]').last().screenshot({ path: path.join(CAPTURAS, `${tela}-13-troco-nfe.png`) });
       assert.doesNotMatch(laudo, /MDF-e|Valor Total da Carga/, 'laudo de NF-e citou campo ou tela do MDF-e');
       assert.match(laudo, /Forma de pagamento/, 'laudo de NF-e deveria apontar Forma de pagamento');
@@ -395,11 +395,12 @@ for (const tela of Object.keys(TELAS)) {
       assert.match(await sol.locator('.ja-sei').innerText(), /Cadastro de clientes/, '"O que já sei" sem a tela');
       assert.equal(await sol.locator('details.demonstracao[open]').count(), 0, 'demonstração aberta por padrão');
       await capturar(pagina, `${tela}-15-solucao-na-tela`);
-      // Nova consulta zera a conversa: aí o revisor pergunta o documento outra vez.
+      // Nova consulta zera a conversa: o documento escolhido antes deixa de valer.
+      // Dúvida aberta não pergunta o documento; busca sem ele.
       await pagina.evaluate(() => document.getElementById('historyNewBtn').click());
       await enviar('Qual o prazo para encerrar?');
-      await escolherDocumento(pagina, 'mdfe');
-      assert.equal(await ultimaBusca(1), 'mdfe'); // a conversa nova recomeça a contagem
+      assert.equal(await ultimaBusca(1), undefined); // a conversa nova recomeça a contagem
+      assert.equal(await pagina.locator('.escolha-doc').count(), 0, 'dúvida aberta não pergunta o documento')
       // Campo único: texto com JSON válido segue com o resumo do JSON; JSON quebrado
       // avisa o erro sem consultar nada.
       await enviar('Rejeição 539 na NF-e, o JSON segue: {"uf": "PR", "modelo": 55, "cnpj": "12.345.678/0001-90"}');
