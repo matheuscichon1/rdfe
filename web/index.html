@@ -6825,7 +6825,8 @@
       card.className = 'laudo entra';
       card.setAttribute('data-cadastro', String(lido.produtos.length));
       card.setAttribute('aria-busy', 'true');
-      card.innerHTML = '<div class="bloco"><p class="aguardando">Carregando as tabelas oficiais de NCM, CEST e cClassTrib…</p></div>';
+      // O cartão é desenhado pelo React (Cadastro.tsx).
+      window.cavokRespostas.cadastro(card, { fase: 'carregando' });
       conversationFeed.appendChild(card);
       revealInFeed(card);
       let tabelas;
@@ -6833,7 +6834,7 @@
         tabelas = await carregarTabelasCadastro();
       } catch (e) {
         card.setAttribute('aria-busy', 'false');
-        card.innerHTML = `<div class="aviso-erro" role="alert"><h3>A tabela NCM não carregou</h3><p>${escapeHtml(e.message)}. Recarregue a página e tente de novo.</p></div>`;
+        window.cavokRespostas.cadastro(card, { fase: 'erro', mensagem: e.message });
         return;
       }
       const r = CadastroCore.auditarCadastro(lido, tabelas);
@@ -6841,31 +6842,7 @@
         .sort((a, b) => Number(b.achados.some((x) => x.severidade === 'corrigir')) - Number(a.achados.some((x) => x.severidade === 'corrigir')) || a.linha - b.linha);
       const MOSTRA = 300;
       const campos = Object.entries(r.porCampo).sort((a, b) => b[1] - a[1]);
-      const sev = (a) => (a.severidade === 'corrigir' ? 'achado-corrigir' : 'achado-conferir');
-      card.setAttribute('aria-busy', 'false');
-      card.innerHTML = `
-        <div class="laudo-cabecalho">
-          <div class="campo"><span class="campo-rotulo">Produtos analisados</span><span class="campo-valor">${r.total}</span></div>
-          <div class="campo"><span class="campo-rotulo">Para corrigir</span><span class="campo-valor">${r.contagem.corrigir}</span></div>
-          <div class="campo"><span class="campo-rotulo">Para conferir</span><span class="campo-valor">${r.contagem.conferir}</span></div>
-          <div class="campo"><span class="campo-rotulo">Sem pendência</span><span class="campo-valor">${r.contagem.ok}</span></div>
-        </div>
-        ${campos.length ? `<p class="lote-resumo"><b>Onde estão os problemas:</b>${campos.map(([c, q]) => `<span>${escapeHtml(c)}: ${q}</span>`).join('')}</p>` : ''}
-        ${r.avisos.length || lido.cortadas ? `<p class="laudo-nota">${[...r.avisos, lido.cortadas ? `Foram lidos os primeiros 50.000 produtos; ${lido.cortadas} ficaram de fora.` : ''].filter(Boolean).map(escapeHtml).join(' ')}</p>` : ''}
-        ${comAchado.length ? `
-        <div class="lote-acoes"><button type="button" class="btn btn-pequeno" data-cadastro-csv>Baixar planilha (CSV)</button></div>
-        <ol class="cadastro-lista">${comAchado.slice(0, MOSTRA).map((p) => `
-          <li class="cadastro-produto" data-cadastro-linha="${p.linha}">
-            <p class="cadastro-produto-topo"><b>${escapeHtml([p.codigo, p.descricao].filter(Boolean).join(' · ') || 'Produto sem código')}</b>
-              <span>linha ${p.linha} · NCM ${escapeHtml(p.ncm || 'vazio')}${p.cest ? ` · CEST ${escapeHtml(p.cest)}` : ''}</span></p>
-            <ul class="cadastro-achados">${p.achados.map((a) => `<li class="${sev(a)}"><b>${escapeHtml(a.campo)}:</b> ${escapeHtml(a.mensagem)} <span>${escapeHtml(a.como_corrigir)}</span></li>`).join('')}</ul>
-          </li>`).join('')}
-        </ol>
-        ${comAchado.length > MOSTRA ? `<p class="laudo-nota">Mostrando ${MOSTRA} de ${comAchado.length} produtos com pendência. A planilha (CSV) traz todos.</p>` : ''}`
-        : '<p class="laudo-nota">Nenhum produto com pendência no que foi possível conferir.</p>'}
-        <p class="laudo-nota">Tabelas usadas: NCM ${escapeHtml((tabelas.ncm && tabelas.ncm.versao) || '')}${tabelas.ncm && tabelas.ncm.ato ? ` (${escapeHtml(tabelas.ncm.ato)})` : ''}; CEST da lista do RICMS-MG, Anexo XV, Parte 2, que segue o Convênio ICMS 142/2018 nos segmentos que MG adota${tabelas.cclasstrib ? `; cClassTrib ${escapeHtml(tabelas.cclasstrib.versao)}` : ''}.</p>`;
-      card.addEventListener('click', (ev) => {
-        if (!ev.target.closest('[data-cadastro-csv]')) return;
+      const baixarCsv = () => {
         const csv = FiscalCore.toCsv([
           ['Linha', 'Código', 'Descrição', 'NCM', 'CEST', 'Situação', 'Campo', 'Problema', 'Como corrigir'],
           ...comAchado.flatMap((p) => p.achados.map((a) => [p.linha, p.codigo, p.descricao, p.ncm || '', p.cest || '',
@@ -6879,6 +6856,22 @@
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      card.setAttribute('aria-busy', 'false');
+      window.cavokRespostas.cadastro(card, {
+        fase: 'ok',
+        total: r.total, corrigir: r.contagem.corrigir, conferir: r.contagem.conferir, semPendencia: r.contagem.ok,
+        campos: campos.map(([c, q]) => [String(c), q]),
+        nota: [...r.avisos, lido.cortadas ? `Foram lidos os primeiros 50.000 produtos; ${lido.cortadas} ficaram de fora.` : ''].filter(Boolean).join(' '),
+        produtos: comAchado.slice(0, MOSTRA).map((p) => ({
+          linha: p.linha,
+          nome: [p.codigo, p.descricao].filter(Boolean).join(' · ') || 'Produto sem código',
+          detalhe: `linha ${p.linha} · NCM ${p.ncm || 'vazio'}${p.cest ? ` · CEST ${p.cest}` : ''}`,
+          achados: p.achados.map((a) => ({ campo: String(a.campo || ''), mensagem: String(a.mensagem || ''), como_corrigir: String(a.como_corrigir || ''), corrigir: a.severidade === 'corrigir' })),
+        })),
+        comPendencia: comAchado.length,
+        tabelas: `Tabelas usadas: NCM ${(tabelas.ncm && tabelas.ncm.versao) || ''}${tabelas.ncm && tabelas.ncm.ato ? ` (${tabelas.ncm.ato})` : ''}; CEST da lista do RICMS-MG, Anexo XV, Parte 2, que segue o Convênio ICMS 142/2018 nos segmentos que MG adota${tabelas.cclasstrib ? `; cClassTrib ${tabelas.cclasstrib.versao}` : ''}.`,
+        baixarCsv,
       });
     }
 

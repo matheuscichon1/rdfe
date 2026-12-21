@@ -73,3 +73,6 @@ body.com-resultados #inicioRapido { display: none; }
 [data-lote] .lote-resumo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 [data-lote] .lote-tabela { overflow-x: auto; }
 [data-lote] .lote-arquivo { overflow-wrap: anywhere; }
+/* Cadastro de produtos. */
+[data-cadastro] .lote-resumo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+[data-cadastro] .cadastro-carregando { padding: 16px; }
