@@ -44,8 +44,25 @@ export interface PassageRow {
  * muito abaixo do melhor resultado: a busca é OR, então um trecho que só
  * contém "nota" e "campo" entraria e viraria ruído.
  */
-export function filterRelevantPassages(rows: PassageRow[], max = 6, codes: string[] = [], preferir?: (r: PassageRow) => boolean): PassageRow[] {
+export function filterRelevantPassages(
+  rows: PassageRow[], max = 6, codes: string[] = [], preferir?: (r: PassageRow) => boolean,
+  opts: { semantico?: boolean } = {},
+): PassageRow[] {
   if (!rows.length) return [];
+  // Busca híbrida já reordenada (RRF + reranking): a ordem recebida é a
+  // ordem de relevância, e trecho achado só pelo significado (sem nenhum
+  // termo em comum) também vale.
+  if (opts.semantico) {
+    const codeResS = codes.map((c) => new RegExp(`(?<!\\d)${c}(?!\\d)`));
+    const cita = (r: PassageRow) => codeResS.some((re) => re.test(r.texto || ''));
+    return rows
+      .map((r, k) => ({ r, k }))
+      .sort((a, b) => Number(cita(b.r)) - Number(cita(a.r))
+        || (preferir ? Number(preferir(b.r)) - Number(preferir(a.r)) : 0)
+        || a.k - b.k)
+      .map((x) => x.r)
+      .slice(0, max);
+  }
   const top = Math.max(...rows.map((r) => Number(r.score) || 0));
   // O trecho que cita o próprio código de rejeição é o que explica o erro:
   // sobe para o topo, à frente de trechos que só repetem as palavras.
