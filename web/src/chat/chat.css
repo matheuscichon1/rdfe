@@ -41,3 +41,8 @@ body.com-resultados #inicioRapido { display: none; }
 [data-legado] { display: none !important; }
 #compositorAcoes { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 #compositorWeb { display: inline-flex; }
+/* Enviar mantém o azul da marca do chat. */
+#composerWrapper button#validateBtn { background: #4A5FD6; color: #fff; border-color: #4A5FD6; }
+@media (hover: hover) {
+  #composerWrapper button#validateBtn:not([aria-disabled='true']):hover { background: #3d51c4; border-color: #3d51c4; }
+}
