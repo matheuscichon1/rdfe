@@ -96,3 +96,17 @@ npx supabase functions deploy api-v1 --project-ref okgkebsridvnkyhewijk --no-ver
 - `buscador/README.md`: crawler e índice.
 - `supabase/scripts/README.md`: scripts de coleta.
 - `MIGRATION_PLAN.md`: migração antiga do catálogo do navegador para o Supabase.
+
+## Frontend em React + Astryx (`web/`)
+
+As telas estão migrando para React 19 com o design system Astryx
+(`@astryxdesign/core`, tema `neutral`, textos em pt-BR). O código fica em
+`web/`; o build grava o HTML em `docs/` e os bundles em `docs/app/`, que o
+GitHub Pages publica como antes.
+
+```bash
+cd web && npm install && npm run build
+```
+
+Depois de mudar algo em `web/`, rode o build e faça commit também do que mudou
+em `docs/`. Já migrada: `entrar.html`.
