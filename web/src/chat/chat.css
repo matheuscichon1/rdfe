@@ -66,3 +66,6 @@ body.com-resultados #inicioRapido { display: none; }
 [data-web-slot] .laudo-gatilho { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 8px; font-size: 0.9rem; font-weight: 600; text-align: start; }
 [data-web-slot] .laudo-gatilho small { font-weight: 400; color: var(--grafite); }
 [data-web-slot] .web-resultado :where(button) { min-height: 40px; height: auto; padding-block: 6px; }
+/* Retorno da SEFAZ. */
+[data-retorno] .retorno-tabela { overflow-x: auto; margin: 0 16px 16px; }
+[data-retorno] .retorno-vazio { margin: 0 16px 16px; color: var(--grafite); }

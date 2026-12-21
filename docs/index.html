@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="estilo.css"  />
   <script src="avisos.js" ></script>
   <script src="cookies.js" ></script>
-  <script type="module" crossorigin src="./app/index-uIsXzook.js"></script>
+  <script type="module" crossorigin src="./app/index-D4xNG1ez.js"></script>
   <link rel="modulepreload" crossorigin href="./app/rolldown-runtime-BLXQ4ufn.js">
   <link rel="modulepreload" crossorigin href="./app/tema-DGV6Nf9p.js">
   <link rel="modulepreload" crossorigin href="./app/Collapsible-DufRvUEe.js">
@@ -62,7 +62,7 @@
   <link rel="modulepreload" crossorigin href="./app/ListItem-DaGu9imW.js">
   <link rel="modulepreload" crossorigin href="./app/Switch-DuVUt9Zy.js">
   <link rel="stylesheet" crossorigin href="./app/tema-B37M3IC1.css">
-  <link rel="stylesheet" crossorigin href="./app/index-DX4413iU.css">
+  <link rel="stylesheet" crossorigin href="./app/index-yBzUG5K4.css">
 </head>
 <body>
 
@@ -6665,24 +6665,15 @@
       card.setAttribute('aria-label', 'Retorno da SEFAZ');
       card.dataset.retorno = '';
       const rejeicoes = retorno.itens.filter((i) => !i.sucesso);
-      const linhas = retorno.itens.map((i) => {
+      const itens = retorno.itens.map((i, n) => {
         const numero = i.chave && i.chave.length === 44 ? i.chave.slice(25, 34).replace(/^0+/, '') : '';
-        const onde = i.tipo === 'Nota' ? `Nota${numero ? ` nº ${escapeHtml(numero)}` : ''}`
-          : i.tipo === 'Evento' ? escapeHtml(i.evento || 'Evento')
+        const sobre = i.tipo === 'Nota' ? `Nota${numero ? ` nº ${numero}` : ''}`
+          : i.tipo === 'Evento' ? (i.evento || 'Evento')
           : i.tipo === 'Inutilização' ? 'Inutilização' : 'Lote ou serviço';
-        const sig = i.sucesso
-          ? escapeHtml(i.significado || i.xMotivo || '')
-          : `${escapeHtml(i.xMotivo || '')} <small>(diagnóstico abaixo)</small>`;
-        return `<tr><td>${escapeHtml(i.cStat)}</td><td>${onde}</td><td>${sig}${i.nProt ? `<br><small>Protocolo ${escapeHtml(i.nProt)}</small>` : ''}</td><td class="${i.sucesso ? 'st-ok' : 'st-erro'}">${i.sucesso ? 'OK' : 'Rejeitado'}</td></tr>`;
-      }).join('');
-      card.innerHTML = `
-        <div class="laudo-cabecalho"><div class="campo"><span class="campo-rotulo">Retorno analisado</span><span class="campo-valor">${escapeHtml(retorno.raiz)}</span></div></div>
-        <div class="tabela-wrap tabela-cartao">
-          <table class="tabela lote-tabela">
-            <thead><tr><th>cStat</th><th>Sobre</th><th>O que significa</th><th>Situação</th></tr></thead>
-            <tbody>${linhas || '<tr><td colspan="4">O retorno não traz nenhum cStat.</td></tr>'}</tbody>
-          </table>
-        </div>`;
+        return { id: String(n), cStat: String(i.cStat || ''), sobre, texto: String((i.sucesso ? (i.significado || i.xMotivo) : i.xMotivo) || ''), protocolo: String(i.nProt || ''), sucesso: !!i.sucesso };
+      });
+      // O cartão é desenhado pelo React (Retorno.tsx).
+      window.cavokRespostas.retorno(card, { raiz: String(retorno.raiz || ''), itens });
       conversationFeed.appendChild(card);
       revealInFeed(card);
       const errorText = rejeicoes.map((i) => `Rejeição ${i.cStat}: ${String(i.xMotivo || '').replace(/^Rejei[cç][aã]o:\s*/i, '')}`).join(' | ');
