@@ -54,15 +54,15 @@
   <link rel="stylesheet" href="estilo.css"  />
   <script src="avisos.js" ></script>
   <script src="cookies.js" ></script>
-  <script type="module" crossorigin src="./app/index-C4U9vVbz.js"></script>
+  <script type="module" crossorigin src="./app/index-Drb1wJll.js"></script>
   <link rel="modulepreload" crossorigin href="./app/rolldown-runtime-BLXQ4ufn.js">
-  <link rel="modulepreload" crossorigin href="./app/tema-B9lKrDK5.js">
-  <link rel="modulepreload" crossorigin href="./app/numberParser-Dw6GF_6y.js">
-  <link rel="modulepreload" crossorigin href="./app/CheckboxInput-CvU-CkK-.js">
-  <link rel="modulepreload" crossorigin href="./app/ListItem-BYHp4oRD.js">
-  <link rel="modulepreload" crossorigin href="./app/Switch-BHsHEnXu.js">
+  <link rel="modulepreload" crossorigin href="./app/tema-DGV6Nf9p.js">
+  <link rel="modulepreload" crossorigin href="./app/Collapsible-DufRvUEe.js">
+  <link rel="modulepreload" crossorigin href="./app/CheckboxInput-5jJqwfdp.js">
+  <link rel="modulepreload" crossorigin href="./app/ListItem-DaGu9imW.js">
+  <link rel="modulepreload" crossorigin href="./app/Switch-DuVUt9Zy.js">
   <link rel="stylesheet" crossorigin href="./app/tema-B37M3IC1.css">
-  <link rel="stylesheet" crossorigin href="./app/index-ICrSOwLI.css">
+  <link rel="stylesheet" crossorigin href="./app/index-DX6F8zrG.css">
 </head>
 <body>
 
@@ -6101,25 +6101,21 @@
       return null;
     }
 
-    function cavokBlockHtml(loc, cross) {
+    // Bloco "Onde corrigir no CAVOK": o React (src/chat/Diagnostico.tsx) desenha o recolhível; aqui só o conteúdo.
+    function cavokBlocoDados(loc, cross) {
       if (!loc) {
         const rel = cross.related.slice(0, 3);
-        return `
-          <details class="recolhido demonstracao" data-cavok-location="none">
-            <summary>Onde corrigir no CAVOK</summary>
+        return { certeza: 'none', certezaHtml: '', corpo: `
             <p>Esta rejeição ainda não tem tela do CAVOK mapeada. A regra oficial (em "Ver base legal", quando houver) diz qual tag a SEFAZ verificou; com ela, um revisor pode cadastrar o mapeamento em Base normativa, Ensinar norma.</p>
             ${rel.length ? `
               <p>Regras da base CAVOK com o mesmo assunto, para conferir antes de aplicar:</p>
               <ul class="relacionadas">${rel.map((m) => {
                 const scr = CAVOK_SCREENS[m.rule.screenKey] || CAVOK_SCREENS.nfe;
                 return `<li><b>${escapeHtml(m.rule.fieldLabel || 'Campo')}</b> em ${escapeHtml(scr.menu)} (${escapeHtml(scr.rota)}) ${certezaHtml('pista')}</li>`;
-              }).join('')}</ul>` : ''}
-          </details>`;
+              }).join('')}</ul>` : ''}` };
       }
       const scr = CAVOK_SCREENS[loc.screenKey] || CAVOK_SCREENS.nfe;
-      return `
-        <details class="recolhido demonstracao" data-cavok-location="${loc.certeza}">
-          <summary>Onde corrigir no CAVOK ${certezaHtml(loc.certeza)}</summary>
+      return { certeza: loc.certeza, certezaHtml: certezaHtml(loc.certeza), corpo: `
           <div class="local">
             <div class="local-topo">
               <div class="local-caminho"><span class="local-modulo">${escapeHtml(scr.modulo || 'CAVOK')}</span>${escapeHtml(scr.menu)}</div>
@@ -6135,7 +6131,7 @@
               </div>
             </div>
           </div>
-        </details>`;
+        ` };
     }
 
     // Tabela "Como cruzamos": cada sinal tirado do erro, onde foi encontrado
@@ -6230,43 +6226,35 @@
       return partes.join(' ');
     }
 
-    function diagnosisCardHtml(errorText, docTitle, cross, loc, res, pending) {
+    // Dados do laudo da rejeição; o cartão é desenhado em React (src/chat/Diagnostico.tsx).
+    function diagnosisCardDados(errorText, docTitle, cross, loc, res, pending) {
       const codes = cross.codes.filter((c) => /^\d+$/.test(c));
       const stampCodes = res
         ? (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => c.codigo)
         : codes;
-      const blocos = [];
-      // Com tela mapeada, onde corrigir vem primeiro; sem ela, a regra
-      // oficial é a informação mais útil e sobe para o topo.
-      if (loc || pending) blocos.push(cavokBlockHtml(loc, cross));
-      if (pending) {
-        blocos.push('<div class="bloco"><p class="aguardando">Consultando a regra oficial e o texto das Notas Técnicas…</p></div>');
-      }
-      if (!loc && !pending) blocos.push(cavokBlockHtml(loc, cross));
+      let base = '';
       if (!pending && res) {
-        const base = (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => `
+        base = (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => `
             <section class="bloco" data-official-nt-rules="${escapeHtml(c.codigo)}">
               <h4 class="bloco-titulo"><span>Regra oficial da rejeição ${escapeHtml(c.codigo)}</span>${certezaHtml('oficial')}</h4>
               ${c.regras.map(officialRuleHtml).join('')}
             </section>`).join('');
         const trechos = (res.trechos || []).slice(0, 3);
-        const trechosHtml = trechos.length ? `
+        if (trechos.length) base += `
             <section class="bloco" data-passages="${trechos.length}">
               <h4 class="bloco-titulo"><span>Trechos das normas</span></h4>
               ${passagesHtml(trechos)}
-            </section>` : '';
-        blocos.push(baseLegalHtml(base + trechosHtml));
+            </section>`;
       }
-      return `
-        <div class="resposta-topo">
-          <div>
-            <p class="resposta-pergunta">Erro analisado${docTitle ? `, ${escapeHtml(docTitle)}` : ''}</p>
-            <h3 class="resposta-titulo">${escapeHtml(errorText.length > 220 ? `${errorText.slice(0, 220)}…` : errorText)}</h3>
-            ${pending ? '' : `<p class="resposta-sintese">${diagnosisSynthesisHtml(cross, loc, res)}</p>`}
-          </div>
-          ${rejectionStampHtml(stampCodes.slice(0, 2))}
-        </div>
-        ${blocos.join('')}`;
+      return {
+        pergunta: `Erro analisado${docTitle ? `, ${docTitle}` : ''}`,
+        titulo: errorText.length > 220 ? `${errorText.slice(0, 220)}…` : errorText,
+        sinteseHtml: pending ? '' : diagnosisSynthesisHtml(cross, loc, res),
+        carimbo: stampCodes.slice(0, 2),
+        pendente: pending,
+        cavok: cavokBlocoDados(loc, cross),
+        baseHtml: base.trim() ? base : ''
+      };
     }
 
     // Em que documento buscar a regra da rejeição. Vale, nesta ordem: o
@@ -6308,7 +6296,10 @@
       card.className = 'resposta entra';
       card.setAttribute('data-answer', 'diagnostico');
       card.setAttribute('aria-busy', 'true');
-      card.innerHTML = diagnosisCardHtml(errorText, docTitle, cross, loc, null, true);
+      const laudo = document.createElement('div');
+      laudo.setAttribute('data-diagnostico', '');
+      card.appendChild(laudo);
+      window.cavokRespostas.diagnostico(laudo, diagnosisCardDados(errorText, docTitle, cross, loc, null, true));
       conversationFeed.appendChild(card);
 
       let res = null;
@@ -6324,7 +6315,7 @@
       // Só dá para trocar quando o documento veio da escolha (texto puro).
       const trocavel = textoPuro && !rejectionDocTypeFor(errorText, '') && entrada && entrada.length <= 4000;
       if (trocavel) { card.dataset.entrada = entrada; card.dataset.modo = 'validar'; }
-      card.innerHTML = (trocavel ? documentoBuscadoHtml(docBusca) : '') + diagnosisCardHtml(errorText, docTitle, cross, loc, res, false);
+      window.cavokRespostas.diagnostico(laudo, { ...diagnosisCardDados(errorText, docTitle, cross, loc, res, false), buscaDoc: trocavel ? (docBusca || '') : null, buscaNome: NOMES_DOC[docBusca] || '' });
       card.setAttribute('aria-busy', 'false');
       const codigo = extractRejectionCodes(errorText)[0];
       anexarReferencias(card, codigo || null, docBusca, errorText, flat);

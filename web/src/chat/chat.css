@@ -46,3 +46,12 @@ body.com-resultados #inicioRapido { display: none; }
 @media (hover: hover) {
   #composerWrapper button#validateBtn:not([aria-disabled='true']):hover { background: #3d51c4; border-color: #3d51c4; }
 }
+
+/* Laudo da rejeição em Astryx */
+[data-diagnostico] .laudo-recolhivel { border-top: 1px solid var(--linha-suave, #e5e7eb); padding: 4px 16px; }
+[data-diagnostico] .laudo-gatilho { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.9rem; line-height: 1.35; font-weight: 600; text-align: start; }
+[data-diagnostico] .laudo-recolhivel :where(button) { min-height: 40px; height: auto; padding-block: 6px; }
+[data-diagnostico] .busca-doc { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+@layer reset {
+  :where([data-diagnostico]) :where(button) { border: 0; background: none; font: inherit; color: inherit; padding: 0; }
+}
