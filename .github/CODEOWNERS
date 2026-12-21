@@ -1,0 +1,4 @@
+# Mudanças no agente do NotebookLM e nos workflows precisam da revisão do dono
+# (vale quando a proteção do ramo main exige revisão de code owners).
+/.github/            @matheuscichon1
+/notebooklm/         @matheuscichon1
