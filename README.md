@@ -41,31 +41,12 @@ resposta confirmada.
 A IA responde só com o material da base (RAG) e cita as fontes. O provedor vem
 dos secrets da função `api-v1` no Supabase:
 
-- Compatível com a OpenAI (Ollama, Gemini, Groq): `IA_API_URL`,
-  `IA_MODELO` (lista separada por vírgula) e `IA_API_KEY` (opcional só para
-  Ollama próprio). Tem prioridade quando URL e modelo existem.
+- Compatível com a OpenAI (Gemini, Groq e afins): `IA_API_URL`,
+  `IA_MODELO` (lista separada por vírgula) e `IA_API_KEY`. Tem prioridade
+  quando URL e modelo existem. `IA_TIMEOUT_MS` (opcional, 5000–300000).
 - Anthropic direta: `ANTHROPIC_API_KEY`.
 
-#### Ollama (gratuito)
-
-O Ollama fala o formato da OpenAI em `/v1`, então entra pelo mesmo caminho.
-Duas formas sem custo:
-
-- **Ollama Cloud (plano gratuito)**: crie uma chave em ollama.com e defina
-  `IA_API_URL=https://ollama.com/v1`, `IA_API_KEY=<chave>` e
-  `IA_MODELO=gpt-oss:20b` (ou outro modelo da nuvem; vale lista com vírgula).
-- **Servidor próprio** (VM gratuita, ex.: Oracle Cloud Always Free): rode
-  `ollama serve` com `OLLAMA_HOST=0.0.0.0`, baixe o modelo (`ollama pull
-  qwen2.5:7b`) e defina `IA_API_URL=https://<seu-host>/v1` e `IA_MODELO`.
-  `IA_API_KEY` é opcional: sem ela o pedido vai sem `Authorization` (proteja o
-  endereço com um proxy que exija a chave, se puser uma). A Edge Function não
-  alcança `localhost`, o servidor precisa ser público.
-- `IA_TIMEOUT_MS` (opcional, 5000–300000, padrão 60000): aumente se o modelo
-  roda em CPU e demora a responder.
-
-```bash
-supabase secrets set IA_API_URL=https://ollama.com/v1 IA_API_KEY=... IA_MODELO=gpt-oss:20b
-```
+Hoje a IA está desligada (sem esses secrets).
 
 Sem IA (sem chave ou sem cota), o chat ainda mostra catálogo, trechos e
 "Onde corrigir", mas sem o texto do Copiloto.

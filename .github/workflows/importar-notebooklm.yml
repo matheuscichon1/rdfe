@@ -1,0 +1,60 @@
+name: Importar respostas do NotebookLM
+
+# Grava notebooklm/respostas/*.json como resoluções no Supabase.
+# No push: só os arquivos novos ou alterados, como pendentes (o chat usa
+# depois que um revisor aprova). Manual: escolha o arquivo e se já aprova.
+on:
+  push:
+    branches: [main]
+    paths: ['notebooklm/respostas/*.json']
+  workflow_dispatch:
+    inputs:
+      arquivo:
+        description: 'Arquivo em notebooklm/respostas (vazio = todos)'
+        required: false
+      aprovar:
+        description: 'Gravar já como aprovadas'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: importar-notebooklm
+  cancel-in-progress: false
+
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testes
+        working-directory: notebooklm
+        run: python3 -m unittest test_notebooklm
+      - name: Importar
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          EVENTO: ${{ github.event_name }}
+          ANTES: ${{ github.event.before }}
+          ARQUIVO: ${{ inputs.arquivo }}
+          APROVAR: ${{ inputs.aprovar }}
+        run: |
+          if [ "$EVENTO" = "push" ]; then
+            mapfile -t arqs < <(git diff --name-only --diff-filter=AM "$ANTES" HEAD -- 'notebooklm/respostas/*.json' 2>/dev/null || git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'notebooklm/respostas/*.json')
+          elif [ -n "$ARQUIVO" ]; then
+            arqs=("notebooklm/respostas/$(basename "$ARQUIVO")")
+          else
+            mapfile -t arqs < <(ls notebooklm/respostas/*.json 2>/dev/null)
+          fi
+          [ ${#arqs[@]} -eq 0 ] && { echo "Nenhum arquivo para importar."; exit 0; }
+          args=()
+          [ "$APROVAR" = "true" ] && args+=(--aprovar)
+          python3 notebooklm/importar.py "${args[@]}" "${arqs[@]}"

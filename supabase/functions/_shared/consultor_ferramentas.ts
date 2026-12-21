@@ -5,7 +5,7 @@
 // então o próprio código escolhe as ferramentas (planejarFerramentas) a
 // partir da pergunta e do XML. O modelo só escreve a resposta. Quem souber
 // chamar ferramentas pode pedir mais uma, no formato de FERRAMENTAS_SCHEMA
-// (o da OpenAI, que o Ollama e outros aceitam).
+// (o da OpenAI, que Gemini, Groq e outros aceitam).
 //
 // Sem rede nem banco aqui: o acesso fica em DepsConsultor, para testar.
 
@@ -77,7 +77,7 @@ export interface DepsConsultor {
   buscarWeb?(pergunta: string): Promise<{ resultados: ResultadoWeb[]; error: string | null }>;
 }
 
-/** As ferramentas no formato "tools" da OpenAI (Ollama, Gemini, Groq). */
+/** As ferramentas no formato "tools" da OpenAI (Gemini, Groq e afins). */
 export const FERRAMENTAS_SCHEMA = [
   {
     type: 'function',

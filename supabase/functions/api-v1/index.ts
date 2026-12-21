@@ -87,14 +87,14 @@ async function respostaDaIA(
   avaliacao: OpcoesAvaliacao | null = null,
 ): Promise<{ ia: Record<string, unknown> | null; ia_motivo?: string }> {
   // Provedor: um compatível com a OpenAI (IA_API_URL + IA_API_KEY + IA_MODELO;
-  // ex.: Ollama, Gemini, Groq) ou a Anthropic direta
+  // ex.: Gemini, Groq e afins) ou a Anthropic direta
   // (ANTHROPIC_API_KEY). O compatível tem prioridade quando configurado.
   const urlCompat = Deno.env.get('IA_API_URL');
   const keyCompat = Deno.env.get('IA_API_KEY');
   // A prova de qualidade pode trocar a lista de modelos do provedor compatível.
   const modeloCompat = avaliacao?.modelo || Deno.env.get('IA_MODELO');
   const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
-  const compativel = !!(urlCompat && modeloCompat); // chave opcional (Ollama local)
+  const compativel = !!(urlCompat && modeloCompat); // chave opcional
   if (!compativel && !apiKey) return { ia: null, ia_motivo: 'sem_chave' };
   const modeloUsado = compativel ? modeloCompat! : IA_MODEL;
 
@@ -1613,7 +1613,7 @@ Deno.serve(async (req) => {
       const avaliacao = (servico || role === 'admin') ? lerOpcoesAvaliacao(body.avaliacao, servico) : null;
       const deps = depsDoConsultor(adminClient, isReviewer);
 
-      // Só o provedor compatível (Ollama e afins).
+      // Só o provedor compatível (Gemini, Groq e afins).
       const urlCompat = Deno.env.get('IA_API_URL');
       const keyCompat = Deno.env.get('IA_API_KEY');
       const modelos = avaliacao?.modelo || Deno.env.get('IA_MODELO');
