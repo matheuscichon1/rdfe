@@ -1,8 +1,19 @@
 # Um tema por linha. O agente pede ao notebook perguntas práticas sobre cada um.
 # Linhas com # são ignoradas.
-Rejeições mais comuns da NF-e e como corrigir
-Rejeições de NFC-e por QR Code, CSC e contingência
-CT-e: rejeições de tomador, modal e documentos anteriores
-MDF-e: encerramento, documentos vinculados e percurso
-NCM, CEST e CST/CSOSN: erros de cadastro que geram rejeição
-Reforma tributária: IBS, CBS e IS nos documentos fiscais
+ICMS: base de cálculo, alíquotas internas e interestaduais, DIFAL e crédito
+Regras de ICMS por CST e CSOSN nos documentos fiscais
+ICMS ST: MVA, base de cálculo, CEST e substituto tributário
+ICMS desonerado: motivos de desoneração, vICMSDeson e cálculo
+ISS: local de incidência, retenção, alíquota e lista de serviços
+PIS: regimes cumulativo e não cumulativo, CST e base de cálculo
+Regras de PIS: créditos, alíquota zero, suspensão e isenção
+COFINS: regimes cumulativo e não cumulativo, CST e base de cálculo
+Regras de COFINS: créditos, alíquota zero, suspensão e isenção
+IBS: alíquotas, cClassTrib, CST do IBS e transição da reforma
+CBS: alíquotas, cClassTrib, CST da CBS e transição da reforma
+Imposto de importação: base de cálculo, NF-e de importação e DI
+DUIMP: substituição da DI, campos na NF-e e prazos
+Rejeições da NF-e: como corrigir no emissor
+Rejeições do CT-e e CT-e OS: como corrigir no emissor
+Rejeições do MDF-e: como corrigir no emissor
+Rejeições da NFS-e Nacional: como corrigir no emissor

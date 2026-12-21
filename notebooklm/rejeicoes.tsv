@@ -1,0 +1,1892 @@
+# doc	codigo	mensagem oficial (catálogo de rejeições vigente, documentos que o CAVOK emite)
+cte	1001	Rejeição: CNPJ do recebedor do pagamento inválido [nPag: XXX]
+cte	1002	Rejeição: Protocolo do evento a ser cancelado não existe, não está associado ao DFe ou já está cancelado
+cte	1003	Rejeição: Meio de pagamento inválido [nPag: XXX]
+cte	1004	Rejeição: Chave de acesso referenciada não deve ser informada para tipo de operação de Fornecimento em compras governamentais
+cte	1005	Rejeição: Deverá ser informada uma chave de acesso de DFe referenciado para tipo de operação de Recebimento do pagamento com fornecimento realizado em compras governamentais
+cte	1006	Rejeição: Pelo menos uma Chave de acesso de DFe referenciado deve ser informada para tipo de operação fornecimento com pagamento já realizado em compras governamentais
+cte	1007	Rejeição: Chave de acesso referenciada não deve ser informada para tipo de operação recebimento do pagamento com fornecimento posterior em compras governamentais
+cte	1008	Rejeição: Chave de acesso referenciada em compras governamentais inválida
+cte	1009	Rejeição: DFe referenciado em compras governamentais inexistente
+cte	1010	Rejeição: DFe referenciado em compras governamentais com diferença de Chave de Acesso
+cte	1011	Rejeição: DFe referenciado em compras governamentais em situação inválida
+cte	1012	Rejeição: DFe referenciado em compras governamentais deve possuir mesmo CNPJ base do emitente do documento
+cte	1013	Rejeição: DFe referenciado em compras governamentais deve ser de Fornecimento com pagamento posterior
+cte	1014	Rejeição: DFe referenciado em compras governamentais deve ser de operação de Recebimento do pagamento com fornecimento posterior
+cte	1015	Rejeição: Município do Emitente não pertence à área incentivada - CBS
+cte	1016	Rejeição: Inscrição do emitente na Suframa com dígito verificador inválido
+cte	1017	Rejeição: Grupo de devolução não permitido para este modelo de DFe
+cte	1018	Rejeição: Grupo de devolução não permitido para este modelo de DFe
+cte	1019	Rejeição: Grupo de devolução não permitido para este modelo de DFe
+cte	1020	Rejeição: CNPJ Base do DFe de antecipação deve ser igual ao CNPJ Base do DFe de fornecimento
+cte	1021	Rejeição: Inscrição do emitente na Suframa não informado
+cte	1022	Rejeição: Grupo de operações em áreas incentivadas (ALC/ZFM) - CBS (alíquota zero) não permitido
+cte	1026	Rejeição: Grupo de pagamento antecipado não deve ser informado
+cte	1030	Rejeição: Chave de acesso do CTe de pagamento antecipado inválida
+cte	1031	Rejeição: CTe de pagamento antecipado inexistente
+cte	1032	Rejeição: CTe de pagamento antecipado com diferença de Chave de Acesso [chCTe: 99999999999999999999999999999999999999999999]
+cte	1033	Rejeição: CTe de pagamento antecipado é diferente de Normal ou Substituição 007
+cte	1034	Rejeição: CTe de pagamento antecipado deve estar com a situação autorizada (não pode estar cancelado)
+cte	1035	Rejeição: CTe de pagamento antecipado não pode ter sido substituído 009
+cte	1039	Rejeição: CTe referenciado deve ser do tipo de pagamento igual a Pagamento Antecipado
+cte	1046	Rejeição: Chave de acesso de DFe de antecipação repetida no grupo de informações do Pagamento antecipado
+cte	1051	Rejeição: Grupo do ICMS Previsto no Pagamento
+cte	1052	Rejeição: Grupo do ICMS Previsto no Pagamento
+cte	1053	Rejeição: Grupo do ICMS Previsto no Pagamento
+cte	1054	Rejeição: Total Líquido da prestação sem tributos difere do somatório dos itens
+cte	1055	Rejeição: Doação com CNPJ/CPF do emitente igual do tomador do serviço Se o cClassTrib informado possuir indicador que VEDA uso de doação, o campo indDoacao não pode ser informado.
+cte	1056	Rejeição: O cClassTrib é incompatível com o campo de indicador de doação preenchido
+cte	1057	Rejeição: O cClassTrib informado necessita que o indicador de doação seja preenchido
+cte	1060	Rejeição: Apropriação de crédito presumido permitida apenas para CTe emitido por TAC ou MEI.
+cte	1061	Rejeição: Código de Crédito Presumido (cCredPres) inexistente
+cte	1062	Rejeição: Código de Crédito Presumido (cCredPres) não aceita apropriação por evento
+cte	1064	Rejeição: Crédito Presumido para o IBS informado indevidamente
+cte	1067	Rejeição: Crédito Presumido para a CBS informado indevidamente
+cte	1068	Rejeição: Crédito Presumido para a CBS não informado
+cte	1070	Rejeição: Declaração de Pagamento ao Fornecedor não informada
+cte	1071	Rejeição: Declaração de Pagamento ao Fornecedor informada indevidamente
+cte	1072	Rejeição: CTe de multa e juros não pode ser tributado pelo ICMS
+cte	1073	Rejeição: Chave de acesso do CTe referenciado em Multa e Juros inválida
+cte	1074	Rejeição: CTe referenciado em Multa e Juros inexistente na base de dados da SEFAZ [chCTe: 999999999999999999999999999999999999999999 99]
+cte	1075	Rejeição: CTe referenciado em Multa e Juros existe com diferença de chave de acesso [chCTe: 999999999999999999999999999999999999999999 99]
+cte	1076	Rejeição: CTe referenciado em Multa e juros não pode estar cancelado
+cte	1077	Rejeição: CTe referenciado em Multa e juros não pode estar substituído
+cte	1078	Rejeição: O emitente do CTe referenciado deve ser o mesmo do CTe de Multa e Juros
+cte	1079	Rejeição: O tomador do CTe referenciado deve ser o mesmo do CTe de Multa e Juros
+cte	1080	Rejeição: Início e fim de prestação do CTe referenciado em Multa e Juros deve ser o mesmo do CTe de Multa e Juros
+cte	1081	Rejeição: Classificação tributária do CTe referenciado deve ser a mesma do CTe de Multa e Juros
+cte	1082	Rejeição: Tipo de CTe do CTe referenciado deve ser o mesmo do CTe de Multa e Juros
+cte	1083	Rejeição: Tipo de Serviço do CTe referenciado deve ser o mesmo do CTe de Multa e Juros
+cte	1085	Rejeição: CTe Globalizado não pode ser utilizado
+cte	1086	Rejeição: A chave de acesso do idEvento deve ser igual a chave de acesso do CTe
+cte	1087	Rejeição: Tipo de evento não permitido para ser referenciado no evento de estorno de apropriação de crédito presumido
+cte	1088	Rejeição: Evento informado em idEvento não existe
+cte	1089	Rejeição: Estorno da Apropriação de crédito presumido permitida apenas para CTe emitido por TAC ou MEI.
+cte	1090	Rejeição: Tipo de Regime de Apuração incompatível com contribuinte Optante pelo Simples Nacional
+cte	1091	Rejeição: Tipo de Regime de Apuração incompatível com contribuinte do Regime Normal
+cte	1092	Rejeição: Tipo de Regime de Apuração não deve ser informado para MEI
+cte	1100	Rejeição: Grupo de informações do IBS e CBS (gIBSCBS) NÃO PODE ser informado para optante sem regime regular
+cte	1101	Rejeição: Grupo de tributação do Simples Nacional (gTribSN) obrigatório para optante sem regime regular
+cte	1102	Rejeição: Grupo de tributação do Simples Nacional (gTribSN) não deve ser informado para contribuinte no regime regular
+cte	1103	Rejeição: Para excesso de sublimite sem regime regular o grupo gCBSSN deve ser informado
+cte	1104	Rejeição: Para excesso de sublimite sem regime regular o grupo gIBSSN Não deve ser informado
+cte	1106	Rejeição: Para opção pendente CRT=2, informar apenas gCBSSN no grupo gTribSN
+cte	1107	Rejeição: Grupos gIBSCBS e gTribSN não devem ser preenchidos para MEI
+cte	1108	Rejeição: Alíquota do IBS do Simples Nacional deve ser zero para compras governamentais da União nos anos de 2027 e 2028
+cte	1109	Rejeição: Valor do IBS do Simples Nacional deve ser zero para compras governamentais da União nos anos de 2027 e 2028
+cte	1110	Rejeição: Total de Tributação SN deve ser informada se existir tributação de Simples Nacional no documento
+cte	1111	Rejeição: Total de IBS SN difere da soma dos itens
+cte	1112	Rejeição: Total de CBS SN difere da soma dos itens
+cte	203	Rejeição: Emissor não habilitado para emissão do CTe
+cte	204	Rejeição: Duplicidade de CTe [nProt:999999999999999][dhAut: AAAA-MM- DDTHH:MM:SS TZD]
+cte	205	Rejeição: CTe está denegado na base de dados da SEFAZ
+cte	207	Rejeição: CNPJ do emitente inválido
+cte	209	Rejeição: IE do emitente inválida
+cte	212	Rejeição Data de emissão CTe posterior a data de recebimento
+cte	213	Rejeição: CNPJ-Base do Emitente difere do CNPJ-Base do Certificado Digital
+cte	214	Rejeição: Tamanho da mensagem excedeu o limite estabelecido
+cte	215	Rejeição: Falha no schema XML
+cte	218	Rejeição: CTe já está cancelado na base de dados da SEFAZ [nProt:999999999999999][dhCanc: AAAA- MM-DDTHH:MM:SS TZD].
+cte	222	Rejeição: Protocolo de Autorização de Uso difere do cadastrado
+cte	227	Rejeição: Erro na composição do Campo ID
+cte	228	Rejeição: Data de Emissão muito atrasada
+cte	229	Rejeição: IE do emitente não informada
+cte	230	Rejeição: IE do emitente não cadastrada
+cte	231	Rejeição: IE do emitente não vinculada ao CNPJ
+cte	235	Rejeição: Inscrição SUFRAMA inválida
+cte	238	Rejeição: Cabeçalho - Versão do arquivo
+cte	239	Rejeição: Versão informada para o CTe não suportada
+cte	243	Rejeição: XML Mal-formado
+cte	244	Rejeição: Falha na descompactação da área de dados
+cte	247	Rejeição: Sigla da UF do Emitente diverge da UF autorizadora
+cte	251	Rejeição: UF/Município destinatário não pertence a SUFRAMA
+cte	252	Rejeição: Ambiente informado diverge do Ambiente de recebimento
+cte	253	Rejeição: Dígito Verificador da chave de acesso composta inválido
+cte	280	Rejeição: Certificado Transmissor inválido
+cte	281	Rejeição: Certificado Transmissor Data Validade
+cte	282	Rejeição: Certificado Transmissor sem CNPJ /
+cte	283	Rejeição: Certificado Transmissor - erro Cadeia de Certificação A04 LCR do Certificado de Transmissor
+cte	284	Rejeição: Certificado Transmissor revogado
+cte	285	Rejeição: Certificado Transmissor difere ICP-
+cte	286	Rejeição: Certificado Transmissor erro no acesso a LCR
+cte	290	Rejeição: Certificado Assinatura inválido
+cte	291	Rejeição: Certificado Assinatura Data
+cte	292	Rejeição: Certificado Assinatura sem CNPJ /
+cte	293	Rejeição: Certificado Assinatura - erro Cadeia de Certificação D05 LCR do Certificado de Assinatura
+cte	294	Rejeição: Certificado Assinatura revogado
+cte	296	Rejeição: Certificado Assinatura erro no acesso a LCR
+cte	297	Rejeição: Assinatura difere do calculado
+cte	298	Rejeição: Assinatura difere do padrão do Projeto
+cte	303	Rejeição: Grupo Estorno de Crédito não deve ser preenchido para o cClassTrib informado
+cte	304	Rejeição: Grupo Estorno de Crédito deve ser preenchido para o cClassTrib informado
+cte	305	Rejeição: Total de IBS estornado difere da soma dos itens
+cte	306	Rejeição: Total de CBS estornada difere da soma dos itens
+cte	310	Rejeição: IBS / CBS não informado
+cte	311	Rejeição: CST informado inexistente
+cte	312	Rejeição: Classificação Tributária informada inexistente
+cte	313	Rejeição: Classificação Tributária incompatível com o CST informado
+cte	314	Rejeição: Grupo IBS/CBS não deve ser preenchido para o CST informado
+cte	315	Rejeição: Grupo IBS/CBS deve ser preenchido para o CST informado
+cte	316	Rejeição: Alíquota do IBS da UF inválida
+cte	317	Rejeição: Total de IBS difere do calculado
+cte	318	Rejeição: Valor do IBS UF difere do calculado
+cte	319	Rejeição: CST informado obriga informação de diferimento Estadual
+cte	320	Rejeição: Valor do Diferimento da UF difere do calculado
+cte	321	Rejeição: Alíquota do IBS do Município inválida
+cte	322	Rejeição: Classificação Tributária não permite informação da tributação regular
+cte	323	Rejeição: Valor do IBS Municipal difere do calculado
+cte	324	Rejeição: CST informado obriga informação de diferimento Municipal
+cte	325	Rejeição: Valor do Diferimento do Município difere do calculado
+cte	326	Rejeição: Alíquota da CBS inválida
+cte	327	Rejeição: Valor do CBS difere do calculado
+cte	328	Rejeição: CST informado obriga informação de diferimento do CBS
+cte	329	Rejeição: Valor do Diferimento do CBS difere do calculado
+cte	330	Rejeição: Classificação Tributária informada obriga informação da tributação regular
+cte	331	Rejeição: CST informado no grupo de tributação regular inexistente
+cte	332	Rejeição: Classificação Tributária informada no grupo de tributação regular inexistente
+cte	333	Rejeição: Valor da tributação regular da UF difere do calculado
+cte	334	Rejeição: Valor da tributação regular do Município difere do calculado
+cte	335	Rejeição: Valor da tributação regular da CBS difere do calculado
+cte	347	Rejeição: DFe de compra governamental e alíquota dos outros entes diferentes de zero.
+cte	348	Rejeição: Total de IBS/CBS só deve ser informado se existir IBS/CBS declarado nos itens do DFe
+cte	349	Rejeição: Total de IBS/CBS deve ser informado se existir IBS/CBS declarado nos itens do DFe
+cte	350	Rejeição: Total de Diferimento do IBS UF difere da soma dos itens
+cte	351	Rejeição: Total Devolvido do IBS UF difere da soma dos itens
+cte	352	Rejeição: Total de IBS UF difere da soma dos itens
+cte	353	Rejeição: Total de Diferimento do IBS Municipal difere da soma dos itens
+cte	354	Rejeição: Total Devolvido do IBS Municipal difere da soma dos itens
+cte	355	Rejeição: Total de IBS Municipal difere da soma dos itens
+cte	356	Rejeição: Total do IBS difere da soma do IBS UF e IBS Municipal
+cte	357	Rejeição: Total de Diferimento do CBS difere da soma dos itens
+cte	358	Rejeição: Total Devolvido do CBS difere da soma dos itens
+cte	359	Rejeição: Total de CBS difere da soma dos itens
+cte	360	Rejeição: Total do DFe de preenchimento obrigatório
+cte	365	Rejeição: Total do DFe inválido
+cte	366	Rejeição: CST informado ou compras governamentais obriga informação de redução de alíquota estadual
+cte	367	Rejeição: CST informado não permite informação de redução de alíquota estadual
+cte	368	Rejeição: CST informado não permite informação de diferimento Estadual
+cte	369	Rejeição: CST informado ou compras governamentais obriga informação de redução de alíquota municipal
+cte	370	Rejeição: O CTe Simplificado deve ter a prestação terminada em apenas um município
+cte	371	Rejeição: Tipo de contratação deve ser informado para tipo de dutoviário gasoduto
+cte	372	Rejeição: Dutoviário com tipo de contratação ponto a ponto deve informar Código dos pontos de entrada e saída
+cte	373	Rejeição: Dutoviário com tipo de contratação capacidade de entrada deve informar Código do ponto de entrada
+cte	374	Rejeição: Dutoviário com tipo de contratação capacidade de saída deve informar Código do ponto de saída
+cte	375	Rejeição: DCe duplicada no CTe [chDCe: 9999999999999999999999999999999999 9999999999]
+cte	376	Rejeição: Chave de acesso da DCe transportada inválida
+cte	377	Rejeição: DCe inexistente na base de dados da SEFAZ
+cte	378	Rejeição: DCe com diferença de Chave de Acesso
+cte	379	Rejeição: DCe não pode estar cancelada ou denegada
+cte	380	Rejeição: UF e Município de Fim da prestação devem estar preenchidas para Transporte de Valores
+cte	381	Rejeição: CST informado não permite informação de redução de alíquota municipal
+cte	382	Rejeição: CST informado não permite informação de diferimento Municipal
+cte	383	Rejeição: CST informado ou compras governamentais obriga informação de redução de alíquota do CBS
+cte	384	Rejeição: CST informado não permite informação de redução de alíquota do CBS
+cte	385	Rejeição: CST informado não permite informação de diferimento do CBS
+cte	388	Rejeição: Classificação Tributária do IBS/CBS não permitida neste modelo de DFe.
+cte	389	Rejeição: Percentual de redução de alíquota da UF não é válido para este cClassTrib
+cte	390	Rejeição: Valor da Alíquota Efetiva do IBS da UF calculado incorretamente
+cte	391	Rejeição: Percentual de redução de alíquota do Município não é válido para este cClassTrib
+cte	392	Rejeição: Valor da Alíquota Efetiva do IBS do Município calculado incorretamente
+cte	393	Rejeição: Percentual de redução de alíquota da CBS não é válido para este cClassTrib
+cte	394	Rejeição: Valor da Alíquota Efetiva da CBS calculado incorretamente
+cte	395	Rejeição: Valor do IBS UF não pode resultar negativo
+cte	396	Rejeição: Valor do IBS Municipal não pode resultar negativo
+cte	397	Rejeição: Valor do CBS não pode resultar negativo
+cte	398	Rejeição: Grupo de informações da composição do valor do IBS e da CBS em compras governamentais deve ser informado
+cte	400	Rejeição: Somas dos valores de IBS e CBS em compras governamentais divergente
+cte	402	Rejeição: XML da área de dados com codificação diferente de UTF-8
+cte	404	Rejeição: Uso de prefixo de namespace não permitido
+cte	410	Rejeição: UF não atendida pelo WebService
+cte	414	Rejeição: Código de Município diverge da UF de término da prestação [nItem: 999]
+cte	444	Rejeição: CNPJ do tomador inválido
+cte	445	Rejeição: CPF do tomador inválido
+cte	447	Rejeição: Código de Município diverge da UF de localização tomador
+cte	448	Rejeição: IE do tomador inválida
+cte	456	Rejeição: Código de Município diverge da UF de início da prestação [nItem: 999]
+cte	472	Rejeição: CPF consultado difere do CPF do Certificado Digital
+cte	473	Rejeição: Certificado Transmissor sem
+cte	481	Rejeição: IE deve ser informada para tomador
+cte	482	Rejeição: IE do tomador isento deve ser preenchida com “ISENTO”
+cte	489	Rejeição: IE do tomador não cadastrada
+cte	490	Rejeição: IE do tomador não vinculada ao CNPJ
+cte	493	Rejeição: Código de Município diverge da UF de envio
+cte	503	Rejeição: CTe substituto deve ter tipo de emissão = normal
+cte	505	Rejeição: Grupo CTe de Substituição não informado para o CTe de Substituição G050 Se Tipo do CTe= 6 (Substituição do CTe Simplificado):
+cte	510	Rejeição: CNPJ do emitente do CTe substituto deve ser igual ao informado no CTe substituído G059 Se Tipo do CTe= 6 (Substituição do CTe Simplificado):
+cte	513	Rejeição: UF nao atendida pela SVC-[SP/RS]
+cte	516	Rejeição: O tpEmis informado é incompatível com SVC-[SP/RS]
+cte	519	Rejeição: CFOP inválido para operação G046 Se UF do emitente for diferente da UF de início da prestação e UF de início e fim da prestação forem diferentes de EX:
+cte	524	Rejeição: CFOP inválido, informar 5932 ou 6932
+cte	527	Rejeição: NFe duplicada no CTe [chNFe: 99999999999999999999999999999999999999 999999][nItem:999]
+cte	530	Rejeição: Se ambiente SVC, rejeitar eventos diferentes de EPEC,
+cte	531	Rejeição: Valor a receber deve ser menor ou igual Valor da Prestação Validações do CFOP
+cte	536	Rejeição: Município do Tomador inexistente
+cte	537	Rejeição: Município de Envio inexistente
+cte	539	Rejeição: Duplicidade de CTe, com diferença na Chave de Acesso [chCTe: [99999999999999999999999999999999999999 99999]
+cte	541	Rejeição: Município de início da prestação inexistente [nItem: 999]
+cte	542	Rejeição: Município de término da prestação inexistente [nItem: 999]
+cte	543	Rejeição: Chave de CTe duplicada em documentos anteriores [chCTe:99999999999999999999999999999999 999999999999] [nItem:999]
+cte	553	Rejeição: A IE do emitente do CTe substituto deve ser igual ao informado no CTe substituído G060 Se Tipo do CTe= 6 (Substituição do CTe Simplificado):
+cte	559	Rejeição: A UF de início da prestação deve ser igual ao informado no CTe substituído G061 Se Tipo do CTe= 6 (Substituição do CTe Simplificado):
+cte	560	Rejeição: A UF de fim da prestação deve ser igual ao informado no CTe substituído G062 Se Tipo do CTe= 6 (Substituição do CTe Simplificado) e informado grupo de notas fiscais (infNFe):
+cte	568	Rejeição: CTe a ser substituído inexistente
+cte	569	Rejeição: CT-e a ser substituído deve estar com a situação autorizada (não pode estar cancelado ou denegado)
+cte	570	Rejeição: CTe a ser substituído não pode ter sido substituído anteriormente
+cte	579	Rejeição: Versão informada para o modal não suportada
+cte	580	Rejeição: Falha no Schema XML específico para o modal
+cte	585	Rejeição: IE Emitente não autorizada a emitir
+cte	586	Rejeição: Data e Justificativa de entrada em contingência não devem ser informadas para tipo de emissão diferente de FS-DA.
+cte	587	Rejeição: Data e Justificativa de entrada em contingência devem ser informadas
+cte	588	Rejeição: Data de entrada em contingência posterior a data de emissão.
+cte	589	Rejeição: Número do NSU informado superior ao maior NSU da base de dados do Ambiente Nacional
+cte	593	Rejeição: CNPJ-Base consultado difere do CNPJ-Base do Certificado Digital
+cte	598	Rejeição: Usar somente o namespace padrão do CTe
+cte	599	Rejeição: Não é permitida a presença de caracteres de edição no início/fim da mensagem ou entre as tags da mensagem
+cte	601	Rejeição: Quantidade de documentos informados no remetente excede limite de 2000
+cte	614	Rejeição: IE do Substituto Tributário inválida
+cte	617	Rejeição: UF do tomador não aceita ISENTO com Inscrição Estadual
+cte	627	Rejeição: CNPJ do autor do evento inválido
+cte	636	Rejeição: O número sequencial do evento é maior que o permitido
+cte	640	Rejeição: Tipo de emissão do CTe difere de EPEC com EPEC autorizado na SVC-XX para este documento.
+cte	641	Rejeição: O evento prévio deste CTe não foi autorizado na SVC ou ainda não foi sincronizado. [OBS: Em caso de atraso na sincronização, favor aguardar alguns instantes para nova
+cte	642	Rejeição: Os valores de ICMS, ICMS ST,
+cte	643	Rejeição: As informações do tomador de serviço do CTe devem ser iguais as informadas no EPEC
+cte	644	Rejeição: A informação do modal do CTe deve ser igual a informada no EPEC
+cte	645	Rejeição: A UF de início e fim de prestação do CTe devem ser iguais as informadas no EPEC.
+cte	650	Rejeição: Valor total do serviço superior ao limite permitido (R$ 9.999.999,99)
+cte	652	Rejeição: NFe não pode estar cancelada ou denegada
+cte	659	Rejeição: CTe substituído não pode ter sido complementado
+cte	661	Rejeição: NFe inexistente na base de
+cte	662	Rejeição: NFe com diferença de Chave de Acesso
+cte	664	Rejeição: Evento não permitido para CTe Substituído
+cte	670	Rejeição: Série utilizada não permitida no webservice
+cte	673	Rejeição: CTe substituído com diferença de Chave de Acesso [chCTe: 9999999999999999999999999999999999999999999 9]
+cte	675	Rejeição: Valor do imposto não corresponde à base de cálculo X alíquota
+cte	676	Rejeição: CFOP informado inválido
+cte	697	Rejeição: CTe com emissão anterior ao evento prévio (EPEC)
+cte	699	Rejeição: CNPJ autorizado para download inválido
+cte	700	Rejeição: CPF autorizado para download inválido
+cte	712	Rejeição: Código de Município diverge da UF de localização do emitente
+cte	713	Rejeição: Município do Emitente inexistente
+cte	715	Rejeição: Documento autorizado ao XML duplicado no CTe
+cte	719	Rejeição: IE do Tomador não informada
+cte	732	Rejeição: Chave de acesso inválida (modelo diferente de 57)
+cte	734	Rejeição: As NFe transportadas do CTe substituto devem ser iguais às informadas no CTe substituído G063 Se Tipo do CTe= 6 (Substituição do CTe Simplificado) e informado grupo de documentos anteriores (infDocAnt):
+cte	738	Rejeição: A indicação do tomador do CTe de substituição deve ser igual à do CTe substituído
+cte	739	Rejeição: O CTe substituído deve possuir evento de Prestação do Serviço em Desacordo
+cte	742	Rejeição: Tomador do CTe substituto igual ao informado no CTe substituído para operação de alteração de tomador
+cte	748	Rejeição: CTe referenciado em documentos anteriores inexistente na base de dados da SEFAZ [chCTe:99999999999999999999999999999999
+cte	749	Rejeição: CTe referenciado em documentos anteriores existe com diferença de chave de acesso [chCTe:99999999999999999999999999999999 999999999999]
+cte	750	Rejeição: CTe referenciado em documentos anteriores não pode estar cancelado [chCTe:99999999999999999999999999999999 999999999999] [nItem:999]
+cte	755	Rejeição: Autor do evento prestação do serviço em desacordo deve ser o tomador do serviço do CTe
+cte	756	Rejeição: Data de emissão do CTe deve ser igual à data de emissão da EPEC
+cte	758	Rejeição: Existe CTe OS de Transporte de Valores autorizado há mais de 45 dias sem informar as GTV [chCTe: 99999999999999999999999999999999999999999
+cte	759	Rejeição: O CST deve ser 00 para CTe
+cte	828	Rejeição: CNPJ/CPF autorizado já declarado no CTe (remet/dest/exped/receb/tom)
+cte	832	Rejeição: Município de início e fim de prestação do CTe de subcontratação devem ser iguais ao CTe subcontratado [chCTe:99999999999999999999999999999999 999999999999]
+cte	834	Rejeição: O tipo de serviço do CTe de substituição deve ser igual ao CTe substituído G065 Se Tipo do CTe= 6 (Substituição do CTe Simplificado):
+cte	841	Rejeição: Informação do fretamento é obrigatória para transporte de pessoas
+cte	843	Rejeição: Chave de acesso da NFe transportada inválida [chNFe:99999999999999999999999999999999 999999999999] [Motivo: XXXXXXXXXXXX]
+cte	844	Rejeição: Chave de acesso do CTe anterior inválida [chCTe: 99999999999999999999999999999999999999 999999]
+cte	847	Rejeição: Chave de acesso do CTe substituído inválida
+cte	850	Rejeição: O QR Code do CTe deve ser informado
+cte	851	Rejeição: Endereço do site da UF da Consulta via QR Code diverge do previsto
+cte	852	Rejeição: Parâmetro chave de acesso do QR
+cte	853	Rejeição: Parâmetro sign não informado no QR
+cte	854	Rejeição: Parâmetro sign não deve ser informado no QR Code para emissão Normal
+cte	855	Rejeição: Assinatura do QR-Code difere do calculado
+cte	864	Rejeição: NFe não possui relação com este CTe
+cte	866	Rejeição: Protocolo do evento a ser cancelado não existe, não está associado ao CTe ou já está cancelado
+cte	869	Rejeição: Evento não permitido para CTe Complementar
+cte	900	Rejeição: CTe do Regime Especial da Nota fiscal fácil deve ser transmitido exclusivamente pelo e-CNPJ da SVRS
+cte	901	Rejeição: CTe do Regime Especial da Nota fiscal fácil deve ser assinado exclusivamente pelo e-CNPJ da SVRS
+cte	902	Rejeição: Grupo de informações do pedido de emissão da NFF deve ser preenchido apenas para forma de emissão NFF527
+cte	905	Rejeição: CPF do autor inválido
+cte	906	Rejeição: NFF autorizada apenas pela SVRS
+cte	909	Rejeição: CNPJ do PAA inválido
+cte	910	Rejeição: Emissão por PAA deve ser do tipo e emissão Nota Fiscal Fácil quando gerado pela
+cte	911	Rejeição: Provedor de Assinatura e Autorização não existe na base da SEFAZ
+cte	912	Rejeição: Emitente não associado ao PAA
+cte	914	Rejeição: Assinatura RSA inválida
+cte	916	Rejeição: Ambiente de autorização inválido para emissão pelo PAA.
+cte	918	Rejeição: Data e hora da tentativa entrega inválida
+cte	919	Rejeição: Data e hora do hash do Insucesso de entrega inválida
+cte	920	Rejeição: Não é permitido mais de um Insucesso de entrega para CTe (exceto
+cte	921	Rejeição: Insucesso de entrega deve relacionar NFe para CTe de tipo de serviço Normal
+cte	922	Rejeição: Insucesso de entrega não pode informar NFe para CTe de tipo de serviço diferente de Normal
+cte	923	Rejeição: Chave de acesso da NFe indicada no Insucesso de entrega inválida
+cte	924	Rejeição: NFe em duplicidade no evento Insucesso de entrega
+cte	925	Rejeição: NFe já possui Insucesso de entrega para este CTe
+cte	926	Rejeição: Justificativa do insucesso é obrigatória para motivo outros
+cte	927	Rejeição: Informações da GTVe devem ser preenchidas para CTe OS de transporte de valores
+cte	928	Rejeição: Tipo de emissão FS-DA não é permitido
+cte	929	Rejeição: Tipo de emissão FS-DA não é permitido
+cte	930	Rejeição: Chave de acesso da NFe transportada muito antiga [chNFe: 999999999999999999999999999 99999999999999999]
+cte	931	Rejeição: Chave de acesso do CTe anterior muito antiga [chCTe: 999999999999999999999999999 99999999999999999]
+cte	932	Rejeição: Chave de acesso do CTe multimodal muito antiga [chCTe: 999999999999999999999999999 99999999999999999]
+cte	933	Rejeição: Chave de acesso do CTe complementado muito antiga [chCTe: 999999999999999999999999999 99999999999999999]
+cte	934	Rejeição: Chave de acesso do BPe referenciado muito antiga [chBPe: 99999999999999999999999999 999999999999999999]
+cte	935	Rejeição: Chave de acesso do CTe referenciado muito antiga [chCTe: 99999999999999999999999999 999999999999999999]
+cte	936	Rejeição: Chave de acesso da GTVe muito antiga [chCTe: 99999999999999999999999999 999999999999999999]
+cte	938	Rejeição: CTe emitido em ambiente de homologação com Razão Social do tomador diferente de CTE EMITIDO EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL
+cte	940	Rejeição: Tipo de CTe inválido para SVC
+cte	941	Rejeição: O Grupo de informações da NFe devem ser informado para Tipo de Serviço Normal
+cte	942	Rejeição: Os documentos de transporte anterior devem ser informados para os tipos de serviço Subcontratação e Redespacho
+cte	943	Rejeição: Chave de acesso da NFe transportada muito antiga [chNFe: 99999999999999999999999999999999999999 999999]
+cte	944	Rejeição: CPF/CNPJ base do tomador deve ser igual ao CPF/CNPJ base dos CTe relacionados [chCTe:99999999999999999999999999999999 999999999999] [nItem:999]
+cte	945	Rejeição: Chave de acesso do CTe anterior muito antiga [chCTe: 99999999999999999999999999999999999999 999999][nItem:999]
+cte	946	Rejeição: Prestação parcial exige informação das notas que foram entregues
+cte	947	Rejeição: Prestação total não permite relacionar notas de prestação parcial
+cte	948	Rejeição: NFe duplicada na indicação de prestação parcial [chNFe: 99999999999999999999999999999999999999 999999][nItem:999]
+cte	949	Rejeição: Chave de acesso da NFe indicada na prestação parcial inválida [chNFe:99999999999999999999999999999999 999999999999] [Motivo: XXXXXXXXXXXX]
+cte	950	Rejeição: Chave de acesso da NFe indicada na prestação parcial muito antiga [chNFe: 99999999999999999999999999999999999999 999999]
+cte	951	Rejeição: NFe indicada na prestação parcial inexistente na base de dados da SEFAZ [chNFe:99999999999999999999999999999999 999999999999] [nItem:999]
+cte	952	Rejeição: NFe indicada na prestação parcial com diferença de Chave de Acesso [chNFe:99999999999999999999999999999999 999999999999] [nItem:999]
+cte	953	Rejeição: NFe indicada na prestação parcial não pode estar cancelada ou denegada [chNFe:99999999999999999999999999999999 999999999999] [nItem:999]
+cte	954	Rejeição: CFOP inválido, não informar 5932 ou 6932
+cte	955	Rejeição: CTe a ser substituído deve ter Tipo =
+cte	956	Rejeição: Os CTe anteriores relacionados no CTe substituto devem ser iguais aos informados no CTe substituído G064 Se Tipo do CTe= 6 (Substituição do CTe Simplificado):
+cte	957	Rejeição: CTe EPEC deve ser do tipo
+cte	990	Rejeição: Vedado a utilização do CTe de anulação ou substituição na versão 3.00
+cte	991	Rejeição: Dados do CTe de substituição não são permitidos na versão 3.00
+mdfe	203	Rejeição: Emissor não habilitado para emissão do MDFe
+mdfe	213	Rejeição: CNPJ-Base do Emitente difere do CNPJ-Base do Certificado Digital
+mdfe	218	Rejeição: MDFe já está cancelado na base de dados da SEFAZ. [nProt:999999999999999][dhCanc: AAAA-MM- DDTHH:MM:SS TZD].
+mdfe	220	Rejeição: MDFe autorizado há mais de 24 horas
+mdfe	222	Rejeição: Protocolo de Autorização de Uso difere do cadastrado
+mdfe	229	Rejeição: IE do emitente não informada
+mdfe	301	Rejeição: O NCM do produto predominante da carga lotação deve ser informado
+mdfe	303	Rejeição: Dados Bancários e de pagamento devem ser informados para TAC e equiparado a TAC
+mdfe	304	Rejeição: CIOT deve ser informado para TAC e equiparado a TAC
+mdfe	518	Rejeição: Chave de acesso do CTe muito antiga [chCTe: 9999999999999999999999999999999 9999999999999]
+mdfe	519	Rejeição: Chave de acesso da NFe informada muito antiga [chNFe: 9999999999999999999999999999999 9999999999999]
+mdfe	520	Rejeição: Chave de acesso de MDFe informada muito antiga [chMDFe: 9999999999999999999999999999999 9999999999999]
+mdfe	523	Rejeição: Pelo menos um reboque deve ser colocado na composição em um transporte com cavalo mecânico.
+mdfe	524	Rejeição: Autor inválido para encerramento por terceiro
+mdfe	525	Rejeição: Autor inválido para encerramento
+mdfe	527	Rejeição: Chave de acesso da NFe em prestação parcial informada inválida [chNFe: 999999999999999999999999999999
+mdfe	632	Rejeição: O autor do evento diverge do emissor do MDFe
+mdfe	636	Rejeição: O número sequencial do evento é maior que o permitido
+mdfe	684	Rejeição: CIOT obrigatório para RNTRC informado.
+mdfe	724	Rejeição: Grupo de informações do pagamento a prazo deve ser informado
+mdfe	727	Rejeição: CNPJ/CPF do responsável pelo pagamento do frete inválido
+mdfe	728	Rejeição: CNPJ da instituição de pagamento eletrônico do frete inválido
+mdfe	729	Rejeição: Grupo de informações do pagamento a prazo não deve ser informado
+mdfe	735	Rejeição: Número da parcela inválido [nParcela:999]
+mdfe	736	Rejeição: Data de vencimento da parcela menor que a data de emissão [nParcela:999]
+mdfe	737	Rejeição: Data de vencimento da parcela menor que a data da parcela anterior [nParcela: 999]
+mdfe	738	Rejeição: Somatório do valor das parcelas diferente do valor do contrato
+mdfe	739	Rejeição: Valor do adiantamento não pode ser informado para pagamento a vista
+mdfe	746	Rejeição: A soma dos componentes do pagamento deve ser igual ao valor do contrato
+mdfe	747	Rejeição: MDFe deve ser do modal rodoviário para o evento Confirmação da operação de transporte
+mdfe	748	Rejeição: Contratante não relacionado no MDFe
+mdfe	749	Rejeição: MDFe deve ser do modal rodoviário para o evento de Alteração do Pagamento de MDFe
+mdfe	909	Rejeição: CNPJ do PAA inválido
+mdfe	910	Rejeição: Emissão por PAA deve ser do tipo e emissão Nota Fiscal Fácil quando gerado pela
+mdfe	911	Rejeição: Provedor de Assinatura e Autorização não existe na base da SEFAZ
+mdfe	912	Rejeição: Emitente não associado ao PAA
+mdfe	914	Rejeição: Assinatura RSA inválida
+mdfe	915	Rejeição: Provedor de Assinatura e Autorização não existe na base da SEFAZ
+mdfe	916	Rejeição: Emitente não associado ao PAA
+mdfe	917	Rejeição: Emissão por PAA deve ser assinada pelo CNPJ do Provedor de Assinatura
+mdfe	959	Rejeição: Assinatura RSA inválida
+nfe	1000	Rejeição: Município do fato gerador do IBS informado indevidamente
+nfe	1001	Rejeição: NF-e com finalidade de débito ou crédito somente para IBS/CBS
+nfe	1002	Rejeição: NF-e sem informação de ICMS / ISSQN
+nfe	1003	Rejeição: NF-e de crédito faz referência a documento fiscal diferente de NF-e modelo 55
+nfe	1004	Rejeição: Valor total da NF-e com IBS / CBS / IS (vNFTot) não informado
+nfe	1005	Rejeição: Operação presencial fora do estabelecimento sem informação do município do fato gerador do IBS
+nfe	1007	Rejeição: CST do IBS/CBS informado não permite informação de redução de alíquota municipal [nItem: 999]
+nfe	1008	Rejeição: Nota de compra governamental e alíquota dos outros entes informada incorretamente
+nfe	1009	Rejeição: Não informado tipo de nota de débito
+nfe	1010	Rejeição: NF-e com referenciamento de documento a nível de nota e a nível de item [nItem: 999]
+nfe	1011	Rejeição: Não é permitido uso do Imposto Seletivo para esta classificação da operação [nItem: 999]
+nfe	1012	Rejeição: É exigido o uso do Imposto Seletivo para esta classificação da operação [nItem: 999]
+nfe	1013	Rejeição: É exigido o uso do Imposto Seletivo para este
+nfe	1014	Rejeição: CSTIS inexistente [nItem: 999]
+nfe	1015	Rejeição: cClassTribIS inexistente [nItem: 999]
+nfe	1016	Rejeição: CSTIS incompatível com o cClassTribIS informado [nItem: 999]
+nfe	1017	Rejeição: cClassTribIS fora de vigência na data de emissão [nItem: 999]
+nfe	1018	Rejeição: Unidade tributável (uTrib) e Quantidade tributável (qTrib) do imposto seletivo não informados [nItem: 999]
+nfe	1019	Rejeição: Valor do Imposto Seletivo difere do calculado [nItem: 999]
+nfe	1020	Rejeição: CST do IBS/CBS informado inexistente [nItem: 999]
+nfe	1021	Rejeição: Grupo gIBSCBS informado indevidamente [nItem: 999]
+nfe	1022	Rejeição: Grupo gIBSCBS não informado [nItem: 999]
+nfe	1023	Rejeição: Classificação Tributária do IBS/CBS informada inexistente [nItem: 999]
+nfe	1024	Rejeição: Classificação Tributária do IBS e da CBS incompatível com o CST informado [nItem: 999]
+nfe	1025	Rejeição: cClassTrib do IBS/CBS não permitido neste modelo de DFe [nItem: 999]
+nfe	1026	Rejeição: Alíquota do IBS da UF inválida [nItem: 999]
+nfe	1027	Rejeição: NF referenciada informada indevidamente
+nfe	1028	Rejeição: CST do IBS/CBS informado não permite informação de redução de alíquota da CBS [nItem: 999]
+nfe	1029	Rejeição: CST do IBS/CBS informado não permite informação de diferimento Estadual [nItem: 999]
+nfe	1030	Rejeição: CST do IBS/CBS informado obriga informação de diferimento Estadual [nItem: 999]
+nfe	1031	Rejeição: Valor do Diferimento da UF difere do calculado [nItem: 999]
+nfe	1032	Rejeição: CST do IBS/CBS informado não permite informação de redução de alíquota Estadual [nItem: 999]
+nfe	1033	Rejeição: Não informado o grupo de redução de alíquota Estadual [nItem: 999]
+nfe	1034	Rejeição: Percentual de redução de alíquota da UF não é válido para este cClassTrib [nItem: 999]
+nfe	1035	Rejeição: Valor da Alíquota Efetiva do IBS da UF calculado incorretamente [nItem: 999]
+nfe	1036	Rejeição: Alíquota do IBS do Município inválida [nItem: 999]
+nfe	1037	Rejeição: Alíquota da CBS inválida [nItem: 999]
+nfe	1038	Rejeição: DFeReferenciado não informado [nItem: 999]
+nfe	1039	Rejeição: nItem do DFeReferenciado informado indevidamente [nItem: 999]
+nfe	1040	Rejeição: Valor do Tributo Regular da UF difere do calculado [nItem: 999]
+nfe	1041	Rejeição: Valor do IBS da UF difere do calculado [nItem: 999]
+nfe	1042	Rejeição: NF-e com referenciamento a nível de item informado indevidamente [nItem: 999]
+nfe	1043	Rejeição: Índice de mistura do Biocombustível inferior ao obrigatório para esta Classificação Tributária do IBS e CBS [nItem: 999]
+nfe	1044	Rejeição: CST do IBS/CBS informado obriga informação de diferimento Municipal [nItem: 999]
+nfe	1045	Rejeição: Valor do Diferimento do Município difere do calculado [nItem: 999]
+nfe	1046	Rejeição: Percentual de redução de alíquota do Município não é válido para este cClassTrib [nItem: 999]
+nfe	1047	Rejeição: Valor da Alíquota Efetiva do IBS do Município calculado incorretamente [nItem: 999]
+nfe	1048	Rejeição: nItem do DFeReferenciado não informado [nItem: 999]
+nfe	1049	Rejeição: Não é permitido o uso de Crédito Presumido na NFC-e modelo 65 [nItem: 999]
+nfe	1050	Rejeição: Crédito Presumido para a CBS informado indevidamente [nItem: 999]
+nfe	1051	Rejeição: Valor do Tributo Regular do Município difere do calculado [nItem: 999]
+nfe	1052	Rejeição: Valor do IBS Municipal difere do calculado [nItem: 999]
+nfe	1053	Rejeição: Crédito Presumido para o IBS informado indevidamente [nItem: 999]
+nfe	1054	Rejeição: Crédito Presumido para o IBS não informado [nItem: 999]
+nfe	1055	Rejeição: Código de Crédito Presumido (cCredPres) da Operação inexistente [nItem: 999]
+nfe	1056	Rejeição: Valor do Crédito Presumido em condição suspensiva do IBS informado indevidamente [nItem: 999]
+nfe	1058	Rejeição: Crédito Presumido para a CBS não informado [nItem: 999]
+nfe	1059	Rejeição: Índice de mistura do Biocombustível superior ao obrigatório para esta Classificação Tributária do IBS e CBS [nItem: 999]
+nfe	1060	Rejeição: Valor do Crédito Presumido da CBS informado indevidamente [nItem: 999]
+nfe	1061	Rejeição: CST do IBS/CBS informado obriga informação de diferimento da CBS [nItem: 999]
+nfe	1062	Rejeição: Valor do Diferimento da CBS difere do calculado [nItem: 999]
+nfe	1063	Rejeição: Percentual de redução de alíquota da CBS não é válido para este cClassTrib [nItem: 999]
+nfe	1064	Rejeição: Valor da Alíquota Efetiva da CBS calculado incorretamente [nItem: 999]
+nfe	1065	Rejeição: Classificação Tributária do IBS e da CBS informada obriga informação da tributação regular [nItem: 999]
+nfe	1066	Rejeição: CST do IBS e da CBS informado no grupo de tributação regular inexistente [nItem: 999]
+nfe	1067	Rejeição: Classificação Tributária do IBS e da CBS informada no grupo de tributação regular inexistente [nItem: 999]
+nfe	1068	Rejeição: Valor do Tributo Regular da CBS difere do calculado [nItem: 999]
+nfe	1069	Rejeição: Valor da CBS difere do calculado [nItem: 999]
+nfe	1070	Rejeição: Valor do IBS monofásico difere do calculado [nItem: 999]
+nfe	1071	Rejeição: Valor da CBS monofásico difere do calculado [nItem: 999]
+nfe	1072	Rejeição: DFe/Item referenciado em duplicidade [nItem: 999]
+nfe	1073	Rejeição: Total de Imposto Seletivo informado indevidamente
+nfe	1074	Rejeição: Não informado o grupo de redução de alíquota Municipal [nItem: 999]
+nfe	1075	Rejeição: Total do Imposto Seletivo difere da soma dos itens
+nfe	1076	Rejeição: Total da BC do IBS e da CBS difere da soma dos itens
+nfe	1077	Rejeição: Total de Diferimento do IBS UF difere da soma dos itens
+nfe	1078	Rejeição: Total Devolvido do IBS UF difere da soma dos itens
+nfe	1079	Rejeição: Não informado o grupo de redução de alíquota da CBS [nItem: 999]
+nfe	1080	Rejeição: Total de IBS UF difere da soma dos itens
+nfe	1081	Rejeição: Total de Diferimento do IBS Municipal difere da soma dos itens
+nfe	1082	Rejeição: Total Devolvido do IBS Municipal difere da soma dos itens
+nfe	1084	Rejeição: Total de IBS Municipal difere da soma dos itens
+nfe	1085	Rejeição: Total do IBS difere da soma do vIBS dos itens
+nfe	1086	Rejeição: Total de Crédito Presumido do IBS UF difere da soma dos itens
+nfe	1087	Rejeição: Total de Crédito Presumido da CBS difere da soma dos itens
+nfe	1088	Rejeição: Total de Diferimento da CBS difere da soma dos itens
+nfe	1089	Rejeição: Total Devolvido da CBS difere da soma dos itens
+nfe	1091	Rejeição: Total de CBS difere da soma dos itens
+nfe	1092	Rejeição: Total do IBS monofásico difere da soma dos itens
+nfe	1093	Rejeição: Total da CBS monofásica difere da soma dos itens
+nfe	1094	Rejeição: Total da NFe difere da soma do total dos itens da Nota
+nfe	1095	Rejeição: Chave de acesso referenciada deve existir e não estar cancelada [nRef: xxx]
+nfe	1099	Rejeição: Não é permitido o uso do código indicador do local da operação de fornecimento na NFC-e modelo 65
+nfe	1102	Rejeição: Código indicador do local de operação de fornecimento não permitido neste modelo de DFe
+nfe	1103	Rejeição: Valor da Base de cálculo do Imposto Seletivo difere do somatório dos valores que a compõem [nItem: 999]
+nfe	1105	Rejeição: Valor total do Item (vItem) difere do somatório dos valores que o compõem [nItem: 999]
+nfe	1106	Rejeição: Não informado grupo de combustível para cClassTrib de Combustível [nItem: 999]
+nfe	1107	Rejeição: Valor do Crédito Presumido do IBS não pode ser superior a vProd [nItem: 999]
+nfe	1108	Rejeição: Não informada a Tributação Monofásica
+nfe	1109	Rejeição: Informada indevidamente a Tributação Monofásica Retida Anteriormente do IBS Ad Rem [nItem: 999]
+nfe	1110	Rejeição: Local de Retirada não informado
+nfe	1111	Rejeição: Grupo de Devolução do IBS da UF informado indevidamente [nItem: 999]
+nfe	1112	Rejeição: Grupo de Devolução do IBS do Município informado indevidamente [nItem: 999]
+nfe	1113	Rejeição: Autor do Evento de Cancelamento diverge do Autor do Evento a ser cancelado
+nfe	1114	Rejeição: Classificação Tributária do IBS e da CBS informada não permite informação da tributação regular [nItem: 999]
+nfe	1115	Rejeição: Grupo IBSCBS não informado [nItem: 999]
+nfe	1116	Rejeição: Grupo gIBSCBSMono não informado [nItem: 999]
+nfe	1117	Rejeição: Total de Imposto Seletivo não informado
+nfe	1118	Rejeição: Total de IBS e CBS informado indevidamente
+nfe	1119	Rejeição: Total de IBS e CBS não informado
+nfe	1120	Rejeição: Total do IBS monofásico sujeito a retenção difere da soma dos itens
+nfe	1121	Rejeição: Total da CBS monofásica sujeita a retenção difere da soma dos itens
+nfe	1122	Rejeição: Total do IBS monofásico retido anteriormente difere da soma dos itens
+nfe	1123	Rejeição: Total da CBS monofásica retida anteriormente difere da soma dos itens
+nfe	1124	Rejeição: Valor do Crédito Presumido da CBS não pode ser superior a vProd [nItem: 999]
+nfe	1126	Rejeição: Informada indevidamente a Tributação Monofásica Padrão de Combustível do IBS Ad Rem [nItem: 999]
+nfe	1127	Rejeição: Não informada a Tributação Monofásica de Combustível com Retenção do IBS Ad Rem [nItem: 999]
+nfe	1128	Rejeição: Informada indevidamente a Tributação Monofásica de Combustível com Retenção do IBS Ad
+nfe	1129	Rejeição: Valor do IBS ou da CBS deve ser maior que zero na transferência de crédito. [nItem: 999]
+nfe	113	Rejeicao: SVC-[XX] será desabilitada para a UF informada às HH:MM
+nfe	1130	Rejeição: Mais de um documento fiscal referenciado [nItem: 999]
+nfe	1131	Rejeição: Grupo de transferência de crédito incompatível com o CST [nItem: 999]
+nfe	1132	Rejeição: Grupo de transferência de crédito não informado [nItem: 999]
+nfe	1133	Rejeição: Finalidade de Emissão da Nota Fiscal incompatível com o Grupo de Transferência de Crédito [nItem: 999]
+nfe	1134	Rejeição: CST do IBS/CBS informado não permite informação do grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM [nItem: 999]
+nfe	1135	Rejeição: CST do IBS/CBS informado exige a informação do grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM [nItem: 999]
+nfe	1136	Rejeição: Não é possível repetir o Tipo de Classificação para o cálculo do crédito presumido na ZFM neste DFe [nItem: 999]
+nfe	1137	Rejeição: Valor total do Item (vItem) não informado [nItem: 999]
+nfe	1138	Rejeição: Não é permitido o uso de Crédito Presumido
+nfe	1139	Rejeição: Tipo de nota de débito informado indevidamente
+nfe	114	Rejeição: SVC não ativada para a SEFAZ do Emitente
+nfe	1140	Rejeição: NF-e de recebimento de pagamento do ente governamental sem nota de fornecimento referenciada
+nfe	1141	Rejeição: Grupo de informações da composição do valor do IBS e da CBS em compras governamentais não informado [nItem: 999]
+nfe	1142	Rejeição: Soma dos valores de IBS e CBS em compras governamentais divergente [nItem: 999]
+nfe	1143	Rejeição: NF-e referenciada de pagamento antecipado deve ser do tipo débito, pagamento antecipado [nOcor:nnn]
+nfe	1144	Rejeição: Grupo de informações da composição do valor do IBS e da CBS em compras governamentais informado indevidamente [nItem: 999]
+nfe	1145	Rejeição: Tipo de nota de crédito só pode ser usado a partir de janeiro/2029.
+nfe	1146	Rejeição: NF-e referenciada de pagamento antecipado informada indevidamente
+nfe	1147	Rejeição: NF-e referenciada de pagamento antecipado inexistente ou cancelada [nOcor:nnn]
+nfe	1148	Rejeição: Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório da CBS Monofásica
+nfe	1149	Rejeição: Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório da CBS
+nfe	1150	Rejeição: Valor do IBS do Item (vIBS) difere do calculado [nItem: 999]
+nfe	1151	Rejeição: Grupo gIBSCBSMono informado indevidamente [nItem: 999]
+nfe	1152	Rejeição: Tipo de Operação incompatível com NF-e de Crédito do tipo Retorno
+nfe	1153	Rejeição: NFC-e com data de previsão de entrega
+nfe	1154	Rejeição: Data de previsão de entrega posterior ao permitido
+nfe	1155	Rejeição: Data de previsão de entrega anterior ao permitido
+nfe	1156	Rejeição: Data de previsão de entrega não permitida para a finalidade de emissão informada
+nfe	1157	Rejeição: Data de previsão de entrega não permitida para a modalidade de frete informada
+nfe	1158	Rejeição: Tipo de Nota de Crédito não permite o grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM [nItem: 999]
+nfe	1159	Rejeição: Tipo de Nota de Crédito exige o grupo para apropriação de crédito presumido de IBS sobre o saldo devedor na ZFM [nItem: 999]
+nfe	1160	Rejeição: Ano e mês referência do período de apuração superior ao ano e mês atual [nItem: 999]
+nfe	1161	Rejeição: Tipo de Operação incompatível com NF-e de Crédito
+nfe	1162	Rejeição: Tipo de Operação incompatível com NF-e de Débito
+nfe	1163	Rejeição: Tipo de nota de crédito informado indevidamente
+nfe	1164	Rejeição: Não informado tipo de nota de crédito
+nfe	1165	Rejeição: Não é permitido informar a classificação para subapuração do IBS na ZFM na NFC-e modelo 65 [nItem: 999]
+nfe	1166	Rejeição: Classificação para subapuração do IBS na ZFM informado indevidamente. [nItem: 999]
+nfe	1167	Rejeição: Classificação para subapuração do IBS na ZFM não informada [nItem: 999]
+nfe	1168	Rejeição: Tipo de Nota de Débito ou Crédito incompatível com o Grupo de Transferência de Crédito [nItem: 999]
+nfe	1169	Rejeição: Grupo de Ajuste de Competência informado indevidamente [nItem: 999]
+nfe	1170	Rejeição: Grupo de Ajuste de Competência não informado [nItem: 999]
+nfe	1171	Rejeição: Valor do IBS ou da CBS deve ser maior que zero no ajuste de competência [nItem: 999]
+nfe	1172	Rejeição: Grupo de Estorno de Crédito informado indevidamente [nItem: 999]
+nfe	1173	Rejeição: Grupo de Estorno de Crédito não informado [nItem: 999]
+nfe	1174	Rejeição: Valor do IBS ou da CBS deve ser maior que zero no estorno de crédito [nItem: 999]
+nfe	1175	Rejeição: Grupo de Crédito Presumido na Operação informado indevidamente [nItem: 999]
+nfe	1176	Rejeição: Total do IBS estornado difere da soma dos itens
+nfe	1177	Rejeição: Total da CBS estornada difere da soma dos itens
+nfe	1178	Rejeição: Órgão do Autor do Evento de Cancelamento diverge do órgão do Autor do Evento a ser cancelado
+nfe	1179	Rejeição: CFOP inválido para Nota Fiscal de devolução ou de retorno de mercadoria emitida por MEI [nItem: 999]
+nfe	1180	Rejeição: CNPJ do PAA inválido
+nfe	1185	Rejeição: Município do Emitente não pertence à área incentivada - CBS
+nfe	1186	Rejeição: Inscrição do emitente na Suframa com dígito verificador inválido
+nfe	1187	Rejeição: Grupo de Devolução da CBS informado indevidamente [nItem: 999]
+nfe	1188	Rejeição: Percentual de devolução da CBS não informado [nItem: 999]
+nfe	1189	Rejeição: Valor da CBS devolvida difere do calculado [nItem: 999]
+nfe	1190	Rejeição: Inscrição do emitente na Suframa não informado
+nfe	1191	Rejeição: Grupo de operações em áreas incentivadas (ALC/ZFM) - CBS (alíquota zero) não permitido [nItem: 999]
+nfe	1192	Rejeição: Número do processo na Suframa não informado [nItem: 999]
+nfe	1193	Rejeição: Emitente das NFe Referenciadas deve ser o mesmo em todos os itens [nItem: 999]
+nfe	1194	Rejeição: Destinatário da NF-e deve ser igual ao Emitente da NF referenciada [nItem: 999]
+nfe	1195	Rejeição: Referenciado indevidamente DFe anterior em operação com ente governamental na operação de fornecimento com pagamento posterior
+nfe	1196	Rejeição: Não referenciado DFe anterior em operação com ente governamental na operação de recebimento do pagamento com fornecimento já realizado
+nfe	1197	Rejeição: Referenciado mais de um DFe anterior em operação com ente governamental na operação de recebimento do pagamento com fornecimento já realizado
+nfe	1198	Rejeição: Não referenciado DFe anterior em operação com ente governamental na operação de fornecimento com pagamento já realizado
+nfe	1199	Rejeição: Referenciado indevidamente DFe anterior em operação com ente governamental na operação de recebimento do pagamento com fornecimento posterior
+nfe	1200	Rejeição: cClassTrib incompatível com o tipo de Nota de Débito [nItem: 999]
+nfe	1201	Rejeição: cClassTrib incompatível com o tipo de Nota de Crédito [nItem: 999]
+nfe	1202	Rejeição: cClassTrib incompatível com a finalidade da nota ou com o tipo de Nota de Débito ou Crédito [nItem: 999]
+nfe	1203	Rejeição: DFe referenciado em operação com ente governamental com tamanho inválido [nOcor:nnn]
+nfe	1204	Rejeição: DFe referenciado em operação com ente governamental com Dígito Verificador inválido [nOcor:nnn]
+nfe	1205	Rejeição: DFe referenciado em operação com ente governamental com UF inválida [nOcor:nnn]
+nfe	1206	Rejeição: DFe referenciado em operação com ente governamental com Ano inválido [nOcor:nnn]
+nfe	1207	Rejeição: DFe referenciado em operação com ente governamental com Mês inválido [nOcor:nnn]
+nfe	1208	Rejeição: DFe referenciado em operação com ente governamental com CNPJ/CPF inválido [nOcor:nnn]
+nfe	1209	Rejeição: DFe referenciado em operação com ente governamental com Modelo inválido [nOcor:nnn]
+nfe	121	Rejeição: SEFAZ do emitente não permite Ambiente de Contingência EPEC
+nfe	1210	Rejeição: DFe referenciado em operação com ente governamental com Número inválido [nOcor:nnn]
+nfe	1211	Rejeição: DFe referenciado em operação com ente governamental em duplicidade [nOcor:nnn]
+nfe	1212	Rejeição: DFe referenciado em operação com ente governamental com a mesma Chave de Acesso da Nota Fiscal atual [nOcor:nnn]
+nfe	1213	Rejeição: DFe referenciado em operação com ente governamental com tipo de emissão inválido [nOcor:nnn]
+nfe	1214	Rejeição: DFe referenciado em operação com ente governamental deve existir e não estar cancelada [nOcor:nnn]
+nfe	1215	Rejeição: DFe referenciado em operação com ente governamental deve possuir o mesmo CNPJ base ou CPF do emitente do documento [nOcor:nnn]
+nfe	1216	Rejeição: DFe referenciado em operação com ente governamental deve ser de fornecimento com pagamento posterior [nOcor:nnn]
+nfe	1217	Rejeição: DFe referenciado em operação com ente governamental deve ser de recebimento do pagamento com fornecimento posterior [nOcor:nnn]
+nfe	1218	Rejeição: Valor da CBS para operação fora de áreas ou regimes incentivado difere do calculado [nItem: 999]
+nfe	1219	Rejeição: Tributação Monofásica Ad Rem do IBS informada indevidamente [nItem: 999]
+nfe	1220	Rejeição: Não informada Tributação Monofásica Ad
+nfe	1221	Rejeição: Valor do IBS Monofásico Padrão Ad Rem difere do calculado [nItem: 999]
+nfe	1222	Rejeição: Valor do IBS Monofásico Ad Rem com Retenção difere do calculado [nItem: 999]
+nfe	1223	Rejeição: Valor do IBS Monofásico Ad Rem retido anteriormente difere do calculado [nItem: 999]
+nfe	1224	Rejeição: Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório do IBS Monofásico
+nfe	1225	Rejeição: Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório do IBS
+nfe	1226	Rejeição: Quantidade de Biocombustível (EAC) a recolher ou a ressarcir do IBS Monofásico Ad Rem difere do calculado [nItem: 999]
+nfe	1227	Rejeição: Valor do IBS Monofásico Ad Rem correspondente a diferença em relação ao pBioObrigatorio difere do calculado [nItem: 999]
+nfe	1228	Rejeição: Tributação Monofásica Ad Valorem do IBS informada indevidamente [nItem: 999]
+nfe	1229	Rejeição: Não informada Tributação Monofásica Ad
+nfe	1230	Rejeição: Não informada a Tributação Monofásica
+nfe	1231	Rejeição: Informada indevidamente a Tributação Monofásica Padrão de Combustível do IBS Ad
+nfe	1232	Rejeição: Valor do IBS Monofásico Padrão Ad
+nfe	1233	Rejeição: Valor do IBS Monofásico Padrão Ad
+nfe	1234	Rejeição: Valor do IBS Monofásico Padrão Ad
+nfe	1235	Rejeição: Não informada a Tributação Monofásica de Combustível com Retenção do IBS Ad Valorem [nItem: 999]
+nfe	1236	Rejeição: Informada indevidamente a Tributação Monofásica de Combustível com Retenção do IBS Ad
+nfe	1237	Rejeição: Valor do IBS Monofásico Ad Valorem com Retenção difere do calculado [nItem: 999]
+nfe	1238	Rejeição: Não informada a Tributação Monofásica
+nfe	1239	Rejeição: Informada indevidamente a Tributação Monofásica Retida Anteriormente do IBS Ad Valorem [nItem: 999]
+nfe	1240	Rejeição: Valor do IBS Monofásico Ad Valorem retido anteriormente difere do calculado [nItem: 999]
+nfe	1241	Rejeição: Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório do IBS Monofásico
+nfe	1242	Rejeição: Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório do IBS
+nfe	1243	Rejeição: Quantidade de Biocombustível (EAC) a recolher ou a ressarcir do IBS Monofásico Ad Valorem difere do calculado [nItem: 999]
+nfe	1244	Rejeição: Valor do IBS Monofásico Ad Valorem correspondente a diferença em relação ao pBioObrigatorio difere do calculado [nItem: 999]
+nfe	1245	Rejeição: Tributação Monofásica Ad Rem da CBS informada indevidamente [nItem: 999]
+nfe	1246	Rejeição: Não informada Tributação Monofásica Ad
+nfe	1247	Rejeição: Não informada a Tributação Monofásica
+nfe	1248	Rejeição: Informada indevidamente a Tributação Monofásica Padrão de Combustível da CBS Ad Rem [nItem: 999]
+nfe	1249	Rejeição: Valor da CBS Monofásica Padrão Ad Rem difere do calculado [nItem: 999]
+nfe	1250	Rejeição: Não informada a Tributação Monofásica de Combustível com Retenção da CBS Ad Rem [nItem: 999]
+nfe	1251	Rejeição: Informada indevidamente a Tributação Monofásica de Combustível com Retenção da CBS Ad
+nfe	1252	Rejeição: Valor da CBS Monofásica Ad Rem com Retenção difere do calculado [nItem: 999]
+nfe	1253	Rejeição: Não informada a Tributação Monofásica
+nfe	1254	Rejeição: Informada indevidamente a Tributação Monofásica Retida Anteriormente da CBS Ad Rem [nItem: 999]
+nfe	1255	Rejeição: Valor da CBS Monofásica Ad Rem retido anteriormente difere do calculado [nItem: 999]
+nfe	1256	Rejeição: Quantidade de Biocombustível (EAC) a recolher ou a ressarcir da CBS Monofásica Ad Rem difere do calculado [nItem: 999]
+nfe	1257	Rejeição: Valor da CBS Monofásica Ad Rem correspondente a diferença em relação ao pBioObrigatorio difere do calculado [nItem: 999]
+nfe	1258	Rejeição: Tributação Monofásica Ad Valorem da CBS informada indevidamente [nItem: 999]
+nfe	1259	Rejeição: Não informada Tributação Monofásica Ad
+nfe	126	Rejeição: Enviado lote com mais de 1 NFC-e
+nfe	1260	Rejeição: Não informada a Tributação Monofásica
+nfe	1261	Rejeição: Informada indevidamente a Tributação Monofásica Padrão de Combustível da CBS Ad
+nfe	1262	Rejeição: Valor da CBS Monofásica Padrão Ad
+nfe	1263	Rejeição: Não informada a Tributação Monofásica de Combustível com Retenção da CBS Ad Valorem [nItem: 999]
+nfe	1264	Rejeição: Informada indevidamente a Tributação Monofásica de Combustível com Retenção da CBS Ad
+nfe	1265	Rejeição: Valor da CBS Monofásica Ad Valorem com Retenção difere do calculado [nItem: 999]
+nfe	1266	Rejeição: Não informada a Tributação Monofásica
+nfe	1267	Rejeição: Informada indevidamente a Tributação Monofásica Retida Anteriormente da CBS Ad Valorem [nItem: 999]
+nfe	1268	Rejeição: Valor da CBS Monofásica Ad Valorem retido anteriormente difere do calculado [nItem: 999]
+nfe	1269	Rejeição: Não informado o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório da CBS Monofásica
+nfe	127	Rejeição: Enviado lote com mais de 1 NF-e
+nfe	1270	Rejeição: Informado indevidamente o grupo de informações sobre mistura de EAC com gasolina A em percentual inferior ou superior ao obrigatório da CBS
+nfe	1271	Rejeição: Quantidade de Biocombustível (EAC) a recolher ou a ressarcir da CBS Monofásica Ad
+nfe	1272	Rejeição: Valor da CBS Monofásica Ad Valorem correspondente a diferença em relação ao pBioObrigatorio difere do calculado [nItem: 999]
+nfe	1273	Rejeição: Meio de pagamento inválido [nPag: 999]
+nfe	1274	Rejeição: CNPJ do recebedor do pagamento inválido [nPag: 999]
+nfe	1275	Rejeição: Grupo de totais do IBS e da CBS para o Simples Nacional não informado
+nfe	1276	Rejeição: Grupo de totais do IBS e da CBS para o Simples Nacional informado indevidamente
+nfe	1277	Rejeição: Total do IBS para o Simples Nacional difere da soma dos itens
+nfe	1280	Rejeição: Grupo do ICMS Previsto no Pagamento
+nfe	1282	Rejeição: Total Líquido não informado
+nfe	1283	Rejeição: Total Líquido difere do somatório dos itens
+nfe	1284	Rejeição Total da CBS para o Simples Nacional difere da soma dos itens
+nfe	1289	Rejeição: Tipo de nota de débito bloqueado
+nfe	129	Rejeição: A autorização deve ser solicitada de forma síncrona.
+nfe	1290	Rejeição: Grupo de notas de antecipação de pagamento do cabeçalho informado indevidamente.
+nfe	1291	Rejeição: CPF adicional do Emitente informado indevidamente
+nfe	1292	Rejeição: CPF adicional do Emitente inválido
+nfe	1293	Rejeição: CNPJ adicional do Emitente informado indevidamente
+nfe	1294	Rejeição: CNPJ adicional do Emitente inválido
+nfe	1295	Rejeição: Não é permitido o uso do Grupo de informações de Contranota de Produtor Rural na NFC-e modelo 65
+nfe	1296	Rejeição: Grupo de informações de Contranota de Produtor Rural informado indevidamente
+nfe	1297	Rejeição: Indicador do tipo de operação da contranota de produtor rural exige Nota Fiscal referenciada de saída
+nfe	1298	Rejeição: CNPJ Base ou CPF do Emitente da NF-e Referenciada difere do CNPJ Base ou CPF do Destinatário da NF-e atual
+nfe	1299	Rejeição: CPF adicional do Destinatário informado indevidamente
+nfe	1300	Rejeição: CPF adicional do Destinatário inválido
+nfe	1301	Rejeição: CNPJ adicional do Destinatário informado indevidamente
+nfe	1302	Rejeição: CNPJ adicional do Destinatário inválido
+nfe	1303	Rejeição: Número do DPI não permitido na NFC-e modelo 65 [nItem: 999]
+nfe	1304	Rejeição: Número do DPI inválido [nItem: 999]
+nfe	1305	Rejeição: Grupo do Imposto de Importação não informado [nItem: 999]
+nfe	1306	Rejeição: Indicador de Bem Móvel Usado não permitido na NFC-e modelo 65 [nItem: 999]
+nfe	1307	Rejeição: Grupo IBSCBS informado indevidamente [nItem: 999]
+nfe	1308	Rejeição: Grupo de Redução da Base de Cálculo informado indevidamente [nItem: 999]
+nfe	1309	Rejeição: Grupo de Redução da Base de Cálculo não informado [nItem: 999]
+nfe	1310	Rejeição: Nenhum valor informado no Grupo de Redução da Base de Cálculo do IBS e CBS [nItem: 999]
+nfe	1311	Rejeição: Valor da Redução da Base de Cálculo do IBS maior que a base de cálculo do IBS [nItem: 999]
+nfe	1312	Rejeição: Valor da Redução da Base de Cálculo da CBS maior que a base de cálculo da CBS [nItem: 999]
+nfe	1313	Rejeição: Alíquota do IBS da UF inválida na compra governamental [nItem: 999]
+nfe	1314	Rejeição: Alíquota do IBS do Município inválida na compra governamental [nItem: 999]
+nfe	1315	Rejeição: Indicador de enquadramento no Artigo 408 da LC 214/25 informado indevidamente [nItem: 999]
+nfe	1316	Rejeição: Indicador de enquadramento no Artigo 408 da LC 214/25 não permitido para a finalidade de emissão informada [nItem: 999]
+nfe	1317	Rejeição: Nota de Perda em Estoque sem informação de estorno de crédito e sem informação de ICMS [nItem: 999]
+nfe	1318	Rejeição: Data da perda não informada [nItem: 999]
+nfe	1319	Rejeição: Data da perda informada indevidamente [nItem: 999]
+nfe	1320	Rejeição: Data da perda menor que a data permitida [nItem: 999]
+nfe	1321	Rejeição: Data da perda maior que a data atual [nItem: 999]
+nfe	1322	Rejeição: cClassTrib incompatível com o cCredPres informado [nItem: 999]
+nfe	1323	Rejeição: cCredPres informado exige indBemMovelUsado igual a 1 [nItem: 999]
+nfe	1324	Rejeição: Declaração de Pagamento ao Fornecedor informada indevidamente
+nfe	1325	Rejeição: Declaração de Pagamento ao Fornecedor não informada
+nfe	1326	Rejeição: Informado mais de uma ocorrência do grupo
+nfe	1327	Rejeição: DFeReferenciado não informado para IBS/CBS na Nota de Perda em Estoque [nItem: 999]
+nfe	1328	Rejeição: DFe referenciado no item com a mesma
+nfe	1329	Rejeição: Chave de Acesso do DFe referenciado no item inválida [nItem: 999]
+nfe	1330	Rejeição: Emitente da NF-e deve ser igual ao Emitente da NF referenciada [nItem: 999]
+nfe	1331	Rejeição: Indicador do tributo a ser estornado do DF-e referenciado informado indevidamente [nItem: 999]
+nfe	1332	Rejeição: Indicador do tributo a ser estornado do DF-e referenciado não informado [nItem: 999]
+nfe	1333	Rejeição: Indicador do tributo a ser estornado do DF-e referenciado exige grupo IBSCBS [nItem: 999]
+nfe	1334	Rejeição: Indicador do tributo a ser estornado do DF-e referenciado incompatível com o cClassTrib [nItem: 999]
+nfe	1335	Rejeição: Indicador do tributo a ser estornado do DF-e referenciado exige grupo ICMS [nItem: 999]
+nfe	1336	Rejeição: Indicador do tributo a ser estornado do DF-e referenciado incompatível com o grupo IBSCBS [nItem: 999]
+nfe	1337	Rejeição: Indicador do tributo a ser estornado do DF-e referenciado incompatível com o grupo ICMS [nItem: 999]
+nfe	1338	Rejeição: Informada Nota Fiscal de Antecipação de Pagamento no item e no cabeçalho [nItem: 999]
+nfe	1339	Rejeição: Informado mais de uma vez uma mesma chave de acesso de Antecipação de Pagamento [nItem: 999]
+nfe	1340	Rejeição: Nota Fiscal de Antecipação de Pagamento com Chave de Acesso inválida [nItem: 999]
+nfe	1341	Rejeição: Chave de Acesso da Nota Fiscal de Antecipação de Pagamento com modelo diferente de
+nfe	1342	Rejeição: Referenciada Nota Fiscal de antecipação de pagamento com a mesma Chave de Acesso da Nota
+nfe	1343	Rejeição: DF-e Referenciado inexistente ou cancelado [nItem: 999]
+nfe	1344	Rejeição: NF-e de devolução referencia outra NF-e de devolução ou nota de débito ou nota de crédito ou nota cancelada [nItem: 999]
+nfe	1345	Rejeição: Grupo de informações de Contranota de Produtor Rural não informado
+nfe	1346	Rejeição: Informado grupo de informações de Contranota de Produtor Rural para Destinatário não Produtor Rural
+nfe	1347	Rejeição: Autor do evento incompatível com a operação 2.12. Evento: Solicitação de Estorno de Crédito presumido apropriado via evento
+nfe	1348	Rejeição: Chave de Acesso referenciada inválida [nOcor:nnn]
+nfe	1349	Rejeição: Nota referenciada não é de antecipação de pagamento [nOcor:nnn]
+nfe	1350	Rejeição: Chave de Acesso do idEvento difere da Chave de Acesso da NF-e
+nfe	1351	Rejeição: Tipo de Evento do idEvento não permitido
+nfe	1352	Rejeição: Evento informado não existe ou está cancelado
+nfe	1353	Rejeição: Evento incompatível com o tipo da NF-e
+nfe	1354	Rejeição: Evento não disponível
+nfe	1355	Rejeição: Ambiente de Autorização difere de Ambiente
+nfe	1356	Rejeição: Ambiente de Autorização difere de SVRS
+nfe	1357	Rejeição: Valor do IBS maior que zero em ano anterior a 2029
+nfe	1358	Rejeição: Valor do crédito presumido do IBS difere do calculado [nItem: 999]
+nfe	1359	Rejeição: Valor do crédito presumido da CBS difere do calculado [nItem: 999]
+nfe	1360	Rejeição: NF-e emitida há mais de 5 anos
+nfe	1361	Rejeição: Nota referenciada na nota de devolução/recusa não é anterior a 2027
+nfe	1362	Rejeição: Código IBGE da UF repetido
+nfe	1363	Rejeição: Código IBGE do Município repetido
+nfe	1364	Rejeição: Código da União repetido
+nfe	1365	Rejeição: A soma dos percentuais de participação deve ser 100
+nfe	1366	Rejeição: Código do Órgão do Autor do Evento não autorizado
+nfe	1367	Rejeição: CNPJ não autorizado
+nfe	1368	Rejeição: Código de Crédito Presumido (cCredPres) da Operação não permitido [nItem: 999]
+nfe	142	Rejeição: Ambiente de Contingência EPEC bloqueado para o Emitente
+nfe	156	Rejeição: NFC-e não pode ser emitida por contribuinte exclusivo do IBS/CBS.
+nfe	157	Rejeição: Obrigatório informar CNPJ do emitente para contribuinte exclusivo do IBS/CBS.
+nfe	158	Rejeição: Proibido informar IEST para contribuinte exclusivo do IBS/CBS
+nfe	159	Rejeição: Operação não permitida para contribuinte exclusivo do IBS/CBS. [nItem:999]
+nfe	161	Rejeição: Proibido informar ICMS para contribuinte exclusivo do IBS/CBS [nItem:999]
+nfe	162	Rejeição: Grupo IBS/CBS obrigatório para contribuinte exclusivo do IBS/CBS [nItem:999]
+nfe	163	Rejeição: Emitente possui inscrição estadual ativa no cadastro da UF
+nfe	164	Rejeição: Emitente com situação irregular na UF
+nfe	165	Rejeição: IE do Local de Retirada com situação irregular na UF
+nfe	166	Rejeição: UF de autorização não permitida para contribuinte exclusivo do IBS/CBS
+nfe	167	Rejeição: IE do local de retirada não está ativa na UF
+nfe	168	Rejeição: IE do local de retirada não informada
+nfe	169	Rejeição: CNPJ do Local de Retirada com situação irregular na UF
+nfe	170	Rejeição: CNPJ do Autor de Evento com situação irregular na Receita Federal
+nfe	171	Rejeição: IE do local de entrega não cadastrada
+nfe	173	Rejeição: IE do Local de Entrega com situação irregular na UF
+nfe	175	Rejeição: IE do local de Entrega não está ativa na UF
+nfe	176	Rejeição: IE do local de Entrega não informada
+nfe	177	Rejeição: CNPJ do Local de Entrega com situação irregular na UF
+nfe	178	Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do emitente não cadastrado na Receita Federal
+nfe	179	Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do emitente com situação irregular na Receita
+nfe	180	Rejeição: Código Regime Tributário do emitente diverge do cadastro na Receita
+nfe	181	Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do destinatário não cadastrado na Receita
+nfe	182	Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do Destinatário com situação irregular na Receita Federal (*1) Utilizar a LCC-RFB do ambiente de Produção, mesmo no Web Service de Homologação.
+nfe	183	Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Retirada não cadastrado na Receita Federal
+nfe	184	Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Retirada com situação irregular na Receita Federal (*1) Utilizar a LCC-RFB do ambiente de Produção, mesmo no Web Service de Homologação.
+nfe	185	Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Entrega não cadastrado na Receita
+nfe	186	Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do Local de Entrega com situação irregular na Receita Federal (*1) Utilizar a LCC-RFB do ambiente de Produção, mesmo no Web Service de Homologação.
+nfe	187	Rejeição: CNPJ [XX.XXX.XXX/XXXX-DV] do Autor de Evento não cadastrado na Receita
+nfe	188	Rejeição: Evento de NF-e de contribuinte exclusivo do IBS/CBS deve ser autorizado na SVRS (*1) Utilizar a LCC-RFB do ambiente de Produção, mesmo no Web Service de Homologação.
+nfe	203	Rejeição: Emissor não habilitado para emissão da NF-e
+nfe	204	Rejeição: Duplicidade de NF-e [nRec:999999999999999]
+nfe	205	Rejeição: NF-e está denegada na base de dados da SEFAZ [nRec:999999999999999]
+nfe	206	Rejeição: NF-e já está inutilizada na Base de Dados da SEFAZ
+nfe	207	Rejeição: CNPJ do emitente inválido
+nfe	208	Rejeição: CNPJ do destinatário inválido
+nfe	209	Rejeição: IE do emitente inválida
+nfe	210	Rejeição: IE do destinatário inválida
+nfe	211	Rejeição: IE do substituto inválida
+nfe	212	Rejeição: Data de emissão NF-e posterior a data de recebimento
+nfe	213	Rejeição: CNPJ-Base do Emitente difere do CNPJ-
+nfe	215	Rejeição: Falha no esquema XML
+nfe	217	Rejeição: NF-e não consta na base de dados da SEFAZ
+nfe	218	Rejeição: NF-e já está cancelada na base de dados da SEFAZ [nRec:999999999999999]
+nfe	219	Rejeição: Circulação da NF-e verificada
+nfe	220	Rejeição: Destinatário com identificação igual à identificação do emitente
+nfe	222	Rejeição: Protocolo de Autorização de Uso difere do cadastrado
+nfe	223	Rejeição: CNPJ/CPF do transmissor do lote difere do CNPJ/CPF do transmissor da consulta
+nfe	226	Rejeição: Código da UF do Emitente diverge da UF autorizadora
+nfe	227	Rejeição: CPF do Emitente difere do CPF do Certificado Digital
+nfe	228	Rejeição: Data de Emissão muito atrasada
+nfe	229	Rejeição: IE do emitente não informada
+nfe	230	Rejeição: IE do emitente não cadastrada
+nfe	231	Rejeição: IE do emitente não vinculada ao CNPJ
+nfe	232	Rejeição: IE do destinatário não informada
+nfe	233	Rejeição: IE do destinatário não cadastrada
+nfe	234	Rejeição: IE do destinatário não vinculada ao CNPJ
+nfe	235	Rejeição: Inscrição SUFRAMA inválida
+nfe	236	Rejeição: Chave de Acesso com dígito verificador inválido
+nfe	237	Rejeição: CPF do destinatário inválido
+nfe	238	Rejeição: Cabeçalho - Versão do arquivo XML superior a Versão vigente
+nfe	239	Rejeição: Cabeçalho - Versão do arquivo XML não suportada
+nfe	240	Rejeição: Irregularidade fiscal do emitente
+nfe	241	Rejeição: Um número da faixa já foi utilizado
+nfe	242	Rejeicao: Elemento nfeCabecMsg inexistente no SOAP
+nfe	244	Rejeição: Processo de Emissão pelo Contribuinte incompatível com a Série da NF
+nfe	246	Rejeição: CNPJ Destinatário não cadastrado
+nfe	247	Rejeição: Sigla da UF do Emitente diverge da UF autorizadora
+nfe	249	Rejeição: UF da Chave de Acesso diverge da UF autorizadora
+nfe	250	Rejeição: UF diverge da UF autorizadora
+nfe	251	Rejeição: UF/Município destinatário não pertence a SUFRAMA
+nfe	252	Rejeição: Ambiente informado diverge do Ambiente de recebimento
+nfe	253	Rejeição: Digito Verificador da chave de acesso composta inválida
+nfe	254	Rejeição: NF-e complementar não possui NF referenciada
+nfe	255	Rejeição: NF-e complementar possui mais de uma NF referenciada
+nfe	257	Rejeição: Solicitante não habilitado para emissão da NF-e K02a Se Certificado de Transmissão = e-CPF:
+nfe	266	Rejeição: Série utilizada fora da faixa permitida no Web
+nfe	267	Rejeição: Chave de Acesso referenciada inexistente [nRef: xxx]
+nfe	268	Rejeição: NF Complementar referencia uma outra NF-e Complementar
+nfe	269	Rejeição: CNPJ Emitente da NF Complementar difere do CNPJ da NF Referenciada
+nfe	270	Rejeição: Código Município do Fato Gerador: dígito inválido
+nfe	271	Rejeição: Código Município do Fato Gerador: difere da UF do emitente
+nfe	272	Rejeição: Código Município do Emitente: dígito inválido
+nfe	273	Rejeição: Código Município do Emitente: difere da UF do emitente
+nfe	274	Rejeição: Código Município do Destinatário: dígito inválido
+nfe	275	Rejeição: Código Município do Destinatário: difere da UF do Destinatário
+nfe	276	Rejeição: Código Município do Local de Retirada: dígito inválido
+nfe	277	Rejeição: Código Município do Local de Retirada: difere da UF do Local de Retirada
+nfe	278	Rejeição: Código Município do Local de Entrega: dígito inválido
+nfe	279	Rejeição: Código Município do Local de Entrega: difere da UF do Local de Entrega
+nfe	282	Rejeição: Certificado Transmissor sem CNPJ/CPF
+nfe	287	Rejeição: Código Município do FG - ISSQN: dígito inválido
+nfe	288	Rejeição: Código Município do FG - Transporte: dígito inválido
+nfe	292	Rejeição: Certificado de Assinatura sem
+nfe	300	Rejeição: Tipo da IE do Destinatário difere de Não Contribuinte no cadastro da UF
+nfe	304	Rejeição: Pedido de Cancelamento para NF-e com evento da Suframa
+nfe	305	Rejeição: Destinatário bloqueado na UF
+nfe	306	Rejeição: IE do destinatário não está ativa na UF
+nfe	308	Rejeição: CPF inválido para Responsável Técnico do
+nfe	309	Rejeição: Nenhum item da NF-e é defensivo agrícola e informada receita de agrotóxico.
+nfe	310	Rejeição: Informação indevida de Guia de Trânsito Animal
+nfe	311	Rejeição: Não Informada Guia de Trânsito Vegetal [nItem: 999]
+nfe	312	Rejeição: Informação Indevida de Guia de Trânsito Vegetal
+nfe	315	Rejeição: Data de Emissão anterior ao início da autorização de Nota Fiscal na UF
+nfe	316	Rejeição: Chave de Acesso referenciada com a mesma
+nfe	317	Rejeição: NF modelo 1 referenciada com data de emissão inválida [nOcor:nnn]
+nfe	318	Rejeição: Contranota de Produtor sem Nota Fiscal referenciada
+nfe	319	Rejeição: Contranota de Produtor não pode referenciar somente Nota Fiscal de entrada
+nfe	320	Rejeição: Contranota de Produtor referencia somente
+nfe	321	Rejeição: NF-e de devolução de mercadoria não possui documento fiscal referenciado
+nfe	322	Rejeição: NF-e de devolução de mercadoria com mais de um documento fiscal referenciado
+nfe	323	Rejeição: CNPJ autorizado para download inválido
+nfe	325	Rejeição: CPF autorizado para download inválido
+nfe	326	Rejeição: CPF do destinatário já autorizado para download
+nfe	327	Rejeição: CFOP inválido para NF-e com finalidade de devolução de mercadoria
+nfe	328	Rejeição: CFOP de devolução de mercadoria para NF- e que não tem finalidade de devolução de mercadoria
+nfe	329	Rejeição: Número da DI /DSI inválido
+nfe	330	Rejeição: Informar o Valor da AFRMM na importação por via marítima
+nfe	331	Rejeição: Informar o CNPJ do adquirente ou do encomendante nesta forma de importação
+nfe	332	Rejeição: CNPJ do adquirente ou do encomendante da importação inválido
+nfe	333	Rejeição: Informar a UF do adquirente ou do encomendante nesta forma de importação
+nfe	334	Rejeição: Número do processo de drawback não informado na importação
+nfe	335	Rejeição: Número do processo de drawback na importação inválido
+nfe	336	Rejeição: Informado o grupo de exportação no item para CFOP que não é de exportação
+nfe	337	Rejeição: Não informado o grupo de exportação no item
+nfe	338	Rejeição: Número do processo de drawback não informado na exportação
+nfe	339	Rejeição: Número do processo de drawback na exportação inválido
+nfe	340	Rejeição: Não informado o grupo de exportação indireta no item
+nfe	341	Rejeição: Número do registro de exportação inválido
+nfe	342	Rejeição: Chave de Acesso informada na Exportação Indireta com DV inválido
+nfe	343	Rejeição: Modelo da NF-e informada na Exportação Indireta diferente de 55
+nfe	344	Rejeição: Duplicidade de NF-e informada na Exportação Indireta (Chave de Acesso informada mais de uma vez)
+nfe	345	Rejeição: Chave de Acesso informada na Exportação Indireta não consta como NF-e referenciada
+nfe	346	Rejeição: Somatório das quantidades informadas na Exportação Indireta não corresponde a quantidade total do item
+nfe	347	Rejeição: Descrição do Combustível diverge da descrição adotada pela ANP
+nfe	348	Rejeição: NFC-e com grupo RECOPI
+nfe	349	Rejeição: Número RECOPI não informado
+nfe	350	Rejeição: Número RECOPI inválido
+nfe	354	Rejeição: Informado grupo de devolução de tributos para NF-e que não tem finalidade de devolução de mercadoria
+nfe	355	Rejeição: Informar o local de saída do Pais no caso da exportação
+nfe	356	Rejeição: Informar o local de saída do Pais somente no caso da exportação ZB. Informação de Compra
+nfe	357	Rejeição: Chave de Acesso do grupo de Exportação Indireta inexistente [nRef: xxx]
+nfe	358	Rejeição: Chave de Acesso do grupo de Exportação Indireta cancelada ou denegada [nRef: xxx]
+nfe	359	Rejeição: NF-e de venda a Órgão Público sem informar a Nota de Empenho
+nfe	360	Rejeição: NF-e com Nota de Empenho inválida para a UF.
+nfe	361	Rejeição: NF-e com Nota de Empenho inexistente na UF.
+nfe	362	Rejeição: Venda de combustível sem informação do Transportador
+nfe	363	Rejeição: IE do substituto tributário idêntica à IE do emitente ou do destinatário
+nfe	364	Rejeição: Total do valor da dedução do ISS difere do somatório dos itens
+nfe	365	Rejeição: Total de outras retenções difere do somatório dos itens
+nfe	366	Rejeição: Total do desconto incondicionado ISS difere do somatório dos itens
+nfe	367	Rejeição: Total do desconto condicionado ISS difere do somatório dos itens
+nfe	368	Rejeição: Total de ISS retido difere do somatório dos itens
+nfe	369	Rejeição: Não informado o grupo avulsa na emissão pelo Fisco
+nfe	370	Rejeição: Nota Fiscal Avulsa com tipo de emissão inválido
+nfe	372	Rejeição: Destinatário com identificação de estrangeiro com caracteres inválidos
+nfe	373	Rejeição: Descrição do primeiro item diferente de NOTA FISCAL EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL [nItem:nnn]
+nfe	374	Rejeição: CFOP incompatível com o grupo de tributação [nItem:nnn]
+nfe	375	Rejeição: NF-e com lançamento relativo a Cupom
+nfe	376	Rejeição: Data do Desembaraço Aduaneiro inválida [nItem:nnn]
+nfe	377	Rejeição: Grupo de Combustível para CFOP diferente dos permitidos [nItem:nnn]
+nfe	378	Rejeição: Grupo de Combustível sem a informação de Encerrante [nItem:nnn]
+nfe	379	Rejeição: Grupo de Encerrante na NF-e (modelo 55) para CFOP diferente de venda de combustível para consumidor final [nItem:nnn]
+nfe	380	Rejeição: Valor do Encerrante final não é superior ao Encerrante inicial [nItem:nnn]
+nfe	381	Rejeição: Grupo de tributação ICMS90, informando dados do ICMS-ST [nItem:nnn]
+nfe	382	Rejeição: CFOP não permitido para o CST informado [nItem:nnn]
+nfe	383	Rejeição: Item com CSOSN indevido [nItem:nnn]
+nfe	384	Rejeição: CSOSN não permitido para a UF [nItem:nnn]
+nfe	385	Rejeição: Grupo de tributação ICMSSN900, informando dados do ICMS-ST [nItem:nnn]
+nfe	386	Rejeição: CFOP não permitido para o CSOSN informado [nItem:nnn]
+nfe	387	Rejeição: Código de Enquadramento Legal do IPI inválido [nItem:nnn]
+nfe	388	Rejeição: Código de Situação Tributária do IPI incompatível com o Código de Enquadramento
+nfe	390	Rejeição: Nota Fiscal com grupo de devolução de tributos[nItem:nnn]
+nfe	392	Rejeição: Não informados os dados da operação de pagamento por cartão de crédito / débito
+nfe	393	Rejeição: NF-e com o grupo de Informações
+nfe	394	Rejeição: Nota Fiscal sem a informação do QR-Code
+nfe	395	Rejeição: Endereço do site da UF da Consulta via QR-
+nfe	396	Rejeição: Parâmetro do QR-Code inexistente (nVersao)
+nfe	397	Rejeição: Parâmetro do QR-Code divergente da Nota
+nfe	398	Rejeição Parâmetro nVersao do QR-Code difere do previsto
+nfe	399	Rejeição: Parâmetro de Identificação do destinatário no QR-Code para Nota Fiscal sem identificação do destinatário
+nfe	400	Rejeição: Parâmetro do QR-Code não está no formato hexadecimal (digVal)
+nfe	401	Rejeição: CPF do remetente inválido
+nfe	403	Rejeição: O grupo de informações da NF-e avulsa é de uso exclusivo do Fisco
+nfe	407	Rejeição: O CPF só pode ser informado no campo emitente para a NF-e avulsa
+nfe	408	Rejeição: Evento não disponível para Autor pessoa física
+nfe	409	Rejeição: Elemento nfeCabecMsg inexistente no SOAP
+nfe	410	Rejeição: UF informada no campo cUF não é atendida pelo WebService
+nfe	411	Rejeição: Campo versaoDados inexistente no elemento nfeCabecMsg do SOAP Header
+nfe	417	Rejeição: Total do ICMS superior ao valor limite estabelecido
+nfe	418	Rejeição: Total do ICMS ST superior ao valor limite estabelecido
+nfe	421	Rejeição: Informado o CNPJ/CPF do Emitente
+nfe	422	Rejeição: Informado o CNPJ/CPF do Destinatário
+nfe	423	Rejeição: CNPJ/CPF já está autorizado a acessar o XML da NF-e
+nfe	434	Rejeição: NF-e sem indicativo do intermediador
+nfe	435	Rejeição: NF-e não pode ter o indicativo do intermediador
+nfe	436	Rejeição: Código do meio de pagamento inexistente.
+nfe	437	Rejeição: CNPJ da instituição de pagamento inválido
+nfe	438	Rejeição: Obrigatória as informações do intermediador da transação para operação por site de terceiros
+nfe	439	Rejeição: Informações do intermediador da transação para operação por site de terceiros preenchido indevidamente
+nfe	440	Rejeição: CNPJ do intermediador da transação inválido
+nfe	441	Rejeição: Descrição do pagamento obrigatória para meio de pagamento 99- outros
+nfe	443	Rejeição: Código da bandeira de cartão de crédito e/ou débito inexistente.
+nfe	444	Rejeição: NFC-e com qrCode na versão 2 para Pessoa Física
+nfe	445	Rejeição: Parâmetro assinatura não deve ser informado no qrCode
+nfe	449	Rejeição: Modalidade de Frete não é por conta do Destinatário
+nfe	450	Rejeição: Modelo da NF-e diferente de 55
+nfe	451	Rejeição: Processo de emissão informado inválido
+nfe	452	Rejeição: Solicitada resposta assíncrona para Lote com somente 1 (uma) NF-e
+nfe	455	Rejeição: Órgão Autor do evento difere da UF da Chave de Acesso
+nfe	459	Rejeição: Cancelamento de Evento inexistente
+nfe	460	Rejeição: Protocolo do Evento difere do cadastrado
+nfe	461	Rejeição: Informado percentual de Gás Natural na mistura para produto diferente de GLP
+nfe	462	Rejeição: Código Identificador do CSC no QR-Code não cadastrado na SEFAZ
+nfe	463	Rejeição: Código Identificador do CSC no QR-Code foi revogado pela empresa
+nfe	464	Rejeição: Código de Hash no QR-Code difere do calculado
+nfe	465	Rejeição: Número de Controle da FCI inexistente
+nfe	466	Rejeição: Evento com Tipo de Autor incompatível
+nfe	467	Rejeição: Dados da NF-e divergentes do EPEC [tag:xxxx]
+nfe	468	Rejeição: NF-e com Tipo Emissão = 4, sem
+nfe	471	Rejeição: Informado NCM=00 indevidamente
+nfe	474	Rejeição: FCP não deve ser destacado na NF-e conforme legislação estadual [nItem:999]
+nfe	476	Rejeição: Código da UF diverge da UF da primeira NF- e do Lote
+nfe	478	Rejeição: Local da entrega não informado para faturamento direto de veículos novos
+nfe	479	Rejeição: Data de Emissão anterior a data de credenciamento ou anterior a Data de Abertura do estabelecimento
+nfe	480	Rejeição: Código Município do Emitente diverge do cadastrado na UF
+nfe	481	Rejeição: Código Regime Tributário do emitente diverge do cadastro na SEFAZ
+nfe	482	Rejeição: Código do Município do Destinatário diverge do cadastrado na UF
+nfe	483	Rejeição: Valor do desconto maior que valor do produto [nItem:nnn]
+nfe	484	Rejeição: Chave de Acesso com tipo de emissão diferente de 4 (posição 35 da Chave de Acesso)
+nfe	485	Rejeição: Duplicidade de numeração do EPEC (Modelo,
+nfe	486	Rejeição: Não informado o Grupo de Autorização para UF que exige a identificação do Escritório de Contabilidade na Nota Fiscal
+nfe	487	Rejeição: Escritório de Contabilidade não cadastrado na SEFAZ
+nfe	488	Rejeição: Vendas do Emitente incompatíveis com o Porte da Empresa
+nfe	489	Rejeição: CNPJ informado inválido (DV ou zeros)
+nfe	490	Rejeição: CPF informado inválido (DV ou zeros)
+nfe	491	Rejeição: tpEvento informado inválido
+nfe	494	Rejeição: Chave de Acesso inexistente [chNFe:99999999999999999999999999999999 999999999999]
+nfe	495	Rejeição: CPF do Emitente com Série incompatível
+nfe	496	Rejeição: Não informado o tipo de integração no pagamento com cartão de crédito / débito
+nfe	501	Rejeição: Prazo de cancelamento superior ao previsto na Legislação 2P12-18
+nfe	502	Rejeição: Erro na Chave de Acesso - Campo Id não corresponde à concatenação dos campos correspondentes
+nfe	503	Rejeição: Série utilizada fora da faixa permitida no SCAN (900-999)
+nfe	504	Rejeição: Data de Entrada/Saída posterior ao permitido
+nfe	505	Rejeição: Data de Entrada/Saída anterior ao permitido
+nfe	506	Rejeição: Data de Saída menor que a Data de Emissão
+nfe	508	Rejeição: CST incompatível na operação com Não Contribuinte [nItem:999]
+nfe	509	Rejeição: Informado código de município diferente de “9999999” para operação com o exterior
+nfe	510	Rejeição: Operação com Exterior e Código País destinatário é 1058 (Brasil) ou não informado
+nfe	511	Rejeição: Não é de Operação com Exterior e Código
+nfe	512	Rejeição: CNPJ do Local de Retirada inválido
+nfe	513	Rejeição: Código Município do Local de Retirada deve ser 9999999 para UF retirada = “EX”.
+nfe	514	Rejeição: CNPJ do Local de Entrega inválido
+nfe	518	Rejeição: CFOP de entrada para NF-e de saída
+nfe	519	Rejeição: CFOP de saída para NF-e de entrada
+nfe	520	Rejeição: CFOP de Operação com Exterior e UF destinatário difere de “EX”
+nfe	521	Rejeição: CFOP de Operação Estadual e UF do emitente difere da UF do destinatário para destinatário contribuinte do ICMS
+nfe	522	Rejeição: CFOP de Operação Estadual e UF emitente difere da UF remetente para remetente contribuinte do ICMS
+nfe	523	Rejeição: CFOP não é de Operação Estadual e UF emitente igual à UF destinatário
+nfe	524	Rejeição: CFOP de Operação com Exterior e não informado
+nfe	525	Rejeição: CFOP de Importação e não informado dados da DI
+nfe	527	Rejeição: Operação de Exportação com informação de ICMS incompatível
+nfe	528	Rejeição: Valor do ICMS difere do produto BC e Alíquota
+nfe	529	Rejeição: NCM de informação obrigatória para produto tributado pelo IPI
+nfe	530	Rejeição: Operação com tributação de ISSQN sem informar a Inscrição Municipal
+nfe	531	Rejeição: Total da BC ICMS difere do somatório dos itens
+nfe	532	Rejeição: Total do ICMS difere do somatório dos itens
+nfe	533	Rejeição: Total da BC ICMS-ST difere do somatório dos itens
+nfe	534	Rejeição: Total do ICMS-ST difere do somatório dos itens
+nfe	535	Rejeição: Total do Frete difere do somatório dos itens
+nfe	536	Rejeição: Total do Seguro difere do somatório dos itens
+nfe	537	Rejeição: Total do Desconto difere do somatório dos itens
+nfe	538	Rejeição: Total do IPI difere do somatório dos itens
+nfe	539	Rejeição: Duplicidade de NF-e com diferença na Chave de Acesso [chNFe: 999999999999999999999999999999999999999999 99][nRec:999999999999999]
+nfe	540	Rejeição: CPF do Local de Retirada inválido
+nfe	541	Rejeição: CPF do Local de Entrega inválido
+nfe	542	Rejeição: CNPJ do Transportador inválido
+nfe	543	Rejeição: CPF do Transportador inválido
+nfe	544	Rejeição: IE do Transportador inválida
+nfe	545	Rejeição: NF-e de devolução com valor total superior a NF-e devolvida
+nfe	546	Rejeição: NF-e de devolução com valor do ICMS superior a NF-e devolvida
+nfe	547	Rejeição: Dígito Verificador da Chave de Acesso da NF-e Referenciada inválido
+nfe	548	Rejeição: CNPJ da NF referenciada inválido.
+nfe	549	Rejeição: CNPJ da NF referenciada de produtor inválido.
+nfe	550	Rejeição: CPF da NF referenciada de produtor inválido.
+nfe	551	Rejeição: IE da NF referenciada de produtor inválido.
+nfe	552	Rejeição: Dígito Verificador da Chave de Acesso do CT-e referenciado inválido
+nfe	554	Rejeição: IE do Emitente informada como
+nfe	556	Rejeição: Justificativa de entrada em contingência não deve ser informada para tipo de emissão normal
+nfe	557	Rejeição: A Justificativa de entrada em contingência deve ser informada
+nfe	558	Rejeição: Data de entrada em contingência posterior a data de recebimento
+nfe	559	Rejeição: UF do Transportador não informada
+nfe	560	Rejeição: CNPJ base do emitente difere do CNPJ base da primeira NF-e do lote recebido
+nfe	562	Rejeição: Código Numérico informado na Chave de Acesso difere do Código Numérico da NF-e [chNFe:99999999999999999999999999999999999 999999999]
+nfe	564	Rejeição: Total do Produto / Serviço difere do somatório dos itens
+nfe	566	Rejeição: NF-e de devolução com valor do FCP superior a NF-e devolvida
+nfe	567	Rejeição: NF-e de devolução com valor do ICMS da UF Destino superior a NF-e devolvida
+nfe	569	Rejeição: Data de entrada em contingência muito atrasada
+nfe	570	Rejeição: Tipo de Emissão 3, 6 ou 7 só é válido nas contingências SCAN/SVC
+nfe	571	Rejeição: Tipo de Emissão informado diferente de 3 para contingência SCAN
+nfe	572	Rejeição: Erro Atributo ID do evento não corresponde a concatenação dos campos (“ID” + tpEvento + chNFe + nSeqEvento)
+nfe	573	Rejeição: Duplicidade de Evento
+nfe	574	Rejeição: Autor do evento diverge do emissor da NF-e
+nfe	575	Rejeição: Autor do evento diverge do destinatário da NF-e 2P21-14 - Se tpAutor=2-Empresa Destinatário:
+nfe	577	Rejeição: A data do evento não pode ser menor que a data de emissão da NF-e 2P13-14
+nfe	578	Rejeição: A data do evento não pode ser maior que a data do processamento
+nfe	579	Rejeição: A data do evento não pode ser menor que a data de autorização da NF-e 2P23-10
+nfe	580	Rejeição: Evento exige uma NF- e autorizada
+nfe	581	Rejeição: NF-e de devolução com valor do FCP da UF Destino superior a NF-e devolvida
+nfe	582	Rejeição: UF não atendida pela SVC-[AN/RS]
+nfe	583	Rejeição: Versão da mensagem inferior a 2.00
+nfe	584	Rejeição: tpEmis informado é incompatível com a SVC-[AN/RS]
+nfe	585	Rejeição: Transportador não autorizado a emitir evento para esse documento fiscal.
+nfe	586	Rejeição: Serviço não disponível na SVC
+nfe	590	Rejeição: Informado CST para emissor do Simples
+nfe	591	Rejeição: Informado CSOSN para emissor que não é do Simples Nacional (CRT diferente de 1)
+nfe	592	Rejeição: A NF-e deve ter pelo menos um item de produto sujeito ao ICMS.
+nfe	594	Rejeição: Número de sequência do evento informado é maior do que o permitido
+nfe	595	Rejeição: Obrigatória a informação da justificativa do evento.
+nfe	596	Rejeição: Evento apresentado fora do prazo: [prazo vigente]
+nfe	597	Rejeição: CFOP de Importação e não informado dados de IPI
+nfe	598	Rejeição: NF-e emitida em ambiente de homologação com Razão Social do destinatário diferente de NF-E EMITIDA EM AMBIENTE DE HOMOLOGACAO -
+nfe	599	Rejeição: CFOP de Importação e não informado dados de II
+nfe	600	Rejeição: CSOSN incompatível na operação com Não Contribuinte [nItem:999]
+nfe	601	Rejeição: Total do II difere do somatório dos itens
+nfe	602	Rejeição: Total do PIS difere do somatório dos itens sujeitos ao ICMS
+nfe	603	Rejeição: Total da COFINS difere do somatório dos itens sujeitos ao ICMS
+nfe	604	Rejeição: Total do vOutro difere do somatório dos itens
+nfe	605	Rejeição: Total do vServ difere do somatório do vProd dos itens sujeitos ao ISSQN
+nfe	606	Rejeição: Total do vBC do ISS difere do somatório dos itens
+nfe	607	Rejeição: Total do ISS difere do somatório dos itens
+nfe	608	Rejeição: Total do PIS difere do somatório dos itens sujeitos ao ISSQN
+nfe	609	Rejeição: Total da COFINS difere do somatório dos itens sujeitos ao ISSQN
+nfe	610	Rejeição: Total da NF difere do somatório dos Valores compõe o valor Total da NF.
+nfe	611	Rejeição: cEAN inválido
+nfe	612	Rejeição: cEANTrib inválido
+nfe	614	Rejeição: Chave de Acesso inválida (Código UF inválido)
+nfe	615	Rejeição: Chave de Acesso inválida (Ano < 06 ou Ano maior que Ano corrente)
+nfe	616	Rejeição: Chave de Acesso inválida (Mês < 1 ou Mês > 12)
+nfe	617	Rejeição: Chave de Acesso inválida (CNPJ/CPF zerado ou dígito inválido)
+nfe	618	Rejeição: Chave de Acesso inválida (modelo diferente de 55/65)
+nfe	619	Rejeição: Chave de Acesso inválida (número NF = 0)
+nfe	621	Rejeição: CPF Emitente não cadastrado
+nfe	622	Rejeição: IE emitente não vinculada ao CPF
+nfe	623	Rejeição: CPF Destinatário não cadastrado
+nfe	624	Rejeição: IE Destinatário não vinculada ao CPF
+nfe	625	Rejeição: Inscrição SUFRAMA deve ser informada na venda com isenção para ZFM
+nfe	626	Rejeição: CFOP de operação isenta para ZFM diferente do previsto
+nfe	627	Rejeição: O valor do ICMS desonerado deve ser informado
+nfe	628	Rejeição: Total da NF superior ao valor limite estabelecido pela SEFAZ [Limite]
+nfe	629	Rejeição: Valor do Produto difere do produto Valor
+nfe	630	Rejeição: Valor do Produto difere do produto Valor
+nfe	631	Rejeição: Ambiente de autorização não suporta esta operação
+nfe	633	Rejeição: Ambiente de autorização inválido para emissão pelo PAA
+nfe	635	Rejeição: NF-e com mesmo número e série já transmitida e aguardando processamento
+nfe	650	Rejeição: Evento de "Ciência da Emissão" para NF-e Cancelada ou Denegada
+nfe	651	Rejeição: Evento de "Desconhecimento da Operação" para NF-e Cancelada ou Denegada
+nfe	652	Rejeição: NF-e para emitente pessoa física
+nfe	655	Rejeição: Evento de Ciência da Emissão informado após a manifestação final do destinatário
+nfe	656	Rejeição: Consumo indevido pelo aplicativo da empresa [det: Quantidade de rejeições encontradas: XXX, NF-e: CHAVE_ACESSO]
+nfe	657	Rejeição: Data de Pagamento inválida [nOcor:999]
+nfe	658	Rejeição: UF do destinatário da Chave de Acesso diverge da UF autorizadora
+nfe	659	Rejeicao: Ano-Mes da Data de Emissao diverge do Ano-Mes da Chave de Acesso
+nfe	660	Rejeição: CFOP de Combustível e não informado grupo de combustível da NF-e
+nfe	661	Rejeição: NF-e já existente para o número do EPEC informado
+nfe	662	Rejeição: Numeração do EPEC está inutilizada na Base de Dados da SEFAZ
+nfe	663	Rejeição: Alíquota do ICMS com valor superior a 4 por cento na operação de saída interestadual com produtos importados
+nfe	664	Rejeição: Informado código de crédito presumido (cCredPresumido) incorreto, inexistente ou incompatível na UF [nItem: nnn]
+nfe	665	Rejeição: Não informado código de benefício fiscal de redução de BC (cBenefRBC) quando percentual de redução de BC for maior que zero
+nfe	666	Rejeição: Informado código de benefício fiscal de redução de BC (cBenefRBC) incorreto, inexistente ou incompatível na UF [nItem: nnn]
+nfe	667	Rejeição: Processo de Emissão pelo PAA incompatível com a Série da NF
+nfe	669	Rejeição: Local de retirada informado indevidamente
+nfe	670	Rejeição: CNPJ do PAA inválido
+nfe	671	Rejeição: Provedor de Assinatura e Autorização não existe na base da SEFAZ
+nfe	672	Rejeição: Emitente não associado ao PAA
+nfe	678	Rejeição: NF referenciada com UF diferente da NF-e complementar
+nfe	679	Rejeição: Modelo da NF-e referenciada diferente de 55
+nfe	680	Rejeição: Duplicidade de NF-e referenciada (Chave de Acesso referenciada mais de uma vez)
+nfe	681	Rejeição: Duplicidade de NF Modelo 1 referenciada (CNPJ, Modelo, Série e Número)
+nfe	682	Rejeição: Duplicidade de NF de Produtor referenciada (IE, Modelo, Série e Número)
+nfe	683	Rejeição: Modelo do CT-e referenciado diferente de 57
+nfe	684	Rejeição: Duplicidade de Cupom Fiscal referenciado (Modelo, Número de Ordem e COO)
+nfe	685	Rejeição: Total do Valor Aproximado dos Tributos difere do somatório dos itens
+nfe	686	Rejeição: NF Complementar referencia uma NF-e cancelada
+nfe	687	Rejeição: NF Complementar referencia uma NF-e denegada
+nfe	688	Rejeição: NF referenciada de Produtor com IE inexistente [nRef: xxx]
+nfe	689	Rejeição: NF referenciada de Produtor com IE não vinculada ao CNPJ/CPF informado [nRef: xxx]
+nfe	690	Rejeição: Pedido de Cancelamento para NF-e com CT-e / MDF-e 4P15-22
+nfe	691	Rejeição: Chave de Acesso da NF-e diverge da Chave de Acesso do EPEC [Chave EPEC: xxxxxxxxx]
+nfe	692	Rejeição: Existe EPEC registrado para esta Série e Número [Chave EPEC: xxxxxxxxxxx]
+nfe	693	Rejeição: Alíquota de ICMS superior à definida para a operação interestadual [nItem:999]
+nfe	694	Rejeição: Não informado o grupo de ICMS para a UF de destino [nItem:999]
+nfe	695	Rejeição: Informado indevidamente o grupo de ICMS para a UF de destino [nItem:999]
+nfe	696	Rejeição: Operação com não contribuinte deve indicar operação com consumidor final
+nfe	697	Rejeição: Alíquota interestadual do ICMS com origem diferente do previsto [nItem:999]
+nfe	698	Rejeição: Alíquota interestadual do ICMS incompatível com as UF envolvidas na operação [nItem:999]
+nfe	699	Rejeição: Percentual do ICMS Interestadual para a UF de destino difere do previsto para o ano da Data de Emissão [nItem:999]
+nfe	700	Rejeição: Total da quantidade tributada do ICMS monofásico próprio difere do somatório dos itens.
+nfe	701	Rejeição: NF-e não pode utilizar a versão 3.00
+nfe	702	Rejeição: NFC-e não é aceita pela UF do Emitente
+nfe	703	Rejeição: Data-Hora de Emissão posterior ao horário de recebimento
+nfe	704	Rejeição: NFC-e com Data-Hora de emissão atrasada
+nfe	705	Rejeição: NFC-e com data de entrada/saída
+nfe	706	Rejeição: NFC-e para operação de entrada
+nfe	707	Rejeição: NFC-e para operação interestadual ou com o exterior
+nfe	708	Rejeição: NFC-e não pode referenciar documento fiscal
+nfe	709	Rejeição: NFC-e com formato de DANFE inválido
+nfe	710	Rejeição: NF-e com formato de DANFE inválido
+nfe	711	Rejeição: NF-e com contingência off-line
+nfe	712	Rejeição: NFC-e com contingência off-line para a UF
+nfe	713	Rejeição: Tipo de Emissão diferente de 6 ou 7 para contingência da SVC acessada
+nfe	714	Rejeição: NFC-e com contingência DPEC inexistente
+nfe	715	Rejeição: NFC-e com finalidade inválida
+nfe	716	Rejeição: NFC-e em operação não destinada a consumidor final
+nfe	717	Rejeição: NFC-e em operação não presencial
+nfe	718	Rejeição: NFC-e não deve informar IE de Substituto
+nfe	719	Rejeição: NF-e sem a identificação do destinatário
+nfe	720	Rejeição: Na operação com Exterior deve ser informada tag idEstrangeiro
+nfe	721	Rejeição: Operação interestadual deve informar CNPJ ou CPF.
+nfe	722	Rejeição: CFOP de Transporte Inexistente
+nfe	723	Rejeição: Operação interna com idEstrangeiro informado deve ser para consumidor final
+nfe	724	Rejeição: NF-e sem o nome do destinatário
+nfe	725	Rejeição: NFC-e com CFOP inválido
+nfe	726	Rejeição: NF-e sem a informação de endereço do destinatário
+nfe	727	Rejeição: Operação com Exterior e UF diferente de EX
+nfe	728	Rejeição: NF-e sem informação da IE do destinatário
+nfe	729	Rejeição: NFC-e com informação da IE do destinatário
+nfe	730	Rejeição: NFC-e com Inscrição Suframa
+nfe	731	Rejeição: CFOP de operação com Exterior e idDest <>
+nfe	732	Rejeição: CFOP de operação interestadual e idDest <>
+nfe	733	Rejeição: CFOP de operação interna e idDest <> 1
+nfe	734	Rejeição: NFC-e com Unidade de Comercialização inválida
+nfe	735	Rejeição: NFC-e com Unidade de Tributação inválida
+nfe	736	Rejeição: NFC-e com grupo de Veículos novos
+nfe	737	Rejeição: NFC-e com grupo de Medicamentos
+nfe	738	Rejeição: NFC-e com grupo de Armamentos
+nfe	739	Rejeição: NFC-e com grupo de Combustível
+nfe	740	Rejeição: NFC-e com CST 51-Diferimento
+nfe	741	Rejeição: NFC-e com Partilha de ICMS entre UF
+nfe	742	Rejeição: NFC-e com grupo do IPI
+nfe	743	Rejeição: NFC-e com grupo do II
+nfe	744	Rejeição: Total da quantidade tributada do ICMS monofásico retido anteriormente difere do somatório dos itens.
+nfe	745	Rejeição: NF-e sem grupo do PIS
+nfe	746	Rejeição: NFC-e com grupo do PIS-ST
+nfe	747	Rejeição: Não permitido o preenchimento do grupo de UF de origem do combustível [nItem:999]
+nfe	748	Rejeição: NF-e sem grupo da COFINS
+nfe	749	Rejeição: NFC-e com grupo da COFINS-ST
+nfe	750	Rejeição: NFC-e ou NF-e com DANFE Simplificado
+nfe	751	Rejeição: NFC-e com valor total superior ao permitido para destinatário não identificado (Nome) [Limite]
+nfe	752	Rejeição: NFC-e com valor total superior ao permitido para destinatário não identificado (Endereço) [Limite]
+nfe	753	Rejeição: NFC-e com Frete
+nfe	754	Rejeição: NFC-e com dados do Transportador
+nfe	755	Rejeição: NFC-e com dados de Retenção do ICMS no Transporte
+nfe	756	Rejeição: NFC-e com dados do veículo de Transporte
+nfe	757	Rejeição: NFC-e com dados de Reboque do veículo de Transporte
+nfe	758	Rejeição: NFC-e com dados do Vagão de Transporte
+nfe	759	Rejeição: NFC-e com dados da Balsa de Transporte
+nfe	760	Rejeição: NFC-e com dados de cobrança (Fatura,
+nfe	761	Rejeição: Código de Produto ANP inexistente [nItem:999]
+nfe	762	Rejeição: NFC-e com dados de compras (Empenho,
+nfe	763	Rejeição: NFC-e com dados de aquisição de Cana
+nfe	765	Rejeição: Lote só poderá conter NF-e ou NFC-e
+nfe	766	Rejeição: NFC-e com CST 50-Suspensão
+nfe	767	Rejeição: NFC-e com somatório dos pagamentos diferente do total da Nota Fiscal
+nfe	768	Rejeição: NF-e não deve possuir o grupo de Formas de Pagamento
+nfe	769	Rejeição: A critério da UF NFC-e deve possuir o grupo de Formas de Pagamento
+nfe	770	Rejeição: CFOP Inexistente [nItem:nnn]
+nfe	771	Rejeição: Operação Interestadual e UF de destino com EX
+nfe	772	Rejeição: Operação Interestadual e UF de destino igual à UF do emitente
+nfe	773	Rejeição: Operação Interna e UF de destino difere da UF do emitente
+nfe	774	Rejeição: NFC-e com indicador de item não participante do total
+nfe	775	Rejeição: Modelo da NFC-e diferente de 65
+nfe	776	Rejeição: Solicitada resposta síncrona para UF que não disponibiliza este atendimento
+nfe	777	Rejeição: Obrigatória a informação do NCM completo
+nfe	778	Rejeição: Informado NCM inexistente.
+nfe	779	Rejeição: Informado Capítulo do NCM inexistente
+nfe	780	Rejeição: Total da NFC-e superior ao valor limite estabelecido pela SEFAZ [Limite]
+nfe	781	Rejeição: Emissor não habilitado para emissão da NFC-e
+nfe	782	Rejeição: NFC-e não é autorizada pelo SCAN
+nfe	783	Rejeição: NFC-e não é autorizada pela SVC
+nfe	785	Rejeição: NFC-e com entrega a domicílio não permitida pela UF
+nfe	786	Rejeição: NFC-e de entrega a domicílio sem dados do Transportador
+nfe	787	Rejeição: NFC-e de entrega a domicílio sem a identificação do destinatário
+nfe	788	Rejeição: NFC-e de entrega a domicílio sem o endereço do destinatário
+nfe	789	Rejeição: NFC-e para destinatário contribuinte de ICMS
+nfe	790	Rejeição: Operação com Exterior para destinatário
+nfe	791	Rejeição: NF-e com indicação de destinatário isento de IE, com a informação da IE do destinatário
+nfe	792	Rejeição: Informada a IE do destinatário para operação com destinatário no Exterior
+nfe	793	Rejeição: Informado Capítulo do NCM inexistente
+nfe	794	Rejeição: NF-e com indicativo de NFC-e com entrega a domicílio
+nfe	795	Rejeição: Total do ICMS desonerado difere do somatório dos itens
+nfe	796	Rejeição: CNPJ recebedor do pagamento inválido [nOcor:999]
+nfe	797	Rejeição: Data de vencimento da parcela superior a 10 anos da data atual [nOcor: 999]
+nfe	798	Rejeição: Valor total do ICMS relativo Fundo de Combate à Pobreza (FCP) da UF de destino difere do somatório do valor dos itens
+nfe	799	Rejeição: Valor total do ICMS Interestadual da UF de destino difere do somatório dos itens
+nfe	800	Rejeição: Valor total do ICMS Interestadual da UF do remetente difere do somatório dos itens
+nfe	805	Rejeição: A SEFAZ do destinatário não permite
+nfe	806	Rejeição: Operação com ICMS-ST sem informação do CEST.
+nfe	807	Rejeição: NFC-e com grupo de ICMS para a UF do destinatário
+nfe	811	Rejeição: Pedido de Prorrogação deferido impede o cancelamento da NFe
+nfe	812	Rejeição: Regime Tributário SN, com excesso de sublimite não é permitido para Emitentes desta UF
+nfe	813	Rejeição: QR-Code com sequência de escape para o e-comercial. Usar CDATA
+nfe	814	Rejeição: Nota Fiscal com grupo de comércio exterior
+nfe	815	Rejeição: Valor do ICMS Interestadual para UF de Destino difere do calculado [nItem:999] (Valor
+nfe	816	Rejeição: Valor do ICMS Interestadual para UF do Remetente difere do calculado [nItem:999] (Valor
+nfe	818	Rejeição: CNPJ incorreto na assinatura da NFF
+nfe	819	Rejeição: Informação de Solicitação de NFF não pode estar preenchido
+nfe	820	Rejeição: Informado produto fiscal de NFF
+nfe	821	Rejeição: Data-Hora de Entrega superior a data de emissão do evento
+nfe	822	Rejeição: Data-Hora do Hash do Comprovante de Entrega superior a data de emissão do evento
+nfe	823	Rejeição: Data-Hora de Entrega inferior a data de emissão da NF-e 2P36-10 Data-Hora do Hash do Comprovante de Entrega inferior a data de emissão da NF-e
+nfe	824	Rejeição: Data-Hora do Hash do Comprovante de Entrega inferior a data de emissão da NF-e
+nfe	825	Rejeição: Não permitido mais de um Evento deste tipo para a NF-e
+nfe	827	Rejeição: Obrigatório informar o tipo de autorização
+nfe	828	Rejeição: Não permitido informar o campo tipo de autorização
+nfe	829	Rejeição: Condição de uso não informado para o tipo de autorização de uso
+nfe	832	Rejeição: CNPJ incorreto na transmissão da NFF
+nfe	833	Rejeição: Informada embalagem do produto
+nfe	834	Rejeição: Informação de Solicitação de NFF não preenchida
+nfe	835	Rejeição: Em algum item da NF-e foi informado produto
+nfe	836	Rejeição: Não informada Guia de Trânsito Animal [nItem: 999]
+nfe	837	Rejeição: Guia de trânsito inválida
+nfe	838	Rejeição: Guia de trânsito já utilizada
+nfe	839	Rejeição: Madeira sem documento de origem [nItem:
+nfe	840	Rejeição: NCM de medicamento e não informado o grupo de medicamento (med) [nItem:nnn]
+nfe	841	Rejeição: Código do Tipo de Veículo Inexistente [nItem:nnn]
+nfe	842	Rejeição: Código da espécie de Veículo Inexistente [nItem:nnn]
+nfe	843	Rejeição: Código da espécie de Veículo incompatível com o tipo do Veículo. [nItem:nnn]
+nfe	844	Rejeição: Código de Item da Lista de Serviços inexistente. [nItem:nnn]
+nfe	845	Rejeição: O Grupo Transportador não pode ser preenchido para Modalidade do frete informada
+nfe	846	Rejeição: Transporte próprio por conta do Remetente e CNPJ Base ou CPF do Transportador difere do CNPJ Base ou CPF do Remetente
+nfe	847	Rejeição: Transporte não é próprio por conta do Remetente e CNPJ
+nfe	848	Rejeição: Transporte próprio por conta do Destinatário e CNPJ Base ou CPF do Transportador difere do CNPJ Base ou CPF do Destinatário
+nfe	849	Rejeição: Transporte não é próprio por conta do Destinatário e CNPJ
+nfe	850	Rejeição: Data de vencimento da parcela não informada ou menor que a Data de vencimento da parcela anterior [nOcor:999]
+nfe	851	Rejeição: Soma do valor das parcelas difere do Valor
+nfe	852	Rejeição: Número da parcela inválido ou não informado [nOcor:999]
+nfe	853	Rejeição: Dados de cobrança não devem ser informados para pagamento à vista
+nfe	854	Rejeição: Unidade Tributável (tag:uTrib) incompatível com produto informado [nItem:nnn]
+nfe	856	Rejeição: Campo valor de partida não preenchido para produto GLP [nItem: nnn].
+nfe	857	Rejeição: Informado Duplicata Mercantil como
+nfe	858	Rejeição: Grupo de Tributação informado indevidamente [nItem: nnn]
+nfe	859	Rejeição: Total do FCP retido anteriormente por
+nfe	860	Rejeição: Valor do FCP informado difere de base de cálculo*alíquota [nItem: nnn]
+nfe	861	Rejeição: Total do FCP difere do somatório dos itens
+nfe	862	Rejeição: Total do FCP ST difere do somatório dos itens
+nfe	863	Rejeição: Total do IPI devolvido difere do somatório dos itens
+nfe	864	Rejeição: NF-e com indicativo de Operação presencial, fora do estabelecimento e não informada NF referenciada
+nfe	865	Rejeição: Total dos pagamentos menor que o total da nota
+nfe	866	Rejeição: Ausência de troco quando o valor dos pagamentos informados for maior que o total da nota
+nfe	867	Rejeição: Grupo duplicata informado e forma de pagamento não é Duplicata Mercantil.
+nfe	868	Rejeição: Grupos Veiculo Transporte e Reboque não devem ser informados
+nfe	869	Rejeição: Valor do troco incorreto
+nfe	870	Rejeição: Data de validade incompatível com data de fabricação [nItem:nnn]
+nfe	871	Rejeição: O campo Meio de Pagamento deve ser preenchido com a opção Sem Pagamento
+nfe	872	Rejeição: Informado Duplicata Mercantil como
+nfe	873	Rejeição: Operação com medicamentos e não informado os campos de rastreabilidade [nItem:nnn]
+nfe	874	Rejeição: Percentual de FCP inválido [nItem: nnn]
+nfe	875	Rejeição: Percentual de FCPST inválido [nItem: nnn]
+nfe	876	Rejeição: Operação interestadual para Consumidor
+nfe	877	Rejeição: Data de fabricação maior que a data de processamento [nItem:nnn]
+nfe	878	Rejeição: Endereço do site da UF da Consulta por chave de acesso diverge do previsto
+nfe	879	Rejeição: Informado item “Produzido em Escala NÃO Relevante” e não informado CNPJ do Fabricante [nItem:nnn]
+nfe	880	Rejeição: Percentual de FCP igual a zero [nItem: nnn]
+nfe	881	Rejeição: Percentual de FCPST igual a zero [nItem: nnn]
+nfe	882	Rejeição: GTIN (cEAN) com prefixo inválido [nItem:999]
+nfe	883	Rejeição: GTIN (cEAN) sem informação [nItem:999]
+nfe	884	Rejeição: GTIN da unidade tributável (cEANTrib) com prefixo inválido [nItem:999]
+nfe	885	Rejeição: GTIN informado, mas não informado o GTIN da unidade tributável [nItem:999]
+nfe	886	Rejeição: GTIN da unidade tributável informado, mas não informado o GTIN [nItem:999]
+nfe	888	Rejeição: GTIN da unidade tributável (cEANTrib) sem informação [nItem:999]
+nfe	889	Rejeição: Obrigatória a informação do GTIN para o produto [nItem:999]
+nfe	890	Rejeição: GTIN inexistente no Cadastro
+nfe	891	Rejeição: GTIN incompatível com a NCM [nItem:999; NCM esperada: 99999999]
+nfe	892	Rejeição: GTIN incompatível com CEST [nItem:999; CEST esperado: 9999999]
+nfe	893	Rejeição: GTIN da unidade tributável diverge do GTIN Contido cadastrado no CCG [nItem:999; GTIN Contido esperado: 99999999999999]
+nfe	894	Rejeição: GTIN da unidade tributável inexistente no Cadastro Centralizado de GTIN (CCG) [nItem:999]
+nfe	895	Rejeição: GTIN da unidade tributável incompatível com a NCM [nItem:999; NCM esperada: 99999999]
+nfe	896	Rejeição: GTIN da unidade tributável incompatível com CEST [nItem:999; CEST esperado: 9999999]
+nfe	897	Rejeição: Valor Fatura maior que Valor Total da NF- e
+nfe	898	Rejeição: Data de vencimento da parcela não informada ou menor que Data de Autorização [nOcor:999]
+nfe	899	Rejeição: Informado incorretamente o campo meio de pagamento
+nfe	900	Rejeição: Data de vencimento da parcela não informada ou menor que Data de Emissão [nOcor:999]
+nfe	901	Rejeição: Valor do Desconto da Fatura maior que Valor Original da Fatura
+nfe	902	Rejeição: Valor Liquido da Fatura difere do Valor
+nfe	903	Rejeição Versão informada no QR-Code (“100”) não é mais válida para a data de emissão
+nfe	904	Rejeição: Informado indevidamente campo valor de pagamento
+nfe	905	Rejeição: Campos do grupo Fatura não informados
+nfe	907	Rejeição: Grupo de combustível não pode ter o índice de mistura do Biocombustível. [nItem:999]
+nfe	908	Rejeição: Obrigatório o preenchimento do índice de mistura do Biocombustível. [nItem:999]
+nfe	909	Rejeição: Obrigatório o preenchimento do grupo de UF de origem do combustível [nItem:999]
+nfe	910	Rejeição: Chave de Acesso NF-e Substituta inválida (Mês)
+nfe	911	Rejeição: Chave de Acesso NF-e Substituta incorreta (mesma
+nfe	913	Rejeição: NF-e Substituta
+nfe	914	Rejeição: Data de emissão da NF-e Substituta maior que 2 horas da data de emissão da NF-e a ser cancelada
+nfe	915	Rejeição: Valor total da NF-e Substituta difere do valor da NF-e a ser cancelada
+nfe	916	Rejeição: Valor total do ICMS da NF-e Substituta difere do valor da NF-e a ser cancelada
+nfe	917	Rejeição: Identificação do destinatário da NF-e Substituta difere da identificação do destinatário da NF-e a ser cancelada.
+nfe	918	Rejeição: Quantidade de itens da NF-e Substituta difere da quantidade de itens da NF-e a ser cancelada.
+nfe	919	Rejeição: Item da NF-e Substituta difere do mesmo item da NF-e a ser cancelada.
+nfe	920	Rejeição: Tipo de Emissão inválido no Cancelamento por
+nfe	922	Rejeição: Contranota de Produtor só pode referenciar NF-e ou NF de Produtor Modelo 4
+nfe	923	Rejeição: Referenciado documento de operação interna em operação interestadual ou com o exterior
+nfe	924	Rejeição: Informado Cupom Fiscal referenciado
+nfe	925	Rejeição: NF-e com identificação de estrangeiro e inscrição estadual informada para destinatário
+nfe	926	Rejeição: Operação com Exterior e país de destino igual a Brasil
+nfe	927	Rejeição: Número do item fora da ordem sequencial.
+nfe	928	Rejeição: Informado código de benefício fiscal para CST sem benefício fiscal [nItem: nnn]
+nfe	929	Rejeição: Informado CST de diferimento sem as informações de diferimento [nItem: nnn]
+nfe	930	Rejeição: CST com benefício fiscal e não informado o código de benefício fiscal [nItem: nnn]
+nfe	931	Rejeição: CST não corresponde ao tipo de código de benefício fiscal [nItem: nnn]
+nfe	932	Rejeição: Informada modalidade de determinação da BC da ST como MVA e não informado o campo pMVAST [nItem: nnn]
+nfe	933	Rejeição: Informada modalidade de determinação da BC da ST diferente de MVA e informado o campo pMVAST [nItem: nnn]
+nfe	934	Rejeição: Não informado valor do ICMS desonerado ou o Motivo de desoneração [nItem: nnn]
+nfe	935	Rejeição: Valor total da Base de Cálculo superior ao valor limite estabelecido [Valor Limite: R$ XXX.XXX,XX] (valor definido pela UF)
+nfe	936	Rejeição: Razão Social do emitente diverge do informado no cadastro da SEFAZ
+nfe	938	Rejeição: Não informada vBCSTRet, pST, vICMSSubstituto e vICMSSTRet [nItem: 999]
+nfe	942	Rejeição: IE do local de retirada não cadastrada
+nfe	943	Rejeição: IE do local de retirada não vinculada ao CNPJ
+nfe	944	Rejeição: IE do local de retirada não vinculada ao CPF
+nfe	945	Rejeição: IE do local de entrega não cadastrada
+nfe	946	Rejeição: Informado código de benefício fiscal incorreto ou inexistente na UF [nItem: nnn]
+nfe	947	Rejeição: IE do local de entrega não vinculada ao CNPJ
+nfe	948	Rejeição: IE do local de entrega não vinculada ao CPF
+nfe	9491	Rejeição: GTIN com dígito verificador inválido
+nfe	9492	Rejeição: GTIN não possui prefixo 789 ou 790 (Brasil)
+nfe	9495	Rejeição: GTIN existe no CCG com situação inválida. Solicitar ao dono da marca que entre em contato com a GS1
+nfe	9496	Rejeição: GTIN existe no CCG, mas dono da marca não autorizou a publicação das informações. Entrar em contato com o dono da marca
+nfe	9497	Rejeição: GTIN existe no CCG com NCM não cadastrado
+nfe	9498	Rejeição: GTIN existe no CCG com NCM inválido
+nfe	953	Rejeição: Informado ECF referenciado para CFOP
+nfe	957	Rejeição: Tipo de emissão incompatível com o Processo de Emissão C. Identificação do Emitente
+nfe	958	Rejeição: Somatório dos percentuais originários para a UF do combustível diverge de 100. [nItem:999]
+nfe	959	Rejeição: NF-e não pode ter preenchimento de Grupo de Tributação do ICMS monofásica sobre combustíveis. [nItem:999]
+nfe	960	Rejeição: Obrigatório o preenchimento de Grupo de Tributação do ICMS monofásica sobre combustíveis. [nItem:999]
+nfe	961	Rejeição: CNPJ transacional do pagamento inválido [nOcor:999)
+nfe	962	Rejeição: Valor do ICMS próprio difere do calculado. [nItem:999]
+nfe	963	Rejeição: Tipo de pagamento não aceita o grupo de cartões ou boletos. [nOcor:999]
+nfe	964	Rejeição: Valor do ICMS com retenção difere do calculado. [nItem:999]
+nfe	965	Rejeição: Valor do troco acima do permitido
+nfe	966	Rejeição: Obrigatório o preenchimento da origem da mercadoria [nItem:nnn]
+nfe	967	Rejeição: Total do ICMS monofásico próprio difere do somatório dos itens.
+nfe	968	Rejeição: Total do ICMS monofásico sujeito a retenção difere do somatório dos itens.
+nfe	969	Rejeição: Total do ICMS monofásico retido anteriormente difere do somatório dos itens.
+nfe	970	Rejeição: Código de País inexistente [local de retirada/entrega]
+nfe	971	Rejeição: IE inválida [local de retirada/entrega]
+nfe	972	Rejeição: Obrigatória as informações do responsável técnico
+nfe	973	Rejeição: CNPJ do responsável técnico inválido
+nfe	974	Rejeição: CNPJ do responsável técnico diverge do cadastrado
+nfe	975	Rejeição: Obrigatória a informação do identificador do CSRT e do Hash do CSRT
+nfe	976	Rejeição: Identificador do CSRT não cadastrado na SEFAZ
+nfe	977	Rejeição: Identificador do CSRT revogado
+nfe	978	Rejeição: Hash do CSRT diverge do calculado
+nfe	998	Rejeição: Serviço Desativado.
+nfse	E0001	O prazo de aceitação da versão do leiaute da DPS expirou.
+nfse	E0004	Conteúdo do identificador informado na DPS difere da concatenação dos campos correspondentes.
+nfse	E0006	Ambiente informado diverge do ambiente de recebimento para o qual o emitente enviou a DPS.
+nfse	E0008	A data e hora de emissão da DPS deve ser anterior ou igual à data do seu processamento (dhProc) pelo Sistema Nacional NFS-e.
+nfse	E0010	A série informada na DPS não pertence à faixa definida para o tipo de emissor utilizado para a sua emissão.
+nfse	E0014	Conjunto de Série, Número, Código do Município Emissor e CNPJ/CPF informado nesta DPS já existe em uma NFS-e gerada a partir de uma DPS enviada anteriormente.
+nfse	E0015	A data de competência informada na DPS não pode ser posterior à data de emissão (dhEmi) da DPS.
+nfse	E0016	A data de competência deve ser igual ou posterior à data de ativação do convênio do município emissor informado na DPS, exceto quando o emitente for MEI na data de competência informada.
+nfse	E0018	A data de competência informada na DPS deve ser igual ou posterior à data de inscrição do CNPJ do emitente no cadastro CNPJ.
+nfse	E0020	A data de competência informada na DPS deve ser igual ou posterior à data de inscrição do CPF do emitente no cadastro CPF.
+nfse	E0023	A data de competência informada na DPS deve ser igual ou posterior à data do indicador municipal, registrada no CNC do município correspondente ao município emissor da DPS (cLocEmi).
+nfse	E0025	A data de competência informada na DPS deve ser igual ou posterior à data autorização de uso do emissores, registrada no CNC do município correspondente ao município emissor da DPS (cLocEmi) para o contribuinte.
+nfse	E0027	Em caso de importação de serviço o emitente da DPS dever ser obrigatoriamente o tomador/adquirente ou intermediário.
+nfse	E0029	O motivo da emissão não pode ser preenchido se o emitente for o prestador de serviço.
+nfse	E0031	Se o emitente for o tomador/adquirente ou intermediário de serviço (tpEmit = 2 ou 3, respectivamente), então este campo deve ser preenchido obrigatoriamente somente pelo valor 1 - Importação de Serviço.
+nfse	E0034	Não é permitido informar nenhuma chave de acesso de NFSe.
+nfse	E0037	O código do município emissor informado na DPS é inexistente no cadastro de convênio municipal do sistema nacional.
+nfse	E0038	A situação do convênio do município emissor informado na DPS deve ser "ATIVO" no cadastro de convênio municipal do sistema nacional.
+nfse	E0039	O município emissor informado na DPS deve estar parametrizado para utilizar os emissores públicos nacionais, conforme parametrização do município no Sistema Nacional NFS-e, exceto quando o emitente for MEI ou ME/EPP apurando o ISSQN pelo Simples Nacional, quando a data de competência informada na DPS for igual ou posterior à 01/11/2026.
+nfse	E0041	O município emissor não corresponde ao município do emitente MEI no CNPJ.
+nfse	E0042	Chave de NFS-e a ser substituída é inválida.
+nfse	E0044	NFS-e não existe na base de dados do autorizador de NFS-e nacional. Informe uma chave de NFS-e existente.
+nfse	E0046	Uma NFS-e cancelada não pode ser substituída. Informe uma chave de NFS-e não cancelada anteriormente.
+nfse	E0050	Uma NFS-e não pode ser substituída fora do prazo estabelecido pelo município emissor da NFS-e.
+nfse	E0056	NFS-e não pode ser substituída pois não possui identificação do tomador.
+nfse	E0058	Não poderá ocorrer a substituição de NFS-e com alteração da identificação do não emitente, conforme parametrização do município emissor da NFS-e.
+nfse	E0059	Os campos data de competência (dCompet), subitem da lista nacional de serviços (cTribNac), código complementar municipal (cTribMun) e local da prestação (cLocPrestacao), não podem ser alterados quando a opção do simples nacional for Não Optante (opSimpNac = 1), se a opção do simples nacional continuar como Não Optante (opSimpNac = 1) na data de competência da nota substituta.
+nfse	E0060	Os campos data de competência (dCompet), identificação do Tomador (se identificado na DPS da nota original (CPF/CNPJ/NIF)) e valor do serviço (vServ), não podem ser alterados quando a opção do simples nacional for: 1) Não Optante (opSimpNac = 1) na nota original e a opção do simples nacional mudar para MEI (opSimpNac = 2) ou ME/EPP (opSimpNac = 3) na data de competência da nota substituta.
+nfse	E0061	Os campos data de competência (dCompet), identificação do Tomador (se identificado na DPS da nota original (CPF/CNPJ/NIF)) e valor do serviço (vServ), não podem ser alterados quando a opção do simples nacional for: 1) MEI (opSimpNac = 2) na nota original e a opção do simples nacional continuar como MEI (opSimpNac = 2) ou ME/EPP (opSimpNac = 3), na data de competência da nota substituta.
+nfse	E0062	Os campos data de competência (dCompet), subitem da lista nacional de serviços (cTribNac), código complementar municipal (cTribMun) e local da prestação (cLocPrestacao), não podem ser alterados quando a opção do simples nacional for: 1) MEI (opSimpNac = 2) na nota original e a opção do simples nacional mudar para Não Optante (opSimpNac = 1), na data de competência da nota substituta.
+nfse	E0063	Os campos data de competência (dCompet), identificação do Tomador (se identificado na DPS da nota original (CPF/CNPJ/NIF)) e valor do serviço (vServ), não podem ser alterados quando a opção do simples nacional for: 1) ME/EPP (opSimpNac = 3) na nota original e a opção do simples nacional continuar como ME/EPP (opSimpNac = 3) ou mudar para MEI (opSimpNac = 2), na data de competência da nota substituta.
+nfse	E0064	Os campos data de competência (dCompet), subitem da lista nacional de serviços (cTribNac), código complementar municipal (cTribMun) e local da prestação (cLocPrestacao), não podem ser alterados quando a opção do simples nacional for: 1) ME/EPP (opSimpNac = 3) na nota original e a opção do simples nacional mudar para Não Optante (opSimpNac = 1), na data de competência da nota substituta.
+nfse	E0065	Não é possível substituição da NFS-e que tenha sido gerada em ambientes geradores diferentes.
+nfse	E0066	Não é permitido cancelar esta NFS-e por substituição, pois há um bloqueio do Evento de Cancelamento de NFS-e ativo para este evento, definido pelo município emissor da NFS-e, que abrange o período de competência da nota.
+nfse	E0068	Não é possível a substituição desta NFS-e pois a mesma possui registro de Evento de Solicitação de Análise Fiscal para Cancelamento de NFS-e aguardando resposta. Para mais informações, consultar a Administração Tributária Municipal do município emissor da NFS-e.
+nfse	E0070	Não é possível a substituição desta NFS-e pois já ocorreu uma manifestação de confirmação de serviço. Para mais informações, consultar a Administração Tributária Municipal do município emissor da NFS-e.
+nfse	E0072	Não é possível a substituição desta NFS-e pois já ocorreu uma manifestação tácita da NFS-e. Para mais informações, consultar a Administração Tributária Municipal do município emissor da NFS-e.
+nfse	E0074	Não é permitido realizar a substituição para NFS-e que possua Evento de Tributos Recolhidos vinculado, conforme parametrização do município de incidência do ISSQN. Para mais informações, consultar a Administração Tributária Municipal do município emissor da NFS-e.
+nfse	E0076	Não é permitido realizar a substituição para NFS-e que possua Evento de Bloqueio de Ofício para o Evento de Cancelamento de NFS-e por Substituição vigente.
+nfse	E0078	Quando o campo cMotivo = 99, o campo xMotivo deve informado obrigatoriamente.
+nfse	E0080	CNPJ do prestador informado na DPS é inválido.
+nfse	E0082	CNPJ do emitente prestador não encontrado no cadastro CNPJ na data de competência.
+nfse	E0084	CNPJ do emitente prestador não possui estabelecimento ou domicílio em um município correspondente ao município emissor, na data de competência informada na DPS, conforme cadastros CNPJ e CNC NFS-e.
+nfse	E0086	O CNPJ do prestador de serviço não pode ser informado na DPS pois o emitente da NFS-e é o tomador/adquirente ou intermediário. Trata-se de uma NFS-e de importação de serviço e o prestador deve ser identificado pelo NIF.
+nfse	E0096	CPF do prestador informado na DPS é inválido.
+nfse	E0098	CPF do emitente prestador não encontrado no cadastro CPF na data de competência.
+nfse	E0099	CPF do emitente prestador não possui estabelecimento ou domicílio em um município correspondente ao município emissor, na data de competência informada na DPS, conforme cadastro nacional complementar NFS-e (cLocEmi + CPF + IM informados na DPS para o prestador devem existir no CNC NFS-e).
+nfse	E0109	o CPF do prestador de serviço não pode ser informado na DPS pois o emitente da NFS-e é o tomador/adquirente ou intermediário. Trata-se de uma NFS-e de importação de serviço e o prestador deve ser identificado pelo NIF.
+nfse	E0112	O prestador de serviço, quando emitente da DPS, não pode ser identificado pelo NIF.
+nfse	E0113	O NIF ou cNaoNIF do prestador deve ser informado quando o grupo de informações de endereço no exterior do prestador de serviços foi informado.
+nfse	E0114	O prestador de serviço, quando emitente da DPS, somente pode ser identificado pelo CNPJ ou CPF.
+nfse	E0115	Valor 0 para o motivo da não informação do NIF do prestador não é permitido na Sefin do Sistema Nacional NFS-e.
+nfse	E0116	A IM deve ser informada para o emitente prestador do serviço na DPS, conforme informações complementares registradas no CNC NFS-e do município emissor informado na DPS.
+nfse	E0119	IM do emitente prestador não está autorizado a emitir NFS-e, conforme informações complementares registradas no CNC NFS-e do município emissor informado na DPS.
+nfse	E0120	IM do prestador não deve ser informado, pois não existem informações complementares registradas no CNC NFS-e do município emissor informado na DPS.
+nfse	E0121	O nome ou razão social do prestador não deve ser informado quando o emitente da DPS for o próprio prestador.
+nfse	E0122	O nome ou razão social do prestador deve ser informado quando o emitente da DPS não for o próprio prestador.
+nfse	E0123	O preenchimento do nome empresarial é obrigatório quando o prestador for identificado com NIF.
+nfse	E0124	O grupo de informações de endereço nacional não pode ser informado quando o emitente da NFS-e for o tomador/adquirente ou intermediário do serviço (tpEmit = 2 ou 3).
+nfse	E0125	O IM informado está inativo no CNC NFS-e do município emissor para a data de competência informada na DPS.
+nfse	E0128	O endereço do prestador do serviço não deve ser informado na DPS quando o próprio prestador for o emitente da DPS.
+nfse	E0129	O endereço do prestador deve ser informado na DPS quando o prestador não for o emitente da DPS.
+nfse	E0130	O código do município para o endereço do prestador do serviço não existe conforme tabela de município do IBGE.
+nfse	E0132	O código do município informado na DPS para o endereço do prestador do serviço, identificado pelo CNPJ, não corresponde ao município registrado em seus cadastros na data de competência informada na DPS.
+nfse	E0134	O código do município informado na DPS para o endereço do prestador do serviço, identificado pelo CPF, não corresponde ao município registrado em seus cadastros na data de competência informada na DPS.
+nfse	E0138	O CEP informado para o endereço nacional do prestador do serviço não existente ou não pertence ao município informado na DPS. Informe um CEP existente e que pertença ao município informado para o endereço do prestador do serviço na DPS.
+nfse	E0142	O grupo de informações de endereço no exterior deve ser informado obrigatoriamente quando o emitente da NFS-e for o tomador/adquirente ou intermediário do serviço (tpEmit = 2 ou 3).
+nfse	E0146	O código de país informado para o endereço no exterior do prestador do serviço não existe ou é igual ao código do Brasil. Informe um código de país existente e diferente do código do Brasil (BR) para o endereço no exterior do prestador do serviço, conforme tabela de país do ANEXO_A-MUNICIPIO_IBGE-PAISES_ISO2-SNNFSe-ESPEC.
+nfse	E0148	Email inválido.
+nfse	E0160	No mês de competência da NFS-e, a opção de situação perante o Simples Nacional, do prestador, informada na DPS não está de acordo com o cadastro Simples Nacional.
+nfse	E0161	NFS-e cujo emitente for MEI (opSimpNac = 2) somente poderá ser compartilhada pelo município com o ADN se a data de competência, informada na NFS-e, for menor ou igual a 31/08/2023.
+nfse	E0162	Não é permitido ao não optante do Simples Nacional e o MEI preencherem o campo de indicação do regime de apuração dos tributos apurados.
+nfse	E0163	NFS-e cujo emitente for ME/EPP (opSimpNac = 3) somente poderá ser compartilhada pelo município com o ADN se a data de competência, informada na NFS-e, for menor ou igual a 01/11/2026.
+nfse	E0166	É obrigatório o preenchimento do campo de regime de apuração dos tributos do SN para o optante do Simples Nacional ME/EPP ou com opção Pendente.
+nfse	E0172	O Regime Especial de Tributação deve ser "Nenhum" (regEspTrib = 0) quando o serviço prestado for diferente de Tributável (tribISSQN = 1), ou seja, tribISSQN = 2, 3 ou 4.
+nfse	E0174	Quando o prestador da NFS-e é MEI (opSimpNac = 2) o regime especial de tributação deve ser "Nenhum" (regEspTrib = 0).
+nfse	E0175	Quando o prestador optante pelo Simples Nacional tiver o regime de apuração dos tributos ocorrendo também pelo Simples Nacional, o regime especial de tributação do ISSQN deve ser "Nenhum" (regEspTrib = 0).
+nfse	E0176	É permitido informar Profissional Autônomo na DPS somente se o prestador de serviço estiver parametrizado como Profissional Autônomo, na data de competência informada na DPS, em pelo menos um dos municípios, emissor ou de incidência do ISSQN (cLocIncid ou cLocEmi) ou se estiver admitido sem verificação (parâmetro "Informado na DPS pelo Emitente - Sem verificação"), conforme parametrização do município de incidência do ISSQN na data de competência informada na DPS.
+nfse	E0177	Regime especial de tributação informado na DPS não é admitido na parametrização do município de incidência do ISSQN.
+nfse	E0178	Regime especial de tributação não permitido para o prestador do serviço com código de tributação na data de competência, informados na DPS, conforme parametrização do município de incidência do ISSQN.
+nfse	E0188	CNPJ do tomador informado na DPS é inválido.
+nfse	E0190	CNPJ do tomador não encontrado no cadastro CNPJ.
+nfse	E0194	CNPJ do emitente tomador não possui estabelecimento ou domicílio em um município correspondente ao município emissor, na data de competência informada na DPS, conforme cadastros CNPJ e CNC NFS-e.
+nfse	E0202	Na emissão da NFS-e não é permitido que o prestador do serviço seja igual ao tomador do serviço.
+nfse	E0204	CNPJ ou CPF do tomador não foi informado, mas existe uma indicação para retenção do ISSQN na DPS no campo de tipo de "Retenção do ISSQN".
+nfse	E0206	CPF do tomador informado na DPS é inválido.
+nfse	E0207	CPF do tomador não encontrado no cadastro CPF.
+nfse	E0212	CPF do emitente tomador não possui estabelecimento ou domicílio em um município correspondente ao município emissor, na data de competência informada na DPS, conforme cadastros CPF e CNC NFS-e.
+nfse	E0222	O tomador de serviço, quando emitente da DPS, não pode ser identificado pelo NIF.
+nfse	E0223	O NIF ou cNaoNIF do tomador deve ser informado quando o grupo de informações de endereço no exterior do tomador de serviços foi informado.
+nfse	E0224	O tomador de serviço, quando emitente da DPS, somente pode ser identificado pelo CNPJ ou CPF.
+nfse	E0225	O nome ou razão social do tomador/adquirente não pode ser informado quando o emitente da DPS for o próprio tomador/adquirente.
+nfse	E0226	Valor 0 para o motivo da não informação do NIF do tomador não é permitido na Sefin do Sistema Nacional NFS-e.
+nfse	E0228	A IM deve ser informada para o emitente tomador do serviço na DPS, conforme informações complementares registradas no CNC NFS-e do município emissor informado na DPS.
+nfse	E0229	O IM informado está inativo no CNC NFS-e do município emissor para a data de competência informada na DPS.
+nfse	E0231	IM do emitente tomador não está autorizado a emitir NFS-e, conforme informações complementares registradas no CNC NFS-e do município emissor informado na DPS.
+nfse	E0232	IM do tomador não deve ser informado, pois não existem informações complementares registradas no CNC NFS-e do município emissor informado na DPS.
+nfse	E0233	O nome tomador deve ser preenchido obrigatoriamente quando o CNPJ, CPF ou NIF do tomador/adquirente for preenchido.
+nfse	E0235	O endereço nacional do tomador do serviço deve ser informado na DPS quando o tomador for identificado pelo CNPJ.
+nfse	E0236	O endereço nacional do tomador do serviço não deve ser informado na DPS quando o próprio tomador do serviço for o emitente da DPS.
+nfse	E0237	O endereço nacional do tomador do serviço deve ser informado na DPS quando o valor do ISSQN for retido pelo tomador, exceto se o emitente da DPS é o próprio tomador do serviço.
+nfse	E0238	O código do município informado na DPS para o endereço do tomador do serviço não existe conforme tabela de município do IBGE.
+nfse	E0239	O tomador/adquirente de serviço dever ser obrigatoriamente identificado por CNPJ ou CPF e seu endereço nacional informado, se houver tributação do IBS/CBS e a incidência ocorrer no município do seu endereço no Brasil.
+nfse	E0240	O CEP informado para o endereço nacional do tomador do serviço não existe ou não pertence ao município do endereço do tomador.
+nfse	E0241	O tomador/adquirente de serviço dever ser obrigatoriamente identificado e seu endereço nacional informado, se houver retenção do ISSQN ou se o município de incidência do ISSQN ocorrer no município do endereço do tomador/adquirente de serviço.
+nfse	E0242	O grupo de informações de endereço no exterior deve ser informado obrigatoriamente quando o tomador for identificado por NIF ou não NIF.
+nfse	E0243	O tomador/adquirente de serviço dever ser obrigatoriamente identificado por CNPJ ou CPF e seu endereço nacional informado, se houver tributação do IBS/CBS, a incidência ocorrer no município do seu endereço no Brasil e houver a informação de que o destinatário é o próprio adquirente (indDest = 0).
+nfse	E0246	O código de país informado para o endereço no exterior do tomador do serviço não existe ou é igual ao código do Brasil. Informe um código de país existente e diferente do código do Brasil (BR) para o endereço no exterior do tomador do serviço, no caso de envio da DPS para a Sefin Nacional NFS-e. Caso a NFS-e esteja sendo compartilhada para o AND NFS-e e o código de país informado para o endereço no exterior do tomador do serviço Município não possui a informação no sistema próprio, informe (ZZ), conforme tabela de país do ANEXO_A-MUNICIPIO_IBGE-PAISES_ISO2-SNNFSe-ESPEC.
+nfse	E0247	Email inválido.
+nfse	E0248	CNPJ do intermediário informado na DPS é inválido.
+nfse	E0250	CNPJ do intermediário não encontrado no cadastro CNPJ.
+nfse	E0254	CNPJ do emitente intermediário não possui estabelecimento ou domicílio em um município correspondente ao município emissor, na data de competência informada na DPS, conforme cadastros CNPJ e CNC NFS-e.
+nfse	E0262	Na emissão da NFS-e não é permitido que o prestador do serviço seja igual ao intermediário do serviço.
+nfse	E0264	CNPJ ou CPF do intermediário não foi informado, mas existe uma indicação para retenção do ISSQN na DPS no campo de tipo de "Retenção do ISSQN".
+nfse	E0266	CPF do intermediário informado na DPS é inválido.
+nfse	E0268	CPF do intermediário não encontrado no cadastro CPF.
+nfse	E0272	CPF do emitente intermediário não possui estabelecimento ou domicílio em um município correspondente ao município emissor, na data de competência informada na DPS, conforme cadastros CPF e CNC NFS-e.
+nfse	E0280	O intermediário de serviço, quando emitente da DPS, não pode ser identificado pelo NIF.
+nfse	E0281	O NIF ou cNaoNIF do intermediário deve ser informado quando o grupo de informações de endereço no exterior do intermediário de serviços foi informado.
+nfse	E0284	O intermediário de serviço, quando emitente da DPS, somente pode ser identificado pelo CNPJ ou CPF.
+nfse	E0286	Valor 0 para o motivo da não informação do NIF do intermediário não é permitido na Sefin do Sistema Nacional NFS-e.
+nfse	E0287	A IM não foi informada para o emitente intermediário do serviço na DPS.
+nfse	E0288	O IM informado está inativo no CNC NFS-e do município emissor para a data de competência informada na DPS.
+nfse	E0289	IM do emitente intermediário não está autorizado a emitir NFS-e, conforme informações complementares registradas no CNC NFS-e do município emissor informado na DPS.
+nfse	E0290	IM do intermediário não deve ser informado, pois não existem informações complementares registradas no CNC NFS-e do município emissor informado na DPS.
+nfse	E0291	O endereço do intermediário do serviço não deve ser informado na DPS quando o próprio tomador do serviço for o emitente da DPS.
+nfse	E0292	O nome intermediário deve ser preenchido obrigatoriamente quando o NIF do intermediário for preenchido.
+nfse	E0293	O endereço nacional do intermediário do serviço deve ser informado na DPS quando o valor do ISSQN for retido pelo intermediário, exceto se o emitente da DPS é o intermediário do serviço.
+nfse	E0294	O código do município informado na DPS para o endereço do intermediário do serviço não existe conforme tabela de município do IBGE.
+nfse	E0296	O CEP informado para o endereço nacional do intermediário do serviço não existe ou não pertence ao município do endereço do intermediário.
+nfse	E0298	O grupo de informações de endereço no exterior deve ser informado obrigatoriamente quando o intermediário for identificado pelo NIF e o emitente por CNPJ.
+nfse	E0299	O código de país informado para o endereço no exterior do intermediário do serviço não existe ou é igual ao código do Brasil. Informe um código de país existente e diferente do código do Brasil (BR) para o endereço no exterior do intermediário do serviço, conforme tabela de país ISO2.
+nfse	E0300	Email inválido.
+nfse	E0302	O código do local da prestação do serviço não existe conforme a tabela de municípios IBGE disponibilizada no ANEXO_A-MUNICIPIO_IBGE-PAISES_ISO2-SNNFSe.
+nfse	E0304	Informe um código de país existente diferente de Brasil (BR), conforme tabela de país ISO2.
+nfse	E0309	O sistema NFS-e não aceita o compartilhamento de NFS-e com novos fatos gerados de IBS/CBS (cTribNac = 99.03.xx ou 99.04.01).
+nfse	E0310	O código de tributação nacional informado não existe conforme a lista de serviços nacional do Sistema Nacional NFS-e.
+nfse	E0312	O código de tributação nacional informado não está administrado pelo município de incidência do ISSQN na data de competência informada na DPS, conforme a lista de serviços nacional do Sistema Nacional NFS-e.
+nfse	E0314	O código de tributação municipal informado não existe ou não está administrado pelo município de incidência do ISSQN na data de competência informada na DPS,
+nfse	E0315	Não é permitido informar 000 para o código de tributação municipal na DPS.
+nfse	E0316	Código da lista NBS informado inexistente tabela de NBS do sistema.
+nfse	E0318	É obrigatório informar na DPS um item da NBS para casos de exportação de serviço.
+nfse	E0320	É obrigatório informar na DPS um item da NBS para casos de importação de serviço.
+nfse	E0322	É obrigatório informar na DPS um item da NBS se for declarada qualquer informação de IBS/CBS.
+nfse	E0330	É obrigatório prestar informações de comércio exterior para as situações de exportação de serviços.
+nfse	E0331	É obrigatório prestar informações de comércio exterior para as situações de importação de serviços.
+nfse	E0333	Valor 0 para o modo de prestação não é permitido na Sefin do Sistema Nacional NFS-e.
+nfse	E0341	Valor 0 para o Mecanismo de apoio/fomento ao Comércio Exterior utilizado pelo prestador do serviço não é permitido na Sefin do Sistema Nacional NFS-e.
+nfse	E0343	Valor 0 para o Mecanismo de apoio/fomento ao Comércio Exterior utilizado pelo tomador do serviço não é permitido na Sefin do Sistema Nacional NFS-e.
+nfse	E0345	Valor 0 para o Vínculo da Operação à Movimentação Temporária de Bens não é permitido na Sefin do Sistema Nacional NFS-e.
+nfse	E0352	O preenchimento do campo nDUIMP (Número da Declaração Única de Importação) é obrigatório quando o campo (movTempBens) Vínculo da Operação à Movimentação Temporária de Bens for igual a 2.
+nfse	E0354	O preenchimento dos campos nDUIMP (Número da Declaração Única de Importação) ou nDUE (Número da Declaração Única de Exportação) não é permitido quando o campo (movTempBens) Vínculo da Operação à Movimentação Temporária de Bens for igual a 1.
+nfse	E0356	O preenchimento do campo nDUE (Número da Declaração Única de Exportação) é obrigatório quando o campo (movTempBens) Vínculo da Operação à Movimentação Temporária de Bens for igual a 3.
+nfse	E0370	O grupo de informações de obra é obrigatório quando o código de tributação nacional pertencer a um dos subitens 07.02.01, 07.02.02, 07.04.01, 07.05,01, 07.05.02, 07.06.01, 07.06.02, 07.07.01, 07.08.01, 07.17.01, 07.19.01, 1414.03 e 14.14.04 da lista de serviços.
+nfse	E0372	O grupo de informações de obra não é permitido quando o código de tributação nacional não pertencer a algum dos subitens 07.02.01, 07.02.02, 07.04.01, 07.05,01, 07.05.02, 07.06.01, 07.06.02, 07.07.01, 07.08.01, 07.17.01, 07.19.01, 1414.03 e 14.14.04 da lista de serviços, com exceção do código 99.01.01.
+nfse	E0373	Código CIB inválido.
+nfse	E0380	Informe um CEP correspondente ao município do local da prestação do serviço informado nesta DPS para indicar corretamente o endereço da obra.
+nfse	E0382	O CEP não deve ser informado quando o endereço da obra ocorrer no exterior do país.
+nfse	E0384	O grupo de informações de endereço da atividade de obra ocorrido no exterior deve ser informado quando o país do local da prestação for informado na DPS.
+nfse	E0386	O grupo de informações de endereço da atividade de obra ocorrido no exterior não deve ser informado quando o município do local da prestação for informado na DPS.
+nfse	E0390	O grupo de informações de Atividade/Evento é obrigatório quando o código de tributação nacional pertencer ao item 12 ou subitem 17.10 da lista de serviços.
+nfse	E0392	O grupo de informações de Atividade/Evento não é permitido quando o código de tributação nacional não pertencer ao item 12 ou subitem 17.10 da lista de serviços, com exceção do código 99.01.01.
+nfse	E0393	É permitido informar o codigo do município da atividade/evento somente se o código de tributaçáo nacional (cTribNac) pertencer aos subitens 12.13 ou 17.10.
+nfse	E0394	Se o código do município da atividade/evento for informado, deve ser diverso do código do município do local da prestação (cLocPrestacao).
+nfse	E0395	O código do município da atividade/evento não existe, conforme tabela de municípios do IBGE.
+nfse	E0398	Informe um CEP correspondente ao município do local da prestação do serviço informado nesta DPS para indicar corretamente o endereço da atividade ou evento.
+nfse	E0400	O CEP não deve ser informado quando o endereço da atividade de evento ocorrer no exterior do país.
+nfse	E0402	O grupo de informações de endereço da atividade de evento ocorrido no exterior deve ser informado quando o país do local da prestação for informado na DPS.
+nfse	E0404	O grupo de informações de endereço da atividade de evento ocorrido no exterior não deve ser informado quando o município do local da prestação for informado na DPS.
+nfse	E0420	O documento de referência deve ser obrigatoriamente informado quando o emitente da DPS for o tomador ou intermediário do serviço.
+nfse	E0423	O valor recebido deve ser informado na DPS quando o intermediário do serviço for o emitente da DPS.
+nfse	E0424	O valor recebido não deve ser informado na DPS quando o prestador, tomador ou intermediário do serviço for o emitente da DPS.
+nfse	E0425	O valor recebido não pode ser menor que o valor do serviço informado na DPS.
+nfse	E0427	O valor do serviço deve ser maior ou igual ao somatório dos valores informados para Desconto Incondicionado, Deduções/Reduções e Benefício Municipal.
+nfse	E0428	O valor do serviço deve ser maior ou igual ao somatório dos valores informados para Desconto Incondicionado, Desconto Condicionado, Deduções/Reduções, Benefício Municipal, valores de tributos devidos CP, IRRF, CSLL e ISSQN se o valor deste tributo for retido.
+nfse	E0429	O ISSQN não pode ser objeto de redução de base de cálculo que resulte em carga tributária menor que a decorrente da aplicação da alíquota mínima de 2,0% do valor do serviço, exceto para os serviços a que se referem aos subitens 042201, 042301, 050901, 070201, 070202, 070501 , 070502, 090201, 090202, 100101, 100102, 100103, 100104, 100105, 100201, 100202, 100301, 100401, 100402, 100403, 100501, 100502, 100601, 100701, 100801, 100901, 101001, 150101, 150102, 150103, 150104, 150105, 151001, 151002, 151003, 151004, 151005, 160101, 160102, 160103, 160104, 160201, 170501, 170601, 171001, 171002, 171101, 171102, 171201, 210101, 250301, da lista de serviços nacional do Sistema Nacional NFS-e.
+nfse	E0431	O valor do desconto incondicionado informado na DPS deve ser menor que o valor do serviço e maior que zero.
+nfse	E0432	O valor do desconto condicionado informado na DPS deve ser menor que o valor do serviço e maior que zero.
+nfse	E0433	Para locações (subitem 99.03), o valor do serviço deve ser igual ao valor total da operação multiplicado pelo percentual de copropriedade.
+nfse	E0434	Para locações (subitem 99.03), o valor do desconto incondicionado deve ser igual ao valor total do desconto incondicionado multiplicado pelo percentual de copropriedade.
+nfse	E0435	Não é permitido o preenchimento dos campos do grupo de informações relativas à ajuste de BC do ISSQN quando ocorrer Imunidade, Exportação de serviço ou Não incidência, exceto quando houver qualquer ajuste de BC por documentos dos tipos: 101, 102, 103, 104, 105 ou 199.
+nfse	E0436	Não é permitido o preenchimento dos campos do grupo de informações relativas à Dedução/Redução do ISSQN quando o prestador de serviço é MEI.
+nfse	E0437	"Não é permitido o preenchimento dos campos do grupo de informações relativas à ajuste de BC por documentos quando o código da situação tributária (CST) e o código de classificação tributária (cClasTrib) indicar que não há tributação do IBS/CBS (ind_IBSCBS = 0), conforme resultado da consulta à calculadora do IBS/CBS. Exceto quando: O emitente indicar uma operação tributável para o ISSQN (tirbISSQN = 1); e O prestador de serviço não possuir regime especial de tributação (regEspTrib = 0); e O prestador de serviço não for MEI (opSimpNac = 1 ou 3); e Não houver suspensão de exigibilidade do ISSQN (tpSusp = Null).
+nfse	E0443	Para locações (subitem 99.03), o valor do desconto condicionado deve ser igual ao valor total do desconto condicionado multiplicado pelo percentual de copropriedade.
+nfse	E0444	O valor percentual de ajuste da Base de Cálculo do ISSQN informado na DPS não pode reduzir o valor da BC de forma que resulte no valor do ISSQN a uma alíquota efetiva menor que 2%, exceto para os códigos relativos aos subitens 042201, 042301, 050901, 070201, 070202, 070501 , 070502, 090201, 090202, 100101, 100102, 100103, 100104, 100105, 100201, 100202, 100301, 100401, 100402, 100403, 100501, 100502, 100601, 100701, 100801, 100901, 101001, 150101, 150102, 150103, 150104, 150105, 151001, 151002, 151003, 151004, 151005, 160101, 160102, 160103, 160104, 160201, 170501, 170601, 171001, 171002, 171101, 171102, 171201, 210101, 250301, da lista de serviços nacional do Sistema Nacional NFS-e.
+nfse	E0445	Não é permitido o preenchimento dos campos do grupo de informações relativas à ajuste de base de cálculo quando o prestador de serviço tiver algum regime especial de tributação, exceto se tpAjusteBC = 101, 102, 103, 104, 105 ou 199.
+nfse	E0446	Código de serviço informado na DPS não permite ajuste da Base de Cálculo do ISSQN por valor monetário.
+nfse	E0447	O valor de ajuste da Base de Cálculo do ISSQN informado na DPS não pode reduzir o valor da BC de forma que resulte no valor do ISSQN a uma alíquota efetiva menor que 2%, exceto para os códigos relativos aos subitens 042201, 042301, 050901, 070201, 070202, 070501 , 070502, 090201, 090202, 100101, 100102, 100103, 100104, 100105, 100201, 100202, 100301, 100401, 100402, 100403, 100501, 100502, 100601, 100701, 100801, 100901, 101001, 150101, 150102, 150103, 150104, 150105, 151001, 151002, 151003, 151004, 151005, 160101, 160102, 160103, 160104, 160201, 170501, 170601, 171001, 171002, 171101, 171102, 171201, 210101, 250301, da lista de serviços nacional do Sistema Nacional NFS-e.
+nfse	E0448	Não é permitido o preenchimento dos campos do grupo de informações relativas à ajuste de base de cálculo quando o benefício municipal informado na DPS for do tipo "Isenção", exceto se tpAjusteBC = 101, 102, 103, 104, 105 ou 199.
+nfse	E0449	O ajuste de base de cálculo informado na DPS não é permitido pelo município de incidência do ISSQN, conforme parametrizações do código de serviço do município de incidência, exceto se houver ajuste de BC por documentos para os tipos de ajuste de BC: tpAjusteBC = 101, 102, 103, 104, 105 ou 199.
+nfse	E0450	O ajuste de base de cálculo informado na DPS não é permitido pelo município de incidência do ISSQN, conforme parametrizações do código de serviço do município de incidência, exceto se houver ajuste de BC por documentos para os tipos de ajuste de BC: tpAjusteBC = 101, 102, 103, 104, 105 ou 199.
+nfse	E0451	Não é permitido o preenchimento de informações relativas à ajuste de base de cálculo para o prestador de serviço ME/EPP apurando pelo SN, exceto se houver parametrização permitindo para os códigos de tributação nacional do município de incidência: 042201, 042301, 050901, 060101, 060201, 070201, 070202, 070501 ,070502, 090201, 090202, 100101, 100102, 100103, 100104, 100105, 100201, 100202, 100301, 100401, 100402, 100403, 100501, 100502, 100601, 100701, 100801, 100901, 101001, 150101, 150102, 150103, 150104, 150105, 151001, 151002, 151003, 151004, 151005, 160201, 170501, 170601, 171001, 171002, 171101, 171102, 171201, 210101, 250301, ou se houver ajuste de BC por documentos para os tipos de ajuste de BC: tpAjusteBC = 101, 102, 103, 104, 105 ou 199.
+nfse	E0452	Não é permitido o preenchimento de informações relativas à ajuste de base de cálculo para o prestador de serviço ME/EPP apurando pelo SN e município de incidência do ISSQN NÃO "Ativo" para seu convênio, exceto para os códigos de tributação nacional: 042201, 042301, 050901, 060101, 060201, 070201, 070202, 070501 ,070502, 090201, 090202, 100101, 100102, 100103, 100104, 100105, 100201, 100202, 100301, 100401, 100402, 100403, 100501, 100502, 100601, 100701, 100801, 100901, 101001, 150101, 150102, 150103, 150104, 150105, 151001, 151002, 151003, 151004, 151005, 160201, 170501, 170601, 171001, 171002, 171101, 171102, 171201, 210101, 250301.
+nfse	E0453	O valor percentual para ajuste da Base de Cálculo do ISSQN deve ser maior que 0 e menor ou igual a 100%.
+nfse	E0454	Código de serviço informado na DPS não permite ajuste da Base de Cálculo do ISSQN por percentual.
+nfse	E0455	Não é permitido o preenchimento de informações relativas à ajuste de base de cálculo para o prestador de serviço ME/EPP apurando pelo SN e código de tributação nacional (cTribNac) diferentes dos seguintes subitens: 042201, 042301, 050901, 060101, 060201, 070201, 070202, 070501 ,070502, 090201, 090202, 100101, 100102, 100103, 100104, 100105, 100201, 100202, 100301, 100401, 100402, 100403, 100501, 100502, 100601, 100701, 100801, 100901, 101001, 150101, 150102, 150103, 150104, 150105, 151001, 151002, 151003, 151004, 151005, 160201, 170501, 170601, 171001, 171002, 171101, 171102, 171201, 210101, 250301, 151003, 151004, 151005, 160201, 170501, 170601, 171001, 171002, 171101, 171102, 171201, 210101, 250301, exceto se houver ajuste de BC por documentos para os tipos de ajuste de BC: tpAjusteBC = 101, 102, 103, 104, 105 ou 199.
+nfse	E0460	Chave DF-e incorreta.
+nfse	E0462	Não é possível informar o ajuste (dedução/redução) na base de cálculo do ISSQN por documentos quando já informado por percentual ou por valor.
+nfse	E0463	Se o código de tributação nacional (cTribNac) = 6.01 ou 6.02, então o tipo da ajuste (tpAjusteBC) informado deve ser "Profissional Parceiro" (tpAjusteBC = 9) ou "Outros reembolsos ou ressarcimentos recebidos por valores pagos relativos a operações por conta e ordem de terceiro"(tpAjusteBC = 199).
+nfse	E0464	Não é permitido informar a descrição do ajuste de base de cálculo (xTpAjusteBC) quando o tipo de ajuste de base de cálculo for diferente dos códigos 99 ou 199 (tpAjusteBC != 99 ou 199).
+nfse	E0465	É obrigatório informar a descrição do ajuste de base de cálculo (xTpAjusteBC) quando o tipo de ajuste de base de cálculo for igual aos códigos 99 ou 199 (tpAjusteBC = 99 ou 199).
+nfse	E0466	O código do município emissor do documento fiscal para fins de reembolso, repasse e ressarcimento que não está no repositório nacional está incorreto.
+nfse	E0467	O valor de ajuste informado na DPS não pode ser superior ao valor do serviço prestado.
+nfse	E0469	O valor de ajuste não pode ser superior ao valor do documento informado.
+nfse	E0470	É obrigatório o preenchimento da descrição do documento fiscal eletrônico nacional, quando o tipo de Df-e for 99 - Outro Documento Fiscal Eletrônico Nacional.
+nfse	E0472	Data de emissão do documento tem que ser igual ou posterior à data de competência (dtCompDoc)
+nfse	E0474	Data de competência do documento tem que ser igual ou anterior à data de emissão (dtEmiDoc)
+nfse	E0476	Outros documentos ficais não podem ser informados quando a data de competência do documento for posterior a 31 de dezembro de 2025.
+nfse	E0478	CNPJ do fornecedor de reembolso, repasse e ressarcimento informado na DPS é inválido.
+nfse	E0479	Para o tipo de ajuste informado, deve-se informar um documento fiscal.
+nfse	E0482	CNPJ do fornecedor de reembolso, repasse e ressarcimento informado não encontrado no cadastro CNPJ na data de competência.
+nfse	E0484	CPF do fornecedor de reembolso, repasse e ressarcimento informado na DPS é inválido.
+nfse	E0488	CPF do fornecedor de reembolso, repasse e ressarcimento informado não encontrado no cadastro CPF na data de competência.
+nfse	E0490	Valor 0 para o motivo da não informação do NIF do fornecedor não é permitido na Sefin do Sistema Nacional NFS-e.
+nfse	E0492	O grupo de informações de endereço nacional deve ser informado obrigatoriamente quando o fornecedor for identificado pelo CPF ou CNPJ.
+nfse	E0494	O código do município informado na DPS para o endereço do fornecedor do serviço não existe conforme tabela de município do IBGE.
+nfse	E0496	O CEP informado para o endereço nacional do fornecedor não existe ou não pertence ao município do endereço do fornecedor.
+nfse	E0498	O grupo de informações de endereço no exterior deve ser informado obrigatoriamente quando o fornecedor for identificado pelo NIF.
+nfse	E0499	O código de país informado para o endereço no exterior do fornecedor não existe ou é igual ao código do Brasil. Informe um código de país existente e diferente do código do Brasil (BR) para o endereço no exterior do fornecedor, conforme tabela de país ISO2.
+nfse	E0529	O sistema considera este cenário para a prestação de serviço informada na DPS uma operação tributável. Não é permitido ao emitente da DPS informar que a prestação de serviço se trata de uma exportação de serviço.
+nfse	E0530	O sistema considera este cenário para a prestação de serviço informada na DPS uma exportação de serviço. Não é permitido ao emitente da DPS informar que a prestação de serviço se trata de uma operação tributável.
+nfse	E0531	Não é permitido informar imunidade ou exportação de serviço ou não incidência do ISSQN (tribISSQN = 2, 3 ou 4) quando o emitente da NFS-e for o tomador ou intermediário do serviço (tpEmit = 2 ou 3).
+nfse	E0532	O campo que informa sobre a tributação do ISSQN deve ser "4 - Não Incidência", quando o serviço prestado for 99.XX.XX - Serviços sem a incidência de ISSQN e ICMS.
+nfse	E0533	Não é permitido informar Benefício Municipal (BM deve ser nulo) quando o serviço prestado diferente de Tributável (tribISSQN = 1), ou seja, tribISSQN = 2, 3 ou 4.
+nfse	E0534	Não é permitido o preenchimento de informações relativas à benefício municipal para o prestador de serviço MEI.
+nfse	E0535	Não é permitido informar benefício municipal quando o prestador de serviço tiver um regime especial de tributação, ou seja, o campo que indica o regime especial de tributação é diferente de 0, (regEspTrib = 1, 2, 3, 4, 5 ou 6).
+nfse	E0536	Não é permitido o preenchimento de informações relativas à benefício municipal para o prestador de serviço ME/EPP, apurando pelo SN, conforme parametrização do código de serviço administrado pelo município de incidência do ISSQN.
+nfse	E0537	Não é permitido informar benefício municipal (BM deve ser nulo) quando o município de incidência do ISSQN não está "Ativo" no Sistema Nacional NFS-e.
+nfse	E0539	Não é permitido informar não incidência do ISSQN = 4 (Não Incidência) para qualquer subitem da lista nacional de serviço informado na DPS, se o subitem for incidente, conforme a parametrização do município de incidência do ISSQN.
+nfse	E0540	Não há incidência do ISSQN (tribISSQN = 4) pois a parametrização do município de incidência do ISSQN indica que o código de serviço prestado, informado na DPS, não é incidente neste município.
+nfse	E0541	Não existe o código de identificação do benefício municipal informado na DPS para o município de incidência do ISSQN.
+nfse	E0544	Período de vigência expirado para o código de identificação do Benefício Municipal no município de incidência do ISSQN para a data de competência informada na DPS.
+nfse	E0548	O Benefício Municipal informado na DPS não permite benefício para prestadores de serviço que não estejam estabelecidos no município de incidência do ISSQN.
+nfse	E0550	O código de identificação de Benefício Municipal, informada na DPS, não permite benefício para o código de tributação e/ou prestador (CPF ou CNPJ) informado na DPS, conforme parametrização do município de incidência do ISSQN.
+nfse	E0565	Não é permitido informar um valor monetário de redução de base de cálculo do ISSQN por benefício municipal, se o código de identificação do Benefício Municipal não corresponder ao tipo de redução por valor monetário.
+nfse	E0567	É obrigatório informar vRedBCBM quando o código de identificação do Benefício Municipal (nBM) for um benefício do tipo Redução de Base de Cálculo por Valor Monetário.
+nfse	E0574	O valor monetário do benefício municipal informado na DPS não pode ser superior ao valor do serviço.
+nfse	E0575	O valor monetário do benefício municipal informado na DPS não pode reduzir o valor da BC de forma que resulte no valor do ISSQN a uma alíquota efetiva menor que 2%, exceto para os códigos relativos aos subitens 042201, 042301, 050901, 070201, 070202, 070501 , 070502, 090201, 090202, 100101, 100102, 100103, 100104, 100105, 100201, 100202, 100301, 100401, 100402, 100403, 100501, 100502, 100601, 100701, 100801, 100901, 101001, 150101, 150102, 150103, 150104, 150105, 151001, 151002, 151003, 151004, 151005, 160101, 160102, 160103, 160104, 160201, 170501, 170601, 171001, 171002, 171101, 171102, 171201, 210101, 250301, da lista de serviços nacional do Sistema Nacional NFS-e.
+nfse	E0577	Não é permitido informar um valor percentual de redução de base de cálculo do ISSQN por benefício municipal, se o código de identificação do Benefício Municipal não corresponder ao tipo de redução por valor percentual.
+nfse	E0579	É obrigatório informar pRedBCBM quando o código de identificação do Benefício Municipal (nBM) for um benefício do tipo Redução de Base de Cálculo por percentual.
+nfse	E0580	Não é permitido haver retenção quando o campo referente à tributação do ISSQN indicar imunidade, exportação ou não incidência.
+nfse	E0583	Não é permitido retenção do ISSQN para o prestador do serviço que seja MEI na data de competência informada na DPS.
+nfse	E0585	Somente é permitido informar suspensão de exigibilidade quando a opção da tributação do ISSQN for uma operação tributável (tribISSQN = 1).
+nfse	E0586	O valor percentual para redução da base de cálculo deve ser maior que 0 e menor ou igual ao percentual parametrizado pelo município de incidência do ISSQN.
+nfse	E0587	O valor percentual do benefício municipal informado na DPS não pode reduzir o valor da BC de forma que resulte no valor do ISSQN a uma alíquota efetiva menor que 2%, exceto para os códigos relativos aos subitens 042201, 042301, 050901, 070201, 070202, 070501 , 070502, 090201, 090202, 100101, 100102, 100103, 100104, 100105, 100201, 100202, 100301, 100401, 100402, 100403, 100501, 100502, 100601, 100701, 100801, 100901, 101001, 150101, 150102, 150103, 150104, 150105, 151001, 151002, 151003, 151004, 151005, 160101, 160102, 160103, 160104, 160201, 170501, 170601, 171001, 171002, 171101, 171102, 171201, 210101, 250301, da lista de serviços nacional do Sistema Nacional NFS-e.
+nfse	E0588	Não é permitido retenção do ISSQN para o prestador do serviço que tenha algum regime especial de tributação na data de competência informada na DPS.
+nfse	E0590	É obrigatório informar o código do país onde ocorreu o resultado do serviço prestado para os cenários 2, 30, 58, 62, 72, 76, conforme a planilha "EXPORTACAO_EMISSÃO_NFS-e".
+nfse	E0591	Não é permitido informar o código do país onde ocorreu o resultado do serviço prestado para os cenários diferentes de 2, 30, 58, 62, 72, 76 conforme a planilha "EXPORTACAO_EMISSÃO_NFS-e".
+nfse	E0592	O tipo de imunidade é obrigatório e deve ser informado somente quando o campo referente à tributação do ISSQN for igual a "2 - Imunidade".
+nfse	E0593	Não permitido o valor "0 - Imunidade (tipo não informado na nota de origem)" na DPS quando utilizado os Emissores Públicos Nacionais para emissão de NFS-e.
+nfse	E0594	Não é permitido retenção do ISSQN quando houver Benefício Municipal do tipo Isenção.
+nfse	E0595	Não é permitido informar alíquota superior a 5%.
+nfse	E0600	Não é permitido informar a alíquota para prestador de serviço optante do simples nacional do tipo MEI.
+nfse	E0602	Não é permitido informar alíquota quando o campo referente à tributação do ISSQN indicar imunidade, exportação ou não incidência.
+nfse	E0604	Não é permitido informar alíquota quando o prestador de serviço possui algum regime especial de tributação.
+nfse	E0612	Não é permitido informar alíquota quando o benefício municipal informado na DPS for do tipo "Isenção" ou "Alíquota Diferenciada".
+nfse	E0617	Não é permitido informar alíquota quando o prestador de serviço não é optante do simples nacional (opSimpNac = 1) na data de competência informada na DPS, com o município de incidência do ISSQN com situação "ATIVO" no Sistema Nacional NFS-e.
+nfse	E0619	É obrigatório informar alíquota quando o prestador de serviço não é optante do simples nacional (opSimpNac = 1) na data de competência informada na DPS, o município de incidência do ISSQN não está com situação "ATIVO" no Sistema Nacional NFS-e e não haja algum regime especial de tributação para o prestador.
+nfse	E0621	É obrigatório informar alíquota quando há indicação de retenção do ISSQN (tpRetISSQN = 2 ou 3) para o prestador de serviço ME/EPP (opSimpNac = 3) na data de competência informada na DPS, com apuração do ISSQN pelo simples nacional (regApTribISSQN = 1), sem benefício municipal ou, se houver, seja diferente de isenção ou alíquota diferenciada, cujo município de incidência esteja Ativo no Sistema Nacional NFS-e. Obs.: neste cenário, o percentual da alíquota mínima informada permitida é 1,8%.
+nfse	E0625	Não é permitido informar alíquota quando não há indicação de retenção do ISSQN (tpRetISSQN = 1) para o prestador de serviço ME/EPP (opSimpNac = 3) na data de competência informada na DPS, com apuração do ISSQN pelo simples nacional (regApTribISSQN = 1), sem benefício municipal ou, se houver, seja diferente de isenção ou alíquota diferenciada, cujo município de incidência esteja Ativo no Sistema Nacional NFS-e.
+nfse	E0628	É obrigatório informar alíquota quando o município de incidência do ISSQN não está Ativo no Sistema Nacional NFS-e, para o prestador de serviço ME/EPP (opSimpNac = 3) na data de competência informada na DPS, com apuração do ISSQN pelo simples nacional (regApTribISSQN = 1), com retenção do ISSQN (tpRetISSQN = 2 ou 3). Obs.: neste cenário, o percentual da alíquota mínima informada permitida é 1,8%.
+nfse	E0631	Não é permitido informar alíquota quando o município de incidência do ISSQN não está Ativo no Sistema Nacional NFS-e, para o prestador de serviço ME/EPP (opSimpNac = 3) na data de competência informada na DPS, com apuração do ISSQN pelo simples nacional (regApTribISSQN = 1) sem retenção do ISSQN (tpRetISSQN = 1).
+nfse	E0635	Não é permitido informar alíquota quando o convênio do município de incidência do ISSQN está ativo na data de competência informada na DPS, para o prestador de serviço ME/EPP (opSimpNac = 3) com a apuração do ISSQN fora do Simples Nacional, ou seja, pela alíquota do município para o serviço prestado (regApTribSN = 2 ou 3).
+nfse	E0640	É obrigatório informar alíquota quando o prestador de serviço ME/EPP (opSimpNac = 3) na data de competência informada na DPS, com apuração do ISSQN fora do Simples Nacional (regApTribISSQN = 2 ou 3), ou seja, pela alíquota do município para o serviço prestado, cujo município de incidência não esteja "Ativo" no Sistema Nacional NFS-e.
+nfse	E0650	Em caso de importação de serviço pelo tomador, o ISSQN deve ser retido pelo tomador.
+nfse	E0652	Em caso de importação de serviço pelo intermediário, o ISSQN deve ser retido pelo intermediário.
+nfse	E0653	Não é permitido retenção do ISSQN para o prestador ou tomador ou intermediário no serviço prestado, na data de competência, informados na DPS, conforme exceção parametrizada pelo município de incidência do ISSQN.
+nfse	E0655	Não é permitido ocorrer retenção do ISSQN (tpRetISSQN = 2 ou 3), ou seja, o ISSQN deve ser obrigatoriamente "Não Retido (tpRetISSQN = 1), quando não houver regras para retenção do ISSQN parametrizadas no município de incidência.
+nfse	E0656	Não é permitido ocorrer retenção do ISSQN (tpRetISSQN = 2 ou 3), ou seja, o ISSQN deve ser obrigatoriamente "Não Retido (tpRetISSQN = 1), quando houver regras para retenção do ISSQN parametrizadas no município de incidência, mas não houver correspondência entre as informações declaradas na DPS não e pelo menos uma regra parametrizada neste mesmo município.
+nfse	E0657	A retenção do ISSQN é obrigatória para esta DPS (tpEmit = 2 ou 3), conforme regras vigentes de retenção aplicáveis ao tomador ou intermediário do serviço informado na DPS, exceto quando o prestador de serviço for não optante pelo simples nacional, estiver localizado no município de incidência do ISSQN, na data de competência da emissão da NFS-e.
+nfse	E0659	A retenção do ISSQN é obrigatória para esta DPS (tpEmit = 2 ou 3), conforme regras vigentes de retenção aplicáveis ao tomador ou intermediário do serviço informado na DPS, exceto quando o prestador de serviço for optante pelo simples nacional, ME/EPP, estiver localizado no município de incidência do ISSQN, na data de competência da emissão da NFS-e.
+nfse	E0661	A retenção do ISSQN é obrigatória para esta DPS (tpEmit = 2 ou 3), conforme regras vigentes de retenção aplicáveis ao tomador ou intermediário do serviço informado na DPS, exceto quando o tomador ou intermediário do serviço for optante pelo simples nacional, ME/EPP, estiver localizado no município de incidência do ISSQN, na data de competência da emissão da NFS-e.
+nfse	E0663	A retenção do ISSQN é obrigatória para esta DPS (tpEmit = 2 ou 3), conforme regras vigentes de retenção aplicáveis ao tomador ou intermediário do serviço informado na DPS, exceto quando o tomador ou intermediário do serviço não optante ou optante pelo simples nacional, ME/EPP, estiverem localizados em município diferente do município de incidência do ISSQN, na data de competência da emissão da NFS-e.
+nfse	E0665	A retenção do ISSQN é obrigatória para esta DPS (tpEmit = 2 ou 3), conforme regras vigentes de retenção aplicáveis ao tomador ou intermediário do serviço informado na DPS, exceto quando o valor do serviço informado na DPS for menor que R$ <valor do parâmetro da regra de retenção do município de incidência>, definido pelo município de incidência do ISSQN.
+nfse	E0675	Não é permitido a prestação de informações relativas aos tributos federais quando o emitente da DPS for identificado por um pessoa física (CPF).
+nfse	E0676	Não é permitido o preenchimento das informações relativas aos tributos federais quando o emitente for identificado como MEI na data de competência informada na DPS.
+nfse	E0677	O valor da BC para Pis/Cofins deve ser menor ou igual ao valor do serviço informado na DPS.
+nfse	E0686	A alíquota do Pis deve ser igual ou maior que 0 e menor ou igual a 100%.
+nfse	E0692	A alíquota do Cofins deve ser igual ou maior que 0 e menor ou igual a 100%.
+nfse	E0694	O valor do Pis informado não corresponde ao resultado da BC Pis/Cofins x Alíquota Pis, que foram informados na DPS.
+nfse	E0696	O valor do Cofins informado não corresponde ao resultado da BC Pis/Cofins x Alíquota Cofins, que foram informados na DPS.
+nfse	E0699	O valor do tributo CP deve ser maior que zero e menor que o valor do serviço informado na DPS.
+nfse	E0700	O valor do tributo IRRF deve ser maior que zero e menor que o valor do serviço informado na DPS.
+nfse	E0701	O valor do tributo CSLL deve ser maior que zero e menor que o valor do serviço informado na DPS.
+nfse	E0702	Se o valor for informado, então deve ser igual ou maior que 0 e menor ou igual o valor do serviço.
+nfse	E0703	Se o valor for informado, então deve ser igual ou maior que 0 e menor ou igual o valor do serviço.
+nfse	E0704	Se o valor for informado, então deve ser igual ou maior que 0 e menor ou igual o valor do serviço.
+nfse	E0706	Se a alíquota for informada, então deve ser igual ou maior que 0 e menor ou igual a 100%.
+nfse	E0707	Se a alíquota for informada, então deve ser igual ou maior que 0 e menor ou igual a 100%.
+nfse	E0708	Se a alíquota for informada, então deve ser igual ou maior que 0 e menor ou igual a 100%.
+nfse	E0710	Para MEI pTotTribSN nunca poderá ser informado.
+nfse	E0712	Para ME/EPP indTotTrib nunca poderá ser informado.
+nfse	E0713	Para Não Optante do SN os campos, indicador de informação de valor total de tributos e percentual aproximado do total dos tributos da alíquota do Simples Nacional (%), não podem ser informado.
+nfse	E0714	Arquivo enviado com erro na assinatura.
+nfse	E0715	Certificado Digital da assinatura inválido.
+nfse	E0716	Certificado Digital fora do padrão estabelecido.
+nfse	E0717	A assinatura é obrigatória quando for enviado para o Web Service.
+nfse	E0718	A assinatura deve ser feita com o certificado digital do emitente da DPS.
+nfse	E0720	Se o tipo de retenção do PIS/COFINS for igual a "0 - PIS/COFINS/CSLL Não Retidos", então não é permitido informar o campo vRetCSLL.
+nfse	E0724	Se o tipo de retenção do PIS/COFINS for diferente de "0 - PIS/COFINS/CSLL Não Retidos" ou de "2 - PIS/COFINS Não Retido", então é obrigatório informar o campo vRetCSLL.
+nfse	E0850	É permitido declarar informações de IBS/CBS somente a partir da data de competência 01/01/2026.
+nfse	E0854	Somente é permitido declarar informações de IBS/CBS a partir da versão 1,01 da DPS.
+nfse	E0855	É obrigatório declarar informações de IBS/CBS quando a data de competência for igual ou posterior a 01/10/2026.
+nfse	E0859	Não é permitido informar cIndOp quando não houver indicação de tributação IBS/CBS, conforme consulta à calculadora IBS/CBS.
+nfse	E0860	É obrigatório informar cIndOp quando houver indicação de tributação IBS/CBS, conforme consulta à calculadora IBS/CBS.
+nfse	E0901	cIndOp incorreto para operação de prestação de serviços.
+nfse	E0902	O código indicador da operação deve ser qualquer 02XXXX quando o código de tributação nacional for 99.03.
+nfse	E0903	Código do tipo de Operação (tpOper) deve ser informado quando se tratar de uma compra governamental ou um dos serviços da LC 116/2003 listados: 25.05; 15.09; 17.12; 10.05.
+nfse	E0904	Código do tipo de Operação (tpOper) não pode ser informado quando não se tratar de uma compra governamental, ou um dos serviços da LC 116/2003 listados: 25.05; 15.09; 17.12; 10.05.
+nfse	E0905	O grupo de documentos referenciados deve ser informado para o tipo de operação (tpOper).
+nfse	E0906	O grupo de documentos referenciados não pode ser informado para o tipo de operação (tpOper).
+nfse	E0907	NFS-e referenciada é inválida.
+nfse	E0908	Não é permitido identificar o destinatário quando o indicador do destinatário for igual a zero (indDest = 0).
+nfse	E0910	É obrigatório identificar o destinatário quando o indicador do destinatário for igual a um (indDest = 1).
+nfse	E0911	CNPJ do destinatário informado na DPS é inválido.
+nfse	E0912	CNPJ do destinatário não encontrado no cadastro CNPJ na data de competência.
+nfse	E0913	CPF do destinatário informado na DPS é inválido.
+nfse	E0914	CPF do destinatário não encontrado no cadastro CPF na data de competência.
+nfse	E0919	O destinatário de serviço dever ser obrigatoriamente identificado e seu endereço nacional informado, se houver tributação o município de incidência do IBS/CBS ocorrer no município do endereço do destinatário de serviço e houver a informação de que o destinatário não é o próprio tomador/adquirente (indDest = 1).
+nfse	E0920	O código do município para o endereço do destinatário do serviço não existe conforme tabela de município do IBGE.
+nfse	E0921	O código do município informado na DPS para o endereço do destinatário do serviço, identificado pelo CNPJ, não corresponde ao município registrado em seus cadastros na data de competência informada na DPS.
+nfse	E0922	O código do município informado na DPS para o endereço do destinatário do serviço, identificado pelo CPF, não corresponde ao município registrado em seus cadastros na data de competência informada na DPS.
+nfse	E0923	O grupo de informações de endereço no exterior deve ser informado obrigatoriamente quando o destinatário for identificado pelo NIF ou cNaoNIF.
+nfse	E0924	O CEP informado para o endereço nacional do destinatário do serviço não existe ou não pertence ao município do endereço do destinatário.
+nfse	E0928	Não é permitido o grupo de informações relativo a imóvel quando o código de tributação nacional (cTribNac) não pertencer a algum dos subitens 07.02.01, 07.02.02, 07.04.01, 07.05,01, 07.05.02, 07.06.01, 07.06.02, 07.07.01, 07.08.01, 07.17.01 e 07.19.01 da lista de serviços e, o código indicador da operação (cIndOp) não for relativo a operações com imóveis (020101, 020201, 020202, 020301 ou 020401), conforme a tabela CÓDIGO_INDICADOR_OPERAÇÃO_IBS.
+nfse	E0929	Código IBGE inválido para o município do(s) imóvel(is).
+nfse	E0930	E-mail inválido.
+nfse	E0931	Não é permitido o grupo de informações relativo a imóvel quando o código de tributação nacional (cTribNac) não pertencer a algum dos subitens 07.02.01, 07.02.02, 07.04.01, 07.05,01, 07.05.02, 07.06.01, 07.06.02, 07.07.01, 07.08.01, 07.17.01 e 07.19.01, for infomado na DPS.
+nfse	E0932	É obrigatório o grupo de informações relativo ao imóvel na DPS quando o código indicador da operação informado for relacionado à imóvel conforme a tabela CÓDIGO_INDICADOR_OPERAÇÃO_IBS.
+nfse	E0933	Código CIB inválido.
+nfse	E0936	Grupo gLocacao não deve ser informado.
+nfse	E0937	Grupo gLocacao deve ser informado.
+nfse	E0938	Grupo de unidade imobiliária obrigatório quando código indicador da operação (cIndOp) for igual a 020101, 020201 ou 020301
+nfse	E0939	Não é permitido informar o grupo de ajuste da base de cálculo do IBS/CBS para imóveis quando o código de tributação nacional (cTribNac) for diferente de 99.03.
+nfse	E0940	O percentual de co-propriedade deve ser obrigatoriamente igual ou maior que 0 e menor ou igual a 100%.
+nfse	E0944	O Redutor Social (tpAjusteBCLocImoveis = 04) só pode ser dedutível da Base de Cálculo de IBS/CBS se a operação for de locação de um imóvel residencial (cNBS = 1.1002.10.00).
+nfse	E0949	A descrição do tipo de ajuste (dedução/redução) da Base de Cálculo do IBS/CBS deve ser informada quando o tipo de ajuste (tpAjusteBCLocImoveis) for igual a 99.
+nfse	E0954	A descrição do tipo de ajuste (dedução/redução) da Base de Cálculo do IBS/CBS não deve ser informada quando o tpAjusteBCLocImoveis é diferente de 99.
+nfse	E0958	cClassTrib para IBS/CBS incorreto para operação de prestação de serviços.
+nfse	E0959	cClassTrib não pertence ao grupo CST indicado.
+nfse	E0960	É obrigatório as informações relacionadas à tributação IBS/CBS quando não houver indicação de tributação IBS/CBS, conforme consulta à calculadora IBS/CBS.
+nfse	E0961	Não é permitido as informações relacionadas à tributação IBS/CBS quando não houver indicação de tributação IBS/CBS, conforme consulta à calculadora IBS/CBS.
+nfse	E0962	cCredPres para IBS/CBS não possível para código de classificação tributária.
+nfse	E0963	O grupo bensMoveis deve ser informado quando o código de serviço (cTribNac) for "99.04.01".
+nfse	E0964	Grupo de tributação regular não deve ser informado.
+nfse	E0965	Grupo de tributação regular deve ser informado.
+nfse	E0966	O valor do ajuste (dedução/redução) da Base de Cálculo do IBS/CBS deve ser menor ou igual ao valor total da operação com bem imóvel.
+nfse	E0967	O grupo bensMoveis não deve ser informado para o código de serviço indicado.
+nfse	E0969	cClassTribReg para IBS/CBS incorreto para operação de prestação de serviços.
+nfse	E0970	cClassTribReg não pertence ao grupo CST indicado em CSTReg.
+nfse	E0971	Grupo de diferimento para IBS/CBS não deve ser informado.
+nfse	E0972	Grupo de diferimento para IBS/CBS deve ser informado.
+nfse	E0973	Código NCM do Bem Móvel é inexistente.
+nfse	E0974	A quantidade de bens móveis deve ser superior a 0 (zero).
+nfse	E1200	Certificado de Transmissão Inválido
+nfse	E1203	Certificado de Transmissão expirado
+nfse	E1205	Certificado de Transmissão - Erro Cadeira de Certificação
+nfse	E1206	Certificado de Transmissão - Erro de acesso a LCR
+nfse	E1207	Certificado de Transmissão revogado
+nfse	E1208	Certificado de Transmissão difere da ICP - Brasil
+nfse	E1209	Certificado de Transmissão sem CNPJ ou CPF.
+nfse	E1225	Falha na decodificação da base 64 da área de dados
+nfse	E1226	Estrutura descompactada mal formada.
+nfse	E1228	Uso de prefixo de namespace não permitido na área de dados descompactada.
+nfse	E1229	XML não está utilizando codificação UTF8.
+nfse	E1235	Falha no esquema XML do DF-e.
+nfse	E1242	Tipo DF-e não tratado pelo Sistema Nacional NFS-e.
+nfse	E1260	O prazo de aceitação da versão do leiaute da NFS-e expirou.
+nfse	E1263	Conteúdo informado no identificador da NFS-e difere da concatenação dos campos correspondentes que formam o identificador.
+nfse	E1268	Chave de acesso informada para a NFS-e já foi compartilhada com o ADN.
+nfse	E1269	Não é possível existir duas NFS-e com os mesmos valores para os campos: [CodigoMunicipioEmissor], [TipoInscricaoEmitente], [InscricaoEmitente], [NumeroNFSe].
+nfse	E1270	A data de competência deve ser igual ou posterior à data de ativação do convênio do município emissor informado na DPS.
+nfse	E1272	O código do município informado não existe ou não está ativo no convênio municipal na data de processamento de compartilhamento com o ADN.
+nfse	E1274	O ambiente gerador da NFS-e não está de acordo com a definição 1 (Sistema Próprio do Município) ou 2 (Sefin Nacional).
+nfse	E1276	A informação do processo de emissão de NFS-e é exclusiva para notas emitidas pela Sefin Nacional NFS-e. O município não deve informar este campo nas NFS-e compartilhadas com o ADN NFS-e.
+nfse	E1278	A data e hora do processamento (geração) da NFS-e deve ser anterior ou igual à data da recepção pelo Sistema Nacional NFS-e.
+nfse	E1280	CNPJ informado para o emitente da NFS-e é inválido (verificar DV).
+nfse	E1282	O CNPJ do emitente não corresponde ao CNPJ do informado conforme o tipo de emitente informado na DPS.
+nfse	E1284	CPF informado para o emitente da NFS-e é inválido (verificar DV).
+nfse	E1285	O CPF do emitente não corresponde ao CPF do informado conforme o tipo de emitente informado na DPS.
+nfse	E1286	O código do município do emitente da NFS-e difere do código do município emissor informado na NFS-e.
+nfse	E1287	O valor calculado de ajuste (dedução/redução) não corresponde aos valores de (valor do serviço x percentual de ajuste (dedução/redução)), quando pAjusteBCISSQN é informado na DPS e/ou ao somatório dos valores do campo vAjusteBC, quando um ou mais documentos são informados para ajuste (dedução/redução) da base de cálculo do ISSQN.
+nfse	E1288	O valor calculado do percentual de redução da base de cálculo por Benefício Municipal não corresponde aos valores de (valor do serviço x percentual de benefício municipal), quando pRedBCBM é informado na DPS.
+nfse	E1289	O produto do valor da base de cálculo pela alíquota aplicada, ambos informados na NFS-e compartilhada, não está de acordo com o resultado calculado pelo sistema (vBC x pAliAplic).
+nfse	E1290	O tipo de benefício municipal deve existir obrigatoriamente, correspondendo ao tipo de benefício parametrizado, quando o número do benefício municipal (nBM) for informado na DPS.
+nfse	E1294	Prazo para entrega da DF-e excedido.
+nfse	E1295	Valor da Base de cálculo para ISSQN incorreto.
+nfse	E1297	O valor BC calculado não pode estar reduzida de forma que resulte para valor do ISSQN a uma alíquota efetiva menor que 2%, exceto para os códigos relativos aos subitens 042201, 042301, 050901, 070201, 070202, 070501 , 070502, 090201, 090202, 100101, 100102, 100103, 100104, 100105, 100201, 100202, 100301, 100401, 100402, 100403, 100501, 100502, 100601, 100701, 100801, 100901, 101001, 150101, 150102, 150103, 150104, 150105, 151001, 151002, 151003, 151004, 151005, 160101, 160102, 160103, 160104, 160201, 170501, 170601, 171001, 171002, 171101, 171102, 171201, 210101, 250301, da lista de serviços nacional do Sistema Nacional NFS-e.
+nfse	E1300	Não é permitido informar alíquota aplicada superior a 5%.
+nfse	E1301	Não é permitido informar o código do local de incidência quando o campo referente à tributação do ISSQN indicar imunidade, exportação ou não incidência.
+nfse	E1302	Exceto para o campo vLiq, não é permitido informar os demais campos do grupo valores para prestador de serviço optante do simples nacional do tipo MEI.
+nfse	E1303	Exceto para o campo vLiq, não é permitido informar os demais campos do grupo valores quando o campo referente à tributação do ISSQN indicar imunidade, exportação ou não incidência.
+nfse	E1304	O código do município emissor da NFS-e não existe conforme tabela do IBGE ou difere do código do município que está compartilhando o documento com o ADN do Sistema Nacional NFS-e.
+nfse	E1305	É obrigatório informar o código do local de incidência quando o campo referente à tributação do ISSQN indicar Operação Tributável.
+nfse	E1307	Exceto para o campo vLiq, não é permitido informar os demais campos do grupo valores quando o prestador de serviço possui algum regime especial de tributação.
+nfse	E1308	NFS-e a ser substituída não possui um evento de Cancelamento por substituição compartilhado com o ADN e por isso não pode ser substituída.
+nfse	E1309	O código do local de incidência do ISSQN não existe conforme a tabela de municípios IBGE ou tabela de concessões de rodovia ou tabela de localidade geral no ANEXO_A-MUNICIPIO_IBGE-PAISES_ISO2-SNNFSe.
+nfse	E1310	O identificador desta NFS-e substituta não está referenciado no evento de Cancelamento por substituição da NFS-e substituída.
+nfse	E1311	Exceto para o campo vLiq, não é permitido informar os demais campos do grupo valores quando a exigibilidade da tributação do ISSQN estiver suspensa por decisão judicial ou administrativa.
+nfse	E1313	A localidade de incidência para o ISSQN deve corresponder ao município do estabelecimento/domicílio do prestador do serviço, quando não for informado o código de tributação nacional (cTribNac) 200101, da lista nacional de serviços do Sistema Nacional NFS-e, e a localidade de prestação do serviço corresponder a "Águas Marítimas" (0000000).
+nfse	E1317	O local de incidência do ISSQN deve ser igual ao município da prestação do serviço (NFSe/infNFSe/DPS/infDPS/serv/locPrest/cLocPrestacao) do serviço informado na NFS-e compartilhada pelo município, quando informado qualquer código de tributação nacional cuja regra de incidência indique o local da prestação, conforme a tabela MUN.INCID_INFO.SERV. do ANEXO_I-SEFIN_ADN-DPS_NFSe-SNNFSe..
+nfse	E1321	O local de incidência do ISSQN deve ser igual ao município do endereço do tomador/adquirente do serviço informado na NFS-e compartilhada pelo município (NFSe/infNFSe/DPS/infDPS/toma/end/endNac/cMun). Exceto quando o tomador e o destinatário forem identificados por: a) CNPJ, e o CNPJ de ambos possuir a mesma raiz; ou b) pelo mesmo CPF; Em ambos os cenários o código do local de incidência do ISSQN deve ser igual ao código do município do endereço do destinatário do serviço (NFSe/infNFSe/DPS/infDPS/dest/end/endNac/cMun).
+nfse	E1325	O local de incidência do ISSQN deve ser igual ao município do endereço do prestador (NFSe/infNFSe/DPS/infDPS/prest/end/endNac/cMun) do serviço informado na NFS-e compartilhada pelo município, quando informado qualquer código de tributação nacional cuja regra de incidência indique o município do estabelecimento do prestador, conforme a tabela MUN.INCID_INFO.SERV. do ANEXO_I-SEFIN_ADN-DPS_NFSe-SNNFSe.
+nfse	E1327	É obrigatório informar a descrição do local de incidência quando o código do local de incidência (cLocIncid) for informado.
+nfse	E1329	Não é permitido informar a descrição do local de incidência quando o código do local de incidência (cLocIncid) não for informado.
+nfse	E1388	O endereço nacional do intermediário do serviço deve ser informado na DPS quando o intermediário for identificado pelo CNPJ.
+nfse	E1402	Quando é informado o subitem 200101 para o código de tributação nacional (cTribNac), não é permitido informar 0000000, que representa "Águas Marítimas", para o local de prestação do serviço (cLocPrestacao).
+nfse	E1506	Valor total de tributos retidos da NFS-e incorreto.
+nfse	E1508	Valor líquido da NFS-e incorreto.
+nfse	E1515	É obrigatório informar o grupo de informações de IBS/CBS da NFS-e quando o grupo de informações de IBS/CBS da DPS for informado.
+nfse	E1517	Não é permitido informar o grupo de informações de IBS/CBS da NFS-e quando o grupo de informações de IBS/CBS da DPS não for informado.
+nfse	E1518	Não é permitido informar a localidade de incidência quando não houver indicação de tributação IBS/CBS, conforme consulta à calculadora IBS/CBS.
+nfse	E1519	Código da localidade de incidência diverge do que deveria ser informado de acordo com a tabela de indicador da operação.
+nfse	E1521	Código da localidade de incidência não foi informado ou diverge do que deveria ser informado de acordo com a tabela de indicador da operação.
+nfse	E1522	O percentual redutor para compras governamentais (IBS/CBS) não deve ser informado.
+nfse	E1523	O percentual redutor para compras governamentais (IBS/CBS) deve ser informado.
+nfse	E1524	Não é permitido informar os campos do grupo Valores para IBS/CBS quando não houver indicação de tributação IBS/CBS conforme consulta à calculadora IBS/CBS.
+nfse	E1525	É obrigatório informar os campos do grupo Valores para IBS/CBS, conforme ocorrência dos campos pelo leieute, quando houver indicação de tributação IBS/CBS conforme consulta à calculadora IBS/CBS.
+nfse	E1526	Não é permitido informar o valor da BC quando não houver indicação de tributação IBS/CBS, conforme consulta à calculadora IBS/CBS.
+nfse	E1529	Não é permitido informar o valor objeto de reembolso, repasse ou ressarcimento, já tributados que não integram da base de cálculo do ISSQN, do IBS e da CBS (vCalcAjusteBCIBSCBS), quando o valor ou percentual de ajuste de base de cálculo for informado na DPS.
+nfse	E1530	Valor da Base de cálculo para IBS/CBS incorreto.
+nfse	E1531	Não é permitido informar o valor objeto de reembolso, repasse ou ressarcimento já tributados que não integram da base de cálculo do ISSQN, do IBS e da CBS (vCalcAjusteBCIBSCBS), se o grupo de documentos referenciados, que irão compor o valor, não foi informado na DPS ou se foram informados e os tipos de ajuste (tpAjusteBC) for igual a: 2, 5, 6, 7, 8, 9 ou 99.
+nfse	E1533	O valor objeto de reembolso, repasse ou ressarcimento já tributados que não integram da base de cálculo do ISSQN, do IBS e da CBS (vCalcAjusteBCIBSCBS) deve ser informado, obrigatoriamente, se o grupo de documentos referenciados que irão compor o valor foi informado na DPS. Exceto se o CST/cClasTrib indicar que não há tributação do IBS/CBS (ind_IBSCBS = 0), conforme resultado da consulta à calculadora do IBS/CBS.
+nfse	E1534	O valor objeto de reembolso, repasse ou ressarcimento já tributados que não integram da base de cálculo do ISSQN, do IBS e da CBS (vCalcAjusteBCIBSCBS) deve ser menor que o valor do serviço prestado.
+nfse	E1535	O valor objeto de reembolso, repasse ou ressarcimento já tributados que não integram da base de cálculo do ISSQN, do IBS e da CBS (vCalcAjusteBCIBSCBS) deve ser igual à soma dos valores de documentos referenciados informados na DPS e que possuem tpAjusteBC = 101, 102, 103, 104, 105 ou 199. Exceto se o CST/cClasTrib indicar que não há tributação do IBS/CBS (ind_IBSCBS = 0), conforme resultado da consulta à calculadora do IBS/CBS.
+nfse	E1537	O valor calculado de dedução/redução do IBS e da CBS (vCalcAjusteBCLocImoveis) não deve ser informado.
+nfse	E1538	O NIF ou cNaoNIF do fornecedor deve ser informado quando o grupo de informações de endereço no exterior do fornecedor de serviços for informado.
+nfse	E1539	Alíquota da UF para IBS incorreta.
+nfse	E1540	O percentual redutor de alíquota para o IBS estadual não deve ser informado para o código da classificação tributária - cClassTribIBSCBS informado na DPS.
+nfse	E1541	O percentual redutor de alíquota para o IBS estadual deve ser informado para o código da classificação tributária - cClassTribIBSCBS informado na DPS.
+nfse	E1543	O percentual redutor de alíquota para o IBS estadual informado difere do indicado para o código da classificação tributária - cClassTribIBSCBS informado na DPS.
+nfse	E1545	O percentual redutor de alíquota para o IBS municipal não deve ser informado para o código da classificação tributária - cClassTribIBSCBS informado na DPS.
+nfse	E1546	O percentual redutor de alíquota para o IBS municipal deve ser informado para o código da classificação tributária - cClassTribIBSCBS informado na DPS.
+nfse	E1547	O percentual redutor de alíquota para o IBS municipal informado difere do indicado para o código da classificação tributária - cClassTribIBSCBS informado na DPS.
+nfse	E1548	Percentual de redução de alíquota municipal incorreto.
+nfse	E1549	Alíquota efetiva do Município para IBS incorreta.
+nfse	E1550	O percentual redutor de alíquota para a CBS não deve ser informado para o código da classificação tributária - cClassTribIBSCBS informado na DPS.
+nfse	E1551	O percentual redutor de alíquota para a CBS deve ser informado para o código da classificação tributária - cClassTribIBSCBS informado na DPS.
+nfse	E1552	O percentual redutor de alíquota para a CBS informado difere do indicado para o código da classificação tributária - cClassTribIBSCBS informado na DPS.
+nfse	E1553	Percentual redutor de alíquota para a CBS incorreto.
+nfse	E1554	Alíquota efetiva da União para CBS incorreta.
+nfse	E1555	Valor total da NFS-e está incorreto.
+nfse	E1556	Valor total do IBS incorreto.
+nfse	E1557	Percentual redutor de alíquota para o IBS estadual incorreto.
+nfse	E1558	Alíquota da União para CBS incorreta.
+nfse	E1559	O valor calculado de dedução/redução do IBS e da CBS (vCalcAjusteBCLocImoveis) deve ser informado.
+nfse	E1560	Grupo crédito presumido para IBS não deve ser informado.
+nfse	E1561	Grupo crédito presumido para IBS deve ser informado.
+nfse	E1562	Não é permitido informar os campos do grupo valores referentes ao IBS quando não houver indicação de tributação IBS/CBS conforme consulta à calculadora IBS/CBS.
+nfse	E1563	É obrigatório informar os campos do grupo valores referente ao IBS, conforme ocorrência dos campos pelo leieute, quando houver indicação de tributação IBS/CBS conforme consulta à calculadora IBS/CBS.
+nfse	E1564	O valor calculado de dedução/redução do IBS e da CBS (vCalcAjusteBCLocImoveis) deve ser menor que o valor do serviço prestado.
+nfse	E1565	Valor do diferimento para o IBS estadual não deve ser informado.
+nfse	E1566	Valor do diferimento para o IBS estadual deve ser informado.
+nfse	E1567	Valor do diferimento para o IBS estadual incorreto.
+nfse	E1568	Valor total do IBS estadual incorreto.
+nfse	E1569	Valor do diferimento para o IBS municipal não deve ser informado.
+nfse	E1570	Valor do diferimento para a CBS não deve ser informado.
+nfse	E1571	Valor do diferimento para o IBS municipal incorreto.
+nfse	E1572	Valor total do IBS municipal incorreto.
+nfse	E1573	Não é permitido informar os campos do grupo de valores referentes à CBS quando não houver indicação de tributação IBS/CBS conforme consulta à calculadora IBS/CBS.
+nfse	E1574	É obrigatório informar os campos do grupo de valores referentes à CBS, conforme ocorrência dos campos pelo leieute, quando houver indicação de tributação IBS/CBS conforme consulta à calculadora IBS/CBS.
+nfse	E1575	Grupo crédito presumido para CBS não deve ser informado.
+nfse	E1576	Grupo crédito presumido para CBS deve ser informado.
+nfse	E1577	Alíquota efetiva da UF para IBS incorreta.
+nfse	E1578	Alíquota do Município para IBS incorreta.
+nfse	E1579	O valor calculado de dedução/redução do IBS e da CBS (vCalcAjusteBCLocImoveis) está incorreto.
+nfse	E1580	Valor do diferimento para a CBS deve ser informado.
+nfse	E1581	Valor do diferimento para a CBS incorreto.
+nfse	E1582	Valor total da CBS da União incorreto.
+nfse	E1583	Grupo de tributação regular não deve ser informado para o cClassTribIBSCBS indicado.
+nfse	E1584	Grupo de tributação regular deve ser informado para o cClassTribIBSCBS indicado.
+nfse	E1585	Alíquota efetiva de tributação regular do IBS estadual incorreta.
+nfse	E1586	Valor da tributação regular do IBS estadual incorreto.
+nfse	E1587	Alíquota efetiva de tributação regular do IBS municipal incorreta.
+nfse	E1588	Valor da tributação regular do IBS municipal incorreto.
+nfse	E1589	Alíquota efetiva de tributação regular da CBS incorreta.
+nfse	E1590	Valor da tributação regular da CBS incorreto.
+nfse	E1591	Valor do diferimento para o IBS municipal deve ser informado.
+nfse	E1600	Grupo de compras governamentais não deve ser informando quando o tpEnteGov não foi informado na DPS.
+nfse	E1601	Grupo de compras governamentais deve ser informando quando o tpEnteGov não foi informado na DPS.
+nfse	E1602	Alíquota do IBS de competência do Estado incorreta.
+nfse	E1603	Valor do Tributo do IBS da UF incorreto.
+nfse	E1604	Alíquota do IBS de competência do Município incorreta.
+nfse	E1605	Valor do Tributo do IBS do Município incorreto.
+nfse	E1606	Alíquota da CBS incorreta.
+nfse	E1607	Valor do Tributo da CBS incorreto.
+nfse	E1630	Arquivo enviado com erro na assinatura.
+nfse	E1632	Certificado Digital da assinatura inválido.
+nfse	E1634	Certificado Digital fora do padrão estabelecido.
+nfse	E1636	A assinatura é obrigatória quando for enviado para a API.
+nfse	E1638	A assinatura deve ser feita com o certificado digital do município emissor da NFS-e.
+nfse	E9996	Nesta versão da aplicação, não é permitida a emissão de NFS-e pelo tomador ou intermediário.

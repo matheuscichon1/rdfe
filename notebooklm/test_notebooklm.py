@@ -11,6 +11,16 @@ class T(unittest.TestCase):
         self.assertEqual(cods, ['225', '778'])
         self.assertEqual(agente.classificar('CT-e OS com erro', '')[0], 'cteos')
 
+    def test_rejeicoes_pula_feitas(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            arq = Path(d) / 'r.tsv'
+            arq.write_text('# x\ncte\t1001\tRejeição: CNPJ inválido\nnfe\t539\tRejeição: Duplicidade\n', encoding='utf-8')
+            ps = agente.perguntas_de_rejeicao(arq, {'rej:cte:1001'}, 5)
+            self.assertEqual(ps, ['Rejeição 539 da NF-e (Duplicidade): o que causa e como corrigir no emissor?'])
+        self.assertEqual(agente.chave('Como calcular o ICMS?'), agente.chave('como calcular o icms'))
+
     def test_limpar(self):
         self.assertEqual(agente.limpar_resposta('Use o NCM válido [1, 2]. Veja a tabela [3].'),
                          'Use o NCM válido. Veja a tabela.')
