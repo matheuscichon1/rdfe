@@ -18,9 +18,9 @@ Deno.serve(async (req) => {
   const denied = rejectUnlessServiceRole(req, serviceRoleKey);
   if (denied) return denied;
   const baseUrl = Deno.env.get('IA_API_URL');
-  const apiKey = Deno.env.get('IA_API_KEY');
+  const apiKey = Deno.env.get('IA_API_KEY') || '';
   const modelos = Deno.env.get('IA_MODELO');
-  if (!baseUrl || !apiKey || !modelos) return json({ ok: false, error: 'IA não configurada (IA_API_URL, IA_API_KEY, IA_MODELO).' }, 500);
+  if (!baseUrl || !modelos) return json({ ok: false, error: 'IA não configurada (IA_API_URL, IA_API_KEY, IA_MODELO).' }, 500);
 
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, serviceRoleKey);
   const limite = Math.min(6, Math.max(1, Number(new URL(req.url).searchParams.get('limite')) || 4));

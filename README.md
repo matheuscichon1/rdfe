@@ -41,9 +41,31 @@ resposta confirmada.
 A IA responde só com o material da base (RAG) e cita as fontes. O provedor vem
 dos secrets da função `api-v1` no Supabase:
 
-- Compatível com a OpenAI: `IA_API_URL`, `IA_API_KEY` e `IA_MODELO` (lista
-  separada por vírgula). Tem prioridade quando os três existem.
+- Compatível com a OpenAI (Ollama, Gemini, Groq): `IA_API_URL`,
+  `IA_MODELO` (lista separada por vírgula) e `IA_API_KEY` (opcional só para
+  Ollama próprio). Tem prioridade quando URL e modelo existem.
 - Anthropic direta: `ANTHROPIC_API_KEY`.
+
+#### Ollama (gratuito)
+
+O Ollama fala o formato da OpenAI em `/v1`, então entra pelo mesmo caminho.
+Duas formas sem custo:
+
+- **Ollama Cloud (plano gratuito)**: crie uma chave em ollama.com e defina
+  `IA_API_URL=https://ollama.com/v1`, `IA_API_KEY=<chave>` e
+  `IA_MODELO=gpt-oss:20b` (ou outro modelo da nuvem; vale lista com vírgula).
+- **Servidor próprio** (VM gratuita, ex.: Oracle Cloud Always Free): rode
+  `ollama serve` com `OLLAMA_HOST=0.0.0.0`, baixe o modelo (`ollama pull
+  qwen2.5:7b`) e defina `IA_API_URL=https://<seu-host>/v1` e `IA_MODELO`.
+  `IA_API_KEY` é opcional: sem ela o pedido vai sem `Authorization` (proteja o
+  endereço com um proxy que exija a chave, se puser uma). A Edge Function não
+  alcança `localhost`, o servidor precisa ser público.
+- `IA_TIMEOUT_MS` (opcional, 5000–300000, padrão 60000): aumente se o modelo
+  roda em CPU e demora a responder.
+
+```bash
+supabase secrets set IA_API_URL=https://ollama.com/v1 IA_API_KEY=... IA_MODELO=gpt-oss:20b
+```
 
 Sem IA (sem chave ou sem cota), o chat ainda mostra catálogo, trechos e
 "Onde corrigir", mas sem o texto do Copiloto.
@@ -130,3 +152,17 @@ npx supabase functions deploy api-v1 --project-ref okgkebsridvnkyhewijk --no-ver
 - `buscador/README.md`: crawler e índice.
 - `supabase/scripts/README.md`: scripts de coleta.
 - `MIGRATION_PLAN.md`: migração antiga do catálogo do navegador para o Supabase.
+
+## Frontend em React + Astryx (`web/`)
+
+As telas estão migrando para React 19 com o design system Astryx
+(`@astryxdesign/core`, tema `neutral`, textos em pt-BR). O código fica em
+`web/`; o build grava o HTML em `docs/` e os bundles em `docs/app/`, que o
+GitHub Pages publica como antes.
+
+```bash
+cd web && npm install && npm run build
+```
+
+Depois de mudar algo em `web/`, rode o build e faça commit também do que mudou
+em `docs/`. Já migradas: `entrar.html` e `admin.html`. O chat (`index.html`) migra por partes: a 1ª etapa (paleta de comandos, detecção do texto colado, começo rápido, atalhos e conferência do laudo), a 2ª (lista do Histórico, abas e filtros da Base normativa), a 3ª (painel da Reforma: cClassTrib, simulador e calendário), a 4ª (botões do compositor) e, da 5ª (respostas, uma por vez), o laudo da rejeição, a resposta de Perguntar às normas, a busca na web, o retorno da SEFAZ, o lote de arquivos, a auditoria do cadastro de produtos e o painel "Corrigir esta nota" já rodam em React + Astryx sobre o código antigo. No painel de correção, a situação da nota vem da própria nota (protocolo e cStat), sem escolha na tela.

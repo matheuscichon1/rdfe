@@ -89,14 +89,14 @@ async function respostaDaIA(
   avaliacao: OpcoesAvaliacao | null = null,
 ): Promise<{ ia: Record<string, unknown> | null; ia_motivo?: string }> {
   // Provedor: um compatível com a OpenAI (IA_API_URL + IA_API_KEY + IA_MODELO;
-  // ex.: OpenRouter com modelo gratuito, Gemini, Groq) ou a Anthropic direta
+  // ex.: Ollama, Gemini, Groq) ou a Anthropic direta
   // (ANTHROPIC_API_KEY). O compatível tem prioridade quando configurado.
   const urlCompat = Deno.env.get('IA_API_URL');
   const keyCompat = Deno.env.get('IA_API_KEY');
   // A prova de qualidade pode trocar a lista de modelos do provedor compatível.
   const modeloCompat = avaliacao?.modelo || Deno.env.get('IA_MODELO');
   const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
-  const compativel = !!(urlCompat && keyCompat && modeloCompat);
+  const compativel = !!(urlCompat && modeloCompat); // chave opcional (Ollama local)
   if (!compativel && !apiKey) return { ia: null, ia_motivo: 'sem_chave' };
   const modeloUsado = compativel ? modeloCompat! : IA_MODEL;
 
@@ -140,7 +140,7 @@ async function respostaDaIA(
   }
 
   const r = compativel
-    ? await perguntarIACompativel(urlCompat!, keyCompat!, modeloCompat!, prompt)
+    ? await perguntarIACompativel(urlCompat!, keyCompat || '', modeloCompat!, prompt)
     : await perguntarIA(apiKey!, prompt);
   if (!r.resposta) {
     if (!avaliacao?.semCota) await adminClient.rpc('devolver_cota_ia', { p_chave: chaveUso });
@@ -1678,11 +1678,11 @@ Deno.serve(async (req) => {
       const avaliacao = (servico || role === 'admin') ? lerOpcoesAvaliacao(body.avaliacao, servico) : null;
       const deps = depsDoConsultor(adminClient, isReviewer);
 
-      // Só o provedor compatível (OpenRouter e afins), com os modelos gratuitos.
+      // Só o provedor compatível (Ollama e afins).
       const urlCompat = Deno.env.get('IA_API_URL');
       const keyCompat = Deno.env.get('IA_API_KEY');
       const modelos = avaliacao?.modelo || Deno.env.get('IA_MODELO');
-      const temModelo = !!(urlCompat && keyCompat && modelos) && body.ia !== false;
+      const temModelo = !!(urlCompat && modelos) && body.ia !== false;
       const chaveUso = user ? `u:${user.id}` : 'anon';
       let cotaUsada = false;
       const chamarModelo = temModelo
@@ -1695,7 +1695,7 @@ Deno.serve(async (req) => {
             if (restante === -1 || restante === -2) return { resposta: null, modelo: null, motivo: 'cota' };
             cotaUsada = true;
           }
-          return perguntarCompativelComFormato(urlCompat!, keyCompat!, modelos!, prompt, FORMATO_CONSULTOR);
+          return perguntarCompativelComFormato(urlCompat!, keyCompat || '', modelos!, prompt, FORMATO_CONSULTOR);
         }
         : null;
 
@@ -1900,7 +1900,7 @@ Deno.serve(async (req) => {
         const urlCompat = Deno.env.get('IA_API_URL');
         const keyCompat = Deno.env.get('IA_API_KEY');
         const modelos = Deno.env.get('IA_MODELO');
-        if (urlCompat && keyCompat && modelos && body.ia !== false) {
+        if (urlCompat && modelos && body.ia !== false) {
           const { role } = await getAuthContext(req, supabaseUrl, anonKey);
           const docType = typeof body.doc_type === 'string' && DOC_TYPES.has(body.doc_type) ? body.doc_type : '';
           const chaveUso = `u:${user.id}`;
@@ -1915,7 +1915,7 @@ Deno.serve(async (req) => {
               if (resto === -1 || resto === -2) return { resposta: null, modelo: null, motivo: 'cota' };
               cotaIa = true;
             }
-            return perguntarCompativelComFormato(urlCompat, keyCompat, modelos, prompt, FORMATO_CONSULTOR);
+            return perguntarCompativelComFormato(urlCompat, keyCompat || '', modelos, prompt, FORMATO_CONSULTOR);
           }, { forcarWeb: true, conversa: conv.linhas, consultaWeb: [...conv.perguntas, pergunta].join(' ').slice(-400) });
           if (r.origem === 'ia') {
             const urlsUsadas = new Set(r.fontes.map((f) => f.url).filter(Boolean));

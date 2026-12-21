@@ -1,0 +1,86 @@
+/* Ilhas do Astryx dentro do chat antigo. */
+#inicioRapido { display: block; }
+body.com-resultados #inicioRapido { display: none; }
+#deteccao:empty { display: none; }
+.chat-codigo { display: inline-block; min-inline-size: 2.75rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--carimbo, var(--color-text-error)); }
+
+/* O reset do Astryx não vale na página inteira (mudaria o chat antigo):
+   só nas áreas desenhadas pelo React. */
+@layer reset {
+  :where(#inicioRapido, #deteccao, [role='dialog']) :where(button) {
+    margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: inherit;
+  }
+  :where(#inicioRapido, #deteccao, [role='dialog']) :where(ul, ol) { margin: 0; padding: 0; list-style: none; }
+}
+
+/* Histórico em Astryx: a linha guarda o visual antigo de meta, texto e resumo. */
+#historyList .historico-linha { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#historyList .item-historico-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#baseAbas { padding-inline: var(--gaveta-pad, 16px); }
+#baseEsfera, #baseFonte { overflow-x: auto; }
+@layer reset {
+  :where(#historyList, #baseAbas, #baseEsfera, #baseFonte) :where(button) { border: 0; background: none; font: inherit; color: inherit; padding: 0; }
+  :where(#historyList, #baseAbas) :where(ul, ol) { list-style: none; margin: 0; padding: 0; }
+}
+
+/* Botões antigos ficam no DOM como ponto de entrada do código antigo, mas escondidos. */
+.abas[hidden], .segmentos[hidden] { display: none !important; }
+
+/* Reforma em Astryx */
+#tabPanelReforma .reforma-secao { display: flex; flex-direction: column; gap: 12px; margin-block-end: 28px; }
+#tabPanelReforma .cc-codigo { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 4.5em; }
+#tabPanelReforma .cc-desc { display: flex; flex-direction: column; gap: 2px; }
+#tabPanelReforma .cal-data { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 6em; }
+#tabPanelReforma .sim-tabela { overflow-x: auto; }
+@layer reset {
+  :where(#tabPanelReforma) :where(button) { border: 0; background: none; font: inherit; color: inherit; padding: 0; }
+  :where(#tabPanelReforma) :where(ul, ol) { list-style: none; margin: 0; padding: 0; }
+}
+
+/* Compositor: os botões antigos ficam no DOM para o script antigo, escondidos. */
+[data-legado] { display: none !important; }
+#compositorAcoes { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+#compositorWeb { display: inline-flex; }
+/* Enviar mantém o azul da marca do chat. */
+#composerWrapper button#validateBtn { background: #4A5FD6; color: #fff; border-color: #4A5FD6; }
+@media (hover: hover) {
+  #composerWrapper button#validateBtn:not([aria-disabled='true']):hover { background: #3d51c4; border-color: #3d51c4; }
+}
+
+/* Laudo da rejeição em Astryx */
+[data-diagnostico] .laudo-recolhivel { border-top: 1px solid var(--linha-suave, #e5e7eb); padding: 4px 16px; }
+[data-diagnostico] .laudo-gatilho { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.9rem; line-height: 1.35; font-weight: 600; text-align: start; }
+[data-diagnostico] .laudo-recolhivel :where(button) { min-height: 40px; height: auto; padding-block: 6px; }
+[data-diagnostico] .busca-doc { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+@layer reset {
+  :where([data-diagnostico], [data-web-slot], [data-correcao]) :where(button) { border: 0; background: none; font: inherit; color: inherit; padding: 0; }
+}
+/* Resposta de "Perguntar": os invólucros do React não mudam o layout do cartão. */
+[data-perguntar], .perguntar-corpo { display: contents; }
+[data-perguntar] .resumo-limite { padding: 0 1rem; }
+[data-perguntar] .ajudou .ajudou-refazer { margin-left: auto; }
+[data-perguntar] .ajudou button[aria-pressed="true"] { background: var(--caneta-clara); border-color: var(--caneta); color: var(--caneta-escura); }
+/* Seção "Na web" da resposta de Perguntar. */
+[data-web-slot] .web-buscando { padding: 4px 0; }
+[data-web-slot] .web-resultado { border-top: 0; padding: 0; }
+[data-web-slot] .laudo-gatilho { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 8px; font-size: 0.9rem; font-weight: 600; text-align: start; }
+[data-web-slot] .laudo-gatilho small { font-weight: 400; color: var(--grafite); }
+[data-web-slot] .web-resultado :where(button) { min-height: 40px; height: auto; padding-block: 6px; }
+/* Retorno da SEFAZ. */
+[data-retorno] .retorno-tabela { overflow-x: auto; margin: 0 16px 16px; }
+[data-retorno] .retorno-vazio { margin: 0 16px 16px; color: var(--grafite); }
+/* Lote de arquivos. */
+[data-lote] .lote-resumo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+[data-lote] .lote-tabela { overflow-x: auto; }
+[data-lote] .lote-arquivo { overflow-wrap: anywhere; }
+/* Cadastro de produtos. */
+[data-cadastro] .lote-resumo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+[data-cadastro] .cadastro-carregando { padding: 16px; }
+/* Painel "Corrigir esta nota". */
+[data-correcao] .correcao-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; }
+[data-correcao] .correcao-tabela { overflow-x: auto; margin: 8px 0; }
+[data-correcao] .correcao-carregando { padding: 8px 0; }
+[data-correcao] .laudo-gatilho { font-size: 0.9rem; font-weight: 600; }
+[data-correcao] .laudo-recolhivel :where(button) { min-height: 40px; height: auto; padding-block: 6px; }
+[data-correcao] .correcao-secao > :where(button), [data-correcao] .correcao-secao [data-cor-cce-copiar] { margin-top: 8px; }
+[data-correcao] .correcao-form label { text-align: start; display: block; }

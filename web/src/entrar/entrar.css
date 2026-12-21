@@ -1,0 +1,40 @@
+/* Layout da tela de login: painel da marca à esquerda (≥1024px) e
+   formulário à direita. No celular, só o formulário, com a logo no topo.
+   Cores e espaços vêm dos tokens do tema Astryx. */
+.lg {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 100%;
+}
+.lg-marca { display: none; }
+@media (min-width: 1024px) {
+  .lg { grid-template-columns: minmax(420px, 5fr) 7fr; }
+  .lg-marca {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--spacing-12);
+    min-height: 100%;
+    padding: var(--spacing-12);
+    background: var(--color-background-body);
+    color: var(--color-text-primary);
+    border-inline-end: var(--border-width) solid var(--color-border);
+  }
+  .lg-logo-mobile { visibility: hidden; }
+}
+.lg-marca-logo { height: 32px; display: block; }
+.lg-lista { list-style: none; margin: 0; padding: 0; }
+.lg-form-col { display: flex; flex-direction: column; min-height: 100%; }
+.lg-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-4) var(--spacing-6, 24px);
+}
+.lg-logo-mobile { height: 28px; }
+.lg-corpo {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: var(--spacing-4) var(--spacing-4) var(--spacing-12);
+}
