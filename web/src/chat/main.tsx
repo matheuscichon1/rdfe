@@ -4,6 +4,7 @@ import '@astryxdesign/core/astryx.css';
 import './chat.css';
 import { TemaApp, type Modo } from '../compartilhado/tema';
 import { Mesa } from './Mesa';
+import { Gavetas } from './Historico';
 
 // O tema é do chat antigo (data-tema no <html>); o Astryx só acompanha.
 const raiz = document.documentElement;
@@ -19,6 +20,7 @@ function App() {
   const inicio = document.getElementById('inicioRapido')!;
   return (
     <TemaApp modo={modo}>
+      <Gavetas />
       <Mesa alvoDeteccao={document.getElementById('deteccao')!} alvoInicio={inicio} />
     </TemaApp>
   );

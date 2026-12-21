@@ -8,6 +8,9 @@ declare global {
     rotaDoTexto?: (t: string) => string;
     startNewConsulta?: () => void;
     reopenHistoryItem?: (id: string) => void;
+    __historicoUltimo?: { vazio: string; linhas: import('./Historico').LinhaHistorico[] };
+    deleteHistoryEntry?: (id: string) => void;
+    cavokHistorico?: { publicar: (e: { vazio: string; linhas: import('./Historico').LinhaHistorico[] }) => void };
   }
 }
 

@@ -227,7 +227,8 @@
       <div class="progresso-trilho"><div id="scrapeProgressBar" style="width: 0%"></div></div>
     </div>
 
-    <div class="abas" role="tablist" aria-label="Seções da base normativa">
+    <div id="baseAbas"></div>
+    <div class="abas" role="tablist" aria-label="Seções da base normativa" hidden>
       <button type="button" role="tab" data-tab="rules" aria-selected="true" class="drawer-tab-btn">Regras <span class="contador" id="rulesCountBadge">0</span></button>
       <button type="button" role="tab" data-tab="nts" aria-selected="false" class="drawer-tab-btn">Notas Técnicas <span class="contador" id="ntCountBadge">0</span></button>
       <button type="button" role="tab" data-tab="reforma" aria-selected="false" class="drawer-tab-btn">Reforma tributária</button>
@@ -239,7 +240,8 @@
       <div id="tabPanelRules" class="painel" role="tabpanel">
         <div class="filtro">
           <span class="filtro-nome">Esfera</span>
-          <div class="segmentos">
+          <div id="baseEsfera"></div>
+          <div class="segmentos" hidden>
             <button type="button" data-esfera="Todas" aria-pressed="true" class="esfera-filter-btn">Todas</button>
             <button type="button" data-esfera="Nacional" aria-pressed="false" class="esfera-filter-btn">Nacional</button>
             <button type="button" data-esfera="Estadual" aria-pressed="false" class="esfera-filter-btn">Estadual</button>
@@ -248,7 +250,8 @@
         </div>
         <div class="filtro">
           <span class="filtro-nome">Fonte</span>
-          <div class="segmentos">
+          <div id="baseFonte"></div>
+          <div class="segmentos" hidden>
             <button type="button" data-fonte-tipo="Todas" aria-pressed="true" class="fonte-filter-btn">Todas</button>
             <button type="button" data-fonte-tipo="Notas Técnicas" aria-pressed="false" class="fonte-filter-btn">Notas Técnicas</button>
             <button type="button" data-fonte-tipo="RICMS" aria-pressed="false" class="fonte-filter-btn">RICMS</button>
@@ -7621,8 +7624,10 @@
       if (mini) mini.textContent = historyState.items.length ? String(Math.min(historyState.items.length, 99)) : '';
       if (!historyList) return;
       if (historySearch) historySearch.classList.toggle('hidden', historyState.items.length < 4);
+      // A lista é desenhada em React (src/chat/Historico.tsx); aqui só se monta o que ela mostra.
+      const publicar = (vazio, linhas) => { window.__historicoUltimo = { vazio, linhas }; window.cavokHistorico?.publicar({ vazio, linhas }); };
       if (!historyState.items.length) {
-        historyList.innerHTML = '<p class="historico-vazio">Nenhuma consulta ainda. Cada validação e cada pergunta aparece aqui, e dá para abrir de novo com um clique.</p>';
+        publicar('Nenhuma consulta ainda. Cada validação e cada pergunta aparece aqui, e dá para abrir de novo com um clique.', []);
         return;
       }
       const normalizar = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -7631,36 +7636,20 @@
         ? historyState.items.filter((it) => normalizar(`${it.titulo || ''} ${it.entrada || ''} ${historySummary(it)}`).includes(filtro))
         : historyState.items;
       if (!visiveis.length) {
-        historyList.innerHTML = '<p class="historico-vazio">Nada no histórico com esse texto.</p>';
+        publicar('Nada no histórico com esse texto.', []);
         return;
       }
-      let lastDay = '';
-      const html = [];
-      visiveis.forEach((item) => {
-        const day = historyDayLabel(item.created_at);
-        if (day !== lastDay) {
-          html.push(`<h3 class="historico-dia">${escapeHtml(day)}</h3>`);
-          lastDay = day;
-        }
-        const hora = new Date(item.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        const texto = String(item.titulo || item.entrada || '').replace(/\s+/g, ' ').trim();
-        const resumo = historySummary(item);
-        const modoLabel = item.modo === 'perguntar'
+      publicar('', visiveis.map((item) => ({
+        id: String(item.id),
+        dia: historyDayLabel(item.created_at),
+        hora: new Date(item.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+        texto: String(item.titulo || item.entrada || '').replace(/\s+/g, ' ').trim(),
+        resumo: historySummary(item),
+        modo: item.modo === 'perguntar'
           ? `Pergunta${item.doc_type ? `, ${DOC_TYPE_LABELS[item.doc_type] || item.doc_type}` : ''}`
-          : 'Validação';
-        html.push(`
-          <div class="item-historico${String(item.id) === String(historyState.ativo) ? ' ativo' : ''}">
-            <button type="button" class="item-historico-abrir" data-history-open="${escapeHtml(item.id)}"${String(item.id) === String(historyState.ativo) ? ' aria-current="true"' : ''} title="${escapeHtml(texto.slice(0, 200))}">
-              <span class="item-historico-meta"><b>${escapeHtml(modoLabel)}</b><span>${escapeHtml(hora)}</span></span>
-              <span class="item-historico-texto">${escapeHtml(texto)}</span>
-              ${resumo ? `<span class="item-historico-resumo">${escapeHtml(resumo)}</span>` : ''}
-            </button>
-            <button type="button" class="btn-icone" data-history-delete="${escapeHtml(item.id)}" aria-label="Apagar esta consulta do histórico">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-            </button>
-          </div>`);
-      });
-      historyList.innerHTML = html.join('');
+          : 'Validação',
+        ativo: String(item.id) === String(historyState.ativo)
+      })));
     }
 
     function historyIsLateral() {
@@ -7801,15 +7790,6 @@
     document.getElementById('historyCloseBtn').addEventListener('click', () => closeHistoryDrawer());
     historyBackdrop.addEventListener('click', () => closeHistoryDrawer());
     document.getElementById('historyClearBtn').addEventListener('click', clearHistory);
-    historyList.addEventListener('click', (ev) => {
-      const del = ev.target.closest('[data-history-delete]');
-      if (del) {
-        deleteHistoryEntry(del.getAttribute('data-history-delete'));
-        return;
-      }
-      const open = ev.target.closest('[data-history-open]');
-      if (open) reopenHistoryItem(open.getAttribute('data-history-open'));
-    });
     document.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape' && historyDrawer.classList.contains('is-open')) closeHistoryDrawer();
     });

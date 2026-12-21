@@ -12,3 +12,16 @@ body.com-resultados #inicioRapido { display: none; }
   }
   :where(#inicioRapido, #deteccao, [role='dialog']) :where(ul, ol) { margin: 0; padding: 0; list-style: none; }
 }
+
+/* Histórico em Astryx: a linha guarda o visual antigo de meta, texto e resumo. */
+#historyList .historico-linha { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#historyList .item-historico-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#baseAbas { padding-inline: var(--gaveta-pad, 16px); }
+#baseEsfera, #baseFonte { overflow-x: auto; }
+@layer reset {
+  :where(#historyList, #baseAbas, #baseEsfera, #baseFonte) :where(button) { border: 0; background: none; font: inherit; color: inherit; padding: 0; }
+  :where(#historyList, #baseAbas) :where(ul, ol) { list-style: none; margin: 0; padding: 0; }
+}
+
+/* Botões antigos ficam no DOM como ponto de entrada do código antigo, mas escondidos. */
+.abas[hidden], .segmentos[hidden] { display: none !important; }

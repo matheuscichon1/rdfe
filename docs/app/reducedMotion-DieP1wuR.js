@@ -1,0 +1,1 @@
+import{Br as e,Qa as t,Y as n,Z as r,zr as i}from"./tema-B_6dLulb.js";function a(a,o={}){if(!t(a))return null;if(!(o.touchRelease===!0||n()))return{duration:0,easing:`linear`};a!=null&&e();let s=a==null?i.curve:r(a,i.curve);return{duration:i.durationMs,easing:`cubic-bezier(${s.join(`, `)})`}}export{a as t};
