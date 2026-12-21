@@ -8,7 +8,7 @@
      acabamento  o polimento visual de 2026-12, por cima de tudo
    Estilos inline das páginas (sem camada) vencem todas as camadas.
    ========================================================================== */
-@layer tokens, base, mesa, revisao, marca, revisor, avisos, entrar, acabamento;
+@layer tokens, base, mesa, revisao, marca, revisor, avisos, entrar, acabamento, brisa;
 
 /* Transição suave entre páginas do próprio site (index, Painel, login). */
 @view-transition { navigation: auto; }
@@ -2085,5 +2085,99 @@ details.demonstracao > table { margin-top: 0.5rem; }
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
     }
+  }
+}
+
+/* ==========================================================================
+   Brisa: paleta leve e movimento com vida, por cima de tudo.
+   Mesma paleta do tema Astryx "brisa" (web/src/themes/brisa): fundo creme,
+   acento azul-lavanda, cantos mais redondos e entradas com leve impulso.
+   ========================================================================== */
+@layer brisa {
+  :root {
+    --papel:       light-dark(oklch(98.4% 0.006 85),  oklch(18% 0.012 270));
+    --folha:       light-dark(oklch(100% 0 0),        oklch(22% 0.014 270));
+    --tinta:       light-dark(oklch(27% 0.03 270),    oklch(95% 0.008 270));
+    --grafite:     light-dark(oklch(52% 0.02 270),    oklch(72% 0.016 270));
+    --apagado:     light-dark(oklch(67% 0.015 270),   oklch(57% 0.016 270));
+    --linha:       light-dark(oklch(92% 0.01 270),    oklch(30% 0.016 270));
+    --linha-suave: light-dark(oklch(95.5% 0.008 270), oklch(27% 0.014 270));
+    --carimbo:  light-dark(oklch(62% 0.16 22),  oklch(74% 0.14 22));
+    --aprovado: light-dark(oklch(60% 0.11 165), oklch(79% 0.12 165));
+    --atencao:  light-dark(oklch(70% 0.13 70),  oklch(83% 0.11 78));
+    --ia:       light-dark(oklch(62% 0.15 275), oklch(78% 0.11 275));
+    --ia-clara: color-mix(in oklab, var(--ia) 9%, var(--folha));
+    --caneta:        var(--ia);
+    --caneta-escura: light-dark(oklch(45% 0.16 275), oklch(88% 0.08 275));
+    --caneta-clara:  color-mix(in oklab, var(--ia) 10%, var(--folha));
+    --caneta-borda:  color-mix(in oklab, var(--ia) 32%, var(--folha));
+    --anel: var(--ia);
+    --foco: 0 0 0 2px var(--folha), 0 0 0 4px color-mix(in oklab, var(--ia) 55%, transparent);
+    --sombra-cor: light-dark(oklch(40% 0.06 275 / 0.08), oklch(0% 0 0 / 0.45));
+    --sombra-flutua: 0 2px 6px var(--sombra-cor), 0 18px 44px -14px var(--sombra-cor);
+    --sombra-campo: 0 12px 30px -18px var(--sombra-cor);
+    --r-campo: 10px;
+    --r-folha: 14px;
+    --r-mesa: 20px;
+    --curva: cubic-bezier(.22, 1.2, .36, 1);
+    --curva-suave: cubic-bezier(.2, .8, .2, 1);
+  }
+
+  body {
+    background:
+      radial-gradient(60rem 40rem at 110% -10%, color-mix(in oklab, var(--ia) 10%, transparent), transparent 70%),
+      radial-gradient(50rem 36rem at -15% 110%, color-mix(in oklab, var(--aprovado) 8%, transparent), transparent 70%),
+      var(--papel);
+    background-attachment: fixed;
+  }
+
+  /* Cartões e blocos: entram subindo e respondem ao ponteiro. */
+  :is(.resposta, .bloco, .painel, .item-historico, .compositor) {
+    border-radius: var(--r-mesa);
+    border-color: var(--linha);
+    box-shadow: 0 1px 2px var(--sombra-cor);
+  }
+  :is(.resposta, .bloco, .painel) {
+    animation: brisa-sobe .52s var(--curva) both;
+  }
+  .resposta { border-left: 1px solid var(--linha); }
+  .resposta-topo { background: linear-gradient(180deg, var(--ia-clara), transparent); }
+  :is(.bloco, .painel):nth-child(2) { animation-delay: .05s; }
+  :is(.bloco, .painel):nth-child(3) { animation-delay: .1s; }
+  :is(.bloco, .painel):nth-child(4) { animation-delay: .15s; }
+  :is(.bloco, .painel):nth-child(n+5) { animation-delay: .2s; }
+
+  .compositor { transition: border-color .2s, box-shadow .3s var(--curva-suave), translate .3s var(--curva); }
+  .compositor:focus-within {
+    border-color: var(--caneta-borda);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--ia) 14%, transparent), var(--sombra-flutua);
+    translate: 0 -1px;
+  }
+
+  :is(.btn, .btn-icone, .etiqueta, .drawer-tab-btn, .fonte-filter-btn, .esfera-filter-btn) {
+    border-radius: 999px;
+    transition: background-color .18s, border-color .18s, color .18s, box-shadow .25s var(--curva-suave), translate .25s var(--curva), scale .15s;
+  }
+  @media (hover: hover) {
+    :is(.btn, .drawer-tab-btn, .fonte-filter-btn, .esfera-filter-btn):hover { translate: 0 -1px; box-shadow: 0 4px 12px -6px var(--sombra-cor); }
+    .item-historico { transition: translate .25s var(--curva), box-shadow .25s var(--curva-suave), border-color .2s; }
+    .item-historico:hover { translate: 2px 0; border-color: var(--caneta-borda); box-shadow: 0 6px 18px -12px var(--sombra-cor); }
+    :is(.resposta, .bloco):hover { box-shadow: 0 2px 4px var(--sombra-cor), 0 14px 34px -20px var(--sombra-cor); }
+  }
+  :is(.btn, .btn-icone):active { scale: .97; }
+
+  .entra { animation: brisa-sobe .42s var(--curva) both; }
+  .gaveta, .gaveta.is-open { transition-timing-function: var(--curva); transition-duration: .38s; }
+  .toast { animation: brisa-pula .45s var(--curva); }
+  .popup { animation: brisa-pula .4s var(--curva); border-radius: var(--r-mesa); }
+  .paleta { animation: brisa-pula .32s var(--curva); }
+  .conferencia-barra { transition-timing-function: var(--curva); transition-duration: .6s; }
+
+  @keyframes brisa-sobe { from { opacity: 0; translate: 0 10px; } }
+  @keyframes brisa-pula { from { opacity: 0; scale: .96; translate: 0 8px; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(.resposta, .bloco, .painel, .entra, .toast, .popup, .paleta) { animation: none; }
+    :is(.btn, .item-historico, .compositor) { transition: none; translate: none; }
   }
 }

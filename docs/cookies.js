@@ -19,17 +19,17 @@
 
   const CSS = `
   .kmm-ck{position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483000;max-width:560px;margin:0 auto 0 0;
-    background:#fff;color:#1a2230;border:1px solid #d5dbe5;border-radius:8px;padding:16px;
+    background:#fff;color:#2a2d45;border:1px solid #e3e4f0;border-radius:18px;padding:18px;box-shadow:0 18px 44px -18px rgba(60,64,110,.28);animation:kmm-ck-in .5s cubic-bezier(.22,1.2,.36,1) both;
     font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 8px 28px rgba(15,23,42,.18)}
-  html[data-tema="escuro"] .kmm-ck{background:#161c26;color:#e6eaf1;border-color:#2a3342}
+  html[data-tema="escuro"] .kmm-ck{background:#1d1f29;color:#e8e9f3;border-color:#30334a}@keyframes kmm-ck-in{from{opacity:0;transform:translateY(12px) scale(.97)}}@media (prefers-reduced-motion:reduce){.kmm-ck{animation:none}}
   .kmm-ck h2{margin:0 0 6px;font-size:15px;font-weight:600}
   .kmm-ck p{margin:0 0 12px;color:inherit;opacity:.85}
   .kmm-ck a{color:#3b4fc4;text-decoration:underline;text-underline-offset:2px}
   html[data-tema="escuro"] .kmm-ck a{color:#8fa0ff}
   .kmm-ck-acoes{display:flex;gap:8px;flex-wrap:wrap}
   .kmm-ck button{font:inherit;font-weight:500;min-height:36px;padding:0 14px;border-radius:6px;cursor:pointer;
-    border:1px solid #c3cbd8;background:transparent;color:inherit}
-  .kmm-ck button.kmm-ck-ok{background:#3b4fc4;border-color:#3b4fc4;color:#fff}
+    border:1px solid #d6d8ea;background:transparent;color:inherit;border-radius:999px}
+  .kmm-ck button.kmm-ck-ok{background:#6b7cf0;border-color:#6b7cf0;color:#fff}
   .kmm-ck button:focus-visible,.kmm-ck a:focus-visible{outline:2px solid #3b4fc4;outline-offset:2px}
   @media (max-width:520px){
     .kmm-ck{left:8px;right:8px;bottom:8px;padding:12px;font-size:13px;line-height:1.4}
