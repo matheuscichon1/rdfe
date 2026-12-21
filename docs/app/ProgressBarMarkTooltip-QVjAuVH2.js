@@ -1,0 +1,1 @@
+import{t as e}from"./Tooltip-BSDnzjM0.js";import{lo as t}from"./tema-D6ph-MUI.js";var n=t();function r({content:t,children:r}){return n.jsx(e,{content:t,placement:`above`,focusTrigger:`always`,children:r})}export{r as default};

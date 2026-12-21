@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { Theme } from '@astryxdesign/core/theme';
 import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -11,7 +10,6 @@ import { Switch } from '@astryxdesign/core/Switch';
 import { Link } from '@astryxdesign/core/Link';
 import { Icon } from '@astryxdesign/core/Icon';
 import { useToast } from '@astryxdesign/core/Toast';
-import { themes, defaultThemeSlug } from '../astryx-themes';
 import { CONFIG, supabase } from '../compartilhado/config';
 import { TemaApp, useTema } from '../compartilhado/tema';
 import {
@@ -33,7 +31,7 @@ export function Entrar() {
   return (
     <TemaApp modo={tema}>
       <div className="lg">
-        <PainelMarca />
+        <PainelMarca tema={tema} />
         <main className="lg-form-col">
           <header className="lg-topo">
             <img
@@ -52,18 +50,17 @@ export function Entrar() {
   );
 }
 
-/* O painel da marca é sempre escuro, em qualquer tema. */
-function PainelMarca() {
+/* O painel da marca segue o tema, com um degradê leve da paleta. */
+function PainelMarca({ tema }: { tema: 'light' | 'dark' }) {
   const vantagens = [
     { titulo: 'Rejeição explicada', texto: 'Código, campo e como corrigir no CAVOK.' },
     { titulo: 'Consultor de legislação', texto: 'Respostas apoiadas em NTs e legislações.' },
     { titulo: 'Histórico só seu', texto: 'Suas consultas salvas e privadas.' },
   ];
   return (
-    <Theme theme={themes[defaultThemeSlug]} mode="dark">
-      <aside className="lg-marca" aria-label="Sobre o KMM Tecnologia">
+    <aside className="lg-marca" aria-label="Sobre o KMM Tecnologia">
         <a href="./" aria-label="KMM Tecnologia: ir para a tela inicial">
-          <img className="lg-marca-logo" src={LOGO_ESCURO} alt="KMM Tecnologia" />
+          <img className="lg-marca-logo" src={tema === 'dark' ? LOGO_ESCURO : LOGO_CLARO} alt="KMM Tecnologia" />
         </a>
         <VStack gap={6}>
           <Heading level={2} type="display-2" textWrap="balance">
@@ -88,7 +85,6 @@ function PainelMarca() {
           © {new Date().getFullYear()} KMM Tecnologia
         </Text>
       </aside>
-    </Theme>
   );
 }
 
