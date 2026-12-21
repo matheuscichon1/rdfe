@@ -6,3 +6,38 @@
 .admin-dias { display: flex; align-items: flex-end; gap: 2px; block-size: 64px; }
 .admin-dias > * { flex: 1; min-inline-size: 3px; background: var(--color-accent, currentColor); border-radius: 2px 2px 0 0; }
 .admin-barra { display: inline-block; block-size: 0.5rem; min-inline-size: 2px; border-radius: 999px; background: var(--color-accent, currentColor); }
+
+/* Visual Brisa, igual ao chat: fundo em degradê, lateral translúcida,
+   blocos que entram subindo e cartões que respondem ao ponteiro. */
+.admin-marca { inline-size: 28px; block-size: 28px; border-radius: 8px; }
+body {
+  background:
+    radial-gradient(60rem 40rem at 110% -10%, color-mix(in oklab, #6b7cf0 10%, transparent), transparent 70%),
+    radial-gradient(50rem 36rem at -15% 110%, color-mix(in oklab, #3fae8a 8%, transparent), transparent 70%),
+    var(--color-background-body);
+  background-attachment: fixed;
+}
+.astryx-app-shell, .astryx-app-shell .astryx-layout-content { background: transparent !important; }
+.astryx-app-shell-sidenav, .astryx-app-shell .astryx-layout-panel:first-child {
+  background: color-mix(in oklab, var(--color-background-body) 72%, transparent) !important;
+  backdrop-filter: blur(10px);
+  border-inline-end: 1px solid color-mix(in oklab, #6b7cf0 12%, transparent);
+}
+.admin-conteudo > * > * { animation: admin-sobe .52s cubic-bezier(.22, 1.2, .36, 1) both; }
+.admin-conteudo > * > :nth-child(2) { animation-delay: .05s; }
+.admin-conteudo > * > :nth-child(3) { animation-delay: .1s; }
+.admin-conteudo > * > :nth-child(n+4) { animation-delay: .15s; }
+.admin-conteudo .astryx-card {
+  transition: translate .3s cubic-bezier(.22, 1.2, .36, 1), box-shadow .3s;
+}
+@media (hover: hover) {
+  .admin-conteudo .astryx-card:hover {
+    translate: 0 -2px;
+    box-shadow: 0 2px 6px rgb(60 70 140 / .08), 0 18px 44px -14px rgb(60 70 140 / .14);
+  }
+}
+@keyframes admin-sobe { from { opacity: 0; translate: 0 10px; } }
+@media (prefers-reduced-motion: reduce) {
+  .admin-conteudo > * > * { animation: none; }
+  .admin-conteudo .astryx-card { transition: none; }
+}
