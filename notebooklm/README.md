@@ -9,13 +9,16 @@ dele e gravar as respostas como resoluções do chat.
    python3 notebooklm/agente.py --notebook "Nome do notebook" --publicar
    ```
 
-   Cada rodada faz pelo menos 50 perguntas (`--total`):
+   Cada rodada usa no máximo 50 consultas ao NotebookLM (`--max-consultas`),
+   o limite diário do plano gratuito, contando as que geram perguntas. Com
+   plano pago, aumente `--max-consultas` e a frequência em `agendar.sh`.
+   As perguntas (`--total`) se dividem assim:
    - 30 vêm do catálogo de rejeições (`rejeicoes.tsv`: NF-e, CT-e, MDF-e e
      NFS-e, os documentos que o CAVOK emite), na ordem, pulando as já feitas
      (`--rejeicoes`);
    - o resto vem dos temas de `temas.txt` (ICMS, ICMS ST, ICMS desonerado,
      ISS, PIS, COFINS, IBS, CBS, imposto de importação, DUIMP…), começando
-     num tema diferente a cada hora.
+     num tema diferente a cada rodada.
 
    As perguntas feitas ficam em `perguntadas.txt`, e o agente não repete.
    Resposta sem fonte citada é descartada. Se o NotebookLM avisar limite de
@@ -24,8 +27,8 @@ dele e gravar as respostas como resoluções do chat.
 2. **Publicação:** com `--publicar` o agente faz commit e push sozinho, só se
    o clone estiver no `main`. Sem a opção, faça commit e push à mão.
 
-   **A cada hora:** `bash notebooklm/agendar.sh "Nome do notebook"` põe o
-   agente no crontab do seu usuário (sem sudo), no minuto 7 de cada hora, com
+   **Todo dia:** `bash notebooklm/agendar.sh "Nome do notebook"` põe o
+   agente no crontab do seu usuário (sem sudo), às 12h07, com
    log em `~/.cache/rdfe-notebooklm.log`. Só roda com o computador ligado.
    Para tirar: `bash notebooklm/agendar.sh --remover`.
 
