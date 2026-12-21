@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { AppShell } from '@astryxdesign/core/AppShell';
 import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from '@astryxdesign/core/SideNav';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
@@ -16,6 +16,7 @@ import { usePresenca } from '../compartilhado/presenca';
 import { TemaApp, useTema } from '../compartilhado/tema';
 import { IcoChat, IcoHistorico, IcoLivro, IcoLua, IcoPainel, IcoReforma, IcoSol } from '../compartilhado/icones';
 import { PAPEIS, PainelCtx, type Painel } from './contexto';
+import { Isolar } from './ui';
 import { Visao } from './secoes/Visao';
 import { Lacunas } from './secoes/Lacunas';
 import { Avaliacao } from './secoes/Avaliacao';
@@ -118,7 +119,7 @@ function Conteudo({ ctx, papel }: { ctx: Painel; papel: string }) {
         </HStack>
         <HStack hAlign="between" align="end" wrap="wrap" gap={3}>
           {ctx.ehAdmin ? (
-            <TabList value={aba} onChange={trocarAba}>
+            <TabList value={aba} onChange={trocarAba} role="tablist">
               <Tab value="painel" label="Painel da equipe" />
               <Tab value="dashboard" label="Dashboard de uso" />
             </TabList>
@@ -126,18 +127,23 @@ function Conteudo({ ctx, papel }: { ctx: Painel; papel: string }) {
           <Selector label="Período" value={String(dias)} options={PERIODOS} onChange={(v) => setDias(Number(v) || 30)} width={200} />
         </HStack>
         {aba === 'dashboard' && ctx.ehAdmin ? (
-          <Dashboard />
+          <Isolar nome="Dashboard"><Dashboard /></Isolar>
         ) : (
           <VStack gap={8}>
             <Text color="secondary">
               Como a equipe está usando o revisor automático: o que mais aparece, o que a base ainda não cobre e quanto do diagnóstico resolve.
               Só revisores e admins veem; Equipe e Correções aparecem só para admin.
             </Text>
-            {[Visao, Lacunas, Avaliacao, QualidadeChat, Resolucoes, Mapeamentos, Analista, Referencias, Saude, Fechamento,
-              ...(ctx.ehAdmin ? [Correcoes, Equipe] : [])].map((S, i) => (
-              <VStack key={S.name} gap={8}>
+            {([
+              ['Visão geral', Visao], ['Fila do que a base não sabe', Lacunas], ['Prova de qualidade da IA', Avaliacao],
+              ['Qualidade do chat', QualidadeChat], ['Resoluções', Resolucoes], ['Telas sugeridas', Mapeamentos],
+              ['Analista tributário', Analista], ['Bases de referência', Referencias], ['Saúde da base', Saude],
+              ['Fechamento do mês', Fechamento],
+              ...(ctx.ehAdmin ? [['Correções', Correcoes], ['Equipe', Equipe]] : []),
+            ] as [string, ComponentType][]).map(([nome, S], i) => (
+              <VStack key={nome} gap={8}>
                 {i > 0 && <Divider />}
-                <S />
+                <Isolar nome={nome}><S /></Isolar>
               </VStack>
             ))}
           </VStack>

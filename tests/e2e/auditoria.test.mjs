@@ -303,7 +303,7 @@ for (const tela of Object.keys(TELAS)) {
       await capturar(pagina, `${tela}-21-dashboard`);
       await semEstouro(pagina, 'dashboard');
       if (tela === 'celular') {
-        const topo = await altura(pagina, '.topo');
+        const topo = await altura(pagina, '.astryx-app-shell-header');
         assert.ok(topo <= MAX_TOPO_CELULAR, `topo do painel no celular com ${topo}px (máximo ${MAX_TOPO_CELULAR}px)`);
       }
       assert.deepEqual(erros, [], 'erros no navegador');

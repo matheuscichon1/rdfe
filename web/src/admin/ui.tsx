@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Component, type ReactNode } from 'react';
 import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { Grid } from '@astryxdesign/core/Grid';
@@ -11,8 +11,9 @@ import type { Carga } from '../compartilhado/useCarregar';
 /* Número de destaque: rótulo, valor e uma linha de contexto. */
 export type Numero = { rotulo: string; valor: ReactNode; detalhe?: ReactNode };
 
-export function Numeros({ itens }: { itens: Numero[] }) {
+export function Numeros({ itens, className }: { itens: Numero[]; className?: string }) {
   return (
+    <div className={className}>
     <Grid columns={{ minWidth: 200, repeat: 'fill' }} gap={3}>
       {itens.map((n) => (
         <Card key={n.rotulo} padding={4}>
@@ -24,6 +25,7 @@ export function Numeros({ itens }: { itens: Numero[] }) {
         </Card>
       ))}
     </Grid>
+    </div>
   );
 }
 
@@ -83,3 +85,14 @@ export function Tabela<T extends Record<string, unknown>>(props: {
 }
 
 export const simNao = (v: unknown) => (v ? 'Sim' : <Text weight="semibold">Não</Text>);
+
+/* Uma seção que quebra não derruba o Painel inteiro. */
+export class Isolar extends Component<{ nome: string; children: ReactNode }, { erro: string | null }> {
+  state = { erro: null as string | null };
+  static getDerivedStateFromError(e: unknown) { return { erro: e instanceof Error ? e.message : String(e) }; }
+  render() {
+    return this.state.erro
+      ? <Banner status="error" title={`A seção ${this.props.nome} não abriu: ${this.state.erro}`} />
+      : this.props.children;
+  }
+}

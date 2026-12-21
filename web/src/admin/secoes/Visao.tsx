@@ -35,7 +35,7 @@ export function Visao() {
         const tempo = med == null ? '–' : med < 60 ? `${Math.round(med)} min` : `${(med / 60).toFixed(1).replace('.', ',')} h`;
         return (
           <VStack gap={6}>
-            <Numeros itens={[
+            <Numeros className="painel-numeros" itens={[
               { rotulo: 'Consultas', valor: p.consultas, detalhe: `${p.validacoes} validações, ${p.perguntas} perguntas` },
               { rotulo: 'Pessoas', valor: p.usuarios },
               { rotulo: 'Diagnóstico resolveu', valor: taxa == null ? '–' : `${taxa}%`, detalhe: fb.total ? `${fb.resolveu} de ${fb.total} respostas` : 'sem respostas ainda' },

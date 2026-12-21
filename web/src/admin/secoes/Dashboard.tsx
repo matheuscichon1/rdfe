@@ -69,7 +69,7 @@ export function Dashboard() {
         const maxU = Math.max(1, ...top.map((u) => u.consultas ?? 0));
         return (
           <VStack gap={6}>
-            <Numeros itens={[
+            <Numeros className="dash-numeros" itens={[
               { rotulo: 'Online agora', valor: r.online ?? 0, detalhe: 'últimos 5 minutos' },
               { rotulo: 'Pessoas que usaram', valor: r.usuarios_ativos ?? 0, detalhe: `de ${r.usuarios_total ?? 0} com conta` },
               { rotulo: 'Consultas', valor: r.consultas ?? 0, detalhe: `${r.erros ?? 0} erros nas validações` },
