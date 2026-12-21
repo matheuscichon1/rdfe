@@ -69,3 +69,7 @@ body.com-resultados #inicioRapido { display: none; }
 /* Retorno da SEFAZ. */
 [data-retorno] .retorno-tabela { overflow-x: auto; margin: 0 16px 16px; }
 [data-retorno] .retorno-vazio { margin: 0 16px 16px; color: var(--grafite); }
+/* Lote de arquivos. */
+[data-lote] .lote-resumo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+[data-lote] .lote-tabela { overflow-x: auto; }
+[data-lote] .lote-arquivo { overflow-wrap: anywhere; }

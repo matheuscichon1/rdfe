@@ -54,7 +54,7 @@
   <link rel="stylesheet" href="estilo.css"  />
   <script src="avisos.js" ></script>
   <script src="cookies.js" ></script>
-  <script type="module" crossorigin src="./app/index-D4xNG1ez.js"></script>
+  <script type="module" crossorigin src="./app/index-BgQnwM9e.js"></script>
   <link rel="modulepreload" crossorigin href="./app/rolldown-runtime-BLXQ4ufn.js">
   <link rel="modulepreload" crossorigin href="./app/tema-DGV6Nf9p.js">
   <link rel="modulepreload" crossorigin href="./app/Collapsible-DufRvUEe.js">
@@ -62,7 +62,7 @@
   <link rel="modulepreload" crossorigin href="./app/ListItem-DaGu9imW.js">
   <link rel="modulepreload" crossorigin href="./app/Switch-DuVUt9Zy.js">
   <link rel="stylesheet" crossorigin href="./app/tema-B37M3IC1.css">
-  <link rel="stylesheet" crossorigin href="./app/index-yBzUG5K4.css">
+  <link rel="stylesheet" crossorigin href="./app/index-DX1NFCcG.css">
 </head>
 <body>
 
@@ -6765,64 +6765,38 @@
       card.className = 'laudo entra';
       card.dataset.lote = String(n);
       card.setAttribute('aria-label', `Lote de ${n} arquivos`);
-      card.innerHTML = `
-        <div class="laudo-cabecalho">
-          <div class="campo"><span class="campo-rotulo">Lote analisado</span><span class="campo-valor">${n} ${n === 1 ? 'arquivo' : 'arquivos'}</span></div>
-          <div class="campo"><span class="campo-rotulo">Com pendência</span><span class="campo-valor">${comErro}</span></div>
-          <div class="campo"><span class="campo-rotulo">Para conferir</span><span class="campo-valor">${comAlerta}</span></div>
-          <div class="campo"><span class="campo-rotulo">Sem pendência</span><span class="campo-valor">${n - comErro - comAlerta - ilegiveis}</span></div>
-        </div>
-        ${top.length ? `<p class="lote-resumo"><b>Rejeições mais frequentes:</b>${top.map(([c, q]) => `<span>${escapeHtml(c)} em ${q} ${q === 1 ? 'nota' : 'notas'}</span>`).join('')}</p>` : ''}
-        ${ignorados || cortados || ilegiveis ? `<p class="laudo-nota">${[
+      const grupos = window.CorrecaoCore ? CorrecaoCore.agruparLote(linhas) : [];
+      const baixarCsv = () => {
+        const csv = FiscalCore.toCsv([
+          ['Arquivo', 'Documento', 'Número', 'Situação', 'Pendências', 'Para conferir', 'Rejeições', 'Detalhe'],
+          ...linhas.map((l) => [l.arquivo, l.documento, l.numero, ST[l.status][1], l.pend, l.alert, l.codigos.join(' '),
+            l.result && l.result.auditoria ? l.result.auditoria.achados.map((f) => `${f.codigo ? `${f.codigo}: ` : ''}${f.mensagem}`).join(' | ') : (l.erro || '')])
+        ]);
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `validacao-lote-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      // O cartão é desenhado pelo React (Lote.tsx).
+      window.cavokRespostas.lote(card, {
+        linhas: linhas.map((l, i) => ({
+          id: String(i), arquivo: l.arquivo, numero: String(l.numero || ''), codigos: l.codigos.map(String), status: l.status, temLaudo: !!l.result,
+          pendencias: l.status === 'ilegivel' ? String(l.erro || '') : `${l.pend}${l.alert ? ` + ${l.alert} para conferir` : ''}`,
+        })),
+        comErro, comAlerta, semPendencia: n - comErro - comAlerta - ilegiveis,
+        top: top.map(([c, q]) => [String(c), q]),
+        nota: [
           ignorados ? `${ignorados} arquivo(s) ignorado(s) por não serem .xml nem .json.` : '',
           cortados ? `Foram analisados os primeiros ${LOTE_MAX}; ${cortados} ficaram de fora.` : '',
           ilegiveis ? `${ilegiveis} arquivo(s) não puderam ser lidos.` : ''
-        ].filter(Boolean).join(' ')}</p>` : ''}
-        ${(() => {
-          const grupos = window.CorrecaoCore ? CorrecaoCore.agruparLote(linhas) : [];
-          return grupos.length ? `<section class="correcao-secao" data-lote-grupos="${grupos.length}">
-            <h4>Mesma correção em várias notas</h4>
-            <ul>${grupos.slice(0, 8).map((g) => `<li><b>${g.notas.length} notas</b> com ${escapeHtml(g.codigo ? `rejeição ${g.codigo}, ` : '')}${escapeHtml(g.campo)} (${escapeHtml(g.notas.slice(0, 6).join(', '))}${g.notas.length > 6 ? '…' : ''}). ${escapeHtml(g.origem ? g.origem.motivo : g.como_corrigir)}</li>`).join('')}</ul>
-          </section>` : '';
-        })()}
-        <div class="lote-acoes"><button type="button" class="btn btn-pequeno" data-lote-csv>Baixar planilha (CSV)</button></div>
-        <div class="tabela-wrap tabela-cartao">
-          <table class="tabela lote-tabela">
-            <thead><tr><th>Arquivo</th><th>Nº</th><th>Pendências</th><th>Rejeições</th><th>Situação</th><th></th></tr></thead>
-            <tbody>${linhas.map((l, i) => `
-              <tr data-lote-linha="${i}">
-                <td>${escapeHtml(l.arquivo)}</td>
-                <td>${escapeHtml(l.numero)}</td>
-                <td>${l.status === 'ilegivel' ? escapeHtml(l.erro) : `${l.pend}${l.alert ? ` + ${l.alert} para conferir` : ''}`}</td>
-                <td>${escapeHtml(l.codigos.join(', '))}</td>
-                <td class="${ST[l.status][0]}">${ST[l.status][1]}</td>
-                <td>${l.result ? `<button type="button" class="btn btn-pequeno" data-lote-ver="${i}">Ver laudo</button>` : ''}</td>
-              </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>`;
-      card.addEventListener('click', (ev) => {
-        const ver = ev.target.closest('[data-lote-ver]');
-        if (ver) {
-          const l = linhas[Number(ver.dataset.loteVer)];
-          appendValidationResultBubble(l.result, l.texto);
-          return;
-        }
-        if (ev.target.closest('[data-lote-csv]')) {
-          const csv = FiscalCore.toCsv([
-            ['Arquivo', 'Documento', 'Número', 'Situação', 'Pendências', 'Para conferir', 'Rejeições', 'Detalhe'],
-            ...linhas.map((l) => [l.arquivo, l.documento, l.numero, ST[l.status][1], l.pend, l.alert, l.codigos.join(' '),
-              l.result && l.result.auditoria ? l.result.auditoria.achados.map((f) => `${f.codigo ? `${f.codigo}: ` : ''}${f.mensagem}`).join(' | ') : (l.erro || '')])
-          ]);
-          const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `validacao-lote-${new Date().toISOString().slice(0, 10)}.csv`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-        }
+        ].filter(Boolean).join(' '),
+        grupos: grupos.map((g) => ({ notas: g.notas, texto: `com ${g.codigo ? `rejeição ${g.codigo}, ` : ''}${g.campo} (${g.notas.slice(0, 6).join(', ')}${g.notas.length > 6 ? '…' : ''}). ${g.origem ? g.origem.motivo : g.como_corrigir}` })),
+        verLaudo: (i) => { const l = linhas[i]; appendValidationResultBubble(l.result, l.texto); },
+        baixarCsv,
       });
       conversationFeed.appendChild(card);
       revealInFeed(card);
