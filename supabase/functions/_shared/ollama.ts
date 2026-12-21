@@ -27,7 +27,20 @@ function limpar(v: string | undefined | null): string {
 
 export function lerConfigOllama(env: (k: string) => string | undefined = (k) => Deno.env.get(k)): ConfigOllama | null {
   let url = limpar(env('OLLAMA_URL')).replace(/\/+$/, '').replace(/\/api$/, '');
-  if (!url) return null;
+  if (!url) {
+    // Sem OLLAMA_URL: reaproveita o provedor do chat (IA_API_URL) quando ele
+    // é um Ollama (ollama.com ou porta 11434). As etapas auxiliares usam o
+    // primeiro modelo de IA_MODELO, salvo OLLAMA_MODELO_AUX.
+    const ia = limpar(env('IA_API_URL')).replace(/\/+$/, '').replace(/\/chat\/completions$/, '');
+    if (!/ollama|:11434/i.test(ia)) return null;
+    const primeiro = limpar(env('IA_MODELO')).split(/[,;\n]/)[0]?.trim();
+    return lerConfigOllama((k) => {
+      if (k === 'OLLAMA_URL') return ia.replace(/\/v1$/, '');
+      if (k === 'OLLAMA_TOKEN') return env('OLLAMA_TOKEN') || env('IA_API_KEY');
+      if (k === 'OLLAMA_MODELO_AUX') return env('OLLAMA_MODELO_AUX') || primeiro;
+      return env(k);
+    });
+  }
   if (!/^https?:\/\/[^\s]+$/i.test(url)) return null;
   const local = /^http:\/\/(localhost|127\.0\.0\.1|host\.docker\.internal|\[::1\])(:\d+)?$/i.test(url);
   if (/^http:\/\//i.test(url) && !local) {

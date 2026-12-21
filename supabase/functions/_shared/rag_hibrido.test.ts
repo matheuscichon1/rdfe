@@ -66,3 +66,10 @@ Deno.test('filtro semântico mantém a ordem e aceita trecho sem termo em comum'
   // Sem a opção, o comportamento antigo (exige termos) continua.
   assertEquals(filterRelevantPassages(rows, 6, ['778']).map((r: any) => r.passage_id), [3]);
 });
+
+Deno.test('ollama: sem OLLAMA_URL reaproveita IA_API_URL do Ollama', () => {
+  const env = (m: Record<string, string>) => (k: string) => m[k];
+  const c = lerConfigOllama(env({ IA_API_URL: 'https://ollama.com/v1', IA_API_KEY: 'k1', IA_MODELO: 'gpt-oss:20b, outro' }));
+  assertEquals(c, { url: 'https://ollama.com', token: 'k1', modeloEmbed: 'bge-m3', modeloAux: 'gpt-oss:20b' });
+  assertEquals(lerConfigOllama(env({ IA_API_URL: 'https://api.groq.com/openai/v1', IA_MODELO: 'x' })), null);
+});
