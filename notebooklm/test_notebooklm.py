@@ -1,0 +1,30 @@
+import sys, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent))
+import agente, importar
+
+
+class T(unittest.TestCase):
+    def test_classificar(self):
+        doc, cods = agente.classificar('Como corrigir a rejeição 778 na NF-e?', 'Código 225 também.')
+        self.assertEqual(doc, 'nfe')
+        self.assertEqual(cods, ['225', '778'])
+        self.assertEqual(agente.classificar('CT-e OS com erro', '')[0], 'cteos')
+
+    def test_limpar(self):
+        self.assertEqual(agente.limpar_resposta('Use o NCM válido [1, 2]. Veja a tabela [3].'),
+                         'Use o NCM válido. Veja a tabela.')
+
+    def test_validar_e_payload(self):
+        bom = {'pergunta': 'Rejeição 778?', 'resposta': 'x' * 30, 'doc_type': 'nfe', 'fontes': [{'titulo': 'NT'}]}
+        self.assertIsNone(importar.validar(bom))
+        self.assertEqual(importar.validar({**bom, 'fontes': []}), 'sem fonte')
+        self.assertEqual(importar.validar({**bom, 'doc_type': 'xx'}), 'doc_type inválido')
+        p = importar.payload(bom, False)
+        self.assertFalse(p['p_revisor'])
+        self.assertIsNone(p['p_user_id'])
+        self.assertEqual(p['p_fontes'][0]['titulo'], 'NotebookLM: NT')
+
+
+if __name__ == '__main__':
+    unittest.main()

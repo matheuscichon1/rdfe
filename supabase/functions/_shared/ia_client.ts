@@ -45,7 +45,7 @@ export async function perguntarIA(apiKey: string, prompt: string): Promise<Resul
 }
 
 /**
- * Provedor no formato da OpenAI (POST {base}/chat/completions): Ollama
+ * Provedor no formato da OpenAI (POST {base}/chat/completions): Gemini
  * (Cloud ou servidor próprio), Google Gemini (endpoint compatível), Groq e outros.
  * Configuração: IA_API_URL, IA_API_KEY e IA_MODELO.
  *
@@ -116,12 +116,12 @@ async function perguntarUmModelo<T>(baseUrl: string, apiKey: string, modelo: str
   });
   const chamar = async (formato: unknown) => {
     const ctrl = new AbortController();
-    // Ollama em servidor próprio (CPU) demora mais: IA_TIMEOUT_MS ajusta.
+    // Modelo lento demora mais: IA_TIMEOUT_MS ajusta.
     const t = setTimeout(() => ctrl.abort(), tempoLimite());
     try {
       return await fetch(url, {
         method: 'POST',
-        // Ollama local não pede chave: sem IA_API_KEY, vai sem Authorization.
+        // Servidor próprio pode não pedir chave: sem IA_API_KEY, vai sem Authorization.
         headers: {
           'content-type': 'application/json',
           'x-title': 'KMM Sys Revisor automatico',

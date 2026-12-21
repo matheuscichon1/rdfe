@@ -53,19 +53,19 @@ Deno.test('IA_API_URL sem endereço: chave de outro provedor recebe aviso claro'
   assertEquals(r.motivo, 'endereço do provedor inválido (IA_API_URL precisa começar com https://)');
 });
 
-// Ollama em servidor próprio: sem IA_API_KEY, o pedido vai sem Authorization.
-Deno.test('Ollama sem chave: pedido sem cabeçalho Authorization', async () => {
+// Servidor próprio: sem IA_API_KEY, o pedido vai sem Authorization.
+Deno.test('Provedor sem chave: pedido sem cabeçalho Authorization', async () => {
   let auth: string | null = 'nao-lido';
   const ac = new AbortController();
   const srv = Deno.serve({ port: 0, signal: ac.signal, onListen() {} }, async (req) => {
     await req.json();
     auth = req.headers.get('authorization');
-    const r = { resposta: 'Resposta do Ollama com tamanho suficiente.', passos: [], campos: [], cobertura: 'completa' };
+    const r = { resposta: 'Resposta do provedor com tamanho suficiente.', passos: [], campos: [], cobertura: 'completa' };
     return Response.json({ model: 'qwen2.5:7b', choices: [{ message: { content: JSON.stringify(r) } }] });
   });
   const r = await perguntarIACompativel(`http://127.0.0.1:${srv.addr.port}/v1`, '', 'qwen2.5:7b', 'P');
   ac.abort();
   await srv.finished;
   assertEquals(auth, null);
-  assertEquals(r.resposta?.resposta, 'Resposta do Ollama com tamanho suficiente.');
+  assertEquals(r.resposta?.resposta, 'Resposta do provedor com tamanho suficiente.');
 });

@@ -1,0 +1,8 @@
+# Um tema por linha. O agente pede ao notebook perguntas práticas sobre cada um.
+# Linhas com # são ignoradas.
+Rejeições mais comuns da NF-e e como corrigir
+Rejeições de NFC-e por QR Code, CSC e contingência
+CT-e: rejeições de tomador, modal e documentos anteriores
+MDF-e: encerramento, documentos vinculados e percurso
+NCM, CEST e CST/CSOSN: erros de cadastro que geram rejeição
+Reforma tributária: IBS, CBS e IS nos documentos fiscais
