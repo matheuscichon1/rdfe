@@ -30,17 +30,10 @@ modelos a comparar. O resultado aparece no Painel do revisor automático, em
   um aparecer nos campos indicados.
 - `nao_contem`: frases que a resposta não pode ter (um conselho errado já
   visto, por exemplo).
-- `fontes_esperadas` (opcional): pedaços do código ou do título das normas
-  que a busca precisa trazer entre os trechos (ex.: `"NT 2024.002"`). Não
-  muda a nota; entra no "recall das fontes" do relatório, que mede a busca.
 - `lacuna_conhecida`: a base ainda não cobre o tema. Entra na nota geral,
   mas a nota "sem lacunas" a deixa de fora.
 
 Nota da pergunta: checagens certas ÷ total × 10. Resposta vazia vale 0.
-
-O relatório também mostra quantas perguntas usaram a busca híbrida, o
-recall das fontes esperadas e a parte das afirmações da IA que o verificador
-(Ollama) achou no material.
 Sem a IA (cota, falha, recusa do verificador), vale o resumo da base, que é
 o que o usuário vê nesse caso.
 

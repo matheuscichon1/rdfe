@@ -103,13 +103,6 @@ def corrigir(pergunta: dict, r: dict) -> dict:
     proibidas = [p for p in esp.get('nao_contem') or [] if normalizar(p).strip() in norm]
     if esp.get('nao_contem'):
         checagens.append({'tipo': 'nao_contem', 'espera': esp['nao_contem'], 'ok': not proibidas, 'achou': proibidas})
-    # Recall da busca: "fontes_esperadas" lista pedaços do código ou título
-    # da norma que precisa estar entre os trechos devolvidos (ex.: "NT 2024.002").
-    recall = None
-    if esp.get('fontes_esperadas'):
-        achadas = ' | '.join(normalizar(f"{(t.get('fonte') or {}).get('codigo_documento') or ''} {(t.get('fonte') or {}).get('titulo') or ''}")
-                             for t in (r.get('trechos') or []))
-        recall = sum(1 for f in esp['fontes_esperadas'] if normalizar(f).strip() in achadas) / len(esp['fontes_esperadas'])
     if not texto.strip():
         nota = 0.0
     else:
@@ -125,10 +118,6 @@ def corrigir(pergunta: dict, r: dict) -> dict:
         'ia_motivo': r.get('ia_motivo'),
         'falhas': [c for c in checagens if not c['ok']],
         'checagens': checagens,
-        'busca': r.get('busca') or {},
-        'recall_fontes': recall,
-        'afirmacoes': (r.get('verificacao') or {}).get('total'),
-        'afirmacoes_suportadas': (r.get('verificacao') or {}).get('suportadas'),
         'texto': texto[:600],
         # Fontes da web com link e trecho: a resposta nota 10 pode ir para a base.
         'fontes_web': [{'url': f.get('url'), 'titulo': f.get('titulo') or f.get('url'), 'trecho': f.get('trecho')}
@@ -263,12 +252,6 @@ def rodar(api: str, chave: str | None, perguntas: list[dict], modelo: str | None
         'nota_sem_lacunas': media(sem_lacunas),
         'respondidas_ia': sum(1 for r in resultados if r['origem'] == 'ia'),
         'segundos_medio': round(sum(tempos) / len(tempos), 1) if tempos else None,
-        'busca_hibrida': sum(1 for r in resultados if (r.get('busca') or {}).get('hibrida')),
-        'recall_fontes': media([r['recall_fontes'] for r in resultados if r.get('recall_fontes') is not None]),
-        # Parte das afirmações da IA que o verificador achou no material.
-        'afirmacoes_com_fonte': (round(sum(r.get('afirmacoes_suportadas') or 0 for r in resultados)
-                                       / sum(r.get('afirmacoes') or 0 for r in resultados), 3)
-                                 if sum(r.get('afirmacoes') or 0 for r in resultados) else None),
         'por_categoria': {c: media([r['nota'] for r in resultados if r['categoria'] == c])
                           for c in sorted({r['categoria'] for r in resultados})},
         'detalhes': resultados,
@@ -282,12 +265,6 @@ def markdown(rodadas: list[dict]) -> str:
     for r in rodadas:
         l.append(f"| {r['modelo']} | {r['nota']:.1f} | {r['nota_sem_lacunas'] if r['nota_sem_lacunas'] is not None else '-'} | "
                  f"{r['respondidas_ia']} de {r['perguntas']} | {r['segundos_medio'] or '-'} s |")
-    l += ['', '| Modelo | Busca híbrida | Recall das fontes esperadas | Afirmações com fonte |', '|---|---|---|---|']
-    for r in rodadas:
-        af = r.get('afirmacoes_com_fonte')
-        l.append(f"| {r['modelo']} | {r.get('busca_hibrida', 0)} de {r['perguntas']} | "
-                 f"{r.get('recall_fontes') if r.get('recall_fontes') is not None else '-'} | "
-                 f"{f'{af:.0%}' if af is not None else '-'} |")
     for r in rodadas:
         ruins = [d for d in r['detalhes'] if d['nota'] < 10]
         l += ['', f"## {r['modelo']}: {len(ruins)} perguntas com falha", '']
