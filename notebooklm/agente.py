@@ -67,7 +67,14 @@ def titulos_das_fontes(nb: str) -> dict[str, str]:
     return {s.get('id'): s.get('title') or s.get('url') or 'Fonte do notebook' for s in lista}
 
 
+CONSULTAS = {'feitas': 0, 'max': 10**9}
+
+
 def perguntar(nb: str, texto: str) -> dict:
+    # Toda consulta conta no limite diário do NotebookLM, inclusive as que geram perguntas.
+    if CONSULTAS['feitas'] >= CONSULTAS['max']:
+        raise RuntimeError('limite de consultas da rodada atingido')
+    CONSULTAS['feitas'] += 1
     return cli('ask', texto, '-n', nb)
 
 
@@ -145,8 +152,13 @@ def main() -> None:
     ap.add_argument('--rejeicoes', type=int, default=30, help='quantas vêm do catálogo de rejeições')
     ap.add_argument('--por-tema', type=int, default=5, help='perguntas pedidas por tema')
     ap.add_argument('--perguntas', help='arquivo com perguntas prontas (uma por linha); pula a geração')
+    ap.add_argument('--max-consultas', type=int, default=50,
+                    help='teto de consultas ao NotebookLM na rodada (o plano gratuito permite cerca de 50 por dia)')
     ap.add_argument('--publicar', action='store_true', help='commit e push das respostas ao terminar')
     a = ap.parse_args()
+    CONSULTAS['max'] = a.max_consultas
+    # As consultas que geram perguntas de tema (uma a cada --por-tema) saem do mesmo teto.
+    a.total = min(a.total, a.max_consultas - -(-max(a.total - a.rejeicoes, 0) // max(a.por_tema, 1)))
 
     nb, titulo = achar_notebook(a.notebook)
     fontes = titulos_das_fontes(nb)
@@ -176,7 +188,7 @@ def main() -> None:
                 continue
             perguntas = list(dict.fromkeys(perguntas + novas))
             print(f'  {t}: {len(novas)} perguntas novas')
-    perguntas = list(dict.fromkeys(perguntas))
+    perguntas = list(dict.fromkeys(perguntas))[:a.total]
 
     itens, registro = [], []
     for i, p in enumerate(perguntas, 1):
