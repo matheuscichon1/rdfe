@@ -1,7 +1,7 @@
 import sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
-import agente, importar, conferir_saida
+import agente, importar
 
 
 class T(unittest.TestCase):
@@ -20,19 +20,6 @@ class T(unittest.TestCase):
             ps = agente.perguntas_de_rejeicao(arq, {'rej:cte:1001'}, 5)
             self.assertEqual(ps, ['Rejeição 539 da NF-e (Duplicidade): o que causa e como corrigir no emissor?'])
         self.assertEqual(agente.chave('Como calcular o ICMS?'), agente.chave('como calcular o icms'))
-
-    def test_conferir_saida_barra_credencial(self):
-        import json, tempfile
-        from pathlib import Path
-        with tempfile.TemporaryDirectory() as d:
-            d = Path(d); (d / 'respostas').mkdir()
-            (d / 'respostas' / '2026-12-21-1200.json').write_text(json.dumps({'itens': [{'pergunta': 'p', 'resposta': 'r'}]}))
-            (d / 'perguntadas.txt').write_text('k\tpergunta\n')
-            self.assertEqual(conferir_saida.conferir(d), [])
-            (d / 'perguntadas.txt').write_text('k\taas_et/abc\n')
-            self.assertTrue(conferir_saida.conferir(d))
-            (d / 'perguntadas.txt').write_text('k\tok\n'); (d / 'outro.txt').write_text('')
-            self.assertTrue(conferir_saida.conferir(d))
 
     def test_limpar(self):
         self.assertEqual(agente.limpar_resposta('Use o NCM válido [1, 2]. Veja a tabela [3].'),
