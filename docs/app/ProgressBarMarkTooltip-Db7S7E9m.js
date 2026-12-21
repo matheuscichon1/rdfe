@@ -1,0 +1,1 @@
+import{t as e}from"./Tooltip-sdNTNDod.js";import{Ha as t}from"./tema-DGV6Nf9p.js";var n=t();function r({content:t,children:r}){return n.jsx(e,{content:t,placement:`above`,focusTrigger:`always`,children:r})}export{r as default};

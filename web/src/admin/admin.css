@@ -1,0 +1,8 @@
+.admin-conteudo { max-inline-size: 1200px; margin-inline: auto; }
+.admin-tabela { overflow-x: auto; }
+.admin-lista { margin: 0; padding-inline-start: 1.25rem; display: grid; gap: 0.25rem; }
+.admin-lista-limpa { list-style: none; margin: 0; padding: 0; }
+.admin-item { list-style: none; }
+.admin-dias { display: flex; align-items: flex-end; gap: 2px; block-size: 64px; }
+.admin-dias > * { flex: 1; min-inline-size: 3px; background: var(--color-accent, currentColor); border-radius: 2px 2px 0 0; }
+.admin-barra { display: inline-block; block-size: 0.5rem; min-inline-size: 2px; border-radius: 999px; background: var(--color-accent, currentColor); }

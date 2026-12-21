@@ -7,21 +7,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KMM Tecnologia · Revisor automático</title>
   <meta name="description" content="Cole a rejeição da SEFAZ ou o JSON da nota e veja onde corrigir no CAVOK e qual regra oficial se aplica." />
-  <link rel="icon" type="image/svg+xml" href="marca/kmm-sys-icone.svg" />
+  <link rel="icon" type="image/svg+xml" href="marca/kmm-sys-icone.svg"  />
   <meta name="theme-color" content="#F4F6F8" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0E1217" media="(prefers-color-scheme: dark)" />
-  <script src="vendor/pdfjs/pdf-3.11.174.min.js"></script>
+  <script src="vendor/pdfjs/pdf-3.11.174.min.js" ></script>
   <script>
     if (window.pdfjsLib) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc =
         'vendor/pdfjs/pdf.worker-3.11.174.min.js';
     }
   </script>
-  <script src="vendor/supabase/supabase-js-2.120.0.min.js"></script>
-  <script src="fiscal-core.js"></script>
-  <script src="cadastro-core.js"></script>
-  <script src="correcao-core.js"></script>
-  <script src="buscador-core.js"></script>
+  <script src="vendor/supabase/supabase-js-2.120.0.min.js" ></script>
+  <script src="fiscal-core.js" ></script>
+  <script src="cadastro-core.js" ></script>
+  <script src="correcao-core.js" ></script>
+  <script src="buscador-core.js" ></script>
   <script>
     // Backend de produção (Supabase). A anon key é pública por design: o
     // acesso aos dados é controlado por RLS e pelas checagens da api-v1.
@@ -48,12 +48,21 @@
       } catch (_) { window.irParaLogin(); }
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="estilo.css" />
-  <script src="avisos.js"></script>
-  <script src="cookies.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"  />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin  />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"  />
+  <link rel="stylesheet" href="estilo.css"  />
+  <script src="avisos.js" ></script>
+  <script src="cookies.js" ></script>
+  <script type="module" crossorigin src="./app/index-CRB4IbJ2.js"></script>
+  <link rel="modulepreload" crossorigin href="./app/rolldown-runtime-BLXQ4ufn.js">
+  <link rel="modulepreload" crossorigin href="./app/tema-DGV6Nf9p.js">
+  <link rel="modulepreload" crossorigin href="./app/Collapsible-BlDB0R-o.js">
+  <link rel="modulepreload" crossorigin href="./app/CheckboxInput-5jJqwfdp.js">
+  <link rel="modulepreload" crossorigin href="./app/ListItem-BudgslqX.js">
+  <link rel="modulepreload" crossorigin href="./app/Switch-DuVUt9Zy.js">
+  <link rel="stylesheet" crossorigin href="./app/tema-B37M3IC1.css">
+  <link rel="stylesheet" crossorigin href="./app/index-DnbJA_zd.css">
 </head>
 <body>
 
@@ -118,22 +127,25 @@
         <div id="composerInfo" class="compositor-info hidden" aria-live="polite">
           <span id="composerInfoSintaxe" class="compositor-sintaxe"></span>
           <span id="composerInfoTamanho" class="compositor-tamanho"></span>
-          <button id="composerFormatBtn" type="button" class="btn-texto hidden">Formatar</button>
+          <button id="composerFormatBtnLegado" type="button" class="btn-texto hidden" data-legado>Formatar</button>
+          <span id="compositorFormatar"></span>
         </div>
         <div class="compositor-rodape">
           <div class="exemplos" data-for-mode="perguntar">
-            <label class="alternador" title="Cada busca na web usa uma cota diária. É preciso entrar na conta.">
+            <span id="compositorWeb"></span>
+            <label class="alternador" title="Cada busca na web usa uma cota diária. É preciso entrar na conta." data-legado>
               <input type="checkbox" id="askWebToggle"> Complementar com a web
             </label>
           </div>
-          <div class="compositor-acoes">
-            <button id="attachJsonBtn" type="button" class="btn-icone" aria-label="Abrir JSON, XML ou ZIP com várias notas">
+          <div id="compositorAcoes" class="compositor-acoes"></div>
+          <div class="compositor-acoes" data-legado>
+            <button id="attachJsonBtnLegado" type="button" class="btn-icone" aria-label="Abrir JSON, XML ou ZIP com várias notas">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg>
             </button>
-            <button id="clearInputBtn" type="button" class="btn-icone hidden" aria-label="Limpar o campo">
+            <button id="clearInputBtnLegado" type="button" class="btn-icone hidden" aria-label="Limpar o campo">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </button>
-            <button id="validateBtn" type="button" class="btn btn-primario">Validar</button>
+            <button id="validateBtnLegado" type="button" class="btn btn-primario">Validar</button>
           </div>
         </div>
       </div>
@@ -227,7 +239,8 @@
       <div class="progresso-trilho"><div id="scrapeProgressBar" style="width: 0%"></div></div>
     </div>
 
-    <div class="abas" role="tablist" aria-label="Seções da base normativa">
+    <div id="baseAbas"></div>
+    <div class="abas" role="tablist" aria-label="Seções da base normativa" hidden>
       <button type="button" role="tab" data-tab="rules" aria-selected="true" class="drawer-tab-btn">Regras <span class="contador" id="rulesCountBadge">0</span></button>
       <button type="button" role="tab" data-tab="nts" aria-selected="false" class="drawer-tab-btn">Notas Técnicas <span class="contador" id="ntCountBadge">0</span></button>
       <button type="button" role="tab" data-tab="reforma" aria-selected="false" class="drawer-tab-btn">Reforma tributária</button>
@@ -239,7 +252,8 @@
       <div id="tabPanelRules" class="painel" role="tabpanel">
         <div class="filtro">
           <span class="filtro-nome">Esfera</span>
-          <div class="segmentos">
+          <div id="baseEsfera"></div>
+          <div class="segmentos" hidden>
             <button type="button" data-esfera="Todas" aria-pressed="true" class="esfera-filter-btn">Todas</button>
             <button type="button" data-esfera="Nacional" aria-pressed="false" class="esfera-filter-btn">Nacional</button>
             <button type="button" data-esfera="Estadual" aria-pressed="false" class="esfera-filter-btn">Estadual</button>
@@ -248,7 +262,8 @@
         </div>
         <div class="filtro">
           <span class="filtro-nome">Fonte</span>
-          <div class="segmentos">
+          <div id="baseFonte"></div>
+          <div class="segmentos" hidden>
             <button type="button" data-fonte-tipo="Todas" aria-pressed="true" class="fonte-filter-btn">Todas</button>
             <button type="button" data-fonte-tipo="Notas Técnicas" aria-pressed="false" class="fonte-filter-btn">Notas Técnicas</button>
             <button type="button" data-fonte-tipo="RICMS" aria-pressed="false" class="fonte-filter-btn">RICMS</button>
@@ -312,60 +327,7 @@
         <button id="ntLoadMoreBtn" type="button" class="btn hidden">Carregar mais notas</button>
       </div>
 
-      <div id="tabPanelReforma" class="painel hidden" role="tabpanel">
-        <section class="reforma-secao" aria-labelledby="ccTitulo">
-          <h3 id="ccTitulo">Classificação tributária (cClassTrib)</h3>
-          <p class="painel-intro">Qual cClassTrib usar com cada CST do IBS/CBS e em quais documentos ele vale, pela tabela oficial do Portal da NF-e. A validação do XML usa a mesma tabela.</p>
-          <div class="linha-busca linha-busca-3">
-            <label class="rotulado"><span>CST</span><select id="ccCstSelect" class="seletor"><option value="">Todos os CST</option></select></label>
-            <label class="rotulado"><span>Documento</span><select id="ccDocSelect" class="seletor">
-              <option value="">Todos os documentos</option>
-              <option value="NFe">NF-e</option>
-              <option value="NFCe">NFC-e</option>
-              <option value="CTe">CT-e</option>
-              <option value="CTeOS">CT-e OS</option>
-              <option value="NFSe">NFS-e</option>
-              <option value="NF3e">NF3e</option>
-              <option value="NFCom">NFCom</option>
-            </select></label>
-            <label class="rotulado"><span>Buscar cClassTrib</span><input id="ccSearchInput" type="search" class="entrada" placeholder="Ex.: 200034 ou alimentos" /></label>
-          </div>
-          <p id="ccStatus" class="painel-intro" aria-live="polite"></p>
-          <div id="ccList" class="lista cc-lista"></div>
-        </section>
-
-        <section class="reforma-secao" aria-labelledby="simTitulo">
-          <h3 id="simTitulo">Simulador da transição 2026–2033</h3>
-          <p class="painel-intro">Carga sobre um mesmo valor, ano a ano. As alíquotas de referência de CBS e IBS ainda dependem de resolução do Senado: os valores abaixo são só um ponto de partida, troque pelos seus.</p>
-          <div class="sim-grade">
-            <label>Valor da operação (R$)<input id="simValor" class="entrada" type="number" min="0" step="0.01" value="1000"></label>
-            <label>ICMS atual (%)<input id="simIcms" class="entrada" type="number" min="0" step="0.01" value="18"></label>
-            <label>ISS atual (%)<input id="simIss" class="entrada" type="number" min="0" step="0.01" value="0"></label>
-            <label>PIS + COFINS (%)<input id="simPisCofins" class="entrada" type="number" min="0" step="0.01" value="9.25"></label>
-            <label>Referência da CBS (%)<input id="simRefCbs" class="entrada" type="number" min="0" step="0.01" value="8.8"></label>
-            <label>Referência do IBS (%)<input id="simRefIbs" class="entrada" type="number" min="0" step="0.01" value="17.7"></label>
-          </div>
-          <div class="tabela-wrap tabela-cartao"><table class="tabela lote-tabela sim-tabela" id="simTabela"></table></div>
-          <p class="laudo-nota">Cronograma da EC 132/2023 (ADCT, arts. 125 a 133) e da LC 214/2025 (arts. 343 a 346). Todos os tributos calculados sobre o mesmo valor, sem cálculo "por dentro": serve para comparar a carga entre os anos, não para emitir nota. Em 2026 a CBS e o IBS de teste aparecem à parte, porque são compensáveis com PIS/COFINS.</p>
-        </section>
-
-        <section class="reforma-secao" aria-labelledby="calTitulo">
-          <h3 id="calTitulo">Calendário de implantação</h3>
-          <p class="painel-intro">Datas em que regras novas passam a valer em homologação e em produção, lidas do texto das Notas Técnicas vigentes.</p>
-          <div class="linha-busca">
-            <label class="rotulado"><span>Documento</span><select id="calDocSelect" class="seletor">
-              <option value="">Todos os documentos</option>
-              <option value="nfe">NF-e</option>
-              <option value="nfce">NFC-e</option>
-              <option value="cte">CT-e</option>
-              <option value="mdfe">MDF-e</option>
-            </select></label>
-            <label class="alternador"><input type="checkbox" id="calPassadas"> Mostrar datas que já passaram</label>
-          </div>
-          <p id="calStatus" class="painel-intro" aria-live="polite"></p>
-          <ol id="calList" class="cal-lista"></ol>
-        </section>
-      </div>
+      <div id="tabPanelReforma" class="painel hidden" role="tabpanel"></div>
 
       <div id="tabPanelIngest" class="painel hidden" role="tabpanel">
         <p class="painel-intro">Cole um trecho de diário oficial, RICMS, Nota Técnica ou MOC. O servidor guarda a fonte original, extrai as regras e as coloca na fila de revisão. Elas só entram na validação depois de aprovadas por um revisor.</p>
@@ -3563,8 +3525,8 @@
       clearTimeout(digitandoTimer);
       digitandoTimer = setTimeout(() => document.body.classList.remove('digitando'), 350);
     });
-    const validateBtn = document.getElementById('validateBtn');
-    const clearInputBtn = document.getElementById('clearInputBtn');
+    const validateBtn = document.getElementById('validateBtnLegado');
+    const clearInputBtn = document.getElementById('clearInputBtnLegado');
 
     // Com respostas na tela o campo fica compacto: texto de exemplo curto,
     // para sobrar espaço às respostas (principalmente no celular).
@@ -4609,7 +4571,7 @@
     const composerInfo = document.getElementById('composerInfo');
     const composerInfoSintaxe = document.getElementById('composerInfoSintaxe');
     const composerInfoTamanho = document.getElementById('composerInfoTamanho');
-    const composerFormatBtn = document.getElementById('composerFormatBtn');
+    const composerFormatBtn = document.getElementById('composerFormatBtnLegado');
 
     function composerCodeKind(text) {
       const t = String(text || '').trimStart();
@@ -4736,7 +4698,7 @@
     const composerDropCard = document.getElementById('composerDropCard');
     const dropOverlayBadge = document.getElementById('dropOverlayBadge');
     const jsonFileInput = document.getElementById('jsonFileInput');
-    const attachJsonBtn = document.getElementById('attachJsonBtn');
+    const attachJsonBtn = document.getElementById('attachJsonBtnLegado');
     const attachedFilePill = document.getElementById('attachedFilePill');
     const attachedFileName = document.getElementById('attachedFileName');
     const removeAttachedFileBtn = document.getElementById('removeAttachedFileBtn');
@@ -5404,14 +5366,9 @@
         <p class="web-aviso">Resposta gerada por IA a partir de páginas da internet, sem revisão da equipe. Confira na norma antes de aplicar.${typeof web.cota_restante === 'number' ? ` Restam ${web.cota_restante} buscas na web hoje.` : ''}</p>`;
     }
 
-    function webPromptHtml() {
-      if (!authState.session) {
-        return `<div class="web-acao"><p>Quer completar com o que há na internet? Entre na sua conta para buscar na web.</p>
-          <button type="button" class="btn btn-pequeno" data-web-login>Entrar</button></div>`;
-      }
-      return `<div class="web-acao"><p>Quer completar com o que há na internet? A resposta vem com as páginas consultadas.</p>
-        <button type="button" class="btn btn-pequeno" data-web-search>Buscar na web</button></div>`;
-    }
+    // A seção "Na web" é desenhada pelo React (Web.tsx).
+    function desenharWeb(slot, estado) { window.cavokRespostas.web(slot, estado); }
+    function conviteWeb(slot) { desenharWeb(slot, { fase: 'convite', logado: !!authState.session }); }
 
     function normsForWeb(res) {
       if (!res) return [];
@@ -5429,22 +5386,20 @@
       const slot = card.querySelector('[data-web-slot]');
       if (!slot || slot.getAttribute('aria-busy') === 'true') return;
       slot.setAttribute('aria-busy', 'true');
-      slot.innerHTML = '<p class="aguardando">Buscando na web, lendo as páginas e montando a resposta…</p>';
+      desenharWeb(slot, { fase: 'buscando' });
       const pergunta = card.__pergunta || '';
       try {
         const web = await apiFetch('/ask/web', {
           method: 'POST',
           body: JSON.stringify({ pergunta: pergunta.slice(0, 2000), normas: normsForWeb(card.__res), conversa: card.__conversa || [], ...(card.__docType ? { doc_type: card.__docType } : {}) })
         });
-        slot.innerHTML = `<details class="recolhido demonstracao"><summary>Complemento da web <small>${((web && web.fontes) || []).length} páginas consultadas</small></summary>${webAnswerHtml(web)}</details>`;
+        desenharWeb(slot, { fase: 'ok', paginas: ((web && web.fontes) || []).length, html: webAnswerHtml(web) });
         slot.setAttribute('data-web', 'ok');
         // Já buscou na web: o aviso "a base não cobre" deixa de fazer sentido.
         card.querySelectorAll('.resumo-limite').forEach((el) => { if (/base ainda não cobre/.test(el.textContent)) el.remove(); });
       } catch (e) {
-        slot.innerHTML = `<div class="web-acao"><p>A busca na web não deu certo: ${escapeHtml(e.message)}</p>
-          ${e.status === 429 || e.status === 401 ? '' : '<button type="button" class="btn btn-pequeno" data-web-search>Tentar de novo</button>'}</div>`;
+        desenharWeb(slot, { fase: 'erro', mensagem: e.message, podeTentar: !(e.status === 429 || e.status === 401), logado: e.status === 401 ? !!authState.session : null });
         slot.setAttribute('data-web', 'erro');
-        if (e.status === 401) slot.innerHTML += webPromptHtml();
       }
       slot.setAttribute('aria-busy', 'false');
     }
@@ -5835,18 +5790,15 @@
         `<button type="button" class="btn btn-pequeno" data-responder-tela="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join('')}</div>`;
     }
 
-    function askCardHtml(pergunta, docType, res, err) {
+    function askCardDados(pergunta, docType, res, err) {
       const codes = res ? (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => c.codigo) : [];
       const filtro = docType ? `Pergunta sobre ${DOC_TYPE_LABELS[docType] || docType}` : 'Pergunta';
-      const topo = `
-        <div class="resposta-topo">
-          <div>
-            <p class="resposta-pergunta">${escapeHtml(filtro)}</p>
-            <h3 class="resposta-titulo">${escapeHtml(pergunta.length > 220 ? `${pergunta.slice(0, 220)}…` : pergunta)}</h3>
-          </div>
-          ${rejectionStampHtml(codes)}
-        </div>`;
-      if (!res && !err) return topo;
+      const topo = {
+        pergunta: filtro,
+        titulo: pergunta.length > 220 ? `${pergunta.slice(0, 220)}…` : pergunta,
+        carimbo: codes.map(String),
+      };
+      if (!res && !err) return { ...topo, corpoHtml: '', ajudou: false, revisor: false };
 
       const { lista, cross } = camposDaPergunta(pergunta, res, docType);
       const ia = res && res.ia && res.ia.resposta ? res.ia : null;
@@ -5888,19 +5840,19 @@
         }));
       }
       blocos.push('<section class="bloco-fontes" data-buscador-slot aria-live="polite" hidden></section>');
-      blocos.push(`<section class="bloco-web" data-web-slot aria-live="polite">${webPromptHtml()}</section>`);
-      blocos.push(!res ? '' : `<div class="ajudou" data-ajudou role="group" aria-label="Avaliar a resposta">
-          <span>Isso ajudou?</span>
-          <button type="button" class="btn btn-pequeno" data-ajudou-voto="sim" aria-pressed="false">Sim</button>
-          <button type="button" class="btn btn-pequeno" data-ajudou-voto="nao" aria-pressed="false">Não</button>
-          <span data-ajudou-status aria-live="polite"></span>
-          ${isReviewer() ? '<button type="button" class="btn btn-pequeno ajudou-refazer" data-refazer title="Apaga a resposta guardada e pede uma nova à IA">Refazer resposta</button>' : ''}
-        </div>`);
       const telaHtml = res && res.tela && res.tela.menu
         ? `<p class="tela-informada">Conferindo na tela <strong>${escapeHtml(res.tela.nome || '')}</strong> <small>${escapeHtml(res.tela.menu)}</small></p>`
         : '';
-      const ajudou = blocos.pop();
-      return topo + oQueJaSeiHtml(res, docType) + telaHtml + divergenciaHtml(res) + vigenciaHtml(res) + (String(blocos[0] || '').includes('<!--telas-opcoes-->') ? String(blocos[0]).replace('<!--telas-opcoes-->', telasOpcoesHtml(res)) : (blocos[0] || '') + telasOpcoesHtml(res)) + resolucoesHtml(res) + blocos.slice(1).join('') + (res ? ajudou : '');
+      const corpoHtml = oQueJaSeiHtml(res, docType) + telaHtml + divergenciaHtml(res) + vigenciaHtml(res) + (String(blocos[0] || '').includes('<!--telas-opcoes-->') ? String(blocos[0]).replace('<!--telas-opcoes-->', telasOpcoesHtml(res)) : (blocos[0] || '') + telasOpcoesHtml(res)) + resolucoesHtml(res) + blocos.slice(1).join('');
+      return { ...topo, corpoHtml, ajudou: !!res, revisor: isReviewer() };
+    }
+
+    // O cartão de "Perguntar" é desenhado pelo React (Perguntar.tsx).
+    function desenharPergunta(card, prefixoHtml, pergunta, docType, res, err, pendente = false) {
+      card.innerHTML = (prefixoHtml || '') + '<div data-perguntar></div>';
+      window.cavokRespostas.perguntar(card.querySelector('[data-perguntar]'), { ...askCardDados(pergunta, docType, res, err), pendente });
+      const slotWeb = card.querySelector('[data-web-slot]');
+      if (slotWeb) conviteWeb(slotWeb);
     }
 
     // Botões de tela da triagem e troca do documento em "O que já sei".
@@ -5988,7 +5940,7 @@
         if (st) st.textContent = `Não refez: ${err.message}`;
         return;
       }
-      card.innerHTML = askCardHtml(pergunta, docType, res, null);
+      desenharPergunta(card, '', pergunta, docType, res, null);
       card.setAttribute('aria-busy', 'false');
       card.setAttribute('data-cobertura', res.cobertura);
       card.__res = res;
@@ -6015,9 +5967,8 @@
       card.setAttribute('data-answer', 'perguntar');
       if (escolheu && pergunta.length <= 4000) { card.dataset.entrada = pergunta; card.dataset.modo = 'perguntar'; }
       card.setAttribute('aria-busy', 'true');
-      card.innerHTML = askCardHtml(pergunta, docType, null, null) +
-        '<div class="bloco"><p class="aguardando">Procurando nas Notas Técnicas e normas…</p></div>';
       conversationFeed.appendChild(card);
+      desenharPergunta(card, '', pergunta, docType, null, null, true);
 
       let res = null;
       let err = null;
@@ -6028,7 +5979,7 @@
       }
       card.__conversa = seguimento ? conversaCopiloto.turnos.slice(-4) : [];
       card.__contextoJson = contextoJson;
-      card.innerHTML = (card.dataset.entrada ? documentoBuscadoHtml(docType) : '') + askCardHtml(pergunta, docType, res, err);
+      desenharPergunta(card, card.dataset.entrada ? documentoBuscadoHtml(docType) : '', pergunta, docType, res, err);
       card.setAttribute('aria-busy', 'false');
       card.setAttribute('data-cobertura', res ? res.cobertura : 'erro');
       card.__pergunta = pergunta;
@@ -6139,25 +6090,21 @@
       return null;
     }
 
-    function cavokBlockHtml(loc, cross) {
+    // Bloco "Onde corrigir no CAVOK": o React (src/chat/Diagnostico.tsx) desenha o recolhível; aqui só o conteúdo.
+    function cavokBlocoDados(loc, cross) {
       if (!loc) {
         const rel = cross.related.slice(0, 3);
-        return `
-          <details class="recolhido demonstracao" data-cavok-location="none">
-            <summary>Onde corrigir no CAVOK</summary>
+        return { certeza: 'none', certezaHtml: '', corpo: `
             <p>Esta rejeição ainda não tem tela do CAVOK mapeada. A regra oficial (em "Ver base legal", quando houver) diz qual tag a SEFAZ verificou; com ela, um revisor pode cadastrar o mapeamento em Base normativa, Ensinar norma.</p>
             ${rel.length ? `
               <p>Regras da base CAVOK com o mesmo assunto, para conferir antes de aplicar:</p>
               <ul class="relacionadas">${rel.map((m) => {
                 const scr = CAVOK_SCREENS[m.rule.screenKey] || CAVOK_SCREENS.nfe;
                 return `<li><b>${escapeHtml(m.rule.fieldLabel || 'Campo')}</b> em ${escapeHtml(scr.menu)} (${escapeHtml(scr.rota)}) ${certezaHtml('pista')}</li>`;
-              }).join('')}</ul>` : ''}
-          </details>`;
+              }).join('')}</ul>` : ''}` };
       }
       const scr = CAVOK_SCREENS[loc.screenKey] || CAVOK_SCREENS.nfe;
-      return `
-        <details class="recolhido demonstracao" data-cavok-location="${loc.certeza}">
-          <summary>Onde corrigir no CAVOK ${certezaHtml(loc.certeza)}</summary>
+      return { certeza: loc.certeza, certezaHtml: certezaHtml(loc.certeza), corpo: `
           <div class="local">
             <div class="local-topo">
               <div class="local-caminho"><span class="local-modulo">${escapeHtml(scr.modulo || 'CAVOK')}</span>${escapeHtml(scr.menu)}</div>
@@ -6173,7 +6120,7 @@
               </div>
             </div>
           </div>
-        </details>`;
+        ` };
     }
 
     // Tabela "Como cruzamos": cada sinal tirado do erro, onde foi encontrado
@@ -6268,43 +6215,35 @@
       return partes.join(' ');
     }
 
-    function diagnosisCardHtml(errorText, docTitle, cross, loc, res, pending) {
+    // Dados do laudo da rejeição; o cartão é desenhado em React (src/chat/Diagnostico.tsx).
+    function diagnosisCardDados(errorText, docTitle, cross, loc, res, pending) {
       const codes = cross.codes.filter((c) => /^\d+$/.test(c));
       const stampCodes = res
         ? (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => c.codigo)
         : codes;
-      const blocos = [];
-      // Com tela mapeada, onde corrigir vem primeiro; sem ela, a regra
-      // oficial é a informação mais útil e sobe para o topo.
-      if (loc || pending) blocos.push(cavokBlockHtml(loc, cross));
-      if (pending) {
-        blocos.push('<div class="bloco"><p class="aguardando">Consultando a regra oficial e o texto das Notas Técnicas…</p></div>');
-      }
-      if (!loc && !pending) blocos.push(cavokBlockHtml(loc, cross));
+      let base = '';
       if (!pending && res) {
-        const base = (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => `
+        base = (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => `
             <section class="bloco" data-official-nt-rules="${escapeHtml(c.codigo)}">
               <h4 class="bloco-titulo"><span>Regra oficial da rejeição ${escapeHtml(c.codigo)}</span>${certezaHtml('oficial')}</h4>
               ${c.regras.map(officialRuleHtml).join('')}
             </section>`).join('');
         const trechos = (res.trechos || []).slice(0, 3);
-        const trechosHtml = trechos.length ? `
+        if (trechos.length) base += `
             <section class="bloco" data-passages="${trechos.length}">
               <h4 class="bloco-titulo"><span>Trechos das normas</span></h4>
               ${passagesHtml(trechos)}
-            </section>` : '';
-        blocos.push(baseLegalHtml(base + trechosHtml));
+            </section>`;
       }
-      return `
-        <div class="resposta-topo">
-          <div>
-            <p class="resposta-pergunta">Erro analisado${docTitle ? `, ${escapeHtml(docTitle)}` : ''}</p>
-            <h3 class="resposta-titulo">${escapeHtml(errorText.length > 220 ? `${errorText.slice(0, 220)}…` : errorText)}</h3>
-            ${pending ? '' : `<p class="resposta-sintese">${diagnosisSynthesisHtml(cross, loc, res)}</p>`}
-          </div>
-          ${rejectionStampHtml(stampCodes.slice(0, 2))}
-        </div>
-        ${blocos.join('')}`;
+      return {
+        pergunta: `Erro analisado${docTitle ? `, ${docTitle}` : ''}`,
+        titulo: errorText.length > 220 ? `${errorText.slice(0, 220)}…` : errorText,
+        sinteseHtml: pending ? '' : diagnosisSynthesisHtml(cross, loc, res),
+        carimbo: stampCodes.slice(0, 2),
+        pendente: pending,
+        cavok: cavokBlocoDados(loc, cross),
+        baseHtml: base.trim() ? base : ''
+      };
     }
 
     // Em que documento buscar a regra da rejeição. Vale, nesta ordem: o
@@ -6346,7 +6285,10 @@
       card.className = 'resposta entra';
       card.setAttribute('data-answer', 'diagnostico');
       card.setAttribute('aria-busy', 'true');
-      card.innerHTML = diagnosisCardHtml(errorText, docTitle, cross, loc, null, true);
+      const laudo = document.createElement('div');
+      laudo.setAttribute('data-diagnostico', '');
+      card.appendChild(laudo);
+      window.cavokRespostas.diagnostico(laudo, diagnosisCardDados(errorText, docTitle, cross, loc, null, true));
       conversationFeed.appendChild(card);
 
       let res = null;
@@ -6362,7 +6304,7 @@
       // Só dá para trocar quando o documento veio da escolha (texto puro).
       const trocavel = textoPuro && !rejectionDocTypeFor(errorText, '') && entrada && entrada.length <= 4000;
       if (trocavel) { card.dataset.entrada = entrada; card.dataset.modo = 'validar'; }
-      card.innerHTML = (trocavel ? documentoBuscadoHtml(docBusca) : '') + diagnosisCardHtml(errorText, docTitle, cross, loc, res, false);
+      window.cavokRespostas.diagnostico(laudo, { ...diagnosisCardDados(errorText, docTitle, cross, loc, res, false), buscaDoc: trocavel ? (docBusca || '') : null, buscaNome: NOMES_DOC[docBusca] || '' });
       card.setAttribute('aria-busy', 'false');
       const codigo = extractRejectionCodes(errorText)[0];
       anexarReferencias(card, codigo || null, docBusca, errorText, flat);
@@ -6699,106 +6641,12 @@
       return reformaState.carregando;
     }
 
-    async function abrirReforma() {
+    // O painel da Reforma é desenhado em React (src/chat/Reforma.tsx).
+    function abrirReforma() {
       contarUso('reforma');
-      renderSimulador();
-      try {
-        const data = await carregarTabelaCClassTrib();
-        const sel = document.getElementById('ccCstSelect');
-        if (sel.options.length <= 1) {
-          data.cst.forEach((c) => {
-            const o = document.createElement('option');
-            o.value = c.cst;
-            o.textContent = `${c.cst} · ${c.descricao}`;
-            sel.appendChild(o);
-          });
-        }
-        renderCClassTrib();
-      } catch (err) {
-        document.getElementById('ccStatus').textContent = `Não deu para carregar a tabela de cClassTrib (${err.message}). Recarregue a página.`;
-      }
-      if (!reformaState.calLoaded) carregarCalendario();
+      window.dispatchEvent(new Event('cavok:reforma'));
     }
 
-    function renderCClassTrib() {
-      if (!reformaState.tabela) return;
-      const termo = document.getElementById('ccSearchInput').value;
-      const cst = document.getElementById('ccCstSelect').value;
-      const doc = document.getElementById('ccDocSelect').value;
-      const achados = FiscalCore.buscarCClassTrib(termo, { cst, doc });
-      const MAX = 60;
-      const NOMES_DOC = { NFe: 'NF-e', NFCe: 'NFC-e', CTe: 'CT-e', CTeOS: 'CT-e OS', BPe: 'BP-e', NFSe: 'NFS-e', NF3e: 'NF3e', NFCom: 'NFCom', NFAg: 'NFAg', NFGas: 'NFGas', NFeABI: 'NF-e ABI' };
-      const fmtPct = (n) => `${String(n).replace('.', ',')}%`;
-      document.getElementById('ccStatus').textContent = achados.length
-        ? `${achados.length} ${achados.length === 1 ? 'código' : 'códigos'}${achados.length > MAX ? `; mostrando os ${MAX} primeiros` : ''}. Fonte: ${reformaState.tabela.versao}, publicada em ${reformaState.tabela.publicada.split('-').reverse().join('/')}.`
-        : 'Nenhum código com esses filtros. Tente outro termo ou tire o filtro de documento.';
-      document.getElementById('ccList').innerHTML = achados.slice(0, MAX).map((c) => {
-        const red = c.pRedIBS || c.pRedCBS ? `Redução: IBS ${fmtPct(c.pRedIBS)}, CBS ${fmtPct(c.pRedCBS)}.` : '';
-        const vig = c.dFimVig ? ` Vigente até ${c.dFimVig.split('-').reverse().join('/')}.` : '';
-        return `<article class="cc-item" data-cclass="${escapeHtml(c.cClassTrib)}">
-          <header><span class="cc-codigo">${escapeHtml(c.cClassTrib)}</span><span class="cc-cst">CST ${escapeHtml(c.cst)}</span><span>${escapeHtml(c.nome || '')}</span></header>
-          <p>${escapeHtml(c.tipoAliquota || '')}${c.tipoAliquota ? '. ' : ''}${escapeHtml(red)}${c.lc214 ? ` LC 214/2025, ${escapeHtml(c.lc214)}.` : ''}${escapeHtml(vig)}${c.tribRegular ? ' Tributação regular: IBS e CBS com alíquota zero no documento.' : ''}</p>
-          <p class="cc-docs">Vale em: ${c.docs.length ? escapeHtml(c.docs.map((d) => NOMES_DOC[d] || d).join(', ')) : 'nenhum documento fiscal eletrônico'}</p>
-        </article>`;
-      }).join('');
-    }
-
-    function renderSimulador() {
-      const val = (id) => Number(String(document.getElementById(id).value).replace(',', '.')) || 0;
-      const anos = FiscalCore.simularTransicao({
-        valor: val('simValor'), icms: val('simIcms'), iss: val('simIss'), pisCofins: val('simPisCofins'),
-        refCBS: val('simRefCbs'), refIBS: val('simRefIbs')
-      });
-      const b = (n) => FiscalCore.brl(n);
-      document.getElementById('simTabela').innerHTML = `
-        <thead><tr><th>Ano</th><th>ICMS + ISS</th><th>PIS/COFINS</th><th>CBS</th><th>IBS</th><th>Carga</th><th>O que muda</th></tr></thead>
-        <tbody>${anos.map((a) => `<tr data-ano="${a.ano}">
-          <td>${a.ano}</td><td>${b(a.vICMS + a.vISS)}</td><td>${b(a.vPisCofins)}</td>
-          <td>${b(a.vCBS)}<br><small>${String(a.pCBS).replace('.', ',')}%</small></td>
-          <td>${b(a.vIBS)}<br><small>${String(a.pIBS).replace('.', ',')}%</small></td>
-          <td><b>${b(a.total)}</b>${a.destaqueTeste ? `<br><small>+ ${b(a.destaqueTeste)} de teste</small>` : ''}</td>
-          <td>${escapeHtml(a.nota)}</td></tr>`).join('')}</tbody>`;
-    }
-
-    async function carregarCalendario() {
-      const seq = ++reformaState.calSeq;
-      const status = document.getElementById('calStatus');
-      const lista = document.getElementById('calList');
-      status.textContent = 'Carregando o calendário...';
-      const dt = document.getElementById('calDocSelect').value;
-      try {
-        const res = await apiFetch(`/calendario${dt ? `?doc_type=${encodeURIComponent(dt)}` : ''}`);
-        if (seq !== reformaState.calSeq) return;
-        reformaState.calLoaded = true;
-        const hoje = new Date().toISOString().slice(0, 10);
-        const passadas = document.getElementById('calPassadas').checked;
-        const eventos = (res.eventos || []).map(semBpe).filter((e) => !e.__soBpe && (passadas || e.data >= hoje));
-        const NOMES = { nfe: 'NF-e', nfce: 'NFC-e', cte: 'CT-e', cteos: 'CT-e OS', bpe: 'BP-e', mdfe: 'MDF-e', gtve: 'GTV-e', nfse: 'NFS-e' };
-        status.textContent = eventos.length
-          ? `${eventos.length} ${eventos.length === 1 ? 'data' : 'datas'}${passadas ? '' : ' a partir de hoje'}.`
-          : (passadas ? 'Nenhuma data encontrada nas NTs vigentes.' : 'Nenhuma data futura nas NTs vigentes. Marque "Mostrar datas que já passaram" para ver o histórico.');
-        lista.innerHTML = eventos.map((e) => {
-          const amb = e.ambiente === 'produção' ? 'producao' : 'homologacao';
-          const regras = e.regras.slice(0, 12).map((r) => [r.codigo && `rejeição ${r.codigo}`, r.regra && `regra ${r.regra}`].filter(Boolean).join(', ')).join('; ');
-          return `<li data-cal-data="${escapeHtml(e.data)}"><span class="cal-data">${escapeHtml(e.data.split('-').reverse().join('/'))}</span>
-            <span><b class="cal-amb-${amb}">${e.ambiente === 'produção' ? 'Produção' : 'Homologação'}</b>: ${escapeHtml(e.nt)}${e.versao ? ` v${escapeHtml(e.versao)}` : ''} (${escapeHtml(e.doc_types.map((d) => NOMES[d] || d).join(', '))})<br>
-            <small>${escapeHtml(regras)}${e.regras.length > 12 ? ` e mais ${e.regras.length - 12}` : ''}</small></span></li>`;
-        }).join('');
-      } catch (err) {
-        if (seq !== reformaState.calSeq) return;
-        status.textContent = `Não deu para carregar o calendário: ${err.message}`;
-        lista.innerHTML = '';
-      }
-    }
-
-    ['ccSearchInput', 'ccCstSelect', 'ccDocSelect'].forEach((id) => {
-      document.getElementById(id).addEventListener(id === 'ccSearchInput' ? 'input' : 'change', renderCClassTrib);
-    });
-    ['simValor', 'simIcms', 'simIss', 'simPisCofins', 'simRefCbs', 'simRefIbs'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', renderSimulador);
-    });
-    document.getElementById('calDocSelect').addEventListener('change', carregarCalendario);
-    document.getElementById('calPassadas').addEventListener('change', carregarCalendario);
     // A validação do XML também usa a tabela (cClassTrib × CST × modelo).
     carregarTabelaCClassTrib().catch(() => {});
 
@@ -6817,24 +6665,15 @@
       card.setAttribute('aria-label', 'Retorno da SEFAZ');
       card.dataset.retorno = '';
       const rejeicoes = retorno.itens.filter((i) => !i.sucesso);
-      const linhas = retorno.itens.map((i) => {
+      const itens = retorno.itens.map((i, n) => {
         const numero = i.chave && i.chave.length === 44 ? i.chave.slice(25, 34).replace(/^0+/, '') : '';
-        const onde = i.tipo === 'Nota' ? `Nota${numero ? ` nº ${escapeHtml(numero)}` : ''}`
-          : i.tipo === 'Evento' ? escapeHtml(i.evento || 'Evento')
+        const sobre = i.tipo === 'Nota' ? `Nota${numero ? ` nº ${numero}` : ''}`
+          : i.tipo === 'Evento' ? (i.evento || 'Evento')
           : i.tipo === 'Inutilização' ? 'Inutilização' : 'Lote ou serviço';
-        const sig = i.sucesso
-          ? escapeHtml(i.significado || i.xMotivo || '')
-          : `${escapeHtml(i.xMotivo || '')} <small>(diagnóstico abaixo)</small>`;
-        return `<tr><td>${escapeHtml(i.cStat)}</td><td>${onde}</td><td>${sig}${i.nProt ? `<br><small>Protocolo ${escapeHtml(i.nProt)}</small>` : ''}</td><td class="${i.sucesso ? 'st-ok' : 'st-erro'}">${i.sucesso ? 'OK' : 'Rejeitado'}</td></tr>`;
-      }).join('');
-      card.innerHTML = `
-        <div class="laudo-cabecalho"><div class="campo"><span class="campo-rotulo">Retorno analisado</span><span class="campo-valor">${escapeHtml(retorno.raiz)}</span></div></div>
-        <div class="tabela-wrap tabela-cartao">
-          <table class="tabela lote-tabela">
-            <thead><tr><th>cStat</th><th>Sobre</th><th>O que significa</th><th>Situação</th></tr></thead>
-            <tbody>${linhas || '<tr><td colspan="4">O retorno não traz nenhum cStat.</td></tr>'}</tbody>
-          </table>
-        </div>`;
+        return { id: String(n), cStat: String(i.cStat || ''), sobre, texto: String((i.sucesso ? (i.significado || i.xMotivo) : i.xMotivo) || ''), protocolo: String(i.nProt || ''), sucesso: !!i.sucesso };
+      });
+      // O cartão é desenhado pelo React (Retorno.tsx).
+      window.cavokRespostas.retorno(card, { raiz: String(retorno.raiz || ''), itens });
       conversationFeed.appendChild(card);
       revealInFeed(card);
       const errorText = rejeicoes.map((i) => `Rejeição ${i.cStat}: ${String(i.xMotivo || '').replace(/^Rejei[cç][aã]o:\s*/i, '')}`).join(' | ');
@@ -6926,64 +6765,38 @@
       card.className = 'laudo entra';
       card.dataset.lote = String(n);
       card.setAttribute('aria-label', `Lote de ${n} arquivos`);
-      card.innerHTML = `
-        <div class="laudo-cabecalho">
-          <div class="campo"><span class="campo-rotulo">Lote analisado</span><span class="campo-valor">${n} ${n === 1 ? 'arquivo' : 'arquivos'}</span></div>
-          <div class="campo"><span class="campo-rotulo">Com pendência</span><span class="campo-valor">${comErro}</span></div>
-          <div class="campo"><span class="campo-rotulo">Para conferir</span><span class="campo-valor">${comAlerta}</span></div>
-          <div class="campo"><span class="campo-rotulo">Sem pendência</span><span class="campo-valor">${n - comErro - comAlerta - ilegiveis}</span></div>
-        </div>
-        ${top.length ? `<p class="lote-resumo"><b>Rejeições mais frequentes:</b>${top.map(([c, q]) => `<span>${escapeHtml(c)} em ${q} ${q === 1 ? 'nota' : 'notas'}</span>`).join('')}</p>` : ''}
-        ${ignorados || cortados || ilegiveis ? `<p class="laudo-nota">${[
+      const grupos = window.CorrecaoCore ? CorrecaoCore.agruparLote(linhas) : [];
+      const baixarCsv = () => {
+        const csv = FiscalCore.toCsv([
+          ['Arquivo', 'Documento', 'Número', 'Situação', 'Pendências', 'Para conferir', 'Rejeições', 'Detalhe'],
+          ...linhas.map((l) => [l.arquivo, l.documento, l.numero, ST[l.status][1], l.pend, l.alert, l.codigos.join(' '),
+            l.result && l.result.auditoria ? l.result.auditoria.achados.map((f) => `${f.codigo ? `${f.codigo}: ` : ''}${f.mensagem}`).join(' | ') : (l.erro || '')])
+        ]);
+        const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `validacao-lote-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      // O cartão é desenhado pelo React (Lote.tsx).
+      window.cavokRespostas.lote(card, {
+        linhas: linhas.map((l, i) => ({
+          id: String(i), arquivo: l.arquivo, numero: String(l.numero || ''), codigos: l.codigos.map(String), status: l.status, temLaudo: !!l.result,
+          pendencias: l.status === 'ilegivel' ? String(l.erro || '') : `${l.pend}${l.alert ? ` + ${l.alert} para conferir` : ''}`,
+        })),
+        comErro, comAlerta, semPendencia: n - comErro - comAlerta - ilegiveis,
+        top: top.map(([c, q]) => [String(c), q]),
+        nota: [
           ignorados ? `${ignorados} arquivo(s) ignorado(s) por não serem .xml nem .json.` : '',
           cortados ? `Foram analisados os primeiros ${LOTE_MAX}; ${cortados} ficaram de fora.` : '',
           ilegiveis ? `${ilegiveis} arquivo(s) não puderam ser lidos.` : ''
-        ].filter(Boolean).join(' ')}</p>` : ''}
-        ${(() => {
-          const grupos = window.CorrecaoCore ? CorrecaoCore.agruparLote(linhas) : [];
-          return grupos.length ? `<section class="correcao-secao" data-lote-grupos="${grupos.length}">
-            <h4>Mesma correção em várias notas</h4>
-            <ul>${grupos.slice(0, 8).map((g) => `<li><b>${g.notas.length} notas</b> com ${escapeHtml(g.codigo ? `rejeição ${g.codigo}, ` : '')}${escapeHtml(g.campo)} (${escapeHtml(g.notas.slice(0, 6).join(', '))}${g.notas.length > 6 ? '…' : ''}). ${escapeHtml(g.origem ? g.origem.motivo : g.como_corrigir)}</li>`).join('')}</ul>
-          </section>` : '';
-        })()}
-        <div class="lote-acoes"><button type="button" class="btn btn-pequeno" data-lote-csv>Baixar planilha (CSV)</button></div>
-        <div class="tabela-wrap tabela-cartao">
-          <table class="tabela lote-tabela">
-            <thead><tr><th>Arquivo</th><th>Nº</th><th>Pendências</th><th>Rejeições</th><th>Situação</th><th></th></tr></thead>
-            <tbody>${linhas.map((l, i) => `
-              <tr data-lote-linha="${i}">
-                <td>${escapeHtml(l.arquivo)}</td>
-                <td>${escapeHtml(l.numero)}</td>
-                <td>${l.status === 'ilegivel' ? escapeHtml(l.erro) : `${l.pend}${l.alert ? ` + ${l.alert} para conferir` : ''}`}</td>
-                <td>${escapeHtml(l.codigos.join(', '))}</td>
-                <td class="${ST[l.status][0]}">${ST[l.status][1]}</td>
-                <td>${l.result ? `<button type="button" class="btn btn-pequeno" data-lote-ver="${i}">Ver laudo</button>` : ''}</td>
-              </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>`;
-      card.addEventListener('click', (ev) => {
-        const ver = ev.target.closest('[data-lote-ver]');
-        if (ver) {
-          const l = linhas[Number(ver.dataset.loteVer)];
-          appendValidationResultBubble(l.result, l.texto);
-          return;
-        }
-        if (ev.target.closest('[data-lote-csv]')) {
-          const csv = FiscalCore.toCsv([
-            ['Arquivo', 'Documento', 'Número', 'Situação', 'Pendências', 'Para conferir', 'Rejeições', 'Detalhe'],
-            ...linhas.map((l) => [l.arquivo, l.documento, l.numero, ST[l.status][1], l.pend, l.alert, l.codigos.join(' '),
-              l.result && l.result.auditoria ? l.result.auditoria.achados.map((f) => `${f.codigo ? `${f.codigo}: ` : ''}${f.mensagem}`).join(' | ') : (l.erro || '')])
-          ]);
-          const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `validacao-lote-${new Date().toISOString().slice(0, 10)}.csv`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-        }
+        ].filter(Boolean).join(' '),
+        grupos: grupos.map((g) => ({ notas: g.notas, texto: `com ${g.codigo ? `rejeição ${g.codigo}, ` : ''}${g.campo} (${g.notas.slice(0, 6).join(', ')}${g.notas.length > 6 ? '…' : ''}). ${g.origem ? g.origem.motivo : g.como_corrigir}` })),
+        verLaudo: (i) => { const l = linhas[i]; appendValidationResultBubble(l.result, l.texto); },
+        baixarCsv,
       });
       conversationFeed.appendChild(card);
       revealInFeed(card);
@@ -7021,7 +6834,8 @@
       card.className = 'laudo entra';
       card.setAttribute('data-cadastro', String(lido.produtos.length));
       card.setAttribute('aria-busy', 'true');
-      card.innerHTML = '<div class="bloco"><p class="aguardando">Carregando as tabelas oficiais de NCM, CEST e cClassTrib…</p></div>';
+      // O cartão é desenhado pelo React (Cadastro.tsx).
+      window.cavokRespostas.cadastro(card, { fase: 'carregando' });
       conversationFeed.appendChild(card);
       revealInFeed(card);
       let tabelas;
@@ -7029,7 +6843,7 @@
         tabelas = await carregarTabelasCadastro();
       } catch (e) {
         card.setAttribute('aria-busy', 'false');
-        card.innerHTML = `<div class="aviso-erro" role="alert"><h3>A tabela NCM não carregou</h3><p>${escapeHtml(e.message)}. Recarregue a página e tente de novo.</p></div>`;
+        window.cavokRespostas.cadastro(card, { fase: 'erro', mensagem: e.message });
         return;
       }
       const r = CadastroCore.auditarCadastro(lido, tabelas);
@@ -7037,31 +6851,7 @@
         .sort((a, b) => Number(b.achados.some((x) => x.severidade === 'corrigir')) - Number(a.achados.some((x) => x.severidade === 'corrigir')) || a.linha - b.linha);
       const MOSTRA = 300;
       const campos = Object.entries(r.porCampo).sort((a, b) => b[1] - a[1]);
-      const sev = (a) => (a.severidade === 'corrigir' ? 'achado-corrigir' : 'achado-conferir');
-      card.setAttribute('aria-busy', 'false');
-      card.innerHTML = `
-        <div class="laudo-cabecalho">
-          <div class="campo"><span class="campo-rotulo">Produtos analisados</span><span class="campo-valor">${r.total}</span></div>
-          <div class="campo"><span class="campo-rotulo">Para corrigir</span><span class="campo-valor">${r.contagem.corrigir}</span></div>
-          <div class="campo"><span class="campo-rotulo">Para conferir</span><span class="campo-valor">${r.contagem.conferir}</span></div>
-          <div class="campo"><span class="campo-rotulo">Sem pendência</span><span class="campo-valor">${r.contagem.ok}</span></div>
-        </div>
-        ${campos.length ? `<p class="lote-resumo"><b>Onde estão os problemas:</b>${campos.map(([c, q]) => `<span>${escapeHtml(c)}: ${q}</span>`).join('')}</p>` : ''}
-        ${r.avisos.length || lido.cortadas ? `<p class="laudo-nota">${[...r.avisos, lido.cortadas ? `Foram lidos os primeiros 50.000 produtos; ${lido.cortadas} ficaram de fora.` : ''].filter(Boolean).map(escapeHtml).join(' ')}</p>` : ''}
-        ${comAchado.length ? `
-        <div class="lote-acoes"><button type="button" class="btn btn-pequeno" data-cadastro-csv>Baixar planilha (CSV)</button></div>
-        <ol class="cadastro-lista">${comAchado.slice(0, MOSTRA).map((p) => `
-          <li class="cadastro-produto" data-cadastro-linha="${p.linha}">
-            <p class="cadastro-produto-topo"><b>${escapeHtml([p.codigo, p.descricao].filter(Boolean).join(' · ') || 'Produto sem código')}</b>
-              <span>linha ${p.linha} · NCM ${escapeHtml(p.ncm || 'vazio')}${p.cest ? ` · CEST ${escapeHtml(p.cest)}` : ''}</span></p>
-            <ul class="cadastro-achados">${p.achados.map((a) => `<li class="${sev(a)}"><b>${escapeHtml(a.campo)}:</b> ${escapeHtml(a.mensagem)} <span>${escapeHtml(a.como_corrigir)}</span></li>`).join('')}</ul>
-          </li>`).join('')}
-        </ol>
-        ${comAchado.length > MOSTRA ? `<p class="laudo-nota">Mostrando ${MOSTRA} de ${comAchado.length} produtos com pendência. A planilha (CSV) traz todos.</p>` : ''}`
-        : '<p class="laudo-nota">Nenhum produto com pendência no que foi possível conferir.</p>'}
-        <p class="laudo-nota">Tabelas usadas: NCM ${escapeHtml((tabelas.ncm && tabelas.ncm.versao) || '')}${tabelas.ncm && tabelas.ncm.ato ? ` (${escapeHtml(tabelas.ncm.ato)})` : ''}; CEST da lista do RICMS-MG, Anexo XV, Parte 2, que segue o Convênio ICMS 142/2018 nos segmentos que MG adota${tabelas.cclasstrib ? `; cClassTrib ${escapeHtml(tabelas.cclasstrib.versao)}` : ''}.</p>`;
-      card.addEventListener('click', (ev) => {
-        if (!ev.target.closest('[data-cadastro-csv]')) return;
+      const baixarCsv = () => {
         const csv = FiscalCore.toCsv([
           ['Linha', 'Código', 'Descrição', 'NCM', 'CEST', 'Situação', 'Campo', 'Problema', 'Como corrigir'],
           ...comAchado.flatMap((p) => p.achados.map((a) => [p.linha, p.codigo, p.descricao, p.ncm || '', p.cest || '',
@@ -7075,6 +6865,22 @@
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      card.setAttribute('aria-busy', 'false');
+      window.cavokRespostas.cadastro(card, {
+        fase: 'ok',
+        total: r.total, corrigir: r.contagem.corrigir, conferir: r.contagem.conferir, semPendencia: r.contagem.ok,
+        campos: campos.map(([c, q]) => [String(c), q]),
+        nota: [...r.avisos, lido.cortadas ? `Foram lidos os primeiros 50.000 produtos; ${lido.cortadas} ficaram de fora.` : ''].filter(Boolean).join(' '),
+        produtos: comAchado.slice(0, MOSTRA).map((p) => ({
+          linha: p.linha,
+          nome: [p.codigo, p.descricao].filter(Boolean).join(' · ') || 'Produto sem código',
+          detalhe: `linha ${p.linha} · NCM ${p.ncm || 'vazio'}${p.cest ? ` · CEST ${p.cest}` : ''}`,
+          achados: p.achados.map((a) => ({ campo: String(a.campo || ''), mensagem: String(a.mensagem || ''), como_corrigir: String(a.como_corrigir || ''), corrigir: a.severidade === 'corrigir' })),
+        })),
+        comPendencia: comAchado.length,
+        tabelas: `Tabelas usadas: NCM ${(tabelas.ncm && tabelas.ncm.versao) || ''}${tabelas.ncm && tabelas.ncm.ato ? ` (${tabelas.ncm.ato})` : ''}; CEST da lista do RICMS-MG, Anexo XV, Parte 2, que segue o Convênio ICMS 142/2018 nos segmentos que MG adota${tabelas.cclasstrib ? `; cClassTrib ${tabelas.cclasstrib.versao}` : ''}.`,
+        baixarCsv,
       });
     }
 
@@ -7121,10 +6927,6 @@
       baixarArquivo(`registro-correcoes-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv;charset=utf-8');
     }
 
-    const SITUACOES = [
-      ['nao_enviada', 'Ainda não transmitida'], ['rejeitada', 'Rejeitada pela SEFAZ'], ['autorizada', 'Autorizada'],
-      ['denegada', 'Denegada'], ['numero_pulado', 'Número pulado (sem nota)']
-    ];
     const TIPOS_ERRO = [
       ['valor', 'Valor, base, alíquota ou quantidade'], ['cadastral', 'Dado que não muda valores nem as partes'],
       ['partes', 'Remetente ou destinatário errado'], ['data', 'Data de emissão ou de saída']
@@ -7156,154 +6958,61 @@
         origens.get(nome).campos.add(f.campo);
       });
       const comp = CorrecaoCore.complementar(model);
-      const opt = (lista, v) => lista.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('');
       const card = document.createElement('article');
       card.className = 'laudo correcao entra';
       card.setAttribute('data-correcao', '');
       card.setAttribute('aria-label', 'Corrigir esta nota');
-      card.innerHTML = `
-        <div class="bloco">
-          <h3 class="correcao-titulo">Corrigir esta nota</h3>
-          ${autoCorrige ? `
-          <section class="correcao-secao" data-sec="xml">
-            <h4>XML com os valores corrigidos</h4>
-            <p class="laudo-nota">Corrige o que tem valor certo conhecido: valor do item, impostos do item e totais. O que muda em cascata aparece marcado.</p>
-            <button type="button" class="btn btn-pequeno" data-cor-gerar>Gerar XML corrigido</button>
-            <div data-cor-resultado></div>
-          </section>` : ''}
-          ${ehXml ? `
-          <section class="correcao-secao" data-sec="schema">
-            <h4>Estrutura do XML (schema oficial)</h4>
-            <p class="laudo-nota">Confere ordem, campos obrigatórios, tamanho e formato contra o leiaute oficial, como a SEFAZ faz antes das regras (rejeição 225).</p>
-            <button type="button" class="btn btn-pequeno" data-cor-schema>Conferir estrutura</button>
-            <div data-cor-schema-res aria-live="polite"></div>
-          </section>` : ''}
-          <section class="correcao-secao" data-sec="roteiro">
-            <h4>O que fazer agora</h4>
-            <div class="correcao-form">
-              <label>Situação da nota <select class="entrada" data-cor-sit>${opt(SITUACOES, sit0)}</select></label>
-              <label data-cor-horas-wrap>Horas desde a autorização <input type="number" min="0" step="1" data-cor-horas value="${horas}" class="entrada"></label>
-              <label>Tipo de erro <select class="entrada" data-cor-tipo>${opt(TIPOS_ERRO, tipo0)}</select></label>
-              <label data-cor-imp-wrap>Imposto <select class="entrada" data-cor-imp><option value="a_menor">Destacado a menor</option><option value="a_maior">Destacado a maior</option></select></label>
-            </div>
-            <div data-cor-roteiro aria-live="polite"></div>
-          </section>
-          <section class="correcao-secao hidden" data-sec="cce">
-            <h4>Texto da Carta de Correção</h4>
-            <label><span class="sr-only">Texto da Carta de Correção</span><textarea class="entrada" rows="4" maxlength="1000" data-cor-cce placeholder='Ex.: Onde se lê endereço do destinatário: "Rua do Porto, 10", leia-se: "Rua do Porto, 100".'></textarea></label>
-            <p class="laudo-nota" data-cor-cce-info></p>
-            <button type="button" class="btn btn-pequeno" data-cor-cce-copiar>Copiar texto</button>
-          </section>
-          ${comp.aplicavel ? `
-          <section class="correcao-secao" data-sec="complementar">
-            <h4>Nota complementar</h4>
-            <p>Finalidade 2, referenciando a chave ${escapeHtml(comp.campos.refNFe || 'da nota original')}. Diferença a complementar:</p>
-            <ul>${comp.itens.map((i) => `<li>Item ${i.item}: ${escapeHtml(i.campo)} (${escapeHtml(i.tag)}) + ${escapeHtml(FiscalCore.brl(i.diferenca))}</li>`).join('')}</ul>
-            <p class="laudo-nota">${comp.avisos.map(escapeHtml).join(' ')}</p>
-          </section>` : ''}
-          <section class="correcao-secao" data-sec="devolucao">
-            <details class="recolhido"><summary>Dados para nota de devolução</summary><div data-cor-dev></div></details>
-          </section>
-          ${origens.size ? `
-          <section class="correcao-secao" data-sec="origem">
-            <h4>Corrija também na origem</h4>
-            <ul>${[...origens.entries()].map(([nome, o]) => `<li><b>${escapeHtml(nome)}</b>: ${escapeHtml([...o.campos].join(', '))}. ${escapeHtml(o.motivo)}</li>`).join('')}</ul>
-          </section>` : ''}
-          <p class="laudo-nota"><button type="button" class="link-botao" data-cor-rastro>Baixar registro das correções (CSV)</button></p>
-        </div>`;
-      conversationFeed.appendChild(card);
-      revealInFeed(card);
-
       const reg = (acao, detalhe) => registrarRastro({ nNF: model.ide && model.ide.nNF, chave: model.chave, acao, detalhe });
-      const q = (s) => card.querySelector(s);
-      const renderRoteiro = () => {
-        const sit = q('[data-cor-sit]').value;
-        const tipo = q('[data-cor-tipo]').value;
-        q('[data-cor-horas-wrap]').classList.toggle('hidden', sit !== 'autorizada');
-        q('[data-cor-imp-wrap]').classList.toggle('hidden', !(sit === 'autorizada' && tipo === 'valor'));
-        const r = CorrecaoCore.roteiro({ situacao: sit, horas: q('[data-cor-horas]').value, tipoErro: tipo, modelo: model.ide && model.ide.mod, imposto: q('[data-cor-imp]').value });
-        q('[data-cor-roteiro]').innerHTML = `<p class="roteiro-titulo">${escapeHtml(r.titulo)}</p>
-          ${r.passos.length ? `<ol class="roteiro-passos">${r.passos.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ol>` : ''}
-          ${r.alertas.map((a) => `<p class="roteiro-alerta">${escapeHtml(a)}</p>`).join('')}`;
-        const mostraCce = /Carta de Correção/.test(r.titulo);
-        q('[data-sec="cce"]').classList.toggle('hidden', !mostraCce);
-        if (mostraCce && !q('[data-cor-cce]').value) {
-          const campos = [...new Set((pend.length ? pend : achados).filter((f) => FiscalCore.cceInfo(f).pode !== 'nao').map((f) => f.campo))];
-          q('[data-cor-cce]').value = campos.map((c) => `Onde se lê ${c}: "…", leia-se: "…".`).join(' ');
-          atualizarCce();
-        }
-      };
-      const atualizarCce = () => {
-        const t = CorrecaoCore.textoCce([q('[data-cor-cce]').value]);
-        q('[data-cor-cce-info]').textContent = `${t.tamanho} de 1.000 caracteres.${t.avisos.length ? ` ${t.avisos.join(' ')}` : ''}${/…/.test(t.texto) ? ' Troque as reticências pelos valores certos.' : ''}`;
-      };
-      card.addEventListener('change', (ev) => { if (ev.target.closest('select, input')) renderRoteiro(); });
-      card.addEventListener('input', (ev) => {
-        if (ev.target.matches('[data-cor-horas]')) renderRoteiro();
-        if (ev.target.matches('[data-cor-cce]')) atualizarCce();
-      });
-      card.addEventListener('toggle', (ev) => {
-        const box = q('[data-cor-dev]');
-        if (!ev.target.closest('[data-sec="devolucao"]') || box.innerHTML) return;
-        const d = CorrecaoCore.devolucao(model);
-        box.innerHTML = `<p>Finalidade 4, tipo entrada, referenciando a chave ${escapeHtml(d.campos.refNFe || 'da nota original')}.</p>
-          <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Item</th><th>CFOP da venda</th><th>CFOP da devolução</th></tr></thead>
-          <tbody>${d.itens.map((i) => `<tr><td>${i.item}</td><td>${escapeHtml(i.cfopOriginal)}</td><td>${escapeHtml(i.cfopDevolucao || 'confira com a contabilidade')}</td></tr>`).join('')}</tbody></table></div>
-          <p class="laudo-nota">${d.avisos.map(escapeHtml).join(' ')}</p>`;
-      }, true);
-      card.addEventListener('click', (ev) => {
-        if (ev.target.closest('[data-cor-rastro]')) return baixarRastro();
-        const btSchema = ev.target.closest('[data-cor-schema]');
-        if (btSchema) {
-          const box = q('[data-cor-schema-res]');
-          btSchema.disabled = true;
-          box.innerHTML = '<p class="aguardando">Carregando o schema oficial…</p>';
-          import('./schema-check.mjs').then((m) => m.validarSchema(rawText)).then((r) => {
-            const MAX = 15;
-            box.innerHTML = r.valido
-              ? `<p class="simulacao ok" data-schema-ok>Estrutura de acordo com o schema ${escapeHtml(r.pacote)}.</p>`
-              : `<p class="simulacao erro" data-schema-erros="${r.erros.length}">${r.erros.length} ${r.erros.length === 1 ? 'problema' : 'problemas'} de estrutura: a SEFAZ rejeitaria com 225 (Falha no Schema XML).</p>
-                 <ol class="roteiro-passos">${r.erros.slice(0, MAX).map((e) => `<li>${e.linha ? `Linha ${e.linha}: ` : ''}${escapeHtml(e.texto)}</li>`).join('')}</ol>
-                 ${r.erros.length > MAX ? `<p class="laudo-nota">Mostrando ${MAX} de ${r.erros.length}. Corrija os primeiros: os seguintes costumam ser consequência.</p>` : ''}
-                 <p class="laudo-nota">Schema ${escapeHtml(r.pacote)}.</p>`;
-            if (!r.assinada) box.insertAdjacentHTML('beforeend', '<p class="laudo-nota">XML sem assinatura: a assinatura não foi conferida, só a estrutura.</p>');
-            reg('Estrutura conferida', r.valido ? 'sem problema' : `${r.erros.length} problema(s)`);
-          }).catch((err) => {
-            box.innerHTML = `<p class="roteiro-alerta">Não deu para conferir a estrutura: ${escapeHtml(err.message || String(err))}</p>`;
-          }).finally(() => { btSchema.disabled = false; });
-          return;
-        }
-        if (ev.target.closest('[data-cor-cce-copiar]')) {
-          const t = CorrecaoCore.textoCce([q('[data-cor-cce]').value]);
-          copiar(t.texto);
-          reg('Texto da CC-e copiado', t.texto);
-          return;
-        }
-        if (ev.target.closest('[data-cor-gerar]')) {
+      let xmlCorrigido = '';
+      // O painel é desenhado pelo React (Correcao.tsx); as contas seguem no CorrecaoCore.
+      window.cavokRespostas.correcao(card, {
+        autoCorrige, ehXml,
+        tipos: TIPOS_ERRO.map(([value, label]) => ({ value, label })),
+        sit0, tipo0, horas0: horas === '' ? null : horas,
+        complementar: comp.aplicavel ? {
+          refNFe: String(comp.campos.refNFe || ''),
+          itens: comp.itens.map((i) => `Item ${i.item}: ${i.campo} (${i.tag}) + ${FiscalCore.brl(i.diferenca)}`),
+          avisos: comp.avisos.join(' '),
+        } : null,
+        origens: [...origens.entries()].map(([nome, o]) => ({ nome, texto: `${[...o.campos].join(', ')}. ${o.motivo}` })),
+        roteiro: ({ situacao, horas: h, tipoErro, imposto }) => CorrecaoCore.roteiro({ situacao, horas: h == null ? '' : String(h), tipoErro, modelo: model.ide && model.ide.mod, imposto }),
+        cceInicial: () => [...new Set((pend.length ? pend : achados).filter((f) => FiscalCore.cceInfo(f).pode !== 'nao').map((f) => f.campo))]
+          .map((c) => `Onde se lê ${c}: "…", leia-se: "…".`).join(' '),
+        infoCce: (texto) => {
+          const t = CorrecaoCore.textoCce([texto]);
+          return `${t.tamanho} de 1.000 caracteres.${t.avisos.length ? ` ${t.avisos.join(' ')}` : ''}${/…/.test(t.texto) ? ' Troque as reticências pelos valores certos.' : ''}`;
+        },
+        copiarCce: (texto) => { const t = CorrecaoCore.textoCce([texto]); copiar(t.texto); reg('Texto da CC-e copiado', t.texto); },
+        devolucao: () => {
+          const d = CorrecaoCore.devolucao(model);
+          return {
+            refNFe: String(d.campos.refNFe || ''),
+            itens: d.itens.map((i, n) => ({ id: String(n), item: String(i.item), de: String(i.cfopOriginal || ''), para: String(i.cfopDevolucao || 'confira com a contabilidade') })),
+            avisos: d.avisos.join(' '),
+          };
+        },
+        gerar: () => {
           const r = CorrecaoCore.corrigirXml(rawText);
           const sim = CorrecaoCore.simular(r.xml);
-          const box = q('[data-cor-resultado]');
-          box.innerHTML = r.mudancas.length ? `
-            <div class="tabela-wrap"><table class="tabela correcao-diff"><thead><tr><th>Campo</th><th>Item</th><th>Antes</th><th>Depois</th></tr></thead>
-              <tbody>${r.mudancas.map((m) => `<tr${m.efeito ? ' class="efeito"' : ''}><td>${escapeHtml(m.campo)} (${escapeHtml(m.tag)})${m.efeito ? ' <small>em cascata</small>' : ''}${m.conta ? `<br><small class="conta">${escapeHtml(m.conta)}</small>` : ''}</td><td>${m.item || 'Total'}</td><td>${escapeHtml(m.de)}</td><td><b>${escapeHtml(m.para)}</b></td></tr>`).join('')}</tbody></table></div>
-            ${r.novosParaConferir.length ? `<p class="roteiro-alerta">Efeito da correção, confira: ${r.novosParaConferir.map((f) => escapeHtml(f.mensagem)).join(' ')}</p>` : ''}
-            <p class="simulacao ${sim.passaria ? 'ok' : 'erro'}" data-simulacao>${sim.passaria
-              ? `Simulação: passaria nas ${sim.regrasConferidas} regras oficiais conferidas.${sim.conferir.length ? (sim.conferir.length === 1 ? ' Fica 1 ponto para conferir.' : ` Ficam ${sim.conferir.length} pontos para conferir.`) : ''}`
-              : `Simulação: a próxima rejeição provável é ${escapeHtml(sim.proxima.codigo || '')} (${escapeHtml(sim.proxima.mensagem)}).`}</p>
-            ${r.assinaturaInvalida ? '<p class="roteiro-alerta">A assinatura digital deste XML deixa de valer: gere a nota de novo no CAVOK com estes valores, que ele assina e transmite.</p>' : '<p class="laudo-nota">Use os valores acima no CAVOK; o emissor assina e transmite.</p>'}
-            <button type="button" class="btn btn-pequeno" data-cor-baixar>Baixar XML corrigido</button>`
-            : '<p class="laudo-nota">Nada com valor certo conhecido para corrigir automaticamente.</p>';
-          box._xml = r.xml;
+          xmlCorrigido = r.xml;
           if (r.mudancas.length) reg('XML corrigido gerado', r.mudancas.map((m) => `${m.campo}${m.item ? ` item ${m.item}` : ''}: ${m.de} → ${m.para}`).join('; '));
-          return;
-        }
-        if (ev.target.closest('[data-cor-baixar]')) {
-          const box = q('[data-cor-resultado]');
-          baixarArquivo(`nfe-${(model.ide && model.ide.nNF) || 'corrigida'}-corrigida.xml`, box._xml, 'application/xml');
-          reg('XML corrigido baixado', '');
-        }
+          return {
+            mudancas: r.mudancas.map((m, n) => ({ id: String(n), campo: String(m.campo), tag: String(m.tag), item: m.item ? String(m.item) : 'Total', de: String(m.de), para: String(m.para), efeito: !!m.efeito, conta: String(m.conta || '') })),
+            novos: r.novosParaConferir.map((f) => f.mensagem),
+            passaria: sim.passaria, regras: sim.regrasConferidas || 0, conferir: (sim.conferir || []).length,
+            proxima: sim.proxima ? `${sim.proxima.codigo || ''} (${sim.proxima.mensagem})` : '',
+            assinaturaInvalida: !!r.assinaturaInvalida,
+          };
+        },
+        baixar: () => { baixarArquivo(`nfe-${(model.ide && model.ide.nNF) || 'corrigida'}-corrigida.xml`, xmlCorrigido, 'application/xml'); reg('XML corrigido baixado', ''); },
+        schema: () => import(/* @vite-ignore */ './schema-check.mjs').then((m) => m.validarSchema(rawText)).then((r) => {
+          reg('Estrutura conferida', r.valido ? 'sem problema' : `${r.erros.length} problema(s)`);
+          return { valido: r.valido, pacote: String(r.pacote || ''), assinada: !!r.assinada, erros: (r.erros || []).map((e) => ({ linha: e.linha || null, texto: String(e.texto) })) };
+        }),
+        baixarRastro: () => baixarRastro(),
       });
-      renderRoteiro();
+      conversationFeed.appendChild(card);
+      revealInFeed(card);
     }
 
     function runOutroXml(rawText) {
@@ -7621,8 +7330,10 @@
       if (mini) mini.textContent = historyState.items.length ? String(Math.min(historyState.items.length, 99)) : '';
       if (!historyList) return;
       if (historySearch) historySearch.classList.toggle('hidden', historyState.items.length < 4);
+      // A lista é desenhada em React (src/chat/Historico.tsx); aqui só se monta o que ela mostra.
+      const publicar = (vazio, linhas) => { window.__historicoUltimo = { vazio, linhas }; window.cavokHistorico?.publicar({ vazio, linhas }); };
       if (!historyState.items.length) {
-        historyList.innerHTML = '<p class="historico-vazio">Nenhuma consulta ainda. Cada validação e cada pergunta aparece aqui, e dá para abrir de novo com um clique.</p>';
+        publicar('Nenhuma consulta ainda. Cada validação e cada pergunta aparece aqui, e dá para abrir de novo com um clique.', []);
         return;
       }
       const normalizar = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -7631,36 +7342,20 @@
         ? historyState.items.filter((it) => normalizar(`${it.titulo || ''} ${it.entrada || ''} ${historySummary(it)}`).includes(filtro))
         : historyState.items;
       if (!visiveis.length) {
-        historyList.innerHTML = '<p class="historico-vazio">Nada no histórico com esse texto.</p>';
+        publicar('Nada no histórico com esse texto.', []);
         return;
       }
-      let lastDay = '';
-      const html = [];
-      visiveis.forEach((item) => {
-        const day = historyDayLabel(item.created_at);
-        if (day !== lastDay) {
-          html.push(`<h3 class="historico-dia">${escapeHtml(day)}</h3>`);
-          lastDay = day;
-        }
-        const hora = new Date(item.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        const texto = String(item.titulo || item.entrada || '').replace(/\s+/g, ' ').trim();
-        const resumo = historySummary(item);
-        const modoLabel = item.modo === 'perguntar'
+      publicar('', visiveis.map((item) => ({
+        id: String(item.id),
+        dia: historyDayLabel(item.created_at),
+        hora: new Date(item.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+        texto: String(item.titulo || item.entrada || '').replace(/\s+/g, ' ').trim(),
+        resumo: historySummary(item),
+        modo: item.modo === 'perguntar'
           ? `Pergunta${item.doc_type ? `, ${DOC_TYPE_LABELS[item.doc_type] || item.doc_type}` : ''}`
-          : 'Validação';
-        html.push(`
-          <div class="item-historico${String(item.id) === String(historyState.ativo) ? ' ativo' : ''}">
-            <button type="button" class="item-historico-abrir" data-history-open="${escapeHtml(item.id)}"${String(item.id) === String(historyState.ativo) ? ' aria-current="true"' : ''} title="${escapeHtml(texto.slice(0, 200))}">
-              <span class="item-historico-meta"><b>${escapeHtml(modoLabel)}</b><span>${escapeHtml(hora)}</span></span>
-              <span class="item-historico-texto">${escapeHtml(texto)}</span>
-              ${resumo ? `<span class="item-historico-resumo">${escapeHtml(resumo)}</span>` : ''}
-            </button>
-            <button type="button" class="btn-icone" data-history-delete="${escapeHtml(item.id)}" aria-label="Apagar esta consulta do histórico">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-            </button>
-          </div>`);
-      });
-      historyList.innerHTML = html.join('');
+          : 'Validação',
+        ativo: String(item.id) === String(historyState.ativo)
+      })));
     }
 
     function historyIsLateral() {
@@ -7801,15 +7496,6 @@
     document.getElementById('historyCloseBtn').addEventListener('click', () => closeHistoryDrawer());
     historyBackdrop.addEventListener('click', () => closeHistoryDrawer());
     document.getElementById('historyClearBtn').addEventListener('click', clearHistory);
-    historyList.addEventListener('click', (ev) => {
-      const del = ev.target.closest('[data-history-delete]');
-      if (del) {
-        deleteHistoryEntry(del.getAttribute('data-history-delete'));
-        return;
-      }
-      const open = ev.target.closest('[data-history-open]');
-      if (open) reopenHistoryItem(open.getAttribute('data-history-open'));
-    });
     document.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape' && historyDrawer.classList.contains('is-open')) closeHistoryDrawer();
     });
@@ -7848,7 +7534,7 @@
     // Depois de entrar ou sair, atualiza o convite das respostas que ainda não buscaram.
     function refreshWebPrompts() {
       conversationFeed.querySelectorAll('[data-web-slot]:not([data-web])').forEach((slot) => {
-        if (slot.getAttribute('aria-busy') !== 'true') slot.innerHTML = webPromptHtml();
+        if (slot.getAttribute('aria-busy') !== 'true') conviteWeb(slot);
       });
     }
     setAppMode('validar');
@@ -7876,443 +7562,7 @@
     });
     window.addEventListener('hashchange', validarDoEndereco);
   </script>
-  <div id="paletaVeu" class="paleta-veu hidden"></div>
-  <div id="paleta" class="paleta hidden" role="dialog" aria-modal="true" aria-label="Comandos">
-    <input id="paletaBusca" type="text" role="combobox" aria-label="Buscar comando" aria-expanded="true" aria-controls="paletaLista" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Busque um comando, um código de rejeição ou faça uma pergunta" />
-    <ul id="paletaLista" role="listbox" aria-label="Comandos"></ul>
-    <p id="paletaVazio" class="paleta-vazio hidden">Nenhum comando com esse nome. Digite um código de rejeição, como 806, ou uma pergunta.</p>
-    <div class="paleta-rodape"><span><kbd>↑</kbd> <kbd>↓</kbd> escolher</span><span><kbd>Enter</kbd> executar</span><span><kbd>Esc</kbd> fechar</span><span><kbd>/</kbd> campo</span><span><kbd>J</kbd> <kbd>K</kbd> <kbd>X</kbd> conferir o laudo</span></div>
-  </div>
-
-  <script id="script-mesa">
-  /* ==========================================================================
-     Mesa do analista: trilho de ferramentas, paleta de comandos (Ctrl+K),
-     detecção do que foi colado, começo rápido e laudo como lista de
-     conferência. Só usa os IDs e botões que já existem; nenhuma regra fiscal
-     mora aqui.
-     ========================================================================== */
-  (function () {
-    const $ = (s, el = document) => el.querySelector(s);
-    const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
-    const entrada = $('#jsonPayloadInput');
-    const feed = $('#conversationFeed');
-    const raiz = document.documentElement;
-    if (!entrada || !feed) return;
-    document.body.classList.add('com-trilho');
-    const topo = $('.topo');
-    const medirTopo = () => topo && raiz.style.setProperty('--altura-topo', `${topo.offsetHeight}px`);
-    medirTopo();
-    if (window.ResizeObserver && topo) new ResizeObserver(medirTopo).observe(topo);
-
-    // ---------- Aviso curto ----------
-    function aviso(texto, tipo = 'info') {
-      if (window.KMM && KMM.toast) return KMM.toast(texto, { tipo });
-    }
-
-    // ---------- Tema ----------
-    const TEMA_KEY = 'cavok.tema';
-    function aplicarTema(t) { raiz.setAttribute('data-tema', t); }
-    function temaAtual() { return raiz.getAttribute('data-tema') || 'claro'; }
-    function alternarTema() {
-      const t = temaAtual() === 'escuro' ? 'claro' : 'escuro';
-      // Com View Transitions a troca de tema vira um corte suave da página toda.
-      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.startViewTransition(() => aplicarTema(t));
-      } else {
-        aplicarTema(t);
-      }
-      try { if (window.KMM && KMM.cookies && KMM.cookies.permitePreferencias()) localStorage.setItem(TEMA_KEY, t); } catch (_) {}
-      aviso(t === 'escuro' ? 'Tema escuro' : 'Tema claro');
-    }
-    (function () {
-      let t = null;
-      try { t = localStorage.getItem(TEMA_KEY); } catch (_) {}
-      if (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) t = 'escuro';
-      aplicarTema(t || 'claro');
-    })();
-
-    // ---------- Ações (trilho e paleta usam as mesmas) ----------
-    function focarEntrada() {
-      entrada.focus();
-      entrada.setSelectionRange(entrada.value.length, entrada.value.length);
-      entrada.scrollIntoView({ block: 'nearest' });
-    }
-    // Campo único: Validar e Perguntar só levam ao campo; o texto decide.
-    function modo() { focarEntrada(); }
-    function abrirBase(aba) {
-      const drawer = $('#scraperDrawer');
-      if (drawer && drawer.getAttribute('aria-hidden') !== 'false') $('#openScraperBtn').click();
-      const tab = $(`.drawer-tab-btn[data-tab="${aba}"]`);
-      if (tab && !tab.classList.contains('hidden')) tab.click();
-    }
-    const ACOES = {
-      chat: { rotulo: 'Chat: colar retorno, JSON ou perguntar às normas', fazer: () => modo() },
-      // Links antigos (#ir=validar, #ir=perguntar) levam ao mesmo chat.
-      validar: { rotulo: 'Chat', fazer: () => modo(), visivel: () => false },
-      perguntar: { rotulo: 'Chat', fazer: () => modo(), visivel: () => false },
-      nts: { rotulo: 'Notas Técnicas', fazer: () => abrirBase('nts') },
-      reforma: { rotulo: 'Reforma tributária', fazer: () => abrirBase('reforma') },
-      regras: { rotulo: 'Regras da base normativa', fazer: () => abrirBase('rules') },
-      historico: { rotulo: 'Conversas anteriores', fazer: () => $('#historyBtn').click() },
-      painel: { rotulo: 'Painel da equipe', fazer: () => { window.location.href = 'admin.html'; }, visivel: () => !$('#trilho [data-acao="painel"]').classList.contains('hidden') },
-      ensinar: { rotulo: 'Ensinar norma', fazer: () => abrirBase('ingest') },
-      nova: { rotulo: 'Nova conversa (limpar a tela)', fazer: () => { if (typeof window.startNewConsulta === 'function') return window.startNewConsulta(); entrada.value = ''; entrada.dispatchEvent(new Event('input', { bubbles: true })); focarEntrada(); } },
-      tema: { rotulo: () => (temaAtual() === 'escuro' ? 'Usar tema claro' : 'Usar tema escuro'), fazer: alternarTema },
-      entrar: { rotulo: () => ($('#authBtn').textContent.trim() || 'Entrar'), fazer: () => $('#authBtn').click() },
-    };
-    const rotuloDe = (a) => (typeof a.rotulo === 'function' ? a.rotulo() : a.rotulo);
-
-    // ---------- Trilho ----------
-    const trilho = $('#trilho');
-    trilho.addEventListener('click', (ev) => {
-      const b = ev.target.closest('[data-acao]');
-      if (!b) return;
-      const a = b.getAttribute('data-acao');
-      if (a === 'paleta') return abrirPaleta();
-      ACOES[a] && ACOES[a].fazer();
-    });
-    // Vindo do Painel (admin.html): #ir=<ação> abre a ferramenta pedida.
-    (function () {
-      const m = /^#ir=(\w+)$/.exec(window.location.hash || '');
-      if (!m) return;
-      history.replaceState(null, '', window.location.pathname + window.location.search);
-      const a = ACOES[m[1]];
-      if (a && m[1] !== 'painel') setTimeout(() => a.fazer(), 0);
-    })();
-
-
-    // ---------- Detecção do que foi colado ----------
-    const deteccao = $('#deteccao');
-    function classificar(t) {
-      const s = t.trim();
-      if (!s) return null;
-      if (/^</.test(s)) {
-        if (/<(retEnviNFe|retConsReciNFe|retConsSitNFe|retEvento|retEnvEvento|retConsSitCTe|retConsReciCTe)\b/.test(s)) return { tipo: 'rejeicao', rotulo: 'Retorno da SEFAZ (XML)', modo: 'validar' };
-        const doc = /<(?:\w+:)?(CTe|cteProc)\b/.test(s) ? 'CT-e' : /<(?:\w+:)?(MDFe|mdfeProc)\b/.test(s) ? 'MDF-e' : /<(?:\w+:)?(DPS|NFSe)\b/.test(s) ? 'NFS-e' : /<mod>65</.test(s) ? 'NFC-e' : 'NF-e';
-        return { tipo: 'documento', rotulo: `XML de ${doc}`, modo: 'validar', extra: 'auditoria de cálculo incluída' };
-      }
-      if (/^[[{]/.test(s)) {
-        const doc = /"(?:modelo|mod)"\s*:\s*"?65/.test(s) ? 'NFC-e' : /"(?:cte|CTe|modal)"/i.test(s) && !/"(?:ide|det)"/.test(s) ? 'CT-e' : /mdfe/i.test(s) ? 'MDF-e' : /"(?:codigo_tributacao_nacional|DPS|prestador|tomador)"/i.test(s) ? 'NFS-e' : 'NF-e';
-        return { tipo: 'documento', rotulo: `JSON de ${doc}`, modo: 'validar' };
-      }
-      const codigos = (s.match(/\b(?:rejei[cç][aã]o|cstat|c[oó]digo)\s*[:#nº°.]*\s*(\d{3,4})\b/gi) || []).map((m) => m.match(/(\d{3,4})\b/)[1]);
-      if (codigos.length) return { tipo: 'rejeicao', rotulo: codigos.length === 1 ? `Rejeição ${codigos[0]}` : `Rejeições ${codigos.slice(0, 4).join(', ')}`, modo: 'validar' };
-      if (/\?\s*$/.test(s) || /^(como|qual|quais|quando|onde|quem|posso|pode|devo|o que|é obrigat|existe|preciso)\b/i.test(s)) {
-        return { tipo: 'pergunta', rotulo: 'Pergunta', modo: 'perguntar' };
-      }
-      return null;
-    }
-    let detTimer = null;
-    function atualizarDeteccao() {
-      const c = classificar(entrada.value);
-      deteccao.innerHTML = '';
-      if (!c) return;
-      // O caminho é o mesmo que o envio vai usar (rotaDoTexto); a
-      // classificação acima só dá o nome do que foi colado.
-      const rota = typeof window.rotaDoTexto === 'function' ? window.rotaDoTexto(entrada.value) : c.modo;
-      const tipo = document.createElement('span');
-      tipo.className = 'deteccao-tipo';
-      tipo.dataset.tipo = c.tipo;
-      tipo.textContent = c.rotulo;
-      deteccao.appendChild(tipo);
-      const d = document.createElement('span');
-      const atalho = /^\s*[<[{]/.test(entrada.value) ? '<kbd>Ctrl</kbd> <kbd>Enter</kbd>' : '<kbd>Enter</kbd>';
-      d.innerHTML = `${atalho} ${rota === 'perguntar' ? 'consulta as normas' : 'valida'}${c.extra ? `, ${c.extra}` : ''}`;
-      deteccao.appendChild(d);
-    }
-    entrada.addEventListener('input', () => { clearTimeout(detTimer); detTimer = setTimeout(atualizarDeteccao, 120); });
-    // O valor também muda por código (exemplos, histórico): confere de tempos em tempos só quando muda.
-    let ultimoValor = '';
-    setInterval(() => { if (entrada.value !== ultimoValor) { ultimoValor = entrada.value; atualizarDeteccao(); } }, 400);
-
-    // ---------- Começo rápido ----------
-    const recentes = $('#recentesLista');
-    function lerHistorico() {
-      try { const v = JSON.parse(localStorage.getItem('cavok.historico.v1') || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; }
-    }
-    function renderRecentes() {
-      const itens = lerHistorico().slice(0, 5);
-      recentes.innerHTML = '';
-      if (!itens.length) {
-        recentes.className = 'recentes-vazio';
-        recentes.textContent = 'As consultas que você fizer aparecem aqui para repetir com um clique.';
-        return;
-      }
-      recentes.className = 'recentes';
-      itens.forEach((it) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        const m = document.createElement('span'); m.className = 'modo'; m.textContent = it.modo === 'perguntar' ? 'Pergunta' : 'Validação';
-        const t = document.createElement('span'); t.className = 'texto'; t.textContent = (it.titulo || it.entrada || '').replace(/\s+/g, ' ').slice(0, 140);
-        b.append(m, t);
-        b.addEventListener('click', () => {
-          if (typeof window.reopenHistoryItem === 'function' && it.id) return window.reopenHistoryItem(it.id);
-          modo(it.modo === 'perguntar' ? 'perguntar' : 'validar');
-          entrada.value = it.entrada || '';
-          entrada.dispatchEvent(new Event('input', { bubbles: true }));
-          focarEntrada();
-        });
-        recentes.appendChild(b);
-      });
-    }
-    renderRecentes();
-    window.addEventListener('storage', (e) => { if (e.key === 'cavok.historico.v1') renderRecentes(); });
-    $('#codigosFrequentes').addEventListener('click', (ev) => {
-      const b = ev.target.closest('[data-codigo]');
-      if (!b) return;
-      modo('validar');
-      entrada.value = `Rejeição ${b.dataset.codigo}: ${b.dataset.msg}`;
-      entrada.dispatchEvent(new Event('input', { bubbles: true }));
-      $('#validateBtn').click();
-    });
-
-    // ---------- Laudo como lista de conferência ----------
-    function copiar(texto) {
-      const ok = () => aviso(`Rota copiada: ${texto}`, 'ok');
-      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(ok, () => aviso('Não foi possível copiar', 'erro'));
-      else { const t = document.createElement('textarea'); t.value = texto; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (_) {} t.remove(); }
-    }
-    function atualizarConferencia(laudo) {
-      const box = $('.conferencia', laudo);
-      if (!box) return;
-      const itens = $$('.achado', laudo).filter((a) => !a.closest('.validados'));
-      const feitos = itens.filter((a) => a.classList.contains('corrigido')).length;
-      $('.conferencia-texto', box).innerHTML = `<b>${feitos}</b> de <b>${itens.length}</b> ${itens.length === 1 ? 'pendência corrigida' : 'pendências corrigidas'}`;
-      $('.conferencia-barra', box).style.width = itens.length ? `${(feitos / itens.length) * 100}%` : '0';
-      laudo.classList.toggle('tudo-corrigido', itens.length > 0 && feitos === itens.length);
-      // Esconde a tela inteira quando o filtro deixa ela sem itens.
-      $$('.local', laudo).forEach((loc) => {
-        if (loc.closest('.validados')) return;
-        loc.classList.toggle('hidden', !$$('.achado', loc).some((a) => getComputedStyle(a).display !== 'none'));
-      });
-    }
-    function melhorarLaudo(laudo) {
-      if (laudo.dataset.mesa) return;
-      const achados = $$('.achado', laudo).filter((a) => !a.closest('.validados'));
-      if (!achados.length) return;
-      laudo.dataset.mesa = '1';
-      const salvos = lerCorrigidos();
-      let primeiro = true;
-      achados.forEach((a) => {
-        a.dataset.chave = chaveAchado(a);
-        if (salvos.includes(a.dataset.chave)) a.classList.add('corrigido');
-        a.tabIndex = -1;
-        const corpo = a.children[1];
-        // A fonte (rejeição e regra) fica à vista; só o passo a passo recolhe.
-        const extras = [$('.sugestao', a)].filter(Boolean);
-        if (extras.length && corpo) {
-          const det = document.createElement('details');
-          det.className = 'achado-mais';
-          det.innerHTML = '<summary>Como corrigir</summary>';
-          extras.forEach((e) => det.appendChild(e));
-          if (primeiro) det.open = true;
-          corpo.appendChild(det);
-        }
-        const origem = $('.achado-origem', a);
-        if (origem && corpo) {
-          const base = document.createElement('details');
-          base.className = 'achado-mais achado-base';
-          base.innerHTML = '<summary>Ver base legal</summary>';
-          origem.textContent = origem.textContent.replace(/^Fonte:\s*/, '');
-          base.appendChild(origem);
-          corpo.appendChild(base);
-        }
-        primeiro = false;
-        const titulo = $('.achado-titulo', a);
-        if (titulo) {
-          const acoes = document.createElement('span');
-          acoes.className = 'achado-acoes';
-          const badge = titulo.lastElementChild;
-          if (badge && !badge.classList.contains('achado-campo')) acoes.appendChild(badge);
-          const marcar = document.createElement('button');
-          marcar.type = 'button'; marcar.className = 'marcar'; marcar.setAttribute('aria-pressed', String(a.classList.contains('corrigido'))); marcar.textContent = 'Já corrigi';
-          marcar.addEventListener('click', () => alternarCorrigido(a));
-          acoes.appendChild(marcar);
-          titulo.appendChild(acoes);
-        }
-      });
-      $$('.local-rota', laudo).forEach((r) => {
-        const rota = (r.textContent.match(/\/cvk\/\S+/) || [])[0];
-        if (!rota) return;
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'copiar-rota'; b.textContent = 'Copiar'; b.title = `Copiar ${rota}`;
-        b.addEventListener('click', () => copiar(rota));
-        r.appendChild(b);
-      });
-      const box = document.createElement('div');
-      box.className = 'conferencia';
-      box.innerHTML = `
-        <span class="conferencia-texto"></span>
-        <span class="conferencia-trilho" aria-hidden="true"><span class="conferencia-barra"></span></span>
-        <span class="conferencia-filtros" role="group" aria-label="Mostrar">
-          <button type="button" data-filtro="" aria-pressed="true">Todas</button>
-          <button type="button" data-filtro="ausente" aria-pressed="false">Pendências</button>
-          <button type="button" data-filtro="alerta" aria-pressed="false">Alertas</button>
-          <button type="button" data-filtro="aberto" aria-pressed="false">Não corrigidas</button>
-        </span>
-        <span class="conferencia-dica"><kbd>J</kbd> <kbd>K</kbd> navegam entre as pendências, <kbd>X</kbd> marca como corrigida.</span>`;
-      box.addEventListener('click', (ev) => {
-        const b = ev.target.closest('[data-filtro]');
-        if (!b) return;
-        $$('[data-filtro]', box).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-        if (b.dataset.filtro) laudo.dataset.filtro = b.dataset.filtro; else delete laudo.dataset.filtro;
-        atualizarConferencia(laudo);
-      });
-      const topo = $('.laudo-topo', laudo);
-      (topo || laudo.firstElementChild).insertAdjacentElement('afterend', box);
-      if (!$('.achado-alerta', laudo)) $('[data-filtro="alerta"]', box).remove();
-      if (!$('.achado-ausente', laudo)) $('[data-filtro="ausente"]', box).remove();
-      atualizarConferencia(laudo);
-    }
-    const CHAVE_CORRIGIDOS = 'cavok-corrigidos';
-    function lerCorrigidos() {
-      try { const v = JSON.parse(localStorage.getItem(CHAVE_CORRIGIDOS) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
-    }
-    function chaveAchado(a) {
-      const t = (a.closest('.laudo')?.querySelector('.laudo-cabecalho, header')?.textContent || '') + '|' + a.textContent;
-      let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
-      return (h >>> 0).toString(36);
-    }
-    function alternarCorrigido(a) {
-      const v = !a.classList.contains('corrigido');
-      a.classList.toggle('corrigido', v);
-      try {
-        const lista = lerCorrigidos().filter((k) => k !== a.dataset.chave);
-        if (v && a.dataset.chave) lista.push(a.dataset.chave);
-        localStorage.setItem(CHAVE_CORRIGIDOS, JSON.stringify(lista.slice(-300)));
-      } catch { /* armazenamento indisponível */ }
-      const b = $('.marcar', a);
-      if (b) b.setAttribute('aria-pressed', String(v));
-      atualizarConferencia(a.closest('.laudo'));
-    }
-    new MutationObserver((muts) => {
-      muts.forEach((m) => m.addedNodes.forEach((n) => {
-        if (n.nodeType !== 1) return;
-        if (n.matches('.laudo')) melhorarLaudo(n);
-        $$('.laudo', n).forEach(melhorarLaudo);
-      }));
-      renderRecentes();
-    }).observe(feed, { childList: true, subtree: true });
-    $$('.laudo', feed).forEach(melhorarLaudo);
-
-    // ---------- Paleta de comandos ----------
-    const veu = $('#paletaVeu');
-    const paleta = $('#paleta');
-    const busca = $('#paletaBusca');
-    const lista = $('#paletaLista');
-    let opcoes = [];
-    let sel = 0;
-    let focoAntes = null;
-    const sem = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    function montarOpcoes(q) {
-      const base = Object.entries(ACOES)
-        .filter(([, a]) => !a.visivel || a.visivel())
-        .map(([id, a]) => ({ id, rotulo: rotuloDe(a), fazer: a.fazer }));
-      const qn = sem(q.trim());
-      let out = qn ? base.filter((o) => sem(o.rotulo).includes(qn)) : base;
-      const cod = q.trim().match(/^(?:rej(?:ei[cç][aã]o)?\s*)?(\d{3,4})$/i);
-      if (cod) out.unshift({ id: 'cod', rotulo: `Diagnosticar a rejeição ${cod[1]}`, dica: 'Validar', fazer: () => { modo('validar'); entrada.value = `Rejeição ${cod[1]}`; $('#validateBtn').click(); } });
-      else if (q.trim().length > 8) out.push({ id: 'perg', rotulo: `Perguntar às normas: "${q.trim().slice(0, 60)}"`, dica: 'Perguntar', fazer: () => { modo('perguntar'); entrada.value = q.trim(); $('#validateBtn').click(); } });
-      return out;
-    }
-    function renderPaleta() {
-      opcoes = montarOpcoes(busca.value);
-      sel = Math.min(sel, Math.max(0, opcoes.length - 1));
-      lista.innerHTML = '';
-      $('#paletaVazio').classList.toggle('hidden', opcoes.length > 0);
-      opcoes.forEach((o, i) => {
-        const li = document.createElement('li');
-        li.id = `paleta-op-${i}`;
-        li.setAttribute('role', 'option');
-        li.setAttribute('aria-selected', String(i === sel));
-        li.innerHTML = `<span></span>${o.dica ? `<small>${o.dica}</small>` : ''}`;
-        li.firstChild.textContent = o.rotulo;
-        li.addEventListener('mousemove', () => { if (sel !== i) { sel = i; marcarSel(); } });
-        li.addEventListener('click', () => executar(i));
-        lista.appendChild(li);
-      });
-      busca.setAttribute('aria-activedescendant', opcoes.length ? `paleta-op-${sel}` : '');
-    }
-    function marcarSel() {
-      $$('li', lista).forEach((li, i) => li.setAttribute('aria-selected', String(i === sel)));
-      const li = $(`#paleta-op-${sel}`);
-      if (li) li.scrollIntoView({ block: 'nearest' });
-      busca.setAttribute('aria-activedescendant', li ? li.id : '');
-    }
-    function abrirPaleta() {
-      focoAntes = document.activeElement;
-      veu.classList.remove('hidden'); paleta.classList.remove('hidden');
-      busca.value = ''; sel = 0; renderPaleta(); busca.focus();
-    }
-    function fecharPaleta(devolver = true) {
-      veu.classList.add('hidden'); paleta.classList.add('hidden');
-      if (devolver && focoAntes && focoAntes.focus) focoAntes.focus();
-    }
-    function executar(i) {
-      const o = opcoes[i];
-      if (!o) return;
-      fecharPaleta(false);
-      o.fazer();
-    }
-    busca.addEventListener('input', () => { sel = 0; renderPaleta(); });
-    busca.addEventListener('keydown', (ev) => {
-      if (ev.key === 'ArrowDown') { ev.preventDefault(); sel = (sel + 1) % Math.max(1, opcoes.length); marcarSel(); }
-      else if (ev.key === 'ArrowUp') { ev.preventDefault(); sel = (sel - 1 + opcoes.length) % Math.max(1, opcoes.length); marcarSel(); }
-      else if (ev.key === 'Enter') { ev.preventDefault(); executar(sel); }
-      else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); fecharPaleta(); }
-    });
-    veu.addEventListener('click', () => fecharPaleta());
-
-    // ---------- Atalhos ----------
-    function digitando(el) {
-      return el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
-    }
-    function moverFoco(delta) {
-      const laudos = $$('.laudo', feed).filter((l) => l.dataset.mesa);
-      const laudo = laudos[laudos.length - 1];
-      if (!laudo) return;
-      const itens = $$('.achado', laudo).filter((a) => !a.closest('.validados') && getComputedStyle(a).display !== 'none');
-      if (!itens.length) return;
-      let i = itens.findIndex((a) => a.classList.contains('em-foco'));
-      $$('.achado.em-foco').forEach((a) => a.classList.remove('em-foco'));
-      i = i < 0 ? (delta > 0 ? 0 : itens.length - 1) : Math.min(itens.length - 1, Math.max(0, i + delta));
-      itens[i].classList.add('em-foco');
-      itens[i].focus({ preventScroll: true });
-      itens[i].scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    }
-    document.addEventListener('keydown', (ev) => {
-      if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && ev.key.toLowerCase() === 'k') {
-        ev.preventDefault();
-        paleta.classList.contains('hidden') ? abrirPaleta() : fecharPaleta();
-        return;
-      }
-      if (!paleta.classList.contains('hidden') || ev.ctrlKey || ev.metaKey || ev.altKey || digitando(ev.target)) return;
-      // A barra lateral do histórico (desktop) fica sempre aria-hidden=false e não
-      // é sobreposição: só uma gaveta aberta por cima da tela bloqueia os atalhos.
-      const gavetaAberta = Array.from(document.querySelectorAll('.gaveta[aria-hidden="false"]'))
-        .some((g) => !(g === historyDrawer && document.body.classList.contains('com-lateral')));
-      if (gavetaAberta || $('.modal:not(.hidden)')) return;
-      if (ev.key === '/') { ev.preventDefault(); focarEntrada(); }
-      else if (ev.key === 'j') { ev.preventDefault(); moverFoco(1); }
-      else if (ev.key === 'k') { ev.preventDefault(); moverFoco(-1); }
-      else if (ev.key === 'x') { const a = $('.achado.em-foco'); if (a) { ev.preventDefault(); alternarCorrigido(a); } }
-    });
-    document.addEventListener('click', (ev) => {
-      const sug = ev.target.closest && ev.target.closest('[data-sugestao]');
-      if (sug) {
-        const inp = document.getElementById('jsonPayloadInput');
-        const btn = document.getElementById('validateBtn');
-        if (inp && btn) {
-          inp.value = sug.getAttribute('data-sugestao') || '';
-          btn.click();
-        }
-        return;
-      }
-      const a = ev.target.closest && ev.target.closest('.achado');
-      $$('.achado.em-foco').forEach((x) => { if (x !== a) x.classList.remove('em-foco'); });
-    });
-  })();
-  </script>
-  <script src="presenca.js" data-pagina="revisor"></script>
+  <div id="mesa-raiz"></div>
+  <script src="presenca.js" data-pagina="revisor" ></script>
 </body>
 </html>
