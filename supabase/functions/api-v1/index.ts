@@ -2127,9 +2127,7 @@ Deno.serve(async (req) => {
         resultado[tabela] ??= { gravados, pendentes_no_lote: itens.length };
         if (itens.length === lote) restantes += 1;
       }
-      // Falha do Ollama ou do banco: 502, para o job parar em vez de repetir.
-      const falhou = Object.values(resultado).some((r) => r.erro);
-      return jsonResponse({ modelo: cfg.modeloEmbed, tabelas: resultado, restantes: falhou ? -1 : restantes }, falhou ? 502 : 200);
+      return jsonResponse({ modelo: cfg.modeloEmbed, tabelas: resultado, restantes });
     }
 
     // 9. GET /v1/scrape/status
