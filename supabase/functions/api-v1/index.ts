@@ -57,8 +57,6 @@ import { entendimentoParaMaterial } from '../_shared/curador.ts';
 import { lerResolucao, RANK_MINIMO, resolucaoParaMaterial, type ResolucaoAchada } from '../_shared/resolucoes.ts';
 import { camposDaTela, linhasDeTela, telaInformada, telasDoDocumento } from '../_shared/telas_cavok.ts';
 import { buscarNoTavily } from '../_shared/consultor_ferramentas.ts';
-import { comPrazo, gerarEmbeddings, lerConfigOllama, vetorParaTexto } from '../_shared/ollama.ts';
-import { expansaoDaBusca, reescreverPergunta, reordenarTrechos, respostaFraca, verificarComMaterial } from '../_shared/rag_hibrido.ts';
 // deno-lint-ignore no-explicit-any
 const FiscalCore = (globalThis as any).FiscalCore;
 // Correção de documentos (mesma cópia da página: docs/correcao-core.js).
@@ -225,18 +223,7 @@ async function responderPergunta(
   const { pergunta, docType, limite, isReviewer } = o;
   // Numa conversa, o código e o documento podem ter vindo em mensagens anteriores.
   const perguntaBusca = [...(o.perguntasAnteriores || []), pergunta].join(' ').slice(-1500);
-  // Ollama (opcional): reescrita da pergunta e embedding em paralelo, com
-  // prazo curto. Falhou ou demorou: segue só com a busca por palavra.
-  const ollama = lerConfigOllama();
-  const [reescrita, embs] = ollama
-    ? await Promise.all([
-        comPrazo(reescreverPergunta(ollama, perguntaBusca), 2000, null),
-        comPrazo(gerarEmbeddings(ollama, [perguntaBusca.slice(-1200)]), 2000, null),
-      ])
-    : [null, null];
-  const embPergunta = embs?.[0] ? vetorParaTexto(embs[0]) : null;
-  const buscaExpandida = `${perguntaBusca} ${expansaoDaBusca(reescrita, perguntaBusca)}`.trim().slice(-1500);
-  let docBusca = docType || docCitado(perguntaBusca) || reescrita?.docType || '';
+  let docBusca = docType || docCitado(perguntaBusca);
   const codigos = [];
   for (const codigo of extractRejectionCodes(perguntaBusca)) {
     const { regras: todas, error } = await lookupRejectionRules(adminClient, codigo, docBusca, isReviewer);
@@ -257,35 +244,15 @@ async function responderPergunta(
 
   // Reforma tributária (IBS/CBS/cClassTrib): as NTs RTC e as LCs vêm primeiro.
   const reforma = ehReforma(perguntaBusca);
-  // Com embedding: busca híbrida (RRF palavra + vetor). Sem a migration 028
-  // ou sem embedding, a busca por palavra de sempre.
-  let rows: PassageRow[] | null = null;
-  let semantico = false;
-  if (embPergunta) {
-    const h = await adminClient.rpc('buscar_trechos_hibrido', {
-      p_q: buscaExpandida, p_embedding: embPergunta, p_doc_type: docBusca, p_include_pending: isReviewer, p_limit: 24,
-    });
-    if (!h.error) { rows = (h.data || []) as PassageRow[]; semantico = true; }
-    else console.warn('ask: busca híbrida indisponível:', h.error.message);
-  }
-  if (!rows) {
-    const { data, error: searchError } = await adminClient.rpc('search_passages', {
-      p_q: buscaExpandida,
-      p_doc_type: docBusca,
-      p_include_pending: isReviewer,
-      p_limit: 20,
-    });
-    if (searchError) return { status: 500, body: { error: searchError.message } };
-    rows = (data || []) as PassageRow[];
-  }
-  // Reranking pelo Ollama: tira trecho irrelevante antes do prompt.
-  if (ollama && rows.length >= 3) {
-    const antes = rows;
-    rows = await comPrazo(reordenarTrechos(ollama, pergunta, rows, (r) => r.texto || r.trecho || ''), 2800, antes);
-    if (rows !== antes) semantico = true;
-  }
+  const { data: rows, error: searchError } = await adminClient.rpc('search_passages', {
+    p_q: perguntaBusca,
+    p_doc_type: docBusca,
+    p_include_pending: isReviewer,
+    p_limit: 20,
+  });
+  if (searchError) return { status: 500, body: { error: searchError.message } };
 
-  const trechos = filterRelevantPassages(rows, limite, codigos.map((c) => c.codigo), reforma ? ehFonteReforma : undefined, { semantico }).map((r) => ({
+  const trechos = filterRelevantPassages((rows || []) as PassageRow[], limite, codigos.map((c) => c.codigo), reforma ? ehFonteReforma : undefined).map((r) => ({
     source_id: r.source_id,
     pagina: r.pagina,
     trecho: r.trecho,
@@ -371,21 +338,12 @@ async function responderPergunta(
   // ainda valem (migration 026). A prova de qualidade mede só a base: pula.
   let resolucoes: ResolucaoAchada[] = [];
   if (!o.avaliacao) {
-    const args = { p_q: perguntaBusca, p_doc_type: docBusca || null, p_codigos: codigos.map((c) => c.codigo), p_limit: 3 };
-    let { data: rs, error: rsErr } = embPergunta
-      ? await adminClient.rpc('buscar_resolucoes_hibrido', { ...args, p_embedding: embPergunta })
-      : await adminClient.rpc('buscar_resolucoes', args);
-    if (rsErr && embPergunta) ({ data: rs, error: rsErr } = await adminClient.rpc('buscar_resolucoes', args));
+    const { data: rs, error: rsErr } = await adminClient.rpc('buscar_resolucoes', {
+      p_q: perguntaBusca, p_doc_type: docBusca || null, p_codigos: codigos.map((c) => c.codigo), p_limit: 3,
+    });
     // Sem a tabela (migration 026 não aplicada), segue sem resoluções.
     if (!rsErr) resolucoes = ((rs || []) as ResolucaoAchada[]).filter((r) => Number(r.rank) >= RANK_MINIMO).slice(0, 2);
     if (resolucoes.length) adminClient.rpc('contar_uso_resolucoes', { p_ids: resolucoes.map((r) => r.id) }).then(() => {}, () => {});
-  }
-  // Respostas parecidas que a equipe reprovou: entram como "não repetir".
-  let reprovadas: string[] = [];
-  if (embPergunta && !o.avaliacao) {
-    const { data: ng } = await adminClient.rpc('buscar_resolucoes_negativas', { p_embedding: embPergunta, p_doc_type: docBusca || null, p_limit: 2 });
-    reprovadas = ((ng || []) as any[]).map((n) =>
-      `NÃO REPETIR — resposta reprovada pela equipe para pergunta parecida ("${String(n.pergunta).slice(0, 160)}"): ${String(n.resposta).slice(0, 400)}${n.motivo ? ` (motivo: ${String(n.motivo).slice(0, 160)})` : ''}`);
   }
 
   // Regra da reforma que a NT ainda não pôs em produção: avisa antes de corrigir.
@@ -419,7 +377,6 @@ async function responderPergunta(
     trechos: [
       ...avisosVigencia.map((a) => `VIGÊNCIA da rejeição ${a.codigo}: ${a.aviso}`),
       ...resolucoes.map(resolucaoParaMaterial), ...entendimentos, ...trechos.map((t) => t.texto || t.trecho || ''),
-      ...reprovadas,
     ],
     calculo: calculo ? calculo.resumo : null,
   };
@@ -463,26 +420,6 @@ async function responderPergunta(
           setTimeout(() => resolve({ ia: null, ia_motivo: 'timeout_4500ms' }), 4500),
         ),
       ]);
-  // Verificação pelo Ollama: cada afirmação da IA precisa estar no material.
-  // Resposta em cache já passou por aqui; maioria sem fonte vira "parcial" e
-  // entra na fila de lacunas.
-  let verificacao: Awaited<ReturnType<typeof verificarComMaterial>> = null;
-  if (ollama && ia.ia && !(ia.ia as any).cache) {
-    const iaR: any = ia.ia;
-    const materialTexto = [
-      ...material.regrasDoCodigo.map((r: any) => `${r.mensagem_oficial || ''} ${r.descricao_regra || ''} ${r.trecho_citado || ''}`),
-      ...material.regrasCavok.map((r: any) => `${r.field_label || ''}: ${r.rule_desc || ''} ${r.correction_suggestion || ''}`),
-      ...material.duvidas.map((d) => `${d.pergunta} ${d.resposta}`),
-      ...material.trechos.filter((t) => !t.startsWith('NÃO REPETIR')),
-    ];
-    verificacao = await comPrazo(verificarComMaterial(ollama, String(iaR.resposta || ''), iaR.passos || [], materialTexto), 2800, null);
-    if (respostaFraca(verificacao)) {
-      if (iaR.cobertura === 'completa') iaR.cobertura = 'parcial';
-      adminClient.rpc('registrar_lacuna', {
-        p_pergunta: pergunta, p_doc_type: docBusca || null, p_codigo: codigos[0]?.codigo || null, p_tipo: 'sem_base',
-      }).then(() => {}, () => {});
-    }
-  }
   const avisosTexto = avisosVigencia.map((a) => a.aviso);
   const divergenciasTexto = divergencias.map((d: any) => ({
     tipo: d.tipo,
@@ -563,8 +500,6 @@ async function responderPergunta(
     divergencias,
     ...(avisosVigencia.length ? { avisos_vigencia: avisosVigencia } : {}),
     ...(reforma ? { reforma: true } : {}),
-    ...(verificacao ? { verificacao: { total: verificacao.total, suportadas: verificacao.suportadas, sem_fonte: verificacao.semFonte } } : {}),
-    busca: { hibrida: !!embPergunta, reranking: semantico && !!ollama, reescrita: !!reescrita },
     resolucoes: resolucoes.map((r) => ({
       id: r.id, pergunta: r.pergunta, resposta: r.resposta, passos: r.passos || [], status: r.status,
       votos_sim: r.votos_sim, confirmado_em: r.confirmado_em,
@@ -2094,42 +2029,6 @@ Deno.serve(async (req) => {
       });
       const result = await resp.json();
       return jsonResponse(result, resp.status);
-    }
-
-    // Backfill de embeddings (job noturno). Só a chave de serviço: grava na
-    // base e gasta o Ollama. Processa um lote por chamada; o job repete até
-    // "restantes" chegar a zero.
-    if (req.method === 'POST' && path === '/v1/admin/embeddings') {
-      if (!ehChaveDeServico(req, serviceKey)) return jsonResponse({ error: 'Só a chave de serviço' }, 403);
-      const cfg = lerConfigOllama();
-      if (!cfg) return jsonResponse({ error: 'OLLAMA_URL não configurado (ou http:// fora de localhost)' }, 503);
-      const corpo = await req.json().catch(() => ({}));
-      const lote = Math.max(8, Math.min(Number(corpo?.lote) || 64, 128));
-      const tabelas = ['source_passages', 'resolucoes_conversa', 'duvidas_fiscais'];
-      const resultado: Record<string, { gravados: number; pendentes_no_lote: number; erro?: string }> = {};
-      let restantes = 0;
-      for (const tabela of tabelas) {
-        const { data: pend, error } = await adminClient.rpc('pendentes_embedding', { p_tabela: tabela, p_modelo: cfg.modeloEmbed, p_limit: lote });
-        if (error) { resultado[tabela] = { gravados: 0, pendentes_no_lote: 0, erro: error.message }; continue; }
-        const itens = (pend || []) as { id: string; texto: string }[];
-        let gravados = 0;
-        for (let i = 0; i < itens.length; i += 32) {
-          const parte = itens.slice(i, i + 32);
-          const vs = await gerarEmbeddings(cfg, parte.map((x) => x.texto || ''), 60_000);
-          if (!vs) { resultado[tabela] = { gravados, pendentes_no_lote: itens.length, erro: 'Ollama não gerou os embeddings' }; break; }
-          const { data: n, error: e2 } = await adminClient.rpc('gravar_embeddings', {
-            p_tabela: tabela, p_modelo: cfg.modeloEmbed,
-            p_itens: parte.map((x, k) => ({ id: x.id, v: vetorParaTexto(vs[k]) })),
-          });
-          if (e2) { resultado[tabela] = { gravados, pendentes_no_lote: itens.length, erro: e2.message }; break; }
-          gravados += Number(n) || 0;
-        }
-        resultado[tabela] ??= { gravados, pendentes_no_lote: itens.length };
-        if (itens.length === lote) restantes += 1;
-      }
-      // Falha do Ollama ou do banco: 502, para o job parar em vez de repetir.
-      const falhou = Object.values(resultado).some((r) => r.erro);
-      return jsonResponse({ modelo: cfg.modeloEmbed, tabelas: resultado, restantes: falhou ? -1 : restantes }, falhou ? 502 : 200);
     }
 
     // 9. GET /v1/scrape/status
