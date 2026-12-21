@@ -1,0 +1,14 @@
+/* Ilhas do Astryx dentro do chat antigo. */
+#inicioRapido { display: block; }
+body.com-resultados #inicioRapido { display: none; }
+#deteccao:empty { display: none; }
+.chat-codigo { display: inline-block; min-inline-size: 2.75rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--carimbo, var(--color-text-error)); }
+
+/* O reset do Astryx não vale na página inteira (mudaria o chat antigo):
+   só nas áreas desenhadas pelo React. */
+@layer reset {
+  :where(#inicioRapido, #deteccao, [role='dialog']) :where(button) {
+    margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: inherit;
+  }
+  :where(#inicioRapido, #deteccao, [role='dialog']) :where(ul, ol) { margin: 0; padding: 0; list-style: none; }
+}

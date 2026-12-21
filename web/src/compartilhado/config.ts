@@ -18,7 +18,7 @@ const PADRAO: Config = {
 declare global {
   interface Window {
     CAVOK_CONFIG?: Partial<Config>;
-    KMM?: { cookies?: { permitePreferencias(): boolean; abrir(): void } };
+    KMM?: { cookies?: { permitePreferencias(): boolean; abrir(): void }; toast?: (t: string, o?: { tipo?: string }) => void };
   }
 }
 

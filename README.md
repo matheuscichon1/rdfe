@@ -109,4 +109,4 @@ cd web && npm install && npm run build
 ```
 
 Depois de mudar algo em `web/`, rode o build e faça commit também do que mudou
-em `docs/`. Já migradas: `entrar.html` e `admin.html`.
+em `docs/`. Já migradas: `entrar.html` e `admin.html`. O chat (`index.html`) migra por partes: a 1ª etapa (paleta de comandos, detecção do texto colado, começo rápido, atalhos e conferência do laudo) já roda em React + Astryx sobre o código antigo.

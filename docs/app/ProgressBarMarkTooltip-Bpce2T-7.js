@@ -1,0 +1,1 @@
+import{t as e}from"./Tooltip-C0qXl9Ih.js";import{ha as t}from"./tema-BMpyIF-f.js";var n=t();function r({content:t,children:r}){return n.jsx(e,{content:t,placement:`above`,focusTrigger:`always`,children:r})}export{r as default};

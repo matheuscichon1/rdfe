@@ -7,21 +7,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KMM Tecnologia · Revisor automático</title>
   <meta name="description" content="Cole a rejeição da SEFAZ ou o JSON da nota e veja onde corrigir no CAVOK e qual regra oficial se aplica." />
-  <link rel="icon" type="image/svg+xml" href="marca/kmm-sys-icone.svg" />
+  <link rel="icon" type="image/svg+xml" href="marca/kmm-sys-icone.svg"  />
   <meta name="theme-color" content="#F4F6F8" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0E1217" media="(prefers-color-scheme: dark)" />
-  <script src="vendor/pdfjs/pdf-3.11.174.min.js"></script>
+  <script src="vendor/pdfjs/pdf-3.11.174.min.js" ></script>
   <script>
     if (window.pdfjsLib) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc =
         'vendor/pdfjs/pdf.worker-3.11.174.min.js';
     }
   </script>
-  <script src="vendor/supabase/supabase-js-2.120.0.min.js"></script>
-  <script src="fiscal-core.js"></script>
-  <script src="cadastro-core.js"></script>
-  <script src="correcao-core.js"></script>
-  <script src="buscador-core.js"></script>
+  <script src="vendor/supabase/supabase-js-2.120.0.min.js" ></script>
+  <script src="fiscal-core.js" ></script>
+  <script src="cadastro-core.js" ></script>
+  <script src="correcao-core.js" ></script>
+  <script src="buscador-core.js" ></script>
   <script>
     // Backend de produção (Supabase). A anon key é pública por design: o
     // acesso aos dados é controlado por RLS e pelas checagens da api-v1.
@@ -48,12 +48,20 @@
       } catch (_) { window.irParaLogin(); }
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="estilo.css" />
-  <script src="avisos.js"></script>
-  <script src="cookies.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"  />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin  />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"  />
+  <link rel="stylesheet" href="estilo.css"  />
+  <script src="avisos.js" ></script>
+  <script src="cookies.js" ></script>
+  <script type="module" crossorigin src="./app/index-CmG83MhF.js"></script>
+  <link rel="modulepreload" crossorigin href="./app/rolldown-runtime-BLXQ4ufn.js">
+  <link rel="modulepreload" crossorigin href="./app/tema-BMpyIF-f.js">
+  <link rel="modulepreload" crossorigin href="./app/Grid-FVD2JkFN.js">
+  <link rel="modulepreload" crossorigin href="./app/CheckboxInput-D1Vu9F1a.js">
+  <link rel="modulepreload" crossorigin href="./app/ListItem-BeCRKNq6.js">
+  <link rel="stylesheet" crossorigin href="./app/tema-B37M3IC1.css">
+  <link rel="stylesheet" crossorigin href="./app/index-Cu4gY6a2.css">
 </head>
 <body>
 
@@ -7258,7 +7266,7 @@
           const box = q('[data-cor-schema-res]');
           btSchema.disabled = true;
           box.innerHTML = '<p class="aguardando">Carregando o schema oficial…</p>';
-          import('./schema-check.mjs').then((m) => m.validarSchema(rawText)).then((r) => {
+          import(/* @vite-ignore */ './schema-check.mjs').then((m) => m.validarSchema(rawText)).then((r) => {
             const MAX = 15;
             box.innerHTML = r.valido
               ? `<p class="simulacao ok" data-schema-ok>Estrutura de acordo com o schema ${escapeHtml(r.pacote)}.</p>`
@@ -7876,443 +7884,7 @@
     });
     window.addEventListener('hashchange', validarDoEndereco);
   </script>
-  <div id="paletaVeu" class="paleta-veu hidden"></div>
-  <div id="paleta" class="paleta hidden" role="dialog" aria-modal="true" aria-label="Comandos">
-    <input id="paletaBusca" type="text" role="combobox" aria-label="Buscar comando" aria-expanded="true" aria-controls="paletaLista" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Busque um comando, um código de rejeição ou faça uma pergunta" />
-    <ul id="paletaLista" role="listbox" aria-label="Comandos"></ul>
-    <p id="paletaVazio" class="paleta-vazio hidden">Nenhum comando com esse nome. Digite um código de rejeição, como 806, ou uma pergunta.</p>
-    <div class="paleta-rodape"><span><kbd>↑</kbd> <kbd>↓</kbd> escolher</span><span><kbd>Enter</kbd> executar</span><span><kbd>Esc</kbd> fechar</span><span><kbd>/</kbd> campo</span><span><kbd>J</kbd> <kbd>K</kbd> <kbd>X</kbd> conferir o laudo</span></div>
-  </div>
-
-  <script id="script-mesa">
-  /* ==========================================================================
-     Mesa do analista: trilho de ferramentas, paleta de comandos (Ctrl+K),
-     detecção do que foi colado, começo rápido e laudo como lista de
-     conferência. Só usa os IDs e botões que já existem; nenhuma regra fiscal
-     mora aqui.
-     ========================================================================== */
-  (function () {
-    const $ = (s, el = document) => el.querySelector(s);
-    const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
-    const entrada = $('#jsonPayloadInput');
-    const feed = $('#conversationFeed');
-    const raiz = document.documentElement;
-    if (!entrada || !feed) return;
-    document.body.classList.add('com-trilho');
-    const topo = $('.topo');
-    const medirTopo = () => topo && raiz.style.setProperty('--altura-topo', `${topo.offsetHeight}px`);
-    medirTopo();
-    if (window.ResizeObserver && topo) new ResizeObserver(medirTopo).observe(topo);
-
-    // ---------- Aviso curto ----------
-    function aviso(texto, tipo = 'info') {
-      if (window.KMM && KMM.toast) return KMM.toast(texto, { tipo });
-    }
-
-    // ---------- Tema ----------
-    const TEMA_KEY = 'cavok.tema';
-    function aplicarTema(t) { raiz.setAttribute('data-tema', t); }
-    function temaAtual() { return raiz.getAttribute('data-tema') || 'claro'; }
-    function alternarTema() {
-      const t = temaAtual() === 'escuro' ? 'claro' : 'escuro';
-      // Com View Transitions a troca de tema vira um corte suave da página toda.
-      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.startViewTransition(() => aplicarTema(t));
-      } else {
-        aplicarTema(t);
-      }
-      try { if (window.KMM && KMM.cookies && KMM.cookies.permitePreferencias()) localStorage.setItem(TEMA_KEY, t); } catch (_) {}
-      aviso(t === 'escuro' ? 'Tema escuro' : 'Tema claro');
-    }
-    (function () {
-      let t = null;
-      try { t = localStorage.getItem(TEMA_KEY); } catch (_) {}
-      if (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) t = 'escuro';
-      aplicarTema(t || 'claro');
-    })();
-
-    // ---------- Ações (trilho e paleta usam as mesmas) ----------
-    function focarEntrada() {
-      entrada.focus();
-      entrada.setSelectionRange(entrada.value.length, entrada.value.length);
-      entrada.scrollIntoView({ block: 'nearest' });
-    }
-    // Campo único: Validar e Perguntar só levam ao campo; o texto decide.
-    function modo() { focarEntrada(); }
-    function abrirBase(aba) {
-      const drawer = $('#scraperDrawer');
-      if (drawer && drawer.getAttribute('aria-hidden') !== 'false') $('#openScraperBtn').click();
-      const tab = $(`.drawer-tab-btn[data-tab="${aba}"]`);
-      if (tab && !tab.classList.contains('hidden')) tab.click();
-    }
-    const ACOES = {
-      chat: { rotulo: 'Chat: colar retorno, JSON ou perguntar às normas', fazer: () => modo() },
-      // Links antigos (#ir=validar, #ir=perguntar) levam ao mesmo chat.
-      validar: { rotulo: 'Chat', fazer: () => modo(), visivel: () => false },
-      perguntar: { rotulo: 'Chat', fazer: () => modo(), visivel: () => false },
-      nts: { rotulo: 'Notas Técnicas', fazer: () => abrirBase('nts') },
-      reforma: { rotulo: 'Reforma tributária', fazer: () => abrirBase('reforma') },
-      regras: { rotulo: 'Regras da base normativa', fazer: () => abrirBase('rules') },
-      historico: { rotulo: 'Conversas anteriores', fazer: () => $('#historyBtn').click() },
-      painel: { rotulo: 'Painel da equipe', fazer: () => { window.location.href = 'admin.html'; }, visivel: () => !$('#trilho [data-acao="painel"]').classList.contains('hidden') },
-      ensinar: { rotulo: 'Ensinar norma', fazer: () => abrirBase('ingest') },
-      nova: { rotulo: 'Nova conversa (limpar a tela)', fazer: () => { if (typeof window.startNewConsulta === 'function') return window.startNewConsulta(); entrada.value = ''; entrada.dispatchEvent(new Event('input', { bubbles: true })); focarEntrada(); } },
-      tema: { rotulo: () => (temaAtual() === 'escuro' ? 'Usar tema claro' : 'Usar tema escuro'), fazer: alternarTema },
-      entrar: { rotulo: () => ($('#authBtn').textContent.trim() || 'Entrar'), fazer: () => $('#authBtn').click() },
-    };
-    const rotuloDe = (a) => (typeof a.rotulo === 'function' ? a.rotulo() : a.rotulo);
-
-    // ---------- Trilho ----------
-    const trilho = $('#trilho');
-    trilho.addEventListener('click', (ev) => {
-      const b = ev.target.closest('[data-acao]');
-      if (!b) return;
-      const a = b.getAttribute('data-acao');
-      if (a === 'paleta') return abrirPaleta();
-      ACOES[a] && ACOES[a].fazer();
-    });
-    // Vindo do Painel (admin.html): #ir=<ação> abre a ferramenta pedida.
-    (function () {
-      const m = /^#ir=(\w+)$/.exec(window.location.hash || '');
-      if (!m) return;
-      history.replaceState(null, '', window.location.pathname + window.location.search);
-      const a = ACOES[m[1]];
-      if (a && m[1] !== 'painel') setTimeout(() => a.fazer(), 0);
-    })();
-
-
-    // ---------- Detecção do que foi colado ----------
-    const deteccao = $('#deteccao');
-    function classificar(t) {
-      const s = t.trim();
-      if (!s) return null;
-      if (/^</.test(s)) {
-        if (/<(retEnviNFe|retConsReciNFe|retConsSitNFe|retEvento|retEnvEvento|retConsSitCTe|retConsReciCTe)\b/.test(s)) return { tipo: 'rejeicao', rotulo: 'Retorno da SEFAZ (XML)', modo: 'validar' };
-        const doc = /<(?:\w+:)?(CTe|cteProc)\b/.test(s) ? 'CT-e' : /<(?:\w+:)?(MDFe|mdfeProc)\b/.test(s) ? 'MDF-e' : /<(?:\w+:)?(DPS|NFSe)\b/.test(s) ? 'NFS-e' : /<mod>65</.test(s) ? 'NFC-e' : 'NF-e';
-        return { tipo: 'documento', rotulo: `XML de ${doc}`, modo: 'validar', extra: 'auditoria de cálculo incluída' };
-      }
-      if (/^[[{]/.test(s)) {
-        const doc = /"(?:modelo|mod)"\s*:\s*"?65/.test(s) ? 'NFC-e' : /"(?:cte|CTe|modal)"/i.test(s) && !/"(?:ide|det)"/.test(s) ? 'CT-e' : /mdfe/i.test(s) ? 'MDF-e' : /"(?:codigo_tributacao_nacional|DPS|prestador|tomador)"/i.test(s) ? 'NFS-e' : 'NF-e';
-        return { tipo: 'documento', rotulo: `JSON de ${doc}`, modo: 'validar' };
-      }
-      const codigos = (s.match(/\b(?:rejei[cç][aã]o|cstat|c[oó]digo)\s*[:#nº°.]*\s*(\d{3,4})\b/gi) || []).map((m) => m.match(/(\d{3,4})\b/)[1]);
-      if (codigos.length) return { tipo: 'rejeicao', rotulo: codigos.length === 1 ? `Rejeição ${codigos[0]}` : `Rejeições ${codigos.slice(0, 4).join(', ')}`, modo: 'validar' };
-      if (/\?\s*$/.test(s) || /^(como|qual|quais|quando|onde|quem|posso|pode|devo|o que|é obrigat|existe|preciso)\b/i.test(s)) {
-        return { tipo: 'pergunta', rotulo: 'Pergunta', modo: 'perguntar' };
-      }
-      return null;
-    }
-    let detTimer = null;
-    function atualizarDeteccao() {
-      const c = classificar(entrada.value);
-      deteccao.innerHTML = '';
-      if (!c) return;
-      // O caminho é o mesmo que o envio vai usar (rotaDoTexto); a
-      // classificação acima só dá o nome do que foi colado.
-      const rota = typeof window.rotaDoTexto === 'function' ? window.rotaDoTexto(entrada.value) : c.modo;
-      const tipo = document.createElement('span');
-      tipo.className = 'deteccao-tipo';
-      tipo.dataset.tipo = c.tipo;
-      tipo.textContent = c.rotulo;
-      deteccao.appendChild(tipo);
-      const d = document.createElement('span');
-      const atalho = /^\s*[<[{]/.test(entrada.value) ? '<kbd>Ctrl</kbd> <kbd>Enter</kbd>' : '<kbd>Enter</kbd>';
-      d.innerHTML = `${atalho} ${rota === 'perguntar' ? 'consulta as normas' : 'valida'}${c.extra ? `, ${c.extra}` : ''}`;
-      deteccao.appendChild(d);
-    }
-    entrada.addEventListener('input', () => { clearTimeout(detTimer); detTimer = setTimeout(atualizarDeteccao, 120); });
-    // O valor também muda por código (exemplos, histórico): confere de tempos em tempos só quando muda.
-    let ultimoValor = '';
-    setInterval(() => { if (entrada.value !== ultimoValor) { ultimoValor = entrada.value; atualizarDeteccao(); } }, 400);
-
-    // ---------- Começo rápido ----------
-    const recentes = $('#recentesLista');
-    function lerHistorico() {
-      try { const v = JSON.parse(localStorage.getItem('cavok.historico.v1') || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; }
-    }
-    function renderRecentes() {
-      const itens = lerHistorico().slice(0, 5);
-      recentes.innerHTML = '';
-      if (!itens.length) {
-        recentes.className = 'recentes-vazio';
-        recentes.textContent = 'As consultas que você fizer aparecem aqui para repetir com um clique.';
-        return;
-      }
-      recentes.className = 'recentes';
-      itens.forEach((it) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        const m = document.createElement('span'); m.className = 'modo'; m.textContent = it.modo === 'perguntar' ? 'Pergunta' : 'Validação';
-        const t = document.createElement('span'); t.className = 'texto'; t.textContent = (it.titulo || it.entrada || '').replace(/\s+/g, ' ').slice(0, 140);
-        b.append(m, t);
-        b.addEventListener('click', () => {
-          if (typeof window.reopenHistoryItem === 'function' && it.id) return window.reopenHistoryItem(it.id);
-          modo(it.modo === 'perguntar' ? 'perguntar' : 'validar');
-          entrada.value = it.entrada || '';
-          entrada.dispatchEvent(new Event('input', { bubbles: true }));
-          focarEntrada();
-        });
-        recentes.appendChild(b);
-      });
-    }
-    renderRecentes();
-    window.addEventListener('storage', (e) => { if (e.key === 'cavok.historico.v1') renderRecentes(); });
-    $('#codigosFrequentes').addEventListener('click', (ev) => {
-      const b = ev.target.closest('[data-codigo]');
-      if (!b) return;
-      modo('validar');
-      entrada.value = `Rejeição ${b.dataset.codigo}: ${b.dataset.msg}`;
-      entrada.dispatchEvent(new Event('input', { bubbles: true }));
-      $('#validateBtn').click();
-    });
-
-    // ---------- Laudo como lista de conferência ----------
-    function copiar(texto) {
-      const ok = () => aviso(`Rota copiada: ${texto}`, 'ok');
-      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(texto).then(ok, () => aviso('Não foi possível copiar', 'erro'));
-      else { const t = document.createElement('textarea'); t.value = texto; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (_) {} t.remove(); }
-    }
-    function atualizarConferencia(laudo) {
-      const box = $('.conferencia', laudo);
-      if (!box) return;
-      const itens = $$('.achado', laudo).filter((a) => !a.closest('.validados'));
-      const feitos = itens.filter((a) => a.classList.contains('corrigido')).length;
-      $('.conferencia-texto', box).innerHTML = `<b>${feitos}</b> de <b>${itens.length}</b> ${itens.length === 1 ? 'pendência corrigida' : 'pendências corrigidas'}`;
-      $('.conferencia-barra', box).style.width = itens.length ? `${(feitos / itens.length) * 100}%` : '0';
-      laudo.classList.toggle('tudo-corrigido', itens.length > 0 && feitos === itens.length);
-      // Esconde a tela inteira quando o filtro deixa ela sem itens.
-      $$('.local', laudo).forEach((loc) => {
-        if (loc.closest('.validados')) return;
-        loc.classList.toggle('hidden', !$$('.achado', loc).some((a) => getComputedStyle(a).display !== 'none'));
-      });
-    }
-    function melhorarLaudo(laudo) {
-      if (laudo.dataset.mesa) return;
-      const achados = $$('.achado', laudo).filter((a) => !a.closest('.validados'));
-      if (!achados.length) return;
-      laudo.dataset.mesa = '1';
-      const salvos = lerCorrigidos();
-      let primeiro = true;
-      achados.forEach((a) => {
-        a.dataset.chave = chaveAchado(a);
-        if (salvos.includes(a.dataset.chave)) a.classList.add('corrigido');
-        a.tabIndex = -1;
-        const corpo = a.children[1];
-        // A fonte (rejeição e regra) fica à vista; só o passo a passo recolhe.
-        const extras = [$('.sugestao', a)].filter(Boolean);
-        if (extras.length && corpo) {
-          const det = document.createElement('details');
-          det.className = 'achado-mais';
-          det.innerHTML = '<summary>Como corrigir</summary>';
-          extras.forEach((e) => det.appendChild(e));
-          if (primeiro) det.open = true;
-          corpo.appendChild(det);
-        }
-        const origem = $('.achado-origem', a);
-        if (origem && corpo) {
-          const base = document.createElement('details');
-          base.className = 'achado-mais achado-base';
-          base.innerHTML = '<summary>Ver base legal</summary>';
-          origem.textContent = origem.textContent.replace(/^Fonte:\s*/, '');
-          base.appendChild(origem);
-          corpo.appendChild(base);
-        }
-        primeiro = false;
-        const titulo = $('.achado-titulo', a);
-        if (titulo) {
-          const acoes = document.createElement('span');
-          acoes.className = 'achado-acoes';
-          const badge = titulo.lastElementChild;
-          if (badge && !badge.classList.contains('achado-campo')) acoes.appendChild(badge);
-          const marcar = document.createElement('button');
-          marcar.type = 'button'; marcar.className = 'marcar'; marcar.setAttribute('aria-pressed', String(a.classList.contains('corrigido'))); marcar.textContent = 'Já corrigi';
-          marcar.addEventListener('click', () => alternarCorrigido(a));
-          acoes.appendChild(marcar);
-          titulo.appendChild(acoes);
-        }
-      });
-      $$('.local-rota', laudo).forEach((r) => {
-        const rota = (r.textContent.match(/\/cvk\/\S+/) || [])[0];
-        if (!rota) return;
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'copiar-rota'; b.textContent = 'Copiar'; b.title = `Copiar ${rota}`;
-        b.addEventListener('click', () => copiar(rota));
-        r.appendChild(b);
-      });
-      const box = document.createElement('div');
-      box.className = 'conferencia';
-      box.innerHTML = `
-        <span class="conferencia-texto"></span>
-        <span class="conferencia-trilho" aria-hidden="true"><span class="conferencia-barra"></span></span>
-        <span class="conferencia-filtros" role="group" aria-label="Mostrar">
-          <button type="button" data-filtro="" aria-pressed="true">Todas</button>
-          <button type="button" data-filtro="ausente" aria-pressed="false">Pendências</button>
-          <button type="button" data-filtro="alerta" aria-pressed="false">Alertas</button>
-          <button type="button" data-filtro="aberto" aria-pressed="false">Não corrigidas</button>
-        </span>
-        <span class="conferencia-dica"><kbd>J</kbd> <kbd>K</kbd> navegam entre as pendências, <kbd>X</kbd> marca como corrigida.</span>`;
-      box.addEventListener('click', (ev) => {
-        const b = ev.target.closest('[data-filtro]');
-        if (!b) return;
-        $$('[data-filtro]', box).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-        if (b.dataset.filtro) laudo.dataset.filtro = b.dataset.filtro; else delete laudo.dataset.filtro;
-        atualizarConferencia(laudo);
-      });
-      const topo = $('.laudo-topo', laudo);
-      (topo || laudo.firstElementChild).insertAdjacentElement('afterend', box);
-      if (!$('.achado-alerta', laudo)) $('[data-filtro="alerta"]', box).remove();
-      if (!$('.achado-ausente', laudo)) $('[data-filtro="ausente"]', box).remove();
-      atualizarConferencia(laudo);
-    }
-    const CHAVE_CORRIGIDOS = 'cavok-corrigidos';
-    function lerCorrigidos() {
-      try { const v = JSON.parse(localStorage.getItem(CHAVE_CORRIGIDOS) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
-    }
-    function chaveAchado(a) {
-      const t = (a.closest('.laudo')?.querySelector('.laudo-cabecalho, header')?.textContent || '') + '|' + a.textContent;
-      let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
-      return (h >>> 0).toString(36);
-    }
-    function alternarCorrigido(a) {
-      const v = !a.classList.contains('corrigido');
-      a.classList.toggle('corrigido', v);
-      try {
-        const lista = lerCorrigidos().filter((k) => k !== a.dataset.chave);
-        if (v && a.dataset.chave) lista.push(a.dataset.chave);
-        localStorage.setItem(CHAVE_CORRIGIDOS, JSON.stringify(lista.slice(-300)));
-      } catch { /* armazenamento indisponível */ }
-      const b = $('.marcar', a);
-      if (b) b.setAttribute('aria-pressed', String(v));
-      atualizarConferencia(a.closest('.laudo'));
-    }
-    new MutationObserver((muts) => {
-      muts.forEach((m) => m.addedNodes.forEach((n) => {
-        if (n.nodeType !== 1) return;
-        if (n.matches('.laudo')) melhorarLaudo(n);
-        $$('.laudo', n).forEach(melhorarLaudo);
-      }));
-      renderRecentes();
-    }).observe(feed, { childList: true, subtree: true });
-    $$('.laudo', feed).forEach(melhorarLaudo);
-
-    // ---------- Paleta de comandos ----------
-    const veu = $('#paletaVeu');
-    const paleta = $('#paleta');
-    const busca = $('#paletaBusca');
-    const lista = $('#paletaLista');
-    let opcoes = [];
-    let sel = 0;
-    let focoAntes = null;
-    const sem = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    function montarOpcoes(q) {
-      const base = Object.entries(ACOES)
-        .filter(([, a]) => !a.visivel || a.visivel())
-        .map(([id, a]) => ({ id, rotulo: rotuloDe(a), fazer: a.fazer }));
-      const qn = sem(q.trim());
-      let out = qn ? base.filter((o) => sem(o.rotulo).includes(qn)) : base;
-      const cod = q.trim().match(/^(?:rej(?:ei[cç][aã]o)?\s*)?(\d{3,4})$/i);
-      if (cod) out.unshift({ id: 'cod', rotulo: `Diagnosticar a rejeição ${cod[1]}`, dica: 'Validar', fazer: () => { modo('validar'); entrada.value = `Rejeição ${cod[1]}`; $('#validateBtn').click(); } });
-      else if (q.trim().length > 8) out.push({ id: 'perg', rotulo: `Perguntar às normas: "${q.trim().slice(0, 60)}"`, dica: 'Perguntar', fazer: () => { modo('perguntar'); entrada.value = q.trim(); $('#validateBtn').click(); } });
-      return out;
-    }
-    function renderPaleta() {
-      opcoes = montarOpcoes(busca.value);
-      sel = Math.min(sel, Math.max(0, opcoes.length - 1));
-      lista.innerHTML = '';
-      $('#paletaVazio').classList.toggle('hidden', opcoes.length > 0);
-      opcoes.forEach((o, i) => {
-        const li = document.createElement('li');
-        li.id = `paleta-op-${i}`;
-        li.setAttribute('role', 'option');
-        li.setAttribute('aria-selected', String(i === sel));
-        li.innerHTML = `<span></span>${o.dica ? `<small>${o.dica}</small>` : ''}`;
-        li.firstChild.textContent = o.rotulo;
-        li.addEventListener('mousemove', () => { if (sel !== i) { sel = i; marcarSel(); } });
-        li.addEventListener('click', () => executar(i));
-        lista.appendChild(li);
-      });
-      busca.setAttribute('aria-activedescendant', opcoes.length ? `paleta-op-${sel}` : '');
-    }
-    function marcarSel() {
-      $$('li', lista).forEach((li, i) => li.setAttribute('aria-selected', String(i === sel)));
-      const li = $(`#paleta-op-${sel}`);
-      if (li) li.scrollIntoView({ block: 'nearest' });
-      busca.setAttribute('aria-activedescendant', li ? li.id : '');
-    }
-    function abrirPaleta() {
-      focoAntes = document.activeElement;
-      veu.classList.remove('hidden'); paleta.classList.remove('hidden');
-      busca.value = ''; sel = 0; renderPaleta(); busca.focus();
-    }
-    function fecharPaleta(devolver = true) {
-      veu.classList.add('hidden'); paleta.classList.add('hidden');
-      if (devolver && focoAntes && focoAntes.focus) focoAntes.focus();
-    }
-    function executar(i) {
-      const o = opcoes[i];
-      if (!o) return;
-      fecharPaleta(false);
-      o.fazer();
-    }
-    busca.addEventListener('input', () => { sel = 0; renderPaleta(); });
-    busca.addEventListener('keydown', (ev) => {
-      if (ev.key === 'ArrowDown') { ev.preventDefault(); sel = (sel + 1) % Math.max(1, opcoes.length); marcarSel(); }
-      else if (ev.key === 'ArrowUp') { ev.preventDefault(); sel = (sel - 1 + opcoes.length) % Math.max(1, opcoes.length); marcarSel(); }
-      else if (ev.key === 'Enter') { ev.preventDefault(); executar(sel); }
-      else if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); fecharPaleta(); }
-    });
-    veu.addEventListener('click', () => fecharPaleta());
-
-    // ---------- Atalhos ----------
-    function digitando(el) {
-      return el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
-    }
-    function moverFoco(delta) {
-      const laudos = $$('.laudo', feed).filter((l) => l.dataset.mesa);
-      const laudo = laudos[laudos.length - 1];
-      if (!laudo) return;
-      const itens = $$('.achado', laudo).filter((a) => !a.closest('.validados') && getComputedStyle(a).display !== 'none');
-      if (!itens.length) return;
-      let i = itens.findIndex((a) => a.classList.contains('em-foco'));
-      $$('.achado.em-foco').forEach((a) => a.classList.remove('em-foco'));
-      i = i < 0 ? (delta > 0 ? 0 : itens.length - 1) : Math.min(itens.length - 1, Math.max(0, i + delta));
-      itens[i].classList.add('em-foco');
-      itens[i].focus({ preventScroll: true });
-      itens[i].scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    }
-    document.addEventListener('keydown', (ev) => {
-      if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && ev.key.toLowerCase() === 'k') {
-        ev.preventDefault();
-        paleta.classList.contains('hidden') ? abrirPaleta() : fecharPaleta();
-        return;
-      }
-      if (!paleta.classList.contains('hidden') || ev.ctrlKey || ev.metaKey || ev.altKey || digitando(ev.target)) return;
-      // A barra lateral do histórico (desktop) fica sempre aria-hidden=false e não
-      // é sobreposição: só uma gaveta aberta por cima da tela bloqueia os atalhos.
-      const gavetaAberta = Array.from(document.querySelectorAll('.gaveta[aria-hidden="false"]'))
-        .some((g) => !(g === historyDrawer && document.body.classList.contains('com-lateral')));
-      if (gavetaAberta || $('.modal:not(.hidden)')) return;
-      if (ev.key === '/') { ev.preventDefault(); focarEntrada(); }
-      else if (ev.key === 'j') { ev.preventDefault(); moverFoco(1); }
-      else if (ev.key === 'k') { ev.preventDefault(); moverFoco(-1); }
-      else if (ev.key === 'x') { const a = $('.achado.em-foco'); if (a) { ev.preventDefault(); alternarCorrigido(a); } }
-    });
-    document.addEventListener('click', (ev) => {
-      const sug = ev.target.closest && ev.target.closest('[data-sugestao]');
-      if (sug) {
-        const inp = document.getElementById('jsonPayloadInput');
-        const btn = document.getElementById('validateBtn');
-        if (inp && btn) {
-          inp.value = sug.getAttribute('data-sugestao') || '';
-          btn.click();
-        }
-        return;
-      }
-      const a = ev.target.closest && ev.target.closest('.achado');
-      $$('.achado.em-foco').forEach((x) => { if (x !== a) x.classList.remove('em-foco'); });
-    });
-  })();
-  </script>
-  <script src="presenca.js" data-pagina="revisor"></script>
+  <div id="mesa-raiz"></div>
+  <script src="presenca.js" data-pagina="revisor" ></script>
 </body>
 </html>
