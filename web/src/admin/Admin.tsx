@@ -53,7 +53,7 @@ export function Admin() {
 
   const nav = (
     <SideNav
-      header={<SideNavHeading heading="KMM Tecnologia" subheading="Painel da equipe" headingHref="./" />}
+      header={<SideNavHeading heading="KMM Tecnologia" subheading="Painel da equipe" headingHref="./" icon={<img className="admin-marca" src="marca/kmm-sys-icone.svg" alt="" />} />}
       footer={
         <SideNavItem
           label={modo === 'dark' ? 'Tema claro' : 'Tema escuro'}
