@@ -53,10 +53,16 @@ body.com-resultados #inicioRapido { display: none; }
 [data-diagnostico] .laudo-recolhivel :where(button) { min-height: 40px; height: auto; padding-block: 6px; }
 [data-diagnostico] .busca-doc { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 @layer reset {
-  :where([data-diagnostico]) :where(button) { border: 0; background: none; font: inherit; color: inherit; padding: 0; }
+  :where([data-diagnostico], [data-web-slot]) :where(button) { border: 0; background: none; font: inherit; color: inherit; padding: 0; }
 }
 /* Resposta de "Perguntar": os invólucros do React não mudam o layout do cartão. */
 [data-perguntar], .perguntar-corpo { display: contents; }
 [data-perguntar] .resumo-limite { padding: 0 1rem; }
 [data-perguntar] .ajudou .ajudou-refazer { margin-left: auto; }
 [data-perguntar] .ajudou button[aria-pressed="true"] { background: var(--caneta-clara); border-color: var(--caneta); color: var(--caneta-escura); }
+/* Seção "Na web" da resposta de Perguntar. */
+[data-web-slot] .web-buscando { padding: 4px 0; }
+[data-web-slot] .web-resultado { border-top: 0; padding: 0; }
+[data-web-slot] .laudo-gatilho { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 8px; font-size: 0.9rem; font-weight: 600; text-align: start; }
+[data-web-slot] .laudo-gatilho small { font-weight: 400; color: var(--grafite); }
+[data-web-slot] .web-resultado :where(button) { min-height: 40px; height: auto; padding-block: 6px; }

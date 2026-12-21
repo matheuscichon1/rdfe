@@ -14,7 +14,6 @@ export type DadosPerguntar = {
   titulo: string;
   carimbo: string[];
   corpoHtml: string;
-  webHtml: string;
   ajudou: boolean;
   revisor: boolean;
   pendente: boolean;
@@ -42,7 +41,7 @@ export function Perguntar({ d }: { d: DadosPerguntar }) {
         </div>
       )}
       {d.corpoHtml && <div className="perguntar-corpo" dangerouslySetInnerHTML={html(d.corpoHtml)} />}
-      {!d.pendente && <section className="bloco-web" data-web-slot="" aria-live="polite" dangerouslySetInnerHTML={html(d.webHtml)} />}
+      {!d.pendente && <section className="bloco-web" data-web-slot="" aria-live="polite" />}
       {d.ajudou && (
         <div className="ajudou" data-ajudou="" role="group" aria-label="Avaliar a resposta">
           <span>Isso ajudou?</span>

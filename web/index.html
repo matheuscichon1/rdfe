@@ -5357,14 +5357,9 @@
         <p class="web-aviso">Resposta gerada por IA a partir de páginas da internet, sem revisão da equipe. Confira na norma antes de aplicar.${typeof web.cota_restante === 'number' ? ` Restam ${web.cota_restante} buscas na web hoje.` : ''}</p>`;
     }
 
-    function webPromptHtml() {
-      if (!authState.session) {
-        return `<div class="web-acao"><p>Quer completar com o que há na internet? Entre na sua conta para buscar na web.</p>
-          <button type="button" class="btn btn-pequeno" data-web-login>Entrar</button></div>`;
-      }
-      return `<div class="web-acao"><p>Quer completar com o que há na internet? A resposta vem com as páginas consultadas.</p>
-        <button type="button" class="btn btn-pequeno" data-web-search>Buscar na web</button></div>`;
-    }
+    // A seção "Na web" é desenhada pelo React (Web.tsx).
+    function desenharWeb(slot, estado) { window.cavokRespostas.web(slot, estado); }
+    function conviteWeb(slot) { desenharWeb(slot, { fase: 'convite', logado: !!authState.session }); }
 
     function normsForWeb(res) {
       if (!res) return [];
@@ -5382,22 +5377,20 @@
       const slot = card.querySelector('[data-web-slot]');
       if (!slot || slot.getAttribute('aria-busy') === 'true') return;
       slot.setAttribute('aria-busy', 'true');
-      slot.innerHTML = '<p class="aguardando">Buscando na web, lendo as páginas e montando a resposta…</p>';
+      desenharWeb(slot, { fase: 'buscando' });
       const pergunta = card.__pergunta || '';
       try {
         const web = await apiFetch('/ask/web', {
           method: 'POST',
           body: JSON.stringify({ pergunta: pergunta.slice(0, 2000), normas: normsForWeb(card.__res), conversa: card.__conversa || [], ...(card.__docType ? { doc_type: card.__docType } : {}) })
         });
-        slot.innerHTML = `<details class="recolhido demonstracao"><summary>Complemento da web <small>${((web && web.fontes) || []).length} páginas consultadas</small></summary>${webAnswerHtml(web)}</details>`;
+        desenharWeb(slot, { fase: 'ok', paginas: ((web && web.fontes) || []).length, html: webAnswerHtml(web) });
         slot.setAttribute('data-web', 'ok');
         // Já buscou na web: o aviso "a base não cobre" deixa de fazer sentido.
         card.querySelectorAll('.resumo-limite').forEach((el) => { if (/base ainda não cobre/.test(el.textContent)) el.remove(); });
       } catch (e) {
-        slot.innerHTML = `<div class="web-acao"><p>A busca na web não deu certo: ${escapeHtml(e.message)}</p>
-          ${e.status === 429 || e.status === 401 ? '' : '<button type="button" class="btn btn-pequeno" data-web-search>Tentar de novo</button>'}</div>`;
+        desenharWeb(slot, { fase: 'erro', mensagem: e.message, podeTentar: !(e.status === 429 || e.status === 401), logado: e.status === 401 ? !!authState.session : null });
         slot.setAttribute('data-web', 'erro');
-        if (e.status === 401) slot.innerHTML += webPromptHtml();
       }
       slot.setAttribute('aria-busy', 'false');
     }
@@ -5796,7 +5789,7 @@
         titulo: pergunta.length > 220 ? `${pergunta.slice(0, 220)}…` : pergunta,
         carimbo: codes.map(String),
       };
-      if (!res && !err) return { ...topo, corpoHtml: '', webHtml: '', ajudou: false, revisor: false };
+      if (!res && !err) return { ...topo, corpoHtml: '', ajudou: false, revisor: false };
 
       const { lista, cross } = camposDaPergunta(pergunta, res, docType);
       const ia = res && res.ia && res.ia.resposta ? res.ia : null;
@@ -5842,13 +5835,15 @@
         ? `<p class="tela-informada">Conferindo na tela <strong>${escapeHtml(res.tela.nome || '')}</strong> <small>${escapeHtml(res.tela.menu)}</small></p>`
         : '';
       const corpoHtml = oQueJaSeiHtml(res, docType) + telaHtml + divergenciaHtml(res) + vigenciaHtml(res) + (String(blocos[0] || '').includes('<!--telas-opcoes-->') ? String(blocos[0]).replace('<!--telas-opcoes-->', telasOpcoesHtml(res)) : (blocos[0] || '') + telasOpcoesHtml(res)) + resolucoesHtml(res) + blocos.slice(1).join('');
-      return { ...topo, corpoHtml, webHtml: webPromptHtml(), ajudou: !!res, revisor: isReviewer() };
+      return { ...topo, corpoHtml, ajudou: !!res, revisor: isReviewer() };
     }
 
     // O cartão de "Perguntar" é desenhado pelo React (Perguntar.tsx).
     function desenharPergunta(card, prefixoHtml, pergunta, docType, res, err, pendente = false) {
       card.innerHTML = (prefixoHtml || '') + '<div data-perguntar></div>';
       window.cavokRespostas.perguntar(card.querySelector('[data-perguntar]'), { ...askCardDados(pergunta, docType, res, err), pendente });
+      const slotWeb = card.querySelector('[data-web-slot]');
+      if (slotWeb) conviteWeb(slotWeb);
     }
 
     // Botões de tela da triagem e troca do documento em "O que já sei".
@@ -7669,7 +7664,7 @@
     // Depois de entrar ou sair, atualiza o convite das respostas que ainda não buscaram.
     function refreshWebPrompts() {
       conversationFeed.querySelectorAll('[data-web-slot]:not([data-web])').forEach((slot) => {
-        if (slot.getAttribute('aria-busy') !== 'true') slot.innerHTML = webPromptHtml();
+        if (slot.getAttribute('aria-busy') !== 'true') conviteWeb(slot);
       });
     }
     setAppMode('validar');
