@@ -6918,10 +6918,6 @@
       baixarArquivo(`registro-correcoes-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv;charset=utf-8');
     }
 
-    const SITUACOES = [
-      ['nao_enviada', 'Ainda não transmitida'], ['rejeitada', 'Rejeitada pela SEFAZ'], ['autorizada', 'Autorizada'],
-      ['denegada', 'Denegada'], ['numero_pulado', 'Número pulado (sem nota)']
-    ];
     const TIPOS_ERRO = [
       ['valor', 'Valor, base, alíquota ou quantidade'], ['cadastral', 'Dado que não muda valores nem as partes'],
       ['partes', 'Remetente ou destinatário errado'], ['data', 'Data de emissão ou de saída']
@@ -6953,154 +6949,61 @@
         origens.get(nome).campos.add(f.campo);
       });
       const comp = CorrecaoCore.complementar(model);
-      const opt = (lista, v) => lista.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('');
       const card = document.createElement('article');
       card.className = 'laudo correcao entra';
       card.setAttribute('data-correcao', '');
       card.setAttribute('aria-label', 'Corrigir esta nota');
-      card.innerHTML = `
-        <div class="bloco">
-          <h3 class="correcao-titulo">Corrigir esta nota</h3>
-          ${autoCorrige ? `
-          <section class="correcao-secao" data-sec="xml">
-            <h4>XML com os valores corrigidos</h4>
-            <p class="laudo-nota">Corrige o que tem valor certo conhecido: valor do item, impostos do item e totais. O que muda em cascata aparece marcado.</p>
-            <button type="button" class="btn btn-pequeno" data-cor-gerar>Gerar XML corrigido</button>
-            <div data-cor-resultado></div>
-          </section>` : ''}
-          ${ehXml ? `
-          <section class="correcao-secao" data-sec="schema">
-            <h4>Estrutura do XML (schema oficial)</h4>
-            <p class="laudo-nota">Confere ordem, campos obrigatórios, tamanho e formato contra o leiaute oficial, como a SEFAZ faz antes das regras (rejeição 225).</p>
-            <button type="button" class="btn btn-pequeno" data-cor-schema>Conferir estrutura</button>
-            <div data-cor-schema-res aria-live="polite"></div>
-          </section>` : ''}
-          <section class="correcao-secao" data-sec="roteiro">
-            <h4>O que fazer agora</h4>
-            <div class="correcao-form">
-              <label>Situação da nota <select class="entrada" data-cor-sit>${opt(SITUACOES, sit0)}</select></label>
-              <label data-cor-horas-wrap>Horas desde a autorização <input type="number" min="0" step="1" data-cor-horas value="${horas}" class="entrada"></label>
-              <label>Tipo de erro <select class="entrada" data-cor-tipo>${opt(TIPOS_ERRO, tipo0)}</select></label>
-              <label data-cor-imp-wrap>Imposto <select class="entrada" data-cor-imp><option value="a_menor">Destacado a menor</option><option value="a_maior">Destacado a maior</option></select></label>
-            </div>
-            <div data-cor-roteiro aria-live="polite"></div>
-          </section>
-          <section class="correcao-secao hidden" data-sec="cce">
-            <h4>Texto da Carta de Correção</h4>
-            <label><span class="sr-only">Texto da Carta de Correção</span><textarea class="entrada" rows="4" maxlength="1000" data-cor-cce placeholder='Ex.: Onde se lê endereço do destinatário: "Rua do Porto, 10", leia-se: "Rua do Porto, 100".'></textarea></label>
-            <p class="laudo-nota" data-cor-cce-info></p>
-            <button type="button" class="btn btn-pequeno" data-cor-cce-copiar>Copiar texto</button>
-          </section>
-          ${comp.aplicavel ? `
-          <section class="correcao-secao" data-sec="complementar">
-            <h4>Nota complementar</h4>
-            <p>Finalidade 2, referenciando a chave ${escapeHtml(comp.campos.refNFe || 'da nota original')}. Diferença a complementar:</p>
-            <ul>${comp.itens.map((i) => `<li>Item ${i.item}: ${escapeHtml(i.campo)} (${escapeHtml(i.tag)}) + ${escapeHtml(FiscalCore.brl(i.diferenca))}</li>`).join('')}</ul>
-            <p class="laudo-nota">${comp.avisos.map(escapeHtml).join(' ')}</p>
-          </section>` : ''}
-          <section class="correcao-secao" data-sec="devolucao">
-            <details class="recolhido"><summary>Dados para nota de devolução</summary><div data-cor-dev></div></details>
-          </section>
-          ${origens.size ? `
-          <section class="correcao-secao" data-sec="origem">
-            <h4>Corrija também na origem</h4>
-            <ul>${[...origens.entries()].map(([nome, o]) => `<li><b>${escapeHtml(nome)}</b>: ${escapeHtml([...o.campos].join(', '))}. ${escapeHtml(o.motivo)}</li>`).join('')}</ul>
-          </section>` : ''}
-          <p class="laudo-nota"><button type="button" class="link-botao" data-cor-rastro>Baixar registro das correções (CSV)</button></p>
-        </div>`;
-      conversationFeed.appendChild(card);
-      revealInFeed(card);
-
       const reg = (acao, detalhe) => registrarRastro({ nNF: model.ide && model.ide.nNF, chave: model.chave, acao, detalhe });
-      const q = (s) => card.querySelector(s);
-      const renderRoteiro = () => {
-        const sit = q('[data-cor-sit]').value;
-        const tipo = q('[data-cor-tipo]').value;
-        q('[data-cor-horas-wrap]').classList.toggle('hidden', sit !== 'autorizada');
-        q('[data-cor-imp-wrap]').classList.toggle('hidden', !(sit === 'autorizada' && tipo === 'valor'));
-        const r = CorrecaoCore.roteiro({ situacao: sit, horas: q('[data-cor-horas]').value, tipoErro: tipo, modelo: model.ide && model.ide.mod, imposto: q('[data-cor-imp]').value });
-        q('[data-cor-roteiro]').innerHTML = `<p class="roteiro-titulo">${escapeHtml(r.titulo)}</p>
-          ${r.passos.length ? `<ol class="roteiro-passos">${r.passos.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ol>` : ''}
-          ${r.alertas.map((a) => `<p class="roteiro-alerta">${escapeHtml(a)}</p>`).join('')}`;
-        const mostraCce = /Carta de Correção/.test(r.titulo);
-        q('[data-sec="cce"]').classList.toggle('hidden', !mostraCce);
-        if (mostraCce && !q('[data-cor-cce]').value) {
-          const campos = [...new Set((pend.length ? pend : achados).filter((f) => FiscalCore.cceInfo(f).pode !== 'nao').map((f) => f.campo))];
-          q('[data-cor-cce]').value = campos.map((c) => `Onde se lê ${c}: "…", leia-se: "…".`).join(' ');
-          atualizarCce();
-        }
-      };
-      const atualizarCce = () => {
-        const t = CorrecaoCore.textoCce([q('[data-cor-cce]').value]);
-        q('[data-cor-cce-info]').textContent = `${t.tamanho} de 1.000 caracteres.${t.avisos.length ? ` ${t.avisos.join(' ')}` : ''}${/…/.test(t.texto) ? ' Troque as reticências pelos valores certos.' : ''}`;
-      };
-      card.addEventListener('change', (ev) => { if (ev.target.closest('select, input')) renderRoteiro(); });
-      card.addEventListener('input', (ev) => {
-        if (ev.target.matches('[data-cor-horas]')) renderRoteiro();
-        if (ev.target.matches('[data-cor-cce]')) atualizarCce();
-      });
-      card.addEventListener('toggle', (ev) => {
-        const box = q('[data-cor-dev]');
-        if (!ev.target.closest('[data-sec="devolucao"]') || box.innerHTML) return;
-        const d = CorrecaoCore.devolucao(model);
-        box.innerHTML = `<p>Finalidade 4, tipo entrada, referenciando a chave ${escapeHtml(d.campos.refNFe || 'da nota original')}.</p>
-          <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Item</th><th>CFOP da venda</th><th>CFOP da devolução</th></tr></thead>
-          <tbody>${d.itens.map((i) => `<tr><td>${i.item}</td><td>${escapeHtml(i.cfopOriginal)}</td><td>${escapeHtml(i.cfopDevolucao || 'confira com a contabilidade')}</td></tr>`).join('')}</tbody></table></div>
-          <p class="laudo-nota">${d.avisos.map(escapeHtml).join(' ')}</p>`;
-      }, true);
-      card.addEventListener('click', (ev) => {
-        if (ev.target.closest('[data-cor-rastro]')) return baixarRastro();
-        const btSchema = ev.target.closest('[data-cor-schema]');
-        if (btSchema) {
-          const box = q('[data-cor-schema-res]');
-          btSchema.disabled = true;
-          box.innerHTML = '<p class="aguardando">Carregando o schema oficial…</p>';
-          import(/* @vite-ignore */ './schema-check.mjs').then((m) => m.validarSchema(rawText)).then((r) => {
-            const MAX = 15;
-            box.innerHTML = r.valido
-              ? `<p class="simulacao ok" data-schema-ok>Estrutura de acordo com o schema ${escapeHtml(r.pacote)}.</p>`
-              : `<p class="simulacao erro" data-schema-erros="${r.erros.length}">${r.erros.length} ${r.erros.length === 1 ? 'problema' : 'problemas'} de estrutura: a SEFAZ rejeitaria com 225 (Falha no Schema XML).</p>
-                 <ol class="roteiro-passos">${r.erros.slice(0, MAX).map((e) => `<li>${e.linha ? `Linha ${e.linha}: ` : ''}${escapeHtml(e.texto)}</li>`).join('')}</ol>
-                 ${r.erros.length > MAX ? `<p class="laudo-nota">Mostrando ${MAX} de ${r.erros.length}. Corrija os primeiros: os seguintes costumam ser consequência.</p>` : ''}
-                 <p class="laudo-nota">Schema ${escapeHtml(r.pacote)}.</p>`;
-            if (!r.assinada) box.insertAdjacentHTML('beforeend', '<p class="laudo-nota">XML sem assinatura: a assinatura não foi conferida, só a estrutura.</p>');
-            reg('Estrutura conferida', r.valido ? 'sem problema' : `${r.erros.length} problema(s)`);
-          }).catch((err) => {
-            box.innerHTML = `<p class="roteiro-alerta">Não deu para conferir a estrutura: ${escapeHtml(err.message || String(err))}</p>`;
-          }).finally(() => { btSchema.disabled = false; });
-          return;
-        }
-        if (ev.target.closest('[data-cor-cce-copiar]')) {
-          const t = CorrecaoCore.textoCce([q('[data-cor-cce]').value]);
-          copiar(t.texto);
-          reg('Texto da CC-e copiado', t.texto);
-          return;
-        }
-        if (ev.target.closest('[data-cor-gerar]')) {
+      let xmlCorrigido = '';
+      // O painel é desenhado pelo React (Correcao.tsx); as contas seguem no CorrecaoCore.
+      window.cavokRespostas.correcao(card, {
+        autoCorrige, ehXml,
+        tipos: TIPOS_ERRO.map(([value, label]) => ({ value, label })),
+        sit0, tipo0, horas0: horas === '' ? null : horas,
+        complementar: comp.aplicavel ? {
+          refNFe: String(comp.campos.refNFe || ''),
+          itens: comp.itens.map((i) => `Item ${i.item}: ${i.campo} (${i.tag}) + ${FiscalCore.brl(i.diferenca)}`),
+          avisos: comp.avisos.join(' '),
+        } : null,
+        origens: [...origens.entries()].map(([nome, o]) => ({ nome, texto: `${[...o.campos].join(', ')}. ${o.motivo}` })),
+        roteiro: ({ situacao, horas: h, tipoErro, imposto }) => CorrecaoCore.roteiro({ situacao, horas: h == null ? '' : String(h), tipoErro, modelo: model.ide && model.ide.mod, imposto }),
+        cceInicial: () => [...new Set((pend.length ? pend : achados).filter((f) => FiscalCore.cceInfo(f).pode !== 'nao').map((f) => f.campo))]
+          .map((c) => `Onde se lê ${c}: "…", leia-se: "…".`).join(' '),
+        infoCce: (texto) => {
+          const t = CorrecaoCore.textoCce([texto]);
+          return `${t.tamanho} de 1.000 caracteres.${t.avisos.length ? ` ${t.avisos.join(' ')}` : ''}${/…/.test(t.texto) ? ' Troque as reticências pelos valores certos.' : ''}`;
+        },
+        copiarCce: (texto) => { const t = CorrecaoCore.textoCce([texto]); copiar(t.texto); reg('Texto da CC-e copiado', t.texto); },
+        devolucao: () => {
+          const d = CorrecaoCore.devolucao(model);
+          return {
+            refNFe: String(d.campos.refNFe || ''),
+            itens: d.itens.map((i, n) => ({ id: String(n), item: String(i.item), de: String(i.cfopOriginal || ''), para: String(i.cfopDevolucao || 'confira com a contabilidade') })),
+            avisos: d.avisos.join(' '),
+          };
+        },
+        gerar: () => {
           const r = CorrecaoCore.corrigirXml(rawText);
           const sim = CorrecaoCore.simular(r.xml);
-          const box = q('[data-cor-resultado]');
-          box.innerHTML = r.mudancas.length ? `
-            <div class="tabela-wrap"><table class="tabela correcao-diff"><thead><tr><th>Campo</th><th>Item</th><th>Antes</th><th>Depois</th></tr></thead>
-              <tbody>${r.mudancas.map((m) => `<tr${m.efeito ? ' class="efeito"' : ''}><td>${escapeHtml(m.campo)} (${escapeHtml(m.tag)})${m.efeito ? ' <small>em cascata</small>' : ''}${m.conta ? `<br><small class="conta">${escapeHtml(m.conta)}</small>` : ''}</td><td>${m.item || 'Total'}</td><td>${escapeHtml(m.de)}</td><td><b>${escapeHtml(m.para)}</b></td></tr>`).join('')}</tbody></table></div>
-            ${r.novosParaConferir.length ? `<p class="roteiro-alerta">Efeito da correção, confira: ${r.novosParaConferir.map((f) => escapeHtml(f.mensagem)).join(' ')}</p>` : ''}
-            <p class="simulacao ${sim.passaria ? 'ok' : 'erro'}" data-simulacao>${sim.passaria
-              ? `Simulação: passaria nas ${sim.regrasConferidas} regras oficiais conferidas.${sim.conferir.length ? (sim.conferir.length === 1 ? ' Fica 1 ponto para conferir.' : ` Ficam ${sim.conferir.length} pontos para conferir.`) : ''}`
-              : `Simulação: a próxima rejeição provável é ${escapeHtml(sim.proxima.codigo || '')} (${escapeHtml(sim.proxima.mensagem)}).`}</p>
-            ${r.assinaturaInvalida ? '<p class="roteiro-alerta">A assinatura digital deste XML deixa de valer: gere a nota de novo no CAVOK com estes valores, que ele assina e transmite.</p>' : '<p class="laudo-nota">Use os valores acima no CAVOK; o emissor assina e transmite.</p>'}
-            <button type="button" class="btn btn-pequeno" data-cor-baixar>Baixar XML corrigido</button>`
-            : '<p class="laudo-nota">Nada com valor certo conhecido para corrigir automaticamente.</p>';
-          box._xml = r.xml;
+          xmlCorrigido = r.xml;
           if (r.mudancas.length) reg('XML corrigido gerado', r.mudancas.map((m) => `${m.campo}${m.item ? ` item ${m.item}` : ''}: ${m.de} → ${m.para}`).join('; '));
-          return;
-        }
-        if (ev.target.closest('[data-cor-baixar]')) {
-          const box = q('[data-cor-resultado]');
-          baixarArquivo(`nfe-${(model.ide && model.ide.nNF) || 'corrigida'}-corrigida.xml`, box._xml, 'application/xml');
-          reg('XML corrigido baixado', '');
-        }
+          return {
+            mudancas: r.mudancas.map((m, n) => ({ id: String(n), campo: String(m.campo), tag: String(m.tag), item: m.item ? String(m.item) : 'Total', de: String(m.de), para: String(m.para), efeito: !!m.efeito, conta: String(m.conta || '') })),
+            novos: r.novosParaConferir.map((f) => f.mensagem),
+            passaria: sim.passaria, regras: sim.regrasConferidas || 0, conferir: (sim.conferir || []).length,
+            proxima: sim.proxima ? `${sim.proxima.codigo || ''} (${sim.proxima.mensagem})` : '',
+            assinaturaInvalida: !!r.assinaturaInvalida,
+          };
+        },
+        baixar: () => { baixarArquivo(`nfe-${(model.ide && model.ide.nNF) || 'corrigida'}-corrigida.xml`, xmlCorrigido, 'application/xml'); reg('XML corrigido baixado', ''); },
+        schema: () => import(/* @vite-ignore */ './schema-check.mjs').then((m) => m.validarSchema(rawText)).then((r) => {
+          reg('Estrutura conferida', r.valido ? 'sem problema' : `${r.erros.length} problema(s)`);
+          return { valido: r.valido, pacote: String(r.pacote || ''), assinada: !!r.assinada, erros: (r.erros || []).map((e) => ({ linha: e.linha || null, texto: String(e.texto) })) };
+        }),
+        baixarRastro: () => baixarRastro(),
       });
-      renderRoteiro();
+      conversationFeed.appendChild(card);
+      revealInFeed(card);
     }
 
     function runOutroXml(rawText) {

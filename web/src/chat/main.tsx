@@ -1,3 +1,4 @@
+import { Correcao, type DadosCorrecao } from './Correcao';
 import { Cadastro, type DadosCadastro } from './Cadastro';
 import { Lote, type DadosLote } from './Lote';
 import { Retorno, type DadosRetorno } from './Retorno';
@@ -55,9 +56,10 @@ window.cavokRespostas = {
   retorno: (el, d) => desenhar(el, <Retorno d={d} />),
   lote: (el, d) => desenhar(el, <Lote d={d} />),
   cadastro: (el, d) => desenhar(el, <Cadastro d={d} />),
+  correcao: (el, d) => desenhar(el, <Correcao d={d} />),
 };
 declare global {
-  interface Window { cavokRespostas: { diagnostico: (el: Element, d: DadosDiagnostico) => void; perguntar: (el: Element, d: DadosPerguntar) => void; web: (el: Element, e: EstadoWeb) => void; retorno: (el: Element, d: DadosRetorno) => void; lote: (el: Element, d: DadosLote) => void; cadastro: (el: Element, d: DadosCadastro) => void } }
+  interface Window { cavokRespostas: { diagnostico: (el: Element, d: DadosDiagnostico) => void; perguntar: (el: Element, d: DadosPerguntar) => void; web: (el: Element, e: EstadoWeb) => void; retorno: (el: Element, d: DadosRetorno) => void; lote: (el: Element, d: DadosLote) => void; cadastro: (el: Element, d: DadosCadastro) => void; correcao: (el: Element, d: DadosCorrecao) => void } }
 }
 
 // O começo rápido passa a ser desenhado pelo React.
