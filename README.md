@@ -48,6 +48,39 @@ dos secrets da função `api-v1` no Supabase:
 Sem IA (sem chave ou sem cota), o chat ainda mostra catálogo, trechos e
 "Onde corrigir", mas sem o texto do Copiloto.
 
+### Busca híbrida com Ollama (opcional)
+
+Com o Ollama configurado, o `/v1/ask` cruza a base e a IA em quatro etapas.
+Cada etapa tem prazo curto e, se falhar, o chat segue com a busca por palavra.
+
+1. **Reescrita**: o modelo auxiliar extrai documento, tags e sinônimos da
+   pergunta, que entram na busca. Código de rejeição só vale se a pessoa o
+   escreveu.
+2. **Busca híbrida**: embedding da pergunta (`bge-m3`, 1024 dimensões) mais
+   tsvector, juntados por RRF em `buscar_trechos_hibrido` e
+   `buscar_resolucoes_hibrido` (migration 028).
+3. **Reranking**: o modelo dá nota de 0 a 3 a cada trecho. Os trechos com nota
+   0 saem antes do prompt.
+4. **Verificação**: depois da resposta, cada afirmação é conferida contra o
+   material. Se a maioria não tiver fonte, a resposta vira "parcial" e a
+   pergunta entra na fila de lacunas. A resposta traz `verificacao` e `busca`.
+
+Respostas que a equipe reprovou e que se parecem com a pergunta entram no
+prompt como "NÃO REPETIR". Resoluções aprovadas ganham peso no ranking.
+
+Secrets da função `api-v1` (`supabase secrets set ...`, nunca no código ou no git):
+
+| Secret | O que é |
+|---|---|
+| `OLLAMA_URL` | Endereço do proxy na frente do Ollama. Precisa ser `https://`; `http://` só vale para localhost. |
+| `OLLAMA_TOKEN` | Token que o proxy exige (`Authorization: Bearer`). O Ollama não tem autenticação própria: não o exponha sem proxy. |
+| `OLLAMA_EMBED_MODELO` | Padrão `bge-m3`. Precisa gerar vetores de 1024 dimensões. |
+| `OLLAMA_MODELO_AUX` | Modelo das etapas 1, 3 e 4. Padrão `qwen2.5:7b-instruct`. |
+
+Os embeddings da base são gerados pelo workflow "Gerar embeddings da base"
+(01:59), que chama `/v1/admin/embeddings` com a chave de serviço. Trocar o
+modelo de embedding refaz tudo, e texto alterado volta para a fila.
+
 ## Rotinas automáticas (horário de Brasília)
 
 | Hora | Workflow | O que faz |
@@ -55,6 +88,7 @@ Sem IA (sem chave ou sem cota), o chat ainda mostra catálogo, trechos e
 | 00:17 | Sincronizar Notas Técnicas | Baixa NTs novas e grava os trechos. |
 | 00:53 | Sincronizar bases de referência | Refaz o cruzamento rejeição → CAVOK. |
 | 01:29 | Raspar legislação | Leis e decretos, com prioridade da reforma. |
+| 01:59 | Gerar embeddings da base | Embeddings (Ollama) dos trechos, resoluções e dúvidas novos. |
 | 02:37 | Prova de qualidade da IA | Testa o chat com perguntas e conversas. |
 | 03:00 | Rodada noturna (neste chat) | O agente cobre 30 rejeições sem resposta e a fila de lacunas. |
 | 03:17 | Auditoria | Testa a produção com uma conta de teste. |
