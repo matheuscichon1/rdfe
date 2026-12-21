@@ -91,10 +91,15 @@ export async function perguntarCompativelComFormato<T>(
   return falhas.length > 1 ? { ...ultimo, motivo: falhas.join(' | ') } : ultimo;
 }
 
+function tempoLimite(): number {
+  const v = Number((globalThis as any).Deno?.env.get('IA_TIMEOUT_MS'));
+  return Number.isFinite(v) && v >= 5_000 ? Math.min(v, 300_000) : 60_000;
+}
+
 async function perguntarUmModelo<T>(baseUrl: string, apiKey: string, modelo: string, prompt: string, fmt: FormatoIA<T>): Promise<ResultadoIA<T>> {
   // Valor colado com espaço, aspas, "Bearer " ou o caminho completo também vale.
   let base = baseUrl.trim().replace(/^["']|["']$/g, '').replace(/\/chat\/completions\/?$/, '').replace(/\/+$/, '');
-  apiKey = apiKey.trim().replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '');
+  apiKey = (apiKey || '').trim().replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '');
   if (!/^https?:\/\/[^\s,]+$/i.test(base)) {
     // IA_API_URL sem endereço (o nome do secret ou a lista de modelos colados
     // no lugar): chave do OpenRouter usa o endereço dele; outra chave, avisa.
@@ -117,11 +122,17 @@ async function perguntarUmModelo<T>(baseUrl: string, apiKey: string, modelo: str
   });
   const chamar = async (formato: unknown) => {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 60_000);
+    // Ollama em servidor próprio (CPU) demora mais: IA_TIMEOUT_MS ajusta.
+    const t = setTimeout(() => ctrl.abort(), tempoLimite());
     try {
       return await fetch(url, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${apiKey}`, 'x-title': 'KMM Sys Revisor automatico' },
+        // Ollama local não pede chave: sem IA_API_KEY, vai sem Authorization.
+        headers: {
+          'content-type': 'application/json',
+          'x-title': 'KMM Sys Revisor automatico',
+          ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}),
+        },
         body: JSON.stringify(pedido(formato)),
         signal: ctrl.signal,
       });
