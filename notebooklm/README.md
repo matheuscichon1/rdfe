@@ -6,15 +6,28 @@ dele e gravar as respostas como resoluções do chat.
 1. **No seu computador** (onde o `notebooklm login` foi feito):
 
    ```bash
-   python3 notebooklm/agente.py --notebook "Nome do notebook"
+   python3 notebooklm/agente.py --notebook "Nome do notebook" --publicar
    ```
 
-   Para cada tema de `temas.txt`, o agente pede ao notebook 5 perguntas
-   (`--por-tema`), pergunta cada uma e grava `respostas/AAAA-MM-DD-HHMM.json`.
-   Resposta sem fonte citada é descartada. Com `--perguntas arquivo.txt` ele
-   usa perguntas prontas em vez de gerar.
+   Cada rodada faz pelo menos 50 perguntas (`--total`):
+   - 30 vêm do catálogo de rejeições (`rejeicoes.tsv`: NF-e, CT-e, MDF-e e
+     NFS-e, os documentos que o CAVOK emite), na ordem, pulando as já feitas
+     (`--rejeicoes`);
+   - o resto vem dos temas de `temas.txt` (ICMS, ICMS ST, ICMS desonerado,
+     ISS, PIS, COFINS, IBS, CBS, imposto de importação, DUIMP…), começando
+     num tema diferente a cada hora.
 
-2. **Commit e push** do arquivo novo para o `main`.
+   As perguntas feitas ficam em `perguntadas.txt`, e o agente não repete.
+   Resposta sem fonte citada é descartada. Se o NotebookLM avisar limite de
+   consultas, o agente para e guarda o que já veio.
+
+2. **Publicação:** com `--publicar` o agente faz commit e push sozinho, só se
+   o clone estiver no `main`. Sem a opção, faça commit e push à mão.
+
+   **A cada hora:** `bash notebooklm/agendar.sh "Nome do notebook"` põe o
+   agente no crontab do seu usuário (sem sudo), no minuto 7 de cada hora, com
+   log em `~/.cache/rdfe-notebooklm.log`. Só roda com o computador ligado.
+   Para tirar: `bash notebooklm/agendar.sh --remover`.
 
 3. O workflow **Importar respostas do NotebookLM** grava cada item pela RPC
    `registrar_resolucao` como **pendente**, com as fontes marcadas

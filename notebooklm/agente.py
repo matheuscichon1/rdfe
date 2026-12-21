@@ -5,11 +5,16 @@ Roda no computador onde o `notebooklm login` foi feito. Não guarda login nem
 chave nenhuma: usa a sessão do CLI `notebooklm` instalado.
 
 Uso:
-  python3 notebooklm/agente.py --notebook "<nome ou id>" [--por-tema 5] [--perguntas arquivo.txt]
+  python3 notebooklm/agente.py --notebook "<nome ou id>" [--total 50] [--rejeicoes 30] [--publicar]
 
-Saída: notebooklm/respostas/AAAA-MM-DD-HHMM.json. Faça commit e push desse
-arquivo: o workflow "Importar respostas do NotebookLM" grava cada resposta
-como resolução pendente no Supabase.
+Cada rodada faz pelo menos --total perguntas: --rejeicoes delas vêm do catálogo
+(rejeicoes.tsv), na ordem, pulando as já feitas; o resto vem dos temas
+(temas.txt). As perguntas feitas ficam em perguntadas.txt, para não repetir.
+
+Saída: notebooklm/respostas/AAAA-MM-DD-HHMM.json. Com --publicar o agente faz
+commit e push sozinho; o workflow "Importar respostas do NotebookLM" grava
+cada resposta como resolução pendente no Supabase. Para rodar a cada hora,
+veja agendar.sh.
 """
 from __future__ import annotations
 
@@ -17,6 +22,7 @@ import argparse
 import datetime as dt
 import json
 import re
+import hashlib
 import shutil
 import subprocess
 import sys
@@ -74,6 +80,50 @@ def gerar_perguntas(nb: str, tema: str, n: int) -> list[str]:
     return [l for l in linhas if l.endswith('?') and 10 <= len(l) <= 400][:n]
 
 
+NOME_DOC = {'nfe': 'NF-e', 'cte': 'CT-e', 'mdfe': 'MDF-e', 'nfse': 'NFS-e'}
+ARTIGO = {'nfe': 'da', 'cte': 'do', 'mdfe': 'do', 'nfse': 'da'}
+LIMITE = re.compile(r'limit|quota|429|too many|rate', re.I)
+
+
+def chave(pergunta: str) -> str:
+    return hashlib.sha1(re.sub(r'\W+', ' ', pergunta.lower()).strip().encode()).hexdigest()[:16]
+
+
+def ler_feitas(arq: Path) -> set[str]:
+    if not arq.exists():
+        return set()
+    return {l.split('\t', 1)[0] for l in arq.read_text(encoding='utf-8').splitlines() if l and not l.startswith('#')}
+
+
+def perguntas_de_rejeicao(arq: Path, feitas: set[str], n: int) -> list[str]:
+    saida = []
+    for l in arq.read_text(encoding='utf-8').splitlines():
+        if n <= len(saida) or not l or l.startswith('#'):
+            continue
+        doc, cod, msg = (l.split('\t') + ['', ''])[:3]
+        msg = re.sub(r'^Rejei[cç][aã]o:\s*', '', msg).strip()
+        p = f'Rejeição {cod} {ARTIGO.get(doc, "de")} {NOME_DOC.get(doc, doc)} ({msg}): o que causa e como corrigir no emissor?'
+        if f'rej:{doc}:{cod}' not in feitas:
+            saida.append(p)
+    return saida
+
+
+def publicar(arquivos: list[Path], n: int) -> None:
+    raiz = AQUI.parent
+    git = lambda *a: subprocess.run(['git', '-C', str(raiz), *a], check=True, capture_output=True, text=True)
+    ramo = git('rev-parse', '--abbrev-ref', 'HEAD').stdout.strip()
+    if ramo != 'main':
+        print(f'Não publiquei: o clone está no ramo "{ramo}", não no main.')
+        return
+    git('pull', '--rebase', '--autostash', '-q', 'origin', 'main')
+    git('add', *[str(a) for a in arquivos])
+    if subprocess.run(['git', '-C', str(raiz), 'diff', '--cached', '--quiet']).returncode == 0:
+        return
+    git('commit', '-q', '-m', f'Respostas do NotebookLM ({n})')
+    git('push', '-q', 'origin', 'HEAD:main')
+    print('Publicado: o workflow importa as respostas.')
+
+
 def classificar(pergunta: str, resposta: str) -> tuple[str | None, list[str]]:
     texto = f'{pergunta} {resposta}'
     doc = next((d for d, rx in DOCS.items() if re.search(rx, pergunta, re.I)), None)
@@ -89,48 +139,84 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--notebook', required=True, help='nome ou id do notebook')
     ap.add_argument('--temas', default=str(AQUI / 'temas.txt'))
-    ap.add_argument('--por-tema', type=int, default=5, help='perguntas geradas por tema')
+    ap.add_argument('--rejeicoes-arq', default=str(AQUI / 'rejeicoes.tsv'))
+    ap.add_argument('--feitas', default=str(AQUI / 'perguntadas.txt'))
+    ap.add_argument('--total', type=int, default=50, help='mínimo de perguntas por rodada')
+    ap.add_argument('--rejeicoes', type=int, default=30, help='quantas vêm do catálogo de rejeições')
+    ap.add_argument('--por-tema', type=int, default=5, help='perguntas pedidas por tema')
     ap.add_argument('--perguntas', help='arquivo com perguntas prontas (uma por linha); pula a geração')
+    ap.add_argument('--publicar', action='store_true', help='commit e push das respostas ao terminar')
     a = ap.parse_args()
 
     nb, titulo = achar_notebook(a.notebook)
     fontes = titulos_das_fontes(nb)
     print(f'Notebook: {titulo} ({len(fontes)} fontes)')
+    arq_feitas = Path(a.feitas)
+    feitas = ler_feitas(arq_feitas)
 
     if a.perguntas:
         perguntas = [l.strip() for l in Path(a.perguntas).read_text(encoding='utf-8').splitlines() if l.strip()]
     else:
-        perguntas = []
+        rej = Path(a.rejeicoes_arq)
+        perguntas = perguntas_de_rejeicao(rej, feitas, a.rejeicoes) if rej.exists() else []
+        print(f'  rejeições do catálogo: {len(perguntas)} perguntas')
         temas = [l.strip() for l in Path(a.temas).read_text(encoding='utf-8').splitlines()
                  if l.strip() and not l.startswith('#')]
-        for t in temas:
-            novas = gerar_perguntas(nb, t, a.por_tema)
-            print(f'  {t}: {len(novas)} perguntas')
-            perguntas += novas
+        # Começa num tema diferente a cada hora, para variar o assunto.
+        ini = dt.datetime.now().hour % max(len(temas), 1)
+        for t in temas[ini:] + temas[:ini]:
+            if len(perguntas) >= a.total:
+                break
+            try:
+                novas = [p for p in gerar_perguntas(nb, t, a.por_tema) if chave(p) not in feitas]
+            except RuntimeError as e:
+                print(f'  {t}: falhou ({e})')
+                if LIMITE.search(str(e)):
+                    break
+                continue
+            perguntas = list(dict.fromkeys(perguntas + novas))
+            print(f'  {t}: {len(novas)} perguntas novas')
     perguntas = list(dict.fromkeys(perguntas))
 
-    itens = []
+    itens, registro = [], []
     for i, p in enumerate(perguntas, 1):
         try:
             r = perguntar(nb, p)
         except RuntimeError as e:
             print(f'  [{i}/{len(perguntas)}] falhou: {e}')
+            if LIMITE.search(str(e)):
+                print('  Limite de consultas do NotebookLM: paro aqui e guardo o que já veio.')
+                break
             continue
+        m = re.match(r'Rejeição (\d+) d[ao] ([\w-]+) ', p)
+        doc_rej = next((d for d, n in NOME_DOC.items() if m and n == m.group(2)), None)
+        registro.append((f'rej:{doc_rej}:{m.group(1)}' if doc_rej else chave(p)) + '\t' + p[:200])
         resposta = limpar_resposta(str(r.get('answer', '')))
         ids = list(dict.fromkeys(ref.get('source_id') for ref in r.get('references', []) if ref.get('source_id')))
         if len(resposta) < 40 or not ids:
             print(f'  [{i}/{len(perguntas)}] sem resposta com fonte, ignorada')
             continue
         doc, codigos = classificar(p, resposta)
-        itens.append({'pergunta': p, 'resposta': resposta[:5800], 'doc_type': doc, 'codigos': codigos,
+        itens.append({'pergunta': p, 'resposta': resposta[:5800], 'doc_type': doc_rej or doc, 'codigos': codigos,
                       'fontes': [{'titulo': fontes.get(s, 'Fonte do notebook'), 'url': None} for s in ids][:8]})
         print(f'  [{i}/{len(perguntas)}] ok')
 
-    agora = dt.datetime.now()
-    saida = AQUI / 'respostas' / f'{agora:%Y-%m-%d-%H%M}.json'
-    saida.write_text(json.dumps({'notebook': titulo, 'gerado_em': agora.isoformat(timespec='seconds'),
-                                 'itens': itens}, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(f'{len(itens)} respostas em {saida.relative_to(AQUI.parent)}. Faça commit e push para importar.')
+    if registro:
+        novo = not arq_feitas.exists()
+        with arq_feitas.open('a', encoding='utf-8') as f:
+            if novo:
+                f.write('# Perguntas já feitas ao notebook (chave e texto). O agente não repete.\n')
+            f.write('\n'.join(registro) + '\n')
+    arquivos = [arq_feitas]
+    if itens:
+        agora = dt.datetime.now()
+        saida = AQUI / 'respostas' / f'{agora:%Y-%m-%d-%H%M}.json'
+        saida.write_text(json.dumps({'notebook': titulo, 'gerado_em': agora.isoformat(timespec='seconds'),
+                                     'itens': itens}, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        arquivos.append(saida)
+        print(f'{len(itens)} respostas em {saida.relative_to(AQUI.parent)}.')
+    if a.publicar and registro:
+        publicar(arquivos, len(itens))
 
 
 if __name__ == '__main__':
