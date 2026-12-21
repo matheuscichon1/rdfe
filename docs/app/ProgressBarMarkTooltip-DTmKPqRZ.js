@@ -1,0 +1,1 @@
+import{t as e}from"./Tooltip-ksbPPGWA.js";import{Ba as t}from"./tema-B9lKrDK5.js";var n=t();function r({content:t,children:r}){return n.jsx(e,{content:t,placement:`above`,focusTrigger:`always`,children:r})}export{r as default};

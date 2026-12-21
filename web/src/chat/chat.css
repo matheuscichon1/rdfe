@@ -25,3 +25,14 @@ body.com-resultados #inicioRapido { display: none; }
 
 /* Botões antigos ficam no DOM como ponto de entrada do código antigo, mas escondidos. */
 .abas[hidden], .segmentos[hidden] { display: none !important; }
+
+/* Reforma em Astryx */
+#tabPanelReforma .reforma-secao { display: flex; flex-direction: column; gap: 12px; margin-block-end: 28px; }
+#tabPanelReforma .cc-codigo { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 4.5em; }
+#tabPanelReforma .cc-desc { display: flex; flex-direction: column; gap: 2px; }
+#tabPanelReforma .cal-data { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 6em; }
+#tabPanelReforma .sim-tabela { overflow-x: auto; }
+@layer reset {
+  :where(#tabPanelReforma) :where(button) { border: 0; background: none; font: inherit; color: inherit; padding: 0; }
+  :where(#tabPanelReforma) :where(ul, ol) { list-style: none; margin: 0; padding: 0; }
+}

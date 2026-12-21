@@ -1,1 +1,0 @@
-import{t as e}from"./Tooltip-CootMWUr.js";import{Va as t}from"./tema-B_6dLulb.js";var n=t();function r({content:t,children:r}){return n.jsx(e,{content:t,placement:`above`,focusTrigger:`always`,children:r})}export{r as default};
