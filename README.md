@@ -41,7 +41,7 @@ resposta confirmada.
 A IA responde só com o material da base (RAG) e cita as fontes. O provedor vem
 dos secrets da função `api-v1` no Supabase:
 
-- Compatível com a OpenAI (OpenRouter, Gemini, Groq, Ollama): `IA_API_URL`,
+- Compatível com a OpenAI (Ollama, Gemini, Groq): `IA_API_URL`,
   `IA_MODELO` (lista separada por vírgula) e `IA_API_KEY` (opcional só para
   Ollama próprio). Tem prioridade quando URL e modelo existem.
 - Anthropic direta: `ANTHROPIC_API_KEY`.

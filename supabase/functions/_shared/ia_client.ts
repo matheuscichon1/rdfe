@@ -45,8 +45,8 @@ export async function perguntarIA(apiKey: string, prompt: string): Promise<Resul
 }
 
 /**
- * Provedor no formato da OpenAI (POST {base}/chat/completions): OpenRouter
- * (modelos ":free"), Google Gemini (endpoint compatível), Groq e outros.
+ * Provedor no formato da OpenAI (POST {base}/chat/completions): Ollama
+ * (Cloud ou servidor próprio), Google Gemini (endpoint compatível), Groq e outros.
  * Configuração: IA_API_URL, IA_API_KEY e IA_MODELO.
  *
  * Nem todo modelo gratuito aceita JSON Schema: se o pedido com schema voltar
@@ -98,13 +98,10 @@ function tempoLimite(): number {
 
 async function perguntarUmModelo<T>(baseUrl: string, apiKey: string, modelo: string, prompt: string, fmt: FormatoIA<T>): Promise<ResultadoIA<T>> {
   // Valor colado com espaço, aspas, "Bearer " ou o caminho completo também vale.
-  let base = baseUrl.trim().replace(/^["']|["']$/g, '').replace(/\/chat\/completions\/?$/, '').replace(/\/+$/, '');
+  const base = baseUrl.trim().replace(/^["']|["']$/g, '').replace(/\/chat\/completions\/?$/, '').replace(/\/+$/, '');
   apiKey = (apiKey || '').trim().replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '');
   if (!/^https?:\/\/[^\s,]+$/i.test(base)) {
-    // IA_API_URL sem endereço (o nome do secret ou a lista de modelos colados
-    // no lugar): chave do OpenRouter usa o endereço dele; outra chave, avisa.
-    if (/^sk-or-/i.test(apiKey)) base = 'https://openrouter.ai/api/v1';
-    else return { resposta: null, modelo, motivo: 'endereço do provedor inválido (IA_API_URL precisa começar com https://)' };
+    return { resposta: null, modelo, motivo: 'endereço do provedor inválido (IA_API_URL precisa começar com https://)' };
   }
   const url = `${base}/chat/completions`;
   modelo = modelo.trim().replace(/^["']|["']$/g, '');
@@ -116,9 +113,6 @@ async function perguntarUmModelo<T>(baseUrl: string, apiKey: string, modelo: str
     temperature: 0.1,
     messages: [{ role: 'system', content: fmt.system }, { role: 'user', content: prompt + formatoNoPrompt }],
     response_format: formato,
-    // OpenRouter: limita o raciocínio dos modelos que pensam antes de
-    // responder, senão gastam todo o limite e devolvem a resposta vazia.
-    ...(/openrouter\.ai/i.test(base) ? { reasoning: { effort: 'low' } } : {}),
   });
   const chamar = async (formato: unknown) => {
     const ctrl = new AbortController();
@@ -143,8 +137,8 @@ async function perguntarUmModelo<T>(baseUrl: string, apiKey: string, modelo: str
   try {
     let resp = await chamar({ type: 'json_schema', json_schema: { name: fmt.nome, strict: true, schema: fmt.schema } });
     if (resp.status === 400 || resp.status === 422) resp = await chamar({ type: 'json_object' });
-    // O corpo é lido como texto: o OpenRouter pode mandar espaços ou linhas
-    // ": OPENROUTER PROCESSING" antes do JSON, e às vezes devolve 200 com um
+    // O corpo é lido como texto: alguns provedores mandam espaços ou linhas
+    // de comentário (": ...") antes do JSON, e às vezes devolvem 200 com um
     // objeto "error" no lugar da resposta.
     const corpo = await resp.text();
     let j: any = null;

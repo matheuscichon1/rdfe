@@ -15,15 +15,15 @@ Deno.test('lista de modelos: pula o que está no limite e usa o próximo', async
     return Response.json({ model: b.model, choices: [{ message: { content: '```json\n' + JSON.stringify(r) + '\n```' } }] });
   });
   const url = `http://127.0.0.1:${srv.addr.port}/v1/chat/completions`;
-  const r = await perguntarIACompativel(` "${url}" `, ' Bearer sk-or-v1-teste ', 'cheio:free, livre:free', 'PERGUNTA: x');
+  const r = await perguntarIACompativel(` "${url}" `, ' Bearer chave-teste ', 'cheio:free, livre:free', 'PERGUNTA: x');
   ac.abort();
   await srv.finished;
   assertEquals(r.modelo, 'livre:free');
   assertEquals(r.resposta?.resposta, 'Resposta de teste com tamanho suficiente.');
-  assertEquals(pedidos, ['cheio:free|json_schema|Bearer sk-or-v1-teste', 'livre:free|json_schema|Bearer sk-or-v1-teste', 'livre:free|json_object|Bearer sk-or-v1-teste']);
+  assertEquals(pedidos, ['cheio:free|json_schema|Bearer chave-teste', 'livre:free|json_schema|Bearer chave-teste', 'livre:free|json_object|Bearer chave-teste']);
 });
 
-// OpenRouter: 200 com "error" no corpo, linhas ": OPENROUTER PROCESSING"
+// Provedor: 200 com "error" no corpo, linhas ": PROCESSING"
 // antes do JSON e corpo que não é JSON. O motivo final lista cada modelo.
 Deno.test('lista de modelos: motivo de cada falha e erro dentro de 200', async () => {
   const ac = new AbortController();
@@ -34,7 +34,7 @@ Deno.test('lista de modelos: motivo de cada falha e erro dentro de 200', async (
     }
     if (b.model === 'html:free') return new Response('<html>gateway</html>', { status: 200 });
     const r = { resposta: 'Resposta depois de linhas de espera.', passos: [], campos: [], cobertura: 'parcial' };
-    return new Response(': OPENROUTER PROCESSING\n\n: OPENROUTER PROCESSING\n\n' + JSON.stringify({ choices: [{ message: { content: JSON.stringify(r) } }] }));
+    return new Response(': PROCESSING\n\n: PROCESSING\n\n' + JSON.stringify({ choices: [{ message: { content: JSON.stringify(r) } }] }));
   });
   const url = `http://127.0.0.1:${srv.addr.port}/v1`;
   const falha = await perguntarIACompativel(url, 'k', 'erro200:free, html:free', 'P');
