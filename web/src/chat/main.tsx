@@ -1,3 +1,4 @@
+import { Perguntar, type DadosPerguntar } from './Perguntar';
 import { StrictMode, useSyncExternalStore, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { flushSync } from 'react-dom';
@@ -45,9 +46,10 @@ function desenhar(el: Element, no: ReactNode) {
 }
 window.cavokRespostas = {
   diagnostico: (el, d) => desenhar(el, <Diagnostico d={d} />),
+  perguntar: (el, d) => desenhar(el, <Perguntar d={d} />),
 };
 declare global {
-  interface Window { cavokRespostas: { diagnostico: (el: Element, d: DadosDiagnostico) => void } }
+  interface Window { cavokRespostas: { diagnostico: (el: Element, d: DadosDiagnostico) => void; perguntar: (el: Element, d: DadosPerguntar) => void } }
 }
 
 // O começo rápido passa a ser desenhado pelo React.

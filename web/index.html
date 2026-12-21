@@ -5788,18 +5788,15 @@
         `<button type="button" class="btn btn-pequeno" data-responder-tela="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join('')}</div>`;
     }
 
-    function askCardHtml(pergunta, docType, res, err) {
+    function askCardDados(pergunta, docType, res, err) {
       const codes = res ? (res.codigos || []).filter((c) => c.regras.length > 0).map((c) => c.codigo) : [];
       const filtro = docType ? `Pergunta sobre ${DOC_TYPE_LABELS[docType] || docType}` : 'Pergunta';
-      const topo = `
-        <div class="resposta-topo">
-          <div>
-            <p class="resposta-pergunta">${escapeHtml(filtro)}</p>
-            <h3 class="resposta-titulo">${escapeHtml(pergunta.length > 220 ? `${pergunta.slice(0, 220)}…` : pergunta)}</h3>
-          </div>
-          ${rejectionStampHtml(codes)}
-        </div>`;
-      if (!res && !err) return topo;
+      const topo = {
+        pergunta: filtro,
+        titulo: pergunta.length > 220 ? `${pergunta.slice(0, 220)}…` : pergunta,
+        carimbo: codes.map(String),
+      };
+      if (!res && !err) return { ...topo, corpoHtml: '', webHtml: '', ajudou: false, revisor: false };
 
       const { lista, cross } = camposDaPergunta(pergunta, res, docType);
       const ia = res && res.ia && res.ia.resposta ? res.ia : null;
@@ -5841,19 +5838,17 @@
         }));
       }
       blocos.push('<section class="bloco-fontes" data-buscador-slot aria-live="polite" hidden></section>');
-      blocos.push(`<section class="bloco-web" data-web-slot aria-live="polite">${webPromptHtml()}</section>`);
-      blocos.push(!res ? '' : `<div class="ajudou" data-ajudou role="group" aria-label="Avaliar a resposta">
-          <span>Isso ajudou?</span>
-          <button type="button" class="btn btn-pequeno" data-ajudou-voto="sim" aria-pressed="false">Sim</button>
-          <button type="button" class="btn btn-pequeno" data-ajudou-voto="nao" aria-pressed="false">Não</button>
-          <span data-ajudou-status aria-live="polite"></span>
-          ${isReviewer() ? '<button type="button" class="btn btn-pequeno ajudou-refazer" data-refazer title="Apaga a resposta guardada e pede uma nova à IA">Refazer resposta</button>' : ''}
-        </div>`);
       const telaHtml = res && res.tela && res.tela.menu
         ? `<p class="tela-informada">Conferindo na tela <strong>${escapeHtml(res.tela.nome || '')}</strong> <small>${escapeHtml(res.tela.menu)}</small></p>`
         : '';
-      const ajudou = blocos.pop();
-      return topo + oQueJaSeiHtml(res, docType) + telaHtml + divergenciaHtml(res) + vigenciaHtml(res) + (String(blocos[0] || '').includes('<!--telas-opcoes-->') ? String(blocos[0]).replace('<!--telas-opcoes-->', telasOpcoesHtml(res)) : (blocos[0] || '') + telasOpcoesHtml(res)) + resolucoesHtml(res) + blocos.slice(1).join('') + (res ? ajudou : '');
+      const corpoHtml = oQueJaSeiHtml(res, docType) + telaHtml + divergenciaHtml(res) + vigenciaHtml(res) + (String(blocos[0] || '').includes('<!--telas-opcoes-->') ? String(blocos[0]).replace('<!--telas-opcoes-->', telasOpcoesHtml(res)) : (blocos[0] || '') + telasOpcoesHtml(res)) + resolucoesHtml(res) + blocos.slice(1).join('');
+      return { ...topo, corpoHtml, webHtml: webPromptHtml(), ajudou: !!res, revisor: isReviewer() };
+    }
+
+    // O cartão de "Perguntar" é desenhado pelo React (Perguntar.tsx).
+    function desenharPergunta(card, prefixoHtml, pergunta, docType, res, err, pendente = false) {
+      card.innerHTML = (prefixoHtml || '') + '<div data-perguntar></div>';
+      window.cavokRespostas.perguntar(card.querySelector('[data-perguntar]'), { ...askCardDados(pergunta, docType, res, err), pendente });
     }
 
     // Botões de tela da triagem e troca do documento em "O que já sei".
@@ -5941,7 +5936,7 @@
         if (st) st.textContent = `Não refez: ${err.message}`;
         return;
       }
-      card.innerHTML = askCardHtml(pergunta, docType, res, null);
+      desenharPergunta(card, '', pergunta, docType, res, null);
       card.setAttribute('aria-busy', 'false');
       card.setAttribute('data-cobertura', res.cobertura);
       card.__res = res;
@@ -5968,9 +5963,8 @@
       card.setAttribute('data-answer', 'perguntar');
       if (escolheu && pergunta.length <= 4000) { card.dataset.entrada = pergunta; card.dataset.modo = 'perguntar'; }
       card.setAttribute('aria-busy', 'true');
-      card.innerHTML = askCardHtml(pergunta, docType, null, null) +
-        '<div class="bloco"><p class="aguardando">Procurando nas Notas Técnicas e normas…</p></div>';
       conversationFeed.appendChild(card);
+      desenharPergunta(card, '', pergunta, docType, null, null, true);
 
       let res = null;
       let err = null;
@@ -5981,7 +5975,7 @@
       }
       card.__conversa = seguimento ? conversaCopiloto.turnos.slice(-4) : [];
       card.__contextoJson = contextoJson;
-      card.innerHTML = (card.dataset.entrada ? documentoBuscadoHtml(docType) : '') + askCardHtml(pergunta, docType, res, err);
+      desenharPergunta(card, card.dataset.entrada ? documentoBuscadoHtml(docType) : '', pergunta, docType, res, err);
       card.setAttribute('aria-busy', 'false');
       card.setAttribute('data-cobertura', res ? res.cobertura : 'erro');
       card.__pergunta = pergunta;
