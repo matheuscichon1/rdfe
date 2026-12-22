@@ -124,7 +124,8 @@ def chave(pergunta: str) -> str:
 # Só vale para pergunta do catálogo: numa pergunta de tema, com vários códigos, a ressalva pode ser de um só.
 NAO_CONSTA = re.compile(r'\bnão const(?:a|am|e|em)\b[^.\n]{0,60}\b(?:detalhad|catalogad|listad|fontes|caderno|notebook)', re.I)
 PARTE_CLIENTE = re.compile(r'^#+[ *\d.]*Resposta para o Cliente[ *:]*$', re.I | re.M)
-CONVITE = re.compile(r'(?:\n+-{3,})?\n+[ *]*(?:🔍|💡)[^\n]*\s*$')
+# Último parágrafo, de uma linha, que começa com um emoji: "🔍 Quer que eu…", "📋 Se quiser…".
+CONVITE = re.compile(r'(?:\n+-{3,})?\n+[ *]*[\U0001F300-\U0001FAFF\u2600-\u27BF][^\n]*\s*$')
 
 
 def sem_regra(resposta: str, pergunta: str = '') -> bool:

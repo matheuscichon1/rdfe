@@ -79,6 +79,10 @@ class T(unittest.TestCase):
              'Corrija a chave.\n\n* Reenvie.\n\n---\n\n🔍 Deseja que eu pesquise na web?')
         self.assertEqual(agente.parte_cliente(r), 'Corrija a chave.\n\n* Reenvie.')
         self.assertEqual(agente.parte_cliente('Sem partes. Reenvie.'), 'Sem partes. Reenvie.')
+        for convite in ('📋 Se quiser, me diga o caso.', '🛡️ Quer que eu confira?', '**📊 Posso simular.**'):
+            self.assertEqual(agente.parte_cliente(f'Corrija.\n\n---\n\n{convite}'), 'Corrija.')
+        self.assertEqual(agente.parte_cliente('⚠️ Atenção ao prazo.\n\n✅ Confira a chave.\n\nReenvie.'),
+                         '⚠️ Atenção ao prazo.\n\n✅ Confira a chave.\n\nReenvie.')
 
     def test_sem_fonte_so_repete_quando_pedido(self):
         import tempfile
