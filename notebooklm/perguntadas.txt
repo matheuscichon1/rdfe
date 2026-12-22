@@ -100,3 +100,42 @@ a8f7f59a1230af70	Como configurar a base dupla no cálculo do DIFAL para consumid
 801888324d0be612	Como calcular o DIFAL nas vendas interestaduais para não contribuinte e identificar quando a diferença entre a carga tributária de destino e a de origem zera o imposto a recolher?
 20bab8563c59038e	Como funciona a estimativa e apropriação de crédito de ICMS pelas entradas e a transferência de crédito entre estabelecimentos na apuração do imposto?
 ec859180ee4bbcac	Qual a diferença entre os CSOSN 101, 102 e 103 do Simples Nacional e quando devo utilizar os códigos 201, 202 ou 203 com cobrança de ICMS por substituição tributária na NF-e?
+rej:cte:1001	Rejeição 1001 do CT-e (CNPJ do recebedor do pagamento inválido [nPag: XXX]): o que causa e como corrigir no emissor?
+rej:cte:1003	Rejeição 1003 do CT-e (Meio de pagamento inválido [nPag: XXX]): o que causa e como corrigir no emissor?
+semfonte:cte:1004	Rejeição 1004 do CT-e (Chave de acesso referenciada não deve ser informada para tipo de operação de Fornecimento em compras governamentais): o que causa e como corrigir no emissor?
+rej:cte:1005	Rejeição 1005 do CT-e (Deverá ser informada uma chave de acesso de DFe referenciado para tipo de operação de Recebimento do pagamento com fornecimento realizado em compras governamentais): o que causa
+rej:cte:1006	Rejeição 1006 do CT-e (Pelo menos uma Chave de acesso de DFe referenciado deve ser informada para tipo de operação fornecimento com pagamento já realizado em compras governamentais): o que causa e com
+rej:cte:1007	Rejeição 1007 do CT-e (Chave de acesso referenciada não deve ser informada para tipo de operação recebimento do pagamento com fornecimento posterior em compras governamentais): o que causa e como corr
+rej:cte:1008	Rejeição 1008 do CT-e (Chave de acesso referenciada em compras governamentais inválida): o que causa e como corrigir no emissor?
+semfonte:cte:1009	Rejeição 1009 do CT-e (DFe referenciado em compras governamentais inexistente): o que causa e como corrigir no emissor?
+rej:cte:1010	Rejeição 1010 do CT-e (DFe referenciado em compras governamentais com diferença de Chave de Acesso): o que causa e como corrigir no emissor?
+rej:cte:1011	Rejeição 1011 do CT-e (DFe referenciado em compras governamentais em situação inválida): o que causa e como corrigir no emissor?
+semfonte:cte:1012	Rejeição 1012 do CT-e (DFe referenciado em compras governamentais deve possuir mesmo CNPJ base do emitente do documento): o que causa e como corrigir no emissor?
+semfonte:cte:1013	Rejeição 1013 do CT-e (DFe referenciado em compras governamentais deve ser de Fornecimento com pagamento posterior): o que causa e como corrigir no emissor?
+semfonte:cte:1014	Rejeição 1014 do CT-e (DFe referenciado em compras governamentais deve ser de operação de Recebimento do pagamento com fornecimento posterior): o que causa e como corrigir no emissor?
+rej:cte:1017	Rejeição 1017 do CT-e (Grupo de devolução não permitido para este modelo de DFe): o que causa e como corrigir no emissor?
+rej:cte:1018	Rejeição 1018 do CT-e (Grupo de devolução não permitido para este modelo de DFe): o que causa e como corrigir no emissor?
+rej:cte:1051	Rejeição 1051 do CT-e (Grupo do ICMS Previsto no Pagamento): o que causa e como corrigir no emissor?
+rej:cte:1052	Rejeição 1052 do CT-e (Grupo do ICMS Previsto no Pagamento): o que causa e como corrigir no emissor?
+rej:cte:1053	Rejeição 1053 do CT-e (Grupo do ICMS Previsto no Pagamento): o que causa e como corrigir no emissor?
+rej:cte:1054	Rejeição 1054 do CT-e (Total Líquido da prestação sem tributos difere do somatório dos itens): o que causa e como corrigir no emissor?
+rej:cte:1055	Rejeição 1055 do CT-e (Doação com CNPJ/CPF do emitente igual do tomador do serviço Se o cClassTrib informado possuir indicador que VEDA uso de doação, o campo indDoacao não pode ser informado.): o que
+rej:cte:1056	Rejeição 1056 do CT-e (O cClassTrib é incompatível com o campo de indicador de doação preenchido): o que causa e como corrigir no emissor?
+rej:cte:1060	Rejeição 1060 do CT-e (Apropriação de crédito presumido permitida apenas para CTe emitido por TAC ou MEI.): o que causa e como corrigir no emissor?
+rej:cte:1061	Rejeição 1061 do CT-e (Código de Crédito Presumido (cCredPres) inexistente): o que causa e como corrigir no emissor?
+rej:cte:1062	Rejeição 1062 do CT-e (Código de Crédito Presumido (cCredPres) não aceita apropriação por evento): o que causa e como corrigir no emissor?
+rej:cte:1064	Rejeição 1064 do CT-e (Crédito Presumido para o IBS informado indevidamente): o que causa e como corrigir no emissor?
+rej:cte:1067	Rejeição 1067 do CT-e (Crédito Presumido para a CBS informado indevidamente): o que causa e como corrigir no emissor?
+rej:cte:1068	Rejeição 1068 do CT-e (Crédito Presumido para a CBS não informado): o que causa e como corrigir no emissor?
+rej:cte:1070	Rejeição 1070 do CT-e (Declaração de Pagamento ao Fornecedor não informada): o que causa e como corrigir no emissor?
+rej:cte:1071	Rejeição 1071 do CT-e (Declaração de Pagamento ao Fornecedor informada indevidamente): o que causa e como corrigir no emissor?
+e83230e6f585d418	Como corrigir a rejeição E10 na NFS-e Nacional quando o sistema acusa que o número, série e tipo do RPS já foram informados anteriormente?
+5525b67170def0c3	Como ajustar o código do município (9999999), a UF (EX) e a remoção de CEP e CNPJ/CPF no emissor quando a NFS-e Nacional rejeita uma emissão para tomador do exterior?
+76c2110d8b3cd4fc	O que revisar no emissor quando ocorre rejeição por alíquota de ISSQN informada indevidamente ou por tentativa de retenção de ISSQN para contribuinte MEI do Simples Nacional?
+2d2d2a26d63bc846	Como corrigir a rejeição por envio indevido dos grupos de ajuste de base de cálculo ou de tributação regular de IBS e CBS quando o CST informado não permite esses campos?
+93144270d3770bfd	Quais campos revisar no emissor quando a NFS-e Nacional rejeita a nota por código CNAE de 7 dígitos, item da lista de serviços ou código de tributação incompatível?
+e34fe2100e90fddc	Quando o IPI integra a base de cálculo do ICMS nas operações de saída de produtos industrializados?
+7ec9c799018273b2	Em quais operações aplicar as alíquotas interestaduais de 4%, 7% e 12% e quais estados cobram o adicional de FCP de forma geral?
+803944f3983ed6f2	Como apurar o DIFAL com base dupla em Minas Gerais quando há redução de base de cálculo no destino e quando o imposto a recolher zera?
+7da7bd3c72b6461d	Como funciona o parcelamento em 12 meses do crédito de ICMS sobre estoques de mercadorias excluídas da substituição tributária em São Paulo?
+9f24559783880bbb	Como escriturar a apropriação do crédito presumido de ICMS e calcular o estorno proporcional de créditos na apuração?
