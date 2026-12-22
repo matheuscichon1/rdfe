@@ -14,7 +14,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-from agente import sem_regra
+from agente import parte_cliente, sem_regra
 
 DOCS = {'nfe', 'nfce', 'cte', 'cteos', 'mdfe', 'nfse', 'bpe', 'gtve'}
 
@@ -29,7 +29,7 @@ def validar(item: dict) -> str | None:
         return 'doc_type inválido'
     if not item.get('fontes'):
         return 'sem fonte'
-    if sem_regra(r):
+    if sem_regra(r, p):
         return 'as fontes não trazem a regra'
     return None
 
@@ -38,7 +38,7 @@ def payload(item: dict, aprovar: bool) -> dict:
     fontes = [{'titulo': f'NotebookLM: {str(f.get("titulo", ""))[:200]}', 'url': f.get('url')}
               for f in item['fontes'][:8]]
     return {'p_user_id': None, 'p_revisor': aprovar, 'p_pergunta': item['pergunta'].strip(),
-            'p_conversa': [], 'p_resposta': item['resposta'].strip(), 'p_passos': [],
+            'p_conversa': [], 'p_resposta': parte_cliente(item['resposta']), 'p_passos': [],
             'p_doc_type': item.get('doc_type'), 'p_codigos': [str(c) for c in item.get('codigos', [])][:10],
             'p_source_ids': [], 'p_fontes': fontes}
 

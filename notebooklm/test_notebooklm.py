@@ -60,6 +60,18 @@ class T(unittest.TestCase):
         item = {'pergunta': 'Rejeição 1001?', 'resposta': ruim, 'doc_type': 'cte', 'fontes': [{'titulo': 'NT'}]}
         self.assertEqual(importar.validar(item), 'as fontes não trazem a regra')
 
+    def test_nao_consta_so_vale_para_o_catalogo(self):
+        cat = 'Rejeição 1003 do CT-e (Meio de pagamento inválido): o que causa e como corrigir no emissor?'
+        r = 'A regra de código **1003** do CT-e não consta detalhada textualmente nos manuais deste caderno.'
+        self.assertTrue(agente.sem_regra(r, cat))
+        self.assertFalse(agente.sem_regra(r, 'Como evitar as rejeições 931 e 1003?'))
+
+    def test_parte_cliente(self):
+        r = ('### **1. Análise para o Agente de Suporte**\n\nInterno.\n\n---\n\n### **2. Resposta para o Cliente**\n\n'
+             'Corrija a chave.\n\n* Reenvie.\n\n---\n\n🔍 Deseja que eu pesquise na web?')
+        self.assertEqual(agente.parte_cliente(r), 'Corrija a chave.\n\n* Reenvie.')
+        self.assertEqual(agente.parte_cliente('Sem partes. Reenvie.'), 'Sem partes. Reenvie.')
+
     def test_sem_fonte_so_repete_quando_pedido(self):
         import tempfile
         r = {'answer': 'As fontes não trazem a regra da Rejeição 1001. ' + 'x' * 50, 'references': [{'source_id': 's'}]}

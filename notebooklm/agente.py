@@ -121,8 +121,21 @@ def chave(pergunta: str) -> str:
     return hashlib.sha1(re.sub(r'\W+', ' ', pergunta.lower()).strip().encode()).hexdigest()[:16]
 
 
-def sem_regra(resposta: str) -> bool:
-    return bool(SEM_REGRA.search(resposta.replace('*', '')))
+# Só vale para pergunta do catálogo: numa pergunta de tema, com vários códigos, a ressalva pode ser de um só.
+NAO_CONSTA = re.compile(r'\bnão const(?:a|am|e|em)\b[^.\n]{0,60}\b(?:detalhad|catalogad|listad|fontes|caderno|notebook)', re.I)
+PARTE_CLIENTE = re.compile(r'^#+[ *\d.]*Resposta para o Cliente[ *:]*$', re.I | re.M)
+CONVITE = re.compile(r'(?:\n+-{3,})?\n+[ *]*(?:🔍|💡)[^\n]*\s*$')
+
+
+def sem_regra(resposta: str, pergunta: str = '') -> bool:
+    texto = resposta.replace('*', '')
+    return bool(SEM_REGRA.search(texto) or (PERGUNTA_REJ.match(pergunta) and NAO_CONSTA.search(texto)))
+
+
+def parte_cliente(resposta: str) -> str:
+    """Tira a análise interna do suporte e o convite final do NotebookLM. Use depois de sem_regra()."""
+    m = PARTE_CLIENTE.search(resposta)
+    return CONVITE.sub('', resposta[m.end():] if m else resposta).strip()
 
 
 def ler_feitas(arq: Path) -> set[str]:
@@ -236,7 +249,8 @@ def main() -> None:
         m = PERGUNTA_REJ.match(p)
         doc_rej = next((d for d, n in NOME_DOC.items() if m and n == m.group(2)), None)
         resposta = limpar_resposta(str(r.get('answer', '')))
-        falta = sem_regra(resposta)
+        falta = sem_regra(resposta, p)
+        resposta = parte_cliente(resposta)
         registro.append((f'{"semfonte" if falta else "rej"}:{doc_rej}:{m.group(1)}' if doc_rej else chave(p)) + '\t' + p[:200])
         if falta:
             print(f'  [{i}/{len(perguntas)}] as fontes não trazem a regra, ignorada')
