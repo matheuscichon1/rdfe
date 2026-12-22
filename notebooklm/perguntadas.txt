@@ -1,34 +1,34 @@
 # Perguntas já feitas ao notebook (chave e texto). O agente não repete.
-rej:cte:1001	Rejeição 1001 do CT-e (CNPJ do recebedor do pagamento inválido [nPag: XXX]): o que causa e como corrigir no emissor?
-rej:cte:1002	Rejeição 1002 do CT-e (Protocolo do evento a ser cancelado não existe, não está associado ao DFe ou já está cancelado): o que causa e como corrigir no emissor?
-rej:cte:1003	Rejeição 1003 do CT-e (Meio de pagamento inválido [nPag: XXX]): o que causa e como corrigir no emissor?
-rej:cte:1004	Rejeição 1004 do CT-e (Chave de acesso referenciada não deve ser informada para tipo de operação de Fornecimento em compras governamentais): o que causa e como corrigir no emissor?
-rej:cte:1005	Rejeição 1005 do CT-e (Deverá ser informada uma chave de acesso de DFe referenciado para tipo de operação de Recebimento do pagamento com fornecimento realizado em compras governamentais): o que causa
-rej:cte:1006	Rejeição 1006 do CT-e (Pelo menos uma Chave de acesso de DFe referenciado deve ser informada para tipo de operação fornecimento com pagamento já realizado em compras governamentais): o que causa e com
-rej:cte:1007	Rejeição 1007 do CT-e (Chave de acesso referenciada não deve ser informada para tipo de operação recebimento do pagamento com fornecimento posterior em compras governamentais): o que causa e como corr
-rej:cte:1008	Rejeição 1008 do CT-e (Chave de acesso referenciada em compras governamentais inválida): o que causa e como corrigir no emissor?
-rej:cte:1009	Rejeição 1009 do CT-e (DFe referenciado em compras governamentais inexistente): o que causa e como corrigir no emissor?
-rej:cte:1010	Rejeição 1010 do CT-e (DFe referenciado em compras governamentais com diferença de Chave de Acesso): o que causa e como corrigir no emissor?
-rej:cte:1011	Rejeição 1011 do CT-e (DFe referenciado em compras governamentais em situação inválida): o que causa e como corrigir no emissor?
-rej:cte:1012	Rejeição 1012 do CT-e (DFe referenciado em compras governamentais deve possuir mesmo CNPJ base do emitente do documento): o que causa e como corrigir no emissor?
-rej:cte:1013	Rejeição 1013 do CT-e (DFe referenciado em compras governamentais deve ser de Fornecimento com pagamento posterior): o que causa e como corrigir no emissor?
-rej:cte:1014	Rejeição 1014 do CT-e (DFe referenciado em compras governamentais deve ser de operação de Recebimento do pagamento com fornecimento posterior): o que causa e como corrigir no emissor?
-rej:cte:1015	Rejeição 1015 do CT-e (Município do Emitente não pertence à área incentivada - CBS): o que causa e como corrigir no emissor?
-rej:cte:1016	Rejeição 1016 do CT-e (Inscrição do emitente na Suframa com dígito verificador inválido): o que causa e como corrigir no emissor?
-rej:cte:1017	Rejeição 1017 do CT-e (Grupo de devolução não permitido para este modelo de DFe): o que causa e como corrigir no emissor?
-rej:cte:1018	Rejeição 1018 do CT-e (Grupo de devolução não permitido para este modelo de DFe): o que causa e como corrigir no emissor?
-rej:cte:1019	Rejeição 1019 do CT-e (Grupo de devolução não permitido para este modelo de DFe): o que causa e como corrigir no emissor?
-rej:cte:1020	Rejeição 1020 do CT-e (CNPJ Base do DFe de antecipação deve ser igual ao CNPJ Base do DFe de fornecimento): o que causa e como corrigir no emissor?
-rej:cte:1021	Rejeição 1021 do CT-e (Inscrição do emitente na Suframa não informado): o que causa e como corrigir no emissor?
-rej:cte:1022	Rejeição 1022 do CT-e (Grupo de operações em áreas incentivadas (ALC/ZFM) - CBS (alíquota zero) não permitido): o que causa e como corrigir no emissor?
-rej:cte:1026	Rejeição 1026 do CT-e (Grupo de pagamento antecipado não deve ser informado): o que causa e como corrigir no emissor?
-rej:cte:1030	Rejeição 1030 do CT-e (Chave de acesso do CTe de pagamento antecipado inválida): o que causa e como corrigir no emissor?
-rej:cte:1031	Rejeição 1031 do CT-e (CTe de pagamento antecipado inexistente): o que causa e como corrigir no emissor?
-rej:cte:1032	Rejeição 1032 do CT-e (CTe de pagamento antecipado com diferença de Chave de Acesso [chCTe: 99999999999999999999999999999999999999999999]): o que causa e como corrigir no emissor?
-rej:cte:1033	Rejeição 1033 do CT-e (CTe de pagamento antecipado é diferente de Normal ou Substituição 007): o que causa e como corrigir no emissor?
-rej:cte:1034	Rejeição 1034 do CT-e (CTe de pagamento antecipado deve estar com a situação autorizada (não pode estar cancelado)): o que causa e como corrigir no emissor?
-rej:cte:1035	Rejeição 1035 do CT-e (CTe de pagamento antecipado não pode ter sido substituído 009): o que causa e como corrigir no emissor?
-rej:cte:1039	Rejeição 1039 do CT-e (CTe referenciado deve ser do tipo de pagamento igual a Pagamento Antecipado): o que causa e como corrigir no emissor?
+semfonte:cte:1001	Rejeição 1001 do CT-e (CNPJ do recebedor do pagamento inválido [nPag: XXX]): o que causa e como corrigir no emissor?
+semfonte:cte:1002	Rejeição 1002 do CT-e (Protocolo do evento a ser cancelado não existe, não está associado ao DFe ou já está cancelado): o que causa e como corrigir no emissor?
+semfonte:cte:1003	Rejeição 1003 do CT-e (Meio de pagamento inválido [nPag: XXX]): o que causa e como corrigir no emissor?
+semfonte:cte:1004	Rejeição 1004 do CT-e (Chave de acesso referenciada não deve ser informada para tipo de operação de Fornecimento em compras governamentais): o que causa e como corrigir no emissor?
+semfonte:cte:1005	Rejeição 1005 do CT-e (Deverá ser informada uma chave de acesso de DFe referenciado para tipo de operação de Recebimento do pagamento com fornecimento realizado em compras governamentais): o que causa
+semfonte:cte:1006	Rejeição 1006 do CT-e (Pelo menos uma Chave de acesso de DFe referenciado deve ser informada para tipo de operação fornecimento com pagamento já realizado em compras governamentais): o que causa e com
+semfonte:cte:1007	Rejeição 1007 do CT-e (Chave de acesso referenciada não deve ser informada para tipo de operação recebimento do pagamento com fornecimento posterior em compras governamentais): o que causa e como corr
+semfonte:cte:1008	Rejeição 1008 do CT-e (Chave de acesso referenciada em compras governamentais inválida): o que causa e como corrigir no emissor?
+semfonte:cte:1009	Rejeição 1009 do CT-e (DFe referenciado em compras governamentais inexistente): o que causa e como corrigir no emissor?
+semfonte:cte:1010	Rejeição 1010 do CT-e (DFe referenciado em compras governamentais com diferença de Chave de Acesso): o que causa e como corrigir no emissor?
+semfonte:cte:1011	Rejeição 1011 do CT-e (DFe referenciado em compras governamentais em situação inválida): o que causa e como corrigir no emissor?
+semfonte:cte:1012	Rejeição 1012 do CT-e (DFe referenciado em compras governamentais deve possuir mesmo CNPJ base do emitente do documento): o que causa e como corrigir no emissor?
+semfonte:cte:1013	Rejeição 1013 do CT-e (DFe referenciado em compras governamentais deve ser de Fornecimento com pagamento posterior): o que causa e como corrigir no emissor?
+semfonte:cte:1014	Rejeição 1014 do CT-e (DFe referenciado em compras governamentais deve ser de operação de Recebimento do pagamento com fornecimento posterior): o que causa e como corrigir no emissor?
+semfonte:cte:1015	Rejeição 1015 do CT-e (Município do Emitente não pertence à área incentivada - CBS): o que causa e como corrigir no emissor?
+semfonte:cte:1016	Rejeição 1016 do CT-e (Inscrição do emitente na Suframa com dígito verificador inválido): o que causa e como corrigir no emissor?
+semfonte:cte:1017	Rejeição 1017 do CT-e (Grupo de devolução não permitido para este modelo de DFe): o que causa e como corrigir no emissor?
+semfonte:cte:1018	Rejeição 1018 do CT-e (Grupo de devolução não permitido para este modelo de DFe): o que causa e como corrigir no emissor?
+semfonte:cte:1019	Rejeição 1019 do CT-e (Grupo de devolução não permitido para este modelo de DFe): o que causa e como corrigir no emissor?
+semfonte:cte:1020	Rejeição 1020 do CT-e (CNPJ Base do DFe de antecipação deve ser igual ao CNPJ Base do DFe de fornecimento): o que causa e como corrigir no emissor?
+semfonte:cte:1021	Rejeição 1021 do CT-e (Inscrição do emitente na Suframa não informado): o que causa e como corrigir no emissor?
+semfonte:cte:1022	Rejeição 1022 do CT-e (Grupo de operações em áreas incentivadas (ALC/ZFM) - CBS (alíquota zero) não permitido): o que causa e como corrigir no emissor?
+semfonte:cte:1026	Rejeição 1026 do CT-e (Grupo de pagamento antecipado não deve ser informado): o que causa e como corrigir no emissor?
+semfonte:cte:1030	Rejeição 1030 do CT-e (Chave de acesso do CTe de pagamento antecipado inválida): o que causa e como corrigir no emissor?
+semfonte:cte:1031	Rejeição 1031 do CT-e (CTe de pagamento antecipado inexistente): o que causa e como corrigir no emissor?
+semfonte:cte:1032	Rejeição 1032 do CT-e (CTe de pagamento antecipado com diferença de Chave de Acesso [chCTe: 99999999999999999999999999999999999999999999]): o que causa e como corrigir no emissor?
+semfonte:cte:1033	Rejeição 1033 do CT-e (CTe de pagamento antecipado é diferente de Normal ou Substituição 007): o que causa e como corrigir no emissor?
+semfonte:cte:1034	Rejeição 1034 do CT-e (CTe de pagamento antecipado deve estar com a situação autorizada (não pode estar cancelado)): o que causa e como corrigir no emissor?
+semfonte:cte:1035	Rejeição 1035 do CT-e (CTe de pagamento antecipado não pode ter sido substituído 009): o que causa e como corrigir no emissor?
+semfonte:cte:1039	Rejeição 1039 do CT-e (CTe referenciado deve ser do tipo de pagamento igual a Pagamento Antecipado): o que causa e como corrigir no emissor?
 a6837a9ee13f942e	Como consultar os campos Status SEFAZ, Mensagem SEFAZ e URL/XML no emissor para identificar a causa de uma rejeição no CT-e ou CT-e OS e reenviar o documento sem risco de duplicidade [1-5]?
 df16db7e07604702	Como corrigir a Rejeição 1002 no emissor quando um CT-e OS com Tipo de Documento regular é barrado por falta de preenchimento do campo ICMS Valor [6]?
 33e7417c161f46a9	Como ajustar no emissor os campos IBS CBS situação tributária, IBS CBS classificação tributária e os percentuais de diferimento quando o CT-e OS é rejeitado por inconsistência no bloco da Reforma Trib

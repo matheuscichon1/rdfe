@@ -111,11 +111,18 @@ def gerar_perguntas(nb: str, tema: str, n: int) -> list[str]:
 
 NOME_DOC = {'nfe': 'NF-e', 'cte': 'CT-e', 'mdfe': 'MDF-e', 'nfse': 'NFS-e'}
 ARTIGO = {'nfe': 'da', 'cte': 'do', 'mdfe': 'do', 'nfse': 'da'}
+# O NotebookLM admite que as fontes não trazem a regra e completa com um roteiro genérico.
+SEM_REGRA = re.compile(r'fontes[^.\n]{0,80}\bnão (?:trazem|cont[êe]m|apresentam|incluem|possuem|mencionam|detalham|explicam|abordam)\b'
+                       r'[^.\n]{0,40}\b(?:regra|explicação|rejeição)', re.I)
 LIMITE = re.compile(r'limit|quota|429|too many|rate', re.I)
 
 
 def chave(pergunta: str) -> str:
     return hashlib.sha1(re.sub(r'\W+', ' ', pergunta.lower()).strip().encode()).hexdigest()[:16]
+
+
+def sem_regra(resposta: str) -> bool:
+    return bool(SEM_REGRA.search(resposta.replace('*', '')))
 
 
 def ler_feitas(arq: Path) -> set[str]:
@@ -132,7 +139,7 @@ def perguntas_de_rejeicao(arq: Path, feitas: set[str], n: int) -> list[str]:
         doc, cod, msg = (l.split('\t') + ['', ''])[:3]
         msg = re.sub(r'^Rejei[cç][aã]o:\s*', '', msg).strip()
         p = f'Rejeição {cod} {ARTIGO.get(doc, "de")} {NOME_DOC.get(doc, doc)} ({msg}): o que causa e como corrigir no emissor?'
-        if f'rej:{doc}:{cod}' not in feitas:
+        if not {f'rej:{doc}:{cod}', f'semfonte:{doc}:{cod}'} & feitas:
             saida.append(p)
     return saida
 
@@ -176,6 +183,8 @@ def main() -> None:
     ap.add_argument('--perguntas', help='arquivo com perguntas prontas (uma por linha); pula a geração')
     ap.add_argument('--max-consultas', type=int, default=50,
                     help='teto de consultas ao NotebookLM na rodada (o plano gratuito permite cerca de 50 por dia)')
+    ap.add_argument('--repetir-sem-fonte', action='store_true',
+                    help='pergunta de novo as rejeições sem regra nas fontes (use depois de adicionar fontes)')
     ap.add_argument('--publicar', action='store_true', help='commit e push das respostas ao terminar')
     a = ap.parse_args()
     CONSULTAS['max'] = a.max_consultas
@@ -187,6 +196,8 @@ def main() -> None:
     print(f'Notebook: {titulo} ({len(fontes)} fontes)')
     arq_feitas = Path(a.feitas)
     feitas = ler_feitas(arq_feitas)
+    if a.repetir_sem_fonte:
+        feitas = {f for f in feitas if not f.startswith('semfonte:')}
 
     if a.perguntas:
         perguntas = [l.strip() for l in Path(a.perguntas).read_text(encoding='utf-8').splitlines() if l.strip()]
@@ -224,8 +235,12 @@ def main() -> None:
             continue
         m = PERGUNTA_REJ.match(p)
         doc_rej = next((d for d, n in NOME_DOC.items() if m and n == m.group(2)), None)
-        registro.append((f'rej:{doc_rej}:{m.group(1)}' if doc_rej else chave(p)) + '\t' + p[:200])
         resposta = limpar_resposta(str(r.get('answer', '')))
+        falta = sem_regra(resposta)
+        registro.append((f'{"semfonte" if falta else "rej"}:{doc_rej}:{m.group(1)}' if doc_rej else chave(p)) + '\t' + p[:200])
+        if falta:
+            print(f'  [{i}/{len(perguntas)}] as fontes não trazem a regra, ignorada')
+            continue
         ids = list(dict.fromkeys(ref.get('source_id') for ref in r.get('references', []) if ref.get('source_id')))
         if len(resposta) < 40 or not ids:
             print(f'  [{i}/{len(perguntas)}] sem resposta com fonte, ignorada')
