@@ -21,7 +21,10 @@ dele e gravar as respostas como resoluções do chat.
      num tema diferente a cada rodada.
 
    As perguntas feitas ficam em `perguntadas.txt`, e o agente não repete.
-   Resposta sem fonte citada é descartada. Se o NotebookLM avisar limite de
+   Resposta sem fonte citada, ou que admite que as fontes não trazem a regra,
+   é descartada. As rejeições sem regra ficam marcadas `semfonte:` e são
+   puladas; depois de adicionar fontes ao notebook, rode com
+   `--repetir-sem-fonte` para perguntar de novo. Se o NotebookLM avisar limite de
    consultas, o agente para e guarda o que já veio.
 
 2. **Publicação:** com `--publicar` o agente faz commit e push sozinho, só se

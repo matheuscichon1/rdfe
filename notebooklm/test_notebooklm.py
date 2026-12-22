@@ -53,6 +53,30 @@ class T(unittest.TestCase):
                     agente.listar('list')
                 self.assertEqual(c.call_count, 1)
 
+    def test_sem_regra(self):
+        ruim = 'As fontes deste notebook **não trazem a regra de validação** nem a explicação da Rejeição 1001.'
+        self.assertTrue(agente.sem_regra(ruim))
+        self.assertFalse(agente.sem_regra('Segundo as fontes, a regra exige o NCM. Não envie sem CEST.'))
+        item = {'pergunta': 'Rejeição 1001?', 'resposta': ruim, 'doc_type': 'cte', 'fontes': [{'titulo': 'NT'}]}
+        self.assertEqual(importar.validar(item), 'as fontes não trazem a regra')
+
+    def test_sem_fonte_so_repete_quando_pedido(self):
+        import tempfile
+        r = {'answer': 'As fontes não trazem a regra da Rejeição 1001. ' + 'x' * 50, 'references': [{'source_id': 's'}]}
+        with tempfile.TemporaryDirectory() as d:
+            cat, feitas = Path(d) / 'r.tsv', Path(d) / 'f.txt'
+            cat.write_text('cte\t1001\tRejeição: CNPJ inválido\n', encoding='utf-8')
+            (Path(d) / 't.txt').write_text('', encoding='utf-8')
+            args = ['agente.py', '--notebook', 'N', '--rejeicoes-arq', str(cat), '--feitas', str(feitas), '--temas', str(Path(d) / 't.txt')]
+            with mock.patch.object(agente, 'achar_notebook', return_value=('n', 'N')), \
+                 mock.patch.object(agente, 'titulos_das_fontes', return_value={'s': 'F'}), \
+                 mock.patch('builtins.print'), mock.patch.object(agente, 'perguntar', return_value=r) as ask:
+                for extra, total in (([], 1), ([], 1), (['--repetir-sem-fonte'], 2)):
+                    with mock.patch.object(sys, 'argv', args + extra):
+                        agente.main()
+                    self.assertEqual(ask.call_count, total)
+            self.assertIn('semfonte:cte:1001\t', feitas.read_text(encoding='utf-8'))
+
     def test_limpar(self):
         self.assertEqual(agente.limpar_resposta('Use o NCM válido [1, 2]. Veja a tabela [3].'),
                          'Use o NCM válido. Veja a tabela.')

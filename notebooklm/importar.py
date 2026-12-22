@@ -14,6 +14,8 @@ import sys
 import urllib.request
 from pathlib import Path
 
+from agente import sem_regra
+
 DOCS = {'nfe', 'nfce', 'cte', 'cteos', 'mdfe', 'nfse', 'bpe', 'gtve'}
 
 
@@ -27,6 +29,8 @@ def validar(item: dict) -> str | None:
         return 'doc_type inválido'
     if not item.get('fontes'):
         return 'sem fonte'
+    if sem_regra(r):
+        return 'as fontes não trazem a regra'
     return None
 
 
