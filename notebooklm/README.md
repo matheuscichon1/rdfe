@@ -24,7 +24,9 @@ dele e gravar as respostas como resoluções do chat.
    Resposta sem fonte citada, ou que admite que as fontes não trazem a regra,
    é descartada. As rejeições sem regra ficam marcadas `semfonte:` e são
    puladas; depois de adicionar fontes ao notebook, rode com
-   `--repetir-sem-fonte` para perguntar de novo. Se o NotebookLM avisar limite de
+   `--repetir-sem-fonte` para perguntar de novo.
+   Se a resposta vier em duas partes, só a "Resposta para o Cliente" é
+   gravada; a análise interna do suporte fica de fora. Se o NotebookLM avisar limite de
    consultas, o agente para e guarda o que já veio.
 
 2. **Publicação:** com `--publicar` o agente faz commit e push sozinho, só se
