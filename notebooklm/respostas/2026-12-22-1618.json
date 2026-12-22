@@ -1,0 +1,696 @@
+{
+  "notebook": "Soluções de documentos fiscais",
+  "gerado_em": "2026-12-22T16:18:37",
+  "itens": [
+    {
+      "pergunta": "Rejeição 1015 do CT-e (Município do Emitente não pertence à área incentivada - CBS): o que causa e como corrigir no emissor?",
+      "resposta": "Esta rejeição acontece porque o documento foi enviado com uma **Inscrição do emitente na SUFRAMA**, mas o município da empresa emissora não pertence à **Zona Franca de Manaus (ZFM)** nem a uma **Área de Livre Comércio (ALC)** habilitada para o benefício fiscal da CBS.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro do documento de transporte, confira a seção de **Identificação / Participantes** (onde consta a unidade emissora) e a seção de **Tributação do IBS / CBS**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **Sede** (ou **Emitente**): Verifique se a unidade emissora selecionada no documento é a filial correta da sua empresa.\n  * **IBS CBS situação tributária** e **IBS CBS classificação tributária:** Confira se o enquadramento da operação foi selecionado corretamente e se não está indicando indevidamente um benefício de área incentivada da SUFRAMA quando o emitente está fora da ZFM ou ALC.\n* **Cadastro da Sede (edição via suporte):**\n  * **Município IBGE**, **Cidade** e **UF:** Confirme se o município cadastrado para a empresa emissora está correto e, caso a empresa realmente esteja sediada em uma área incentivada (Manaus, Rio Preto da Eva, Itacoatiara, Tabatinga, Macapá, Santana, Guajará-Mirim, Boa Vista, Bonfim, Brasileia, Epitaciolândia ou Cruzeiro do Sul), verifique se o código IBGE do município está devidamente preenchido.\n\n**Opção alternativa:**\n\n* Como a edição do cadastro da **Sede** e o ajuste do envio da inscrição da SUFRAMA do emitente não ficam disponíveis diretamente para alteração manual na tela do CT-e, caso você identifique que o **Município IBGE** da **Sede** está desatualizado ou que a operação não deveria levar a inscrição da SUFRAMA do emitente, entre em contato com o suporte técnico informando o **Número** do CT-e para que a equipe ajuste o cadastro da **Sede** ou remova o envio da inscrição da SUFRAMA no documento.\n\n**Reenvio:**\n\n* Um documento rejeitado não chega a ser validado nem armazenado pela SEFAZ, mantendo a numeração livre. Após confirmar a correção no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão do CT-e utilizando o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*",
+      "doc_type": "cte",
+      "codigos": [
+        "1015"
+      ],
+      "fontes": [
+        {
+          "titulo": "CTe_Nota_Tecnica_2026_002 v1.01.pdf",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1016 do CT-e (Inscrição do emitente na Suframa com dígito verificador inválido): o que causa e como corrigir no emissor?",
+      "resposta": "Esta rejeição acontece porque o número da **Inscrição na SUFRAMA da empresa emitente** informado no CT-e está com o **dígito verificador inválido** — geralmente causado por erro de digitação, número incompleto (deve ter 8 ou 9 dígitos numéricos) ou sequência incorreta.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro do documento de transporte, acesse a seção de **Identificação / Participantes** (para conferir a unidade emissora) e a seção de **Tributação do IBS / CBS**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **Emitente** (ou **Sede**): Confirme se a unidade emissora selecionada no documento está correta.\n  * **IBS CBS situação tributária** e **IBS CBS classificação tributária:** Verifique se o enquadramento da operação corresponde realmente a uma operação incentivada pela SUFRAMA com alíquota zero da CBS.\n* **Cadastro da Sede (edição via suporte):**\n  * **Inscrição na SUFRAMA:** Confira o número oficial no comprovante cadastral da SUFRAMA da sua empresa, garantindo que possua **8 ou 9 dígitos numéricos** (sem pontos, traços ou espaços e sem iniciar com \"00\") e que o último dígito esteja correto.\n\n**Opção alternativa:**\n\n* Como a alteração da inscrição da SUFRAMA da empresa emissora não fica disponível para edição manual diretamente na tela do CT-e, confirme o número oficial da inscrição no cadastro da empresa na SUFRAMA e entre em contato com o suporte técnico informando o **Número** do CT-e e a **Inscrição na SUFRAMA** correta para que a equipe atualize o cadastro da **Sede** (ou remova a informação, caso a operação não utilize benefício da SUFRAMA).\n\n**Reenvio:**\n\n* Um documento rejeitado não chega a ser validado nem armazenado pela SEFAZ, por isso **não deve ser cancelado** e sua numeração permanece livre. Após a confirmação do ajuste no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão do CT-e mantendo exatamente o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se quiser, posso detalhar também as regras da **Rejeição 1021** ou **1022** do CT-e sobre os requisitos de municípios e operações em áreas incentivadas (ZFM e ALC) para alíquota zero da CBS.",
+      "doc_type": "cte",
+      "codigos": [
+        "1016",
+        "1021"
+      ],
+      "fontes": [
+        {
+          "titulo": "CTe_Nota_Tecnica_2026_002 v1.01.pdf",
+          "url": null
+        },
+        {
+          "titulo": "Manual de Orientação ao Contribuinte - MOC - versão 7.0 - NF-e e NFC-e.pdf",
+          "url": null
+        },
+        {
+          "titulo": "dicion_rio_de_dados_mapeado_por_rotas_atualizado.txt",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1019 do CT-e (Grupo de devolução não permitido para este modelo de DFe): o que causa e como corrigir no emissor?",
+      "resposta": "Esta rejeição acontece porque foram preenchidas informações no **grupo de devolução da CBS** (*cashback* de tributos) em um CT-e, mas a SEFAZ permite esse tipo de devolução apenas em notas fatura de serviços específicos (como energia elétrica, água, esgoto e gás natural), não sendo aceita para o modelo de documento de transporte.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro do cadastro do documento de transporte, acesse a seção de **Tributação do IBS / CBS** (onde ficam os valores e alíquotas da CBS e do IBS).\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **CBS valor do tributo devolvido.:** Deixe o campo em branco ou zerado, pois a devolução da CBS não é permitida para o CT-e.\n  * **IBS valor do tributo devolvido da UF** e **IBS valor do tributo devolvido do município:** Caso também estejam preenchidos, deixe-os em branco ou zerados para evitar outras rejeições pelo mesmo motivo.\n  * **IBS CBS situação tributária** e **IBS CBS classificação tributária:** Confira se o enquadramento tributário da prestação está selecionado corretamente para a operação de transporte.\n\n**Opção alternativa:**\n\n* Caso o campo **CBS valor do tributo devolvido.** não esteja disponível para edição manual na tela ou volte a ser preenchido automaticamente após salvar, entre em contato com o suporte técnico informando o **Número** e a **Série** do CT-e para que a equipe verifique a parametrização automática que está enviando a devolução da CBS.\n\n**Reenvio:**\n\n* Um documento rejeitado não chega a ser validado nem armazenado pela SEFAZ, portanto **não deve ser cancelado**. Após ajustar e salvar as informações no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e retransmita o CT-e normalmente.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se o documento retornar outra rejeição após limpar a devolução da CBS (como divergência de alíquota ou classificação tributária do IBS/CBS), me informe o novo código que te ajudo a ajustar no **Cavok**.",
+      "doc_type": "cte",
+      "codigos": [
+        "1019"
+      ],
+      "fontes": [
+        {
+          "titulo": "CTe_Nota_Tecnica_2026_002 v1.01.pdf",
+          "url": null
+        },
+        {
+          "titulo": "dicion_rio_de_dados_mapeado_por_rotas_atualizado.txt",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        },
+        {
+          "titulo": "Créditos de IBS e CBS: regras, o que gera e não gera créditos",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1020 do CT-e (CNPJ Base do DFe de antecipação deve ser igual ao CNPJ Base do DFe de fornecimento): o que causa e como corrigir no emissor?",
+      "resposta": "Esta rejeição acontece porque a **chave de acesso do CT-e de pagamento antecipado** vinculada ao documento atual pertence a uma empresa com **CNPJ base diferente** do CNPJ da empresa emitente deste CT-e de fornecimento. Para que a SEFAZ aceite o vínculo, os 8 primeiros dígitos do CNPJ (mesma matriz/filial) precisam ser iguais nos dois documentos.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro do cadastro do documento de transporte, acesse a seção de **Identificação / Dados Gerais** (onde fica selecionada a unidade emissora do CT-e) e confira os dados do documento de pagamento antecipado vinculado.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **Sede** (ou **Emitente**): Verifique se a filial/unidade selecionada para emitir este CT-e está correta e pertence à mesma empresa (mesmo CNPJ base) que emitiu o CT-e de pagamento antecipado.\n  * **Chave** (do documento de pagamento antecipado vinculado): Caso o seu fluxo operacional ou integração permita visualizar essa referência, confirme se a chave de 44 dígitos informada corresponde exatamente ao CT-e de pagamento antecipado emitido anteriormente pela sua empresa.\n* **Cadastro da Sede (edição via suporte):**\n  * **CNPJ/CPF:** Confirme se o CNPJ cadastrado para a unidade emissora está correto.\n\n**Opção alternativa:**\n\n* Como o **Cavok** não apresenta na tela um campo manual específico para editar diretamente as chaves de acesso de pagamento antecipado vinculadas ao CT-e, caso a **Sede** selecionada no documento já esteja correta e a rejeição continue ocorrendo, entre em contato com o suporte técnico informando o **Número**, a **Série** do CT-e e a chave de acesso correta do CT-e de pagamento antecipado (emitido pelo mesmo CNPJ base) para que a equipe ajuste o vínculo no envio.\n\n**Reenvio:**\n\n* Um documento rejeitado não chega a ser validado nem armazenado pela SEFAZ, portanto **não deve ser cancelado** e sua numeração permanece livre. Após realizar os ajustes e salvar no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão do CT-e utilizando exatamente o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se quiser, posso detalhar também o funcionamento das demais rejeições do grupo de **Antecipação de Pagamento** no CT-e (como as rejeições **1030** a **1039** e **1046**).",
+      "doc_type": "cte",
+      "codigos": [
+        "1020"
+      ],
+      "fontes": [
+        {
+          "titulo": "CTe_Nota_Tecnica_2026_002 v1.01.pdf",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1021 do CT-e (Inscrição do emitente na Suframa não informado): o que causa e como corrigir no emissor?",
+      "resposta": "Esta rejeição acontece porque o CT-e foi enviado indicando uma **operação em área incentivada (Zona Franca de Manaus ou Área de Livre Comércio) com alíquota zero da CBS**, mas não foi informada a **Inscrição na SUFRAMA da empresa emitente**, que é obrigatória para utilizar esse benefício fiscal.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro do cadastro do documento de transporte, acesse a seção de **Identificação / Participantes** (para conferir a unidade emissora) e a seção de **Tributação do IBS / CBS**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **Sede** (ou **Emitente**): Confirme se a unidade emissora selecionada no documento está correta.\n  * **IBS CBS situação tributária** e **IBS CBS classificação tributária:** Verifique se o enquadramento tributário selecionado corresponde realmente a uma operação incentivada da ZFM ou ALC com alíquota zero da CBS. Caso a prestação não se enquadre nesse benefício, ajuste a classificação tributária e a **Alíquota da CBS** para a tributação normal da operação.\n* **Cadastro da Sede (edição via suporte):**\n  * **Inscrição na SUFRAMA:** Caso a empresa realmente opere em área incentivada e tenha direito à alíquota zero da CBS, tenha em mãos o número oficial de **8 ou 9 dígitos** do cadastro da sua empresa na SUFRAMA.\n\n**Opção alternativa:**\n\n* Como o **Cavok** não disponibiliza na tela um campo manual para preencher a inscrição na SUFRAMA da empresa emitente, caso a operação realmente tenha direito ao benefício da ZFM ou ALC, entre em contato com o suporte técnico informando o **Número**, a **Série** do CT-e e a **Inscrição na SUFRAMA** da sua empresa para que a equipe atualize o cadastro da **Sede** e habilite o envio dessa informação.\n\n**Reenvio:**\n\n* Um documento rejeitado não chega a ser validado nem armazenado pela SEFAZ, portanto **não deve ser cancelado** e sua numeração continua livre. Após confirmar os ajustes e salvar no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão do CT-e utilizando o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se o seu CT-e envolver municípios da Zona Franca de Manaus ou de Áreas de Livre Comércio, posso listar exatamente quais municípios são aceitos pela SEFAZ para validar a alíquota zero da CBS sem gerar a próxima rejeição.",
+      "doc_type": "cte",
+      "codigos": [
+        "1021"
+      ],
+      "fontes": [
+        {
+          "titulo": "CTe_Nota_Tecnica_2026_002 v1.01.pdf",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1022 do CT-e (Grupo de operações em áreas incentivadas (ALC/ZFM) - CBS (alíquota zero) não permitido): o que causa e como corrigir no emissor?",
+      "resposta": "Esta rejeição acontece porque o documento foi enviado aplicando o benefício de **alíquota zero da CBS para áreas incentivadas (Zona Franca de Manaus ou Área de Livre Comércio)**, mas algum dos municípios envolvidos na operação (Emitente, Tomador, Início ou Término da prestação) não pertence a essas áreas incentivadas ou não está dentro da mesma Área de Livre Comércio exigida pela SEFAZ.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n* Se precisar conferir ou ajustar o endereço do tomador do serviço, acesse também:\n  * **Comercial > Clientes > Cadastro de clientes**\n\n**Localização do grupo:**\n\n* No documento de transporte, verifique as seções de **Identificação / Percurso**, **Participantes** e **Tributação do IBS / CBS**.\n* No cadastro do cliente (Tomador), acesse a seção de **Endereço / Dados Gerais**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **Município de Início** e **Município de Término** (ou **Origem** e **Destino**): Confirme se ambos os municípios pertencem à Zona Franca de Manaus (Manaus, Rio Preto da Eva ou Itacoatiara) ou se formam um par dentro da mesma Área de Livre Comércio (Tabatinga/AM; Guajará-Mirim/RO; Boa Vista e Bonfim/RR; Macapá e Santana/AP; ou Brasileia, Epitaciolândia e Cruzeiro do Sul/AC).\n  * **Emitente** (ou **Sede**) e **Tomador** (ou **Tomador de serviço**): Verifique se os participantes selecionados estão corretos e localizados na mesma área incentivada.\n  * **IBS CBS situação tributária**, **IBS CBS classificação tributária** e **Alíquota da CBS:** Caso a operação não tenha direito ao benefício de área incentivada da ZFM/ALC, ajuste o enquadramento tributário e a alíquota da CBS para a regra normal da operação.\n* **Módulo Comercial (Cadastro de clientes):**\n  * **Município IBGE**, **Cidade** e **UF:** Caso o Tomador seja Pessoa Jurídica e esteja sediado em área incentivada, confirme se o município no cadastro está preenchido corretamente.\n\n**Opção alternativa:**\n\n* Se o município da empresa emissora (**Sede**) estiver desatualizado ou se os municípios e o enquadramento já estiverem corretos e o sistema continuar enviando o benefício de área incentivada da CBS indevidamente, entre em contato com o suporte técnico informando o **Número** e a **Série** do documento para que a equipe ajuste o cadastro da **Sede** ou revise a geração automática desse grupo.\n\n**Reenvio:**\n\n* Um documento rejeitado não chega a ser validado nem armazenado pela SEFAZ, mantendo a numeração livre. Após salvar as alterações no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e retransmita o documento utilizando o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após corrigir os municípios a SEFAZ retornar outra crítica relacionada ao valor ou alíquota da CBS (como divergência de cálculo em área incentivada), me informe o novo código para ajustarmos juntos.",
+      "doc_type": "cte",
+      "codigos": [
+        "1022"
+      ],
+      "fontes": [
+        {
+          "titulo": "CTe_Nota_Tecnica_2026_002 v1.01.pdf",
+          "url": null
+        },
+        {
+          "titulo": "dicion_rio_de_dados_mapeado_por_rotas_atualizado.txt",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1026 do CT-e (Grupo de pagamento antecipado não deve ser informado): o que causa e como corrigir no emissor?",
+      "resposta": "Esta rejeição acontece porque o CT-e foi transmitido com informações no **grupo de pagamento antecipado** (onde são vinculadas chaves de acesso de documentos de recebimento antecipado), mas a operação atual não está classificada como **fornecimento com pagamento realizado anteriormente** — seja por se tratar de uma prestação normal sem antecipação ou do próprio documento de pagamento antecipado.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro do cadastro do documento de transporte, confira as seções de **Identificação / Dados Gerais** e **Fatura / Pagamento**, além dos dados de **Tributação do IBS / CBS**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **Número**, **Série** e **Tipo de Documento:** Confirme se o documento corresponde a uma prestação de serviço comum, a um pagamento antecipado ou a um fornecimento vinculado a pagamento antecipado anterior.\n  * **Forma de Pagamento**, **Valor Total** e **Valor a Receber:** Verifique se os dados financeiros da prestação estão preenchidos corretamente para a operação realizada.\n  * **Chaves de pagamento antecipado vinculadas:** Caso o seu fluxo operacional ou integração permita visualizar esse vínculo, remova as chaves referenciadas se a operação não for de fornecimento com pagamento já realizado anteriormente.\n\n**Opção alternativa:**\n\n* Como o **Cavok** não apresenta na tela um campo manual específico para editar o tipo de antecipação de pagamento ou remover o grupo de pagamento antecipado no CT-e, caso os dados da prestação estejam corretos e a rejeição persista, entre em contato com o suporte técnico informando o **Número** e a **Série** do CT-e para que a equipe remova o vínculo de pagamento antecipado na geração do documento (ou ajuste a classificação da operação para fornecimento com pagamento realizado anteriormente, se for o caso).\n\n**Reenvio:**\n\n* Um documento rejeitado pode ser corrigido e reenviado normalmente, sem necessidade de cancelamento. Após confirmar os ajustes e salvar no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão do CT-e utilizando o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se o documento passar a exigir o vínculo corretamente como fornecimento com pagamento realizado anteriormente e retornar outra crítica (como a **Rejeição 1027** ou erro na chave referenciada), me avise o código que te ajudo a resolver.",
+      "doc_type": "cte",
+      "codigos": [
+        "1026",
+        "1027"
+      ],
+      "fontes": [
+        {
+          "titulo": "NOVAS NOTAS TÉCNICAS: NF-e, NFC-e, CT-e, BP-e | REFORMA TRIBUTÁRIA ECONET",
+          "url": null
+        },
+        {
+          "titulo": "MOC CTe 4.00 - Portal dos Documentos Fiscais Eletrônicos - SVRS",
+          "url": null
+        },
+        {
+          "titulo": "CTe_Nota_Tecnica_2026_002 v1.01.pdf",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1030 do CT-e (Chave de acesso do CTe de pagamento antecipado inválida): o que causa e como corrigir no emissor?",
+      "resposta": "Esta rejeição acontece porque a **chave de acesso do CT-e de pagamento antecipado** vinculada a uma operação de fornecimento com pagamento realizado anteriormente está com formato ou dados inválidos — por exemplo, com erro no dígito verificador, modelo diferente de 57 ou 67, CNPJ inválido, UF inválida, número zerado ou mês/ano inconsistente.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro do cadastro do documento de transporte, confira a seção de **Identificação / Dados Gerais** (onde constam os dados principais de emissão) e os dados do documento de pagamento antecipado vinculado.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **Número**, **Série**, **Modelo** e **Tipo de Documento:** Confirme se o documento corresponde realmente a um fornecimento vinculado a pagamento antecipado anterior.\n  * **Chave** (do CT-e de pagamento antecipado vinculado): Caso o seu fluxo operacional ou integração permita visualizar e editar essa referência, confira se a chave informada possui exatamente **44 dígitos numéricos** válidos (sem espaços ou caracteres extras) e se corresponde ao CT-e de pagamento antecipado emitido anteriormente (modelo 57 ou 67).\n  * **Emitente** (ou **Sede**): Verifique se a unidade emissora selecionada está correta.\n\n**Opção alternativa:**\n\n* Como o **Cavok** não apresenta na tela um campo manual específico para editar diretamente as chaves de acesso de pagamento antecipado vinculadas ao CT-e, caso os dados da prestação já estejam corretos e a rejeição persista, entre em contato com o suporte técnico informando o **Número**, a **Série** e a chave de acesso oficial de 44 dígitos do CT-e de pagamento antecipado para que a equipe corrija o vínculo na geração do documento.\n* Se a operação não tiver relação com pagamento antecipado anterior, solicite ao suporte a remoção desse vínculo, pois prestações de serviço sem antecipação não devem preencher esse grupo.\n\n**Reenvio:**\n\n* Como um documento rejeitado não chega a ser validado nem armazenado pela SEFAZ, ele **não deve ser cancelado** e sua numeração permanece livre. Após realizar os ajustes e salvar no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão do CT-e utilizando exatamente o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após corrigir a chave a SEFAZ retornar outra crítica na validação do pagamento antecipado (como **1031**, **1032** ou **1039**), me informe o código que já detalho a causa exata e o ajuste necessário.",
+      "doc_type": "cte",
+      "codigos": [
+        "1030"
+      ],
+      "fontes": [
+        {
+          "titulo": "CTe_Nota_Tecnica_2026_002 v1.01.pdf",
+          "url": null
+        },
+        {
+          "titulo": "dicion_rio_de_dados_mapeado_por_rotas_atualizado.txt",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1031 do CT-e (CTe de pagamento antecipado inexistente): o que causa e como corrigir no emissor?",
+      "resposta": "Esta rejeição acontece porque o CT-e foi enviado como um fornecimento vinculado a um **pagamento antecipado anterior**, mas a **chave de acesso do CT-e de pagamento antecipado** informada **não foi encontrada na base de dados da SEFAZ** — seja porque o documento anterior ainda não foi autorizado, porque foi emitido em ambiente diferente ou por divergência em algum dígito da chave.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro do cadastro do documento de transporte, confira a seção de **Identificação / Dados Gerais** (onde constam os dados principais do documento) e as informações do documento de pagamento antecipado vinculado.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **Número**, **Série**, **Modelo** e **Tipo de Documento:** Confirme se o documento atual corresponde de fato a um fornecimento com pagamento realizado anteriormente.\n  * **Chave** (do CT-e de pagamento antecipado vinculado): Caso o seu fluxo operacional ou integração permita visualizar essa referência, verifique se o CT-e de pagamento antecipado anterior já foi devidamente transmitido e **autorizado na SEFAZ** (no mesmo ambiente de produção) e se os **44 dígitos da chave** correspondem exatamente a ele.\n  * **Sede** (ou **Emitente**): Verifique se a unidade emissora selecionada está correta.\n\n**Opção alternativa:**\n\n* Como o **Cavok** não apresenta na tela um campo manual específico para editar diretamente as chaves de acesso de pagamento antecipado vinculadas ao CT-e, confirme primeiro se o CT-e de pagamento antecipado já consta autorizado na SEFAZ. Em seguida, entre em contato com o suporte técnico informando o **Número**, a **Série** deste CT-e e a **Chave** oficial do CT-e de pagamento antecipado autorizado para que a equipe ajuste o vínculo no envio (ou remova o vínculo, caso a operação não envolva pagamento antecipado).\n\n**Reenvio:**\n\n* Um documento rejeitado pode ser corrigido e reenviado normalmente, sem necessidade de cancelamento. Após confirmar os ajustes no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão do CT-e utilizando exatamente o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após confirmar a existência do CT-e anterior a SEFAZ retornar outra crítica relacionada (como diferença de chave de acesso na **Rejeição 1032** ou situação do documento na **Rejeição 1034**), me informe o código que te ajudo a resolver.",
+      "doc_type": "cte",
+      "codigos": [
+        "1031",
+        "1032",
+        "1034"
+      ],
+      "fontes": [
+        {
+          "titulo": "CTe_Nota_Tecnica_2026_002 v1.01.pdf",
+          "url": null
+        },
+        {
+          "titulo": "dicion_rio_de_dados_mapeado_por_rotas_atualizado.txt",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1032 do CT-e (CTe de pagamento antecipado com diferença de Chave de Acesso [chCTe: 99999999999999999999999999999999999999999999]): o que causa e como corrigir no emissor?",
+      "resposta": "Esta rejeição acontece porque a **chave de acesso do CT-e de pagamento antecipado** vinculada a este documento de fornecimento foi encontrada na SEFAZ (com o mesmo emitente, modelo, série e número), mas os **44 dígitos da chave informada estão diferentes** da chave oficial que foi autorizada anteriormente. Na própria mensagem da rejeição, a SEFAZ costuma exibir a chave de acesso correta já autorizada junto ao protocolo e à data de autorização.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro do cadastro do documento de transporte, confira a seção de **Identificação / Dados Gerais** (onde constam os dados do documento e da unidade emissora) e as informações do documento de pagamento antecipado vinculado.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **Chave** (do CT-e de pagamento antecipado vinculado): Caso o seu fluxo operacional ou integração permita visualizar e editar essa referência, substitua a chave anterior pela **chave de acesso de 44 dígitos já autorizada** indicada no retorno da SEFAZ (ou confirmada no documento auxiliar oficial do CT-e de pagamento antecipado).\n  * **Número**, **Série**, **Modelo** e **Tipo de Documento:** Confirme se o documento atual corresponde de fato a um fornecimento com pagamento realizado anteriormente.\n  * **Sede** (ou **Emitente**): Verifique se a unidade emissora selecionada está correta.\n\n**Opção alternativa:**\n\n* Como o **Cavok** não apresenta na tela um campo manual específico para editar diretamente as chaves de acesso de pagamento antecipado vinculadas ao CT-e, anote a **chave de acesso autorizada** informada na própria mensagem de rejeição da SEFAZ e entre em contato com o suporte técnico informando o **Número** e a **Série** deste CT-e para que a equipe atualize a chave correta no vínculo.\n* Caso a operação não envolva pagamento antecipado anterior, solicite ao suporte a remoção desse vínculo, pois prestações de serviço sem antecipação não devem preencher esse grupo.\n\n**Reenvio:**\n\n* Como um documento rejeitado não chega a ser gerado nem validado na SEFAZ, sua numeração permanece livre e ele **não deve ser cancelado**. Após realizar os ajustes e salvar no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão do CT-e utilizando exatamente o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após atualizar a chave de acesso a SEFAZ retornar outra crítica no vínculo de pagamento antecipado (como situação do documento ou classificação da operação), me informe o novo código para verificarmos o ajuste no **Cavok**.",
+      "doc_type": "cte",
+      "codigos": [
+        "1032"
+      ],
+      "fontes": [
+        {
+          "titulo": "CTe_Nota_Tecnica_2026_002 v1.01.pdf",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1033 do CT-e (CTe de pagamento antecipado é diferente de Normal ou Substituição 007): o que causa e como corrigir no emissor?",
+      "resposta": "Esta rejeição acontece porque a **chave de acesso do CT-e de pagamento antecipado** vinculada a este documento de fornecimento pertence a um CT-e emitido com tipo diferente de **Normal** ou **Substituição** (como um CT-e de Complemento de Valores ou de Anulação). Para esse vínculo, a SEFAZ aceita apenas documentos de pagamento antecipado do tipo Normal ou Substituição.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro do cadastro do documento de transporte, confira a seção de **Identificação / Dados Gerais** (onde constam os dados do documento atual) e localize o CT-e de pagamento antecipado emitido anteriormente que está sendo referenciado.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **Tipo de Documento** (no CT-e anterior de pagamento antecipado): Verifique se o documento utilizado como referência foi emitido como **CT-e Normal** ou **CT-e Substituto**. Caso tenha sido informada por engano a chave de um CT-e de Complemento ou Anulação, substitua pela chave do documento Normal ou Substituto correspondente.\n  * **Chave** (do CT-e de pagamento antecipado vinculado): Caso o seu fluxo operacional ou integração permita visualizar e editar essa referência, informe os **44 dígitos** da chave de acesso correta do CT-e de pagamento antecipado (Normal ou Substituto).\n  * **Número** e **Série:** Confirme os dados do documento que está sendo retransmitido.\n\n**Opção alternativa:**\n\n* Como o **Cavok** não apresenta na tela um campo manual específico para editar diretamente as chaves de acesso de pagamento antecipado vinculadas ao CT-e, localize primeiro o **CT-e Normal** ou **Substituto** correto de pagamento antecipado. Em seguida, entre em contato com o suporte técnico informando o **Número**, a **Série** deste CT-e rejeitado e a **Chave** correta do documento de pagamento antecipado para que a equipe atualize o vínculo no envio.\n* Caso a operação atual não tenha relação com pagamento antecipado anterior, solicite ao suporte a remoção desse vínculo, pois prestações de serviço sem antecipação não devem preencher esse grupo.\n\n**Reenvio:**\n\n* Um documento rejeitado não chega a ser validado nem armazenado pela SEFAZ, portanto **não deve ser cancelado** e sua numeração não precisa ser inutilizada. Após realizar os ajustes e salvar no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão do CT-e utilizando exatamente o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após ajustar o vínculo a SEFAZ retornar outra crítica relacionada ao pagamento antecipado (como situação do documento na **Rejeição 1034** ou se o documento anterior foi substituído na **Rejeição 1035**), me informe o código para vermos o ajuste no **Cavok**.",
+      "doc_type": "cte",
+      "codigos": [
+        "1033",
+        "1034",
+        "1035"
+      ],
+      "fontes": [
+        {
+          "titulo": "CTe_Nota_Tecnica_2026_002 v1.01.pdf",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1034 do CT-e (CTe de pagamento antecipado deve estar com a situação autorizada (não pode estar cancelado)): o que causa e como corrigir no emissor?",
+      "resposta": "Esta rejeição acontece porque a **chave de acesso do CT-e de pagamento antecipado** vinculada a este documento de fornecimento pertence a um CT-e que **não está autorizado na SEFAZ** — geralmente porque esse documento anterior foi **cancelado** ou está em situação irregular. Para concluir a emissão, o CT-e de pagamento antecipado referenciado precisa estar ativo e autorizado.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro da listagem ou do cadastro do documento de transporte, confira a seção de **Identificação / Dados Gerais** (onde constam a situação do documento e sua chave de acesso) e verifique também o CT-e de pagamento antecipado emitido anteriormente que está sendo referenciado.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **Status** e **Status SEFAZ** (no CT-e de pagamento antecipado anterior): Consulte o documento anterior vinculado e confirme se ele consta como **Autorizado** e se o campo **Cancelado** está desmarcado.\n  * **Chave** (do CT-e de pagamento antecipado vinculado): Caso o seu fluxo operacional ou integração permita visualizar e editar essa referência, substitua a chave do documento cancelado pela chave de acesso de 44 dígitos de um CT-e de pagamento antecipado que esteja devidamente **Autorizado** na SEFAZ.\n  * **Número** e **Série:** Confirme os dados do documento atual que será retransmitido.\n\n**Opção alternativa:**\n\n* Como o **Cavok** não apresenta na tela um campo manual específico para editar diretamente as chaves de acesso de pagamento antecipado vinculadas ao CT-e, confirme primeiro se o CT-e de pagamento antecipado anterior realmente foi cancelado. Se houver outro CT-e de pagamento antecipado autorizado que deva substituí-lo (ou se for necessário emitir um novo documento de antecipação antes), entre em contato com o suporte técnico informando o **Número**, a **Série** deste CT-e rejeitado e a **Chave** correta do documento autorizado para que a equipe atualize o vínculo no envio.\n* Caso a operação atual não tenha relação com pagamento antecipado anterior, solicite ao suporte a remoção desse vínculo.\n\n**Reenvio:**\n\n* Um documento rejeitado não é validado nem armazenado pela SEFAZ, portanto **não deve ser cancelado** e sua numeração permanece livre. Após realizar os ajustes e salvar no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão do CT-e utilizando exatamente o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após atualizar o vínculo com um CT-e autorizado a SEFAZ retornar outra crítica (como a **Rejeição 1035**, caso o documento anterior tenha sido substituído, ou a **Rejeição 1039** sobre o tipo de pagamento antecipado), me informe o código que verificamos o ajuste no **Cavok**.",
+      "doc_type": "cte",
+      "codigos": [
+        "1034",
+        "1035",
+        "1039"
+      ],
+      "fontes": [
+        {
+          "titulo": "NOVAS NOTAS TÉCNICAS: NF-e, NFC-e, CT-e, BP-e | REFORMA TRIBUTÁRIA ECONET",
+          "url": null
+        },
+        {
+          "titulo": "CTe_Nota_Tecnica_2026_002 v1.01.pdf",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1035 do CT-e (CTe de pagamento antecipado não pode ter sido substituído 009): o que causa e como corrigir no emissor?",
+      "resposta": "Esta rejeição acontece porque a **chave de acesso do CT-e de pagamento antecipado** vinculada a este documento de fornecimento pertence a um CT-e que **já foi substituído** por outro na SEFAZ. Quando um CT-e é substituído, a referência deve apontar para o novo documento substituto autorizado, e não para o documento original.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro da listagem ou do cadastro do documento de transporte, confira a seção de **Identificação / Dados Gerais** (onde constam a situação, o tipo e a chave de acesso do documento) e localize o CT-e de pagamento antecipado emitido anteriormente que está sendo referenciado.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **Tipo de Documento** e **Status SEFAZ** (no CT-e anterior de pagamento antecipado): Verifique se o documento vinculado foi substituído e localize o **CT-e de Substituição** correspondente que esteja devidamente autorizado na SEFAZ.\n  * **Chave** (do CT-e de pagamento antecipado vinculado): Caso o seu fluxo operacional ou integração permita visualizar e editar essa referência, substitua a chave do documento substituído pela chave de acesso de 44 dígitos do **CT-e substituto** autorizado.\n  * **Número** e **Série:** Confirme os dados do documento atual que será retransmitido.\n\n**Opção alternativa:**\n\n* Como o **Cavok** não apresenta na tela um campo manual específico para editar diretamente as chaves de acesso de pagamento antecipado vinculadas ao CT-e, localize primeiro o CT-e substituto autorizado que substituiu o documento anterior. Em seguida, entre em contato com o suporte técnico informando o **Número**, a **Série** deste CT-e rejeitado e a **Chave** do CT-e de substituição autorizado para que a equipe atualize o vínculo no envio.\n* Caso a operação atual não tenha relação com pagamento antecipado anterior, solicite ao suporte a remoção desse vínculo, pois prestações de serviço sem antecipação não devem preencher esse grupo.\n\n**Reenvio:**\n\n* Um documento rejeitado não chega a ser validado nem armazenado pela SEFAZ, portanto **não deve ser cancelado** e sua numeração permanece livre. Após realizar os ajustes e salvar no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão do CT-e utilizando exatamente o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após atualizar o vínculo para o CT-e substituto a SEFAZ retornar outra crítica (como a **Rejeição 1039**, caso o documento referenciado não tenha sido emitido como pagamento antecipado), me informe o código que verificamos o ajuste no **Cavok**.",
+      "doc_type": "cte",
+      "codigos": [
+        "1035",
+        "1039"
+      ],
+      "fontes": [
+        {
+          "titulo": "CTe_Nota_Tecnica_2026_002 v1.01.pdf",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1039 do CT-e (CTe referenciado deve ser do tipo de pagamento igual a Pagamento Antecipado): o que causa e como corrigir no emissor?",
+      "resposta": "Esta rejeição acontece porque a **chave de acesso do CT-e referenciado** no vínculo de **antecipação de pagamento** pertence a um documento que **não foi emitido com o tipo Pagamento Antecipado**. Para esse tipo de operação (fornecimento vinculado a um recebimento antecipado), a SEFAZ exige que o CT-e anterior referenciado tenha sido emitido especificamente como **Pagamento Antecipado**.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro da listagem ou do cadastro do documento de transporte, confira a seção de **Identificação / Dados Gerais** (onde constam os dados do documento atual e sua chave de acesso) e verifique também o CT-e anterior que está sendo referenciado.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **Chave** (do CT-e anterior vinculado): Confirme se a chave de acesso de **44 dígitos** informada no vínculo pertence a um CT-e emitido anteriormente como **Pagamento Antecipado**, e não a um CT-e de prestação comum ou de fornecimento posterior.\n  * **Número**, **Série**, **Modelo** e **Tipo de Documento:** Verifique se o documento atual corresponde de fato a um fornecimento com pagamento realizado anteriormente.\n\n**Opção alternativa:**\n\n* Como o **Cavok** não apresenta na tela um campo manual específico para editar diretamente o tipo de pagamento antecipado ou as chaves de acesso vinculadas ao CT-e, localize primeiro a **Chave** do CT-e correto que foi emitido como **Pagamento Antecipado**. Em seguida, entre em contato com o suporte técnico informando o **Número**, a **Série** deste CT-e rejeitado e a **Chave** correta do documento de pagamento antecipado para que a equipe atualize o vínculo no envio.\n* Caso a operação atual não envolva pagamento antecipado (ou seja, uma prestação de serviço comum sem antecipação), solicite ao suporte a remoção desse vínculo, pois prestações sem antecipação não devem preencher o grupo de pagamento antecipado.\n\n**Reenvio:**\n\n* Um documento rejeitado pode ser corrigido e reenviado normalmente, sem necessidade de cancelamento. Após a confirmação dos ajustes no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão do CT-e utilizando exatamente o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após corrigir o vínculo a SEFAZ retornar outra crítica no grupo de pagamento antecipado (como chave duplicada na **Rejeição 1046** ou divergência de CNPJ na **Rejeição 1020**), me informe o novo código que te ajudo a ajustar no **Cavok**.",
+      "doc_type": "cte",
+      "codigos": [
+        "1020",
+        "1039",
+        "1046"
+      ],
+      "fontes": [
+        {
+          "titulo": "CTe_Nota_Tecnica_2026_002 v1.01.pdf",
+          "url": null
+        },
+        {
+          "titulo": "MOC CTe 4.00 - Portal dos Documentos Fiscais Eletrônicos - SVRS",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1046 do CT-e (Chave de acesso de DFe de antecipação repetida no grupo de informações do Pagamento antecipado): o que causa e como corrigir no emissor?",
+      "resposta": "Esta rejeição acontece porque, ao vincular os documentos de **pagamento antecipado** ao CT-e de fornecimento, **a mesma chave de acesso foi informada mais de uma vez**. A SEFAZ permite vincular mais de um documento de pagamento antecipado (de 1 a 99 chaves), mas exige que cada chave de 44 dígitos apareça apenas uma única vez na relação.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro do cadastro do documento de transporte, confira a seção de **Identificação / Dados Gerais** (onde constam os dados do documento atual e sua chave de acesso) e verifique os documentos de pagamento antecipado vinculados à operação.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **Chave** (dos documentos de pagamento antecipado vinculados): Caso o seu fluxo operacional ou integração permita visualizar essa lista, compare as chaves de **44 dígitos** vinculadas e remova a chave que estiver repetida, mantendo apenas uma ocorrência de cada CT-e de pagamento antecipado.\n  * **Número**, **Série** e **Tipo de Documento:** Confirme os dados do documento atual que será retransmitido.\n\n**Opção alternativa:**\n\n* Como o **Cavok** não apresenta na tela um campo manual específico para editar diretamente a lista de chaves de acesso de pagamento antecipado vinculadas ao CT-e, entre em contato com o suporte técnico informando o **Número** e a **Série** deste CT-e rejeitado para que a equipe identifique e remova a chave duplicada antes do reenvio.\n\n**Reenvio:**\n\n* Um documento rejeitado não chega a ser validado nem armazenado pela SEFAZ, mantendo sua numeração livre e **não devendo ser cancelado**. Após a confirmação do ajuste no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão do CT-e utilizando exatamente o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após remover a duplicidade a SEFAZ retornar outra crítica na validação do pagamento antecipado (como **1034** ou **1039**), me informe o novo código que já te ajudo a resolver no **Cavok**.",
+      "doc_type": "cte",
+      "codigos": [
+        "1046"
+      ],
+      "fontes": [
+        {
+          "titulo": "CTe_Nota_Tecnica_2026_002 v1.01.pdf",
+          "url": null
+        },
+        {
+          "titulo": "MOC CTe 4.00 - Portal dos Documentos Fiscais Eletrônicos - SVRS",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como encerrar um MDF-e anterior para corrigir a Rejeição 462 quando há um manifesto aberto há mais de 5 dias para a mesma placa e CNPJ [1]?",
+      "resposta": "Esta rejeição acontece porque existe um **MDF-e anterior autorizado há mais de 5 dias**, com até 2 UFs de percurso, para o **mesmo CNPJ e a mesma placa de veículo**, que ainda está **em aberto** na SEFAZ. Para liberar a emissão do novo manifesto, é necessário primeiro **encerrar esse MDF-e anterior**.\n\n**Como corrigir:**\n\n* No **Cavok**, acesse o menu **Financeiro > Notas fiscais > MDF-e**.\n* Localize na listagem o **MDF-e anterior que está em aberto** (você pode identificá-lo pela **Chave** de acesso informada na própria mensagem da Rejeição 462 ou filtrando pela **Placa do veículo**).\n\n**Localização do grupo:**\n\n* Dentro do cadastro do MDF-e anterior em aberto, acesse a seção de **Encerramento** (na tela principal do documento).\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (MDF-e — documento anterior em aberto):**\n  * **Município de Encerramento:** Selecione o município onde o descarregamento/transporte foi efetivamente concluído.\n  * **Data do Encerramento:** Informe a data em que o transporte foi encerrado.\n  * **Justificativa:** Preencha caso o fluxo operacional exija observação para o encerramento.\n* Após preencher esses campos, salve e execute a ação de **Encerramento do MDF-e** para transmitir o evento à SEFAZ.\n\n**Opção alternativa:**\n\n* Caso o MDF-e antigo em aberto tenha sido emitido em outro sistema ou não esteja visível na listagem do **Cavok** (sendo identificada apenas a chave de acesso retornada na mensagem da SEFAZ), realize o encerramento diretamente pelo emissor original onde ele foi transmitido ou entre em contato com o suporte técnico informando a **Chave** do manifesto pendente para apoio na verificação.\n* Se houver necessidade de registrar apenas o encerramento de um transporte já concluído há mais tempo, confirme sempre com o setor de logística qual foi o município real de descarregamento antes de enviar o evento.\n\n**Reenvio:**\n\n* O novo MDF-e que recebeu a Rejeição 462 **não foi validado nem gravado pela SEFAZ** e, por isso, **não deve ser cancelado**. Assim que o evento de encerramento do MDF-e anterior for confirmado pela SEFAZ, abra novamente o novo MDF-e no **Cavok** e faça a retransmissão utilizando o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após encerrar o manifesto anterior surgir alguma crítica no evento de encerramento (como a **Rejeição 461** de município inválido) ou outra rejeição no novo MDF-e, me avise o código que verificamos juntos.",
+      "doc_type": "mdfe",
+      "codigos": [
+        "461",
+        "462"
+      ],
+      "fontes": [
+        {
+          "titulo": "Nota Técnica 2016/001 Divulga alterações em regras de validação - SPED",
+          "url": null
+        },
+        {
+          "titulo": "Rejeição de MDFe: Como resolver? - SimplesCTe",
+          "url": null
+        },
+        {
+          "titulo": "MDF-e: o que é e quando é necessário emitir?",
+          "url": null
+        },
+        {
+          "titulo": "Rejeições MDF-e: Como resolver?",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "O que fazer para resolver a Rejeição 609 quando o MDF-e já consta como encerrado na base de dados da SEFAZ [1]?",
+      "resposta": "Esta rejeição acontece porque o MDF-e foi enviado com o **mesmo número, série e CNPJ base** de outro manifesto que **já foi encerrado na base de dados da SEFAZ**. Quando isso ocorre, a própria mensagem da SEFAZ retorna o número do protocolo e a data em que aquele documento anterior foi encerrado, e a única solução é **emitir um novo manifesto com uma nova numeração**.\n\n**Como corrigir:**\n\n* No **Cavok**, acesse o menu **Financeiro > Notas fiscais > MDF-e**.\n\n**Localização do grupo:**\n\n* Na listagem principal de manifestos, confira o registro rejeitado e acesse a seção de **Identificação / Dados Gerais** na tela do novo MDF-e que será emitido.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (MDF-e):**\n  * **Número:** Gere ou informe um **novo número** sequencial que ainda não tenha sido utilizado na SEFAZ.\n  * **Série** e **Sede:** Confirme se a série e a unidade emissora selecionadas estão corretas para a operação.\n  * **Status**, **Status SEFAZ** e **Mensagem SEFAZ:** Consulte na listagem o retorno do documento rejeitado para confirmar o protocolo e a data de encerramento do manifesto antigo.\n  * **Município de Encerramento** e **Data do Encerramento:** Caso a sua intenção não fosse emitir um novo manifesto, mas apenas registrar o encerramento de uma viagem, confirme nesses campos se o manifesto em questão já não havia sido encerrado anteriormente.\n\n**Opção alternativa:**\n\n* Caso o **Cavok** esteja gerando a numeração automaticamente e continue repetindo um **Número** que já foi usado e encerrado na SEFAZ (por exemplo, quando o manifesto anterior foi emitido em outro sistema ou houve dessincronização da sequência), entre em contato com o suporte técnico informando o último número autorizado/encerrado na SEFAZ para que a equipe ajuste a sequência numérica da **Série** na sua **Sede**.\n\n**Reenvio:**\n\n* Um documento rejeitado não é validado nem armazenado na SEFAZ, portanto **não deve ser cancelado**. Após gerar o novo MDF-e com a **nova numeração** no **Cavok**, salve o registro e execute a transmissão normalmente.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após avançar a numeração a SEFAZ retornar alguma trava de manifesto anterior em aberto para a mesma placa (como a **Rejeição 611**), me avise que te mostro como localizar e encerrar o documento pendente no **Cavok**.",
+      "doc_type": "mdfe",
+      "codigos": [
+        "609",
+        "611"
+      ],
+      "fontes": [
+        {
+          "titulo": "Rejeição de MDFe: Como resolver? - SimplesCTe",
+          "url": null
+        },
+        {
+          "titulo": "Rejeições MDF-e: Como resolver?",
+          "url": null
+        },
+        {
+          "titulo": "MDF-e: o que é e quando é necessário emitir?",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Quais dados do CT-e ou da NF-e vinculados preciso revisar no emissor para corrigir a Rejeição 875 de documento relacionado inválido [2, 3]?",
+      "resposta": "Esta rejeição acontece porque os dados do **CT-e** ou da **NF-e** vinculados ao MDF-e estão incorretos, incompletos ou divergem do documento oficial registrado na SEFAZ.\n\n**Como corrigir:**\n\n* No **Cavok**, acesse o menu **Financeiro > Notas fiscais > MDF-e** e abra o manifesto que recebeu a rejeição.\n\n**Localização do grupo:**\n\n* Na tela do MDF-e, confira primeiro a seção de **Identificação / Dados Gerais** (para validar o tipo de emitente) e, em seguida, acesse o grupo de **Município de Descarregamento** e a aba/tabela de **Documentos Relacionados (CT-e / NF-e)**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (MDF-e — Tabela Principal):**\n  * **Tipo de Emitente:** Confirme se o tipo selecionado está de acordo com os documentos vinculados (prestador de serviço de transporte deve vincular CT-e; transporte de carga própria deve vincular NF-e).\n  * **Quantidade total de CT-e relacionados no Manifesto** e **Quantidade total de NF-e relacionados no Manifesto:** Verifique se os totais correspondem aos documentos informados.\n* **Módulo Financeiro (MDF-e — Tabela de Documentos Relacionados):**\n  * **Chave CTe/Chave NFe:** Revise atentamente os **44 dígitos** da chave de acesso de cada documento vinculado, garantindo que o **número**, a **série**, o **CNPJ/CPF do emitente**, o mês/ano e o dígito verificador estejam exatos e sem duplicidade. Certifique-se também de que o CT-e ou a NF-e já foi autorizado e não está cancelado na SEFAZ.\n  * **Segundo código de barras:** Caso o documento relacionado tenha sido emitido em contingência, confira se essa informação está preenchida corretamente.\n  * **Indicador de Entrega:** Verifique se está adequado em situações de entrega parcial.\n\n**Opção alternativa:**\n\n* Se a chave de acesso estiver correta na tela, confirme no portal da SEFAZ se o CT-e ou a NF-e realmente já foi autorizado e, caso o documento seja de outro estado, aguarde alguns minutos caso haja instabilidade na integração estadual antes de reenviar. Se o vínculo continuar sendo rejeitado mesmo com os dados conferidos, entre em contato com o suporte técnico informando o **Número** do MDF-e e a chave do documento relacionado.\n\n**Reenvio:**\n\n* Um MDF-e rejeitado não é validado nem armazenado na SEFAZ, portanto **não deve ser cancelado nem inutilizado**. Após salvar as correções no **Cavok**, execute a retransmissão do manifesto utilizando exatamente o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após revisar a chave de acesso o manifesto retornar outra crítica sobre os documentos vinculados (como chave duplicada ou divergência de município de descarregamento), me informe o novo código que te ajudo a ajustar no **Cavok**.",
+      "doc_type": "nfe",
+      "codigos": [
+        "875"
+      ],
+      "fontes": [
+        {
+          "titulo": "Rejeições de MDF-e: Códigos de Erro e Soluções - Emitir CTe",
+          "url": null
+        },
+        {
+          "titulo": "Rejeições MDF-e: Como resolver?",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como ajustar o código IBGE do município de carregamento, descarregamento ou do emitente quando o MDF-e é rejeitado por município inexistente ou divergente da UF [4, 5]?",
+      "resposta": "Esta rejeição acontece porque o código de município (padrão IBGE de 7 dígitos) informado para o **carregamento**, o **descarregamento** ou o **emitente** do MDF-e não existe na tabela oficial do IBGE, foi informado em duplicidade ou está com os **dois primeiros dígitos incompatíveis com a UF declarada**.\n\n**Como corrigir:**\n\n* No **Cavok**, acesse o menu **Financeiro > Notas fiscais > MDF-e** e abra o manifesto rejeitado.\n\n**Localização do grupo:**\n\n* Na tela do MDF-e, confira a seção principal de **Identificação / Percurso** (para validar as UFs e os municípios de carregamento) e a seção relacionada de **Município de Descarregamento** (para validar os municípios de entrega).\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (MDF-e — Tabela Principal):**\n  * **UF Início** e **UF Fim:** Confirme se as siglas de estado de origem e destino estão corretas para a viagem.\n  * **Municípios de Carregamento:** Selecione novamente o município correto de coleta, garantindo que ele pertença à **UF Início** informada e que não exista o mesmo município repetido na lista.\n  * **Sede:** Verifique se a unidade emissora selecionada no manifesto está correta.\n* **Módulo Financeiro (MDF-e — Seção de Município de Descarregamento):**\n  * **Município:** Confira se cada município de descarregamento selecionado corresponde à **UF Fim** declarada e remova qualquer município duplicado na relação.\n* **Cadastro da Sede (edição via suporte):**\n  * **Município IBGE**, **Cidade** e **UF:** Caso a rejeição aponte especificamente para o **Município do Emitente**, confirme o código oficial de 7 dígitos da sua cidade na tabela do IBGE e verifique se os dois primeiros dígitos batem com a UF da empresa.\n\n**Opção alternativa:**\n\n* Como a alteração dos dados cadastrais da **Sede** (como **Município IBGE** e **UF** da empresa emissora) não fica disponível para edição manual diretamente na tela do MDF-e, caso a rejeição seja referente ao município do emitente ou se você perceber que algum município selecionado no sistema está com o código IBGE desatualizado, entre em contato com o suporte técnico informando o **Número**, a **Série** do MDF-e e o nome/código IBGE correto do município para que a equipe faça a correção.\n\n**Reenvio:**\n\n* Um documento rejeitado não é validado nem armazenado pela SEFAZ, mantendo a numeração livre e **não devendo ser cancelado**. Após salvar os ajustes no **Cavok**, execute a retransmissão do MDF-e utilizando exatamente o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após corrigir os municípios a SEFAZ retornar outra crítica relacionada ao percurso ou às UFs (como percurso interestadual ou encerramento pendente), me informe o código exibido que te ajudo a ajustar no **Cavok**.",
+      "doc_type": "mdfe",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "Nota Técnica 2016/001 Divulga alterações em regras de validação - SPED",
+          "url": null
+        },
+        {
+          "titulo": "Rejeições MDF-e: Como resolver?",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como corrigir a Rejeição 907 de assinatura digital inválida no MDF-e sem editar o arquivo XML após assinar [6, 7]?",
+      "resposta": "Esta rejeição acontece porque o **processo de assinatura digital do MDF-e não foi concluído corretamente** ou o arquivo do documento acabou sendo alterado depois de assinado. Para resolver sem editar o arquivo XML após a assinatura, é necessário **gerar e assinar o documento novamente** no **Cavok** e conferir as condições do certificado digital utilizado.\n\n**Como corrigir:**\n\n* No **Cavok**, acesse o menu **Financeiro > Notas fiscais > MDF-e** e localize o manifesto que recebeu a rejeição.\n\n**Localização do grupo:**\n\n* Na tela do documento, confira a seção de **Identificação / Dados Gerais** (onde constam os dados de emissão, a unidade emissora e o retorno da SEFAZ).\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (MDF-e — Tabela Principal):**\n  * **Sede:** Confirme se a unidade emissora selecionada no manifesto corresponde à empresa titular do certificado digital utilizado na assinatura.\n  * **Número** e **Série:** Verifique os dados do manifesto que será retransmitido após a nova geração/assinatura.\n  * **Status**, **Status SEFAZ** e **Mensagem SEFAZ:** Confira se o retorno exibido corresponde à falha de assinatura digital para acompanhar a atualização após o reenvio.\n  * **Dados do manifesto (Percurso, Carga, Veículo e Documentos Relacionados):** Certifique-se de que todas as alterações necessárias nos dados da viagem sejam feitas e salvas **antes** de transmitir novamente, garantindo que o documento seja gerado e assinado por completo em uma única etapa, sem edição posterior.\n\n**Opção alternativa:**\n\n* Como a assinatura digital é aplicada automaticamente durante a transmissão pelo **Cavok**, caso o erro continue ocorrendo após salvar o manifesto e tentar uma nova transmissão:\n  * Confirme se a **senha do certificado digital** está correta (quando aplicável ao seu modelo de certificado/instalação).\n  * Se utilizar certificado instalado localmente ou em ambiente próprio, teste o certificado em outro computador para descartar problemas locais.\n  * Caso o certificado esteja configurado no servidor ou em nuvem, entre em contato com o suporte técnico informando o **Número**, a **Série** e a **Sede** do MDF-e para que a equipe valide a instalação do certificado e verifique a atualização da biblioteca de criptografia do sistema.\n\n**Reenvio:**\n\n* Um documento rejeitado não é validado nem armazenado pela SEFAZ, portanto **não deve ser cancelado**. Após confirmar os dados no **Cavok** (sem realizar edições externas no arquivo após a assinatura), salve o registro e execute novamente a transmissão para que um novo arquivo seja gerado e assinado do zero.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após retransmitir o MDF-e surgir alguma crítica relacionada à validade ou à titularidade do certificado (como a **Rejeição 901**), me informe o código exibido que te ajudo a verificar.",
+      "doc_type": "mdfe",
+      "codigos": [
+        "901",
+        "907"
+      ],
+      "fontes": [
+        {
+          "titulo": "Rejeições de MDF-e: Códigos de Erro e Soluções - Emitir CTe",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como corrigir a rejeição E352 na NFS-e Nacional quando o Código NBS é rejeitado por não ter nove dígitos numéricos?",
+      "resposta": "Esta rejeição acontece porque o **Código NBS** informado para o serviço não segue o padrão oficial da Receita Federal, que exige exatamente **9 dígitos numéricos** (sem pontos, traços ou espaços). Geralmente, o erro ocorre quando o código foi preenchido de forma incompleta (apenas com os primeiros dígitos de capítulo ou posição) ou com pontuação.\n\n**Como corrigir:**\n\n* Para corrigir definitivamente para as próximas emissões, acesse o cadastro do serviço no **Cavok** pelo menu **Suprimentos > Cadastros > Serviços**.\n* Para corrigir a nota atual rejeitada, acesse **Financeiro > Notas fiscais** e abra o módulo da **NFS-e Nacional**.\n\n**Localização do grupo:**\n\n* No cadastro de **Serviços**, localize a seção de **Dados Fiscais / Tributação do Serviço**.\n* Na **NFS-e Nacional**, abra o documento rejeitado e acesse a seção de **Serviço Prestado** (onde ficam o serviço selecionado, a descrição e os códigos fiscais).\n\n**Preenchimento dos campos:**\n\n* **Módulo Suprimentos (Serviços):**\n  * **Código NBS:** Informe o código completo da tabela NBS com exatamente **9 dígitos numéricos** (iniciando pelo dígito `1`, sem pontos, barras ou espaços) correspondente ao serviço prestado.\n  * **Código de tributação nacional do ISSQN.:** Confirme se o código de serviço da Lei Complementar nº 116/2003 também está preenchido corretamente.\n* **Módulo Financeiro (NFS-e Nacional):**\n  * **Serviço:** Confira se o serviço correto está selecionado.\n  * **Importar parâmetros do serviço:** Caso tenha atualizado o código no cadastro do serviço, marque ou acione esta opção para puxar os dados atualizados para a nota.\n  * **Código NBS correspondente ao serviço prestado.:** Confirme se o campo ficou preenchido exatamente com os **9 dígitos numéricos**.\n\n**Opção alternativa:**\n\n* Se você não souber qual é o código completo de 9 dígitos para a sua atividade, consulte a tabela oficial da NBS (por exemplo, códigos como `118064000` para serviços combinados de escritório e apoio administrativo, informando apenas os números sem pontuação) junto à sua contabilidade. Caso o campo **Código NBS** não permita salvar sem pontuação ou apresente bloqueio na tela, entre em contato com o suporte técnico informando o nome do **Serviço** e o número da **DPS** para verificação.\n\n**Reenvio:**\n\n* Uma nota fiscal rejeitada não é validada nem armazenada pelo ambiente nacional, portanto **não deve ser cancelada** e sua numeração continua livre. Após salvar o ajuste no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão da NFS-e Nacional normalmente.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após informar os 9 dígitos do Código NBS surgir alguma crítica sobre compatibilidade com o código de tributação nacional do ISSQN ou com os novos campos de IBS/CBS, me informe o código exibido que te ajudo a ajustar no **Cavok**.",
+      "doc_type": "nfse",
+      "codigos": [
+        "352"
+      ],
+      "fontes": [
+        {
+          "titulo": "Anexoa_Ia_NBSa_2.0a_coma_alteraa_esa_6.12.18.pdf",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfse_nacional/EmissaoDPSXml.html",
+          "url": null
+        },
+        {
+          "titulo": "Campos Da NFSe: Quais São E Como Preencher - Qive",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "O que ajustar no emissor para resolver o erro de validação de endereço no exterior (cEndPost/cPais) ao emitir uma NFS-e Nacional para tomador estrangeiro?",
+      "resposta": "Este erro acontece porque o **endereço no exterior** do tomador estrangeiro está incompleto ou fora do formato exigido pela **NFS-e Nacional** — especialmente no **código do país** (que deve seguir o padrão internacional de 2 letras) ou no **código postal do exterior** (que aceita de 1 a 11 caracteres alfanuméricos, sem usar o formato de CEP brasileiro).\n\n**Como corrigir:**\n\n* Primeiro, acesse o cadastro do tomador estrangeiro no **Cavok** pelo menu **Comercial > Clientes > Cadastro de clientes**.\n* Em seguida, acesse a nota fiscal rejeitada em **Financeiro > Notas fiscais**, abrindo o módulo da **NFS-e Nacional**.\n\n**Localização do grupo:**\n\n* No cadastro do cliente, confira as seções de **Dados Gerais / Identificação** e **Endereço**.\n* Na **NFS-e Nacional**, confira a seção de **Tomador / Serviço Prestado**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Comercial (Cadastro de clientes):**\n  * **Internacional:** Certifique-se de que esta opção esteja marcada para indicar que o cliente é do exterior.\n  * **País:** Selecione ou informe o país do endereço do tomador utilizando o código oficial de **2 letras** no padrão internacional (Tabela ISO).\n  * **CEP:** Informe o código de endereçamento postal do país de destino com **1 a 11 caracteres** (letras e/ou números, conforme o padrão do país do cliente), sem deixar em branco.\n  * **Cidade:** Preencha o nome completo da cidade no exterior (até 60 caracteres).\n  * **UF:** Quando o cadastro exigir o preenchimento da UF ou região, informe a província/estado no exterior (ou **EX**, quando aplicável ao campo estadual).\n  * **Endereço**, **Número** e **Bairro:** Preencha o logradouro, o número e o bairro do endereço no exterior (sem deixar campos obrigatórios vazios).\n  * **Número de Identificação Fiscal no exterior:** Informe o identificador fiscal do cliente no país dele (NIF). Caso não possua, deixe em branco e preencha o campo **Motivo para não informação do NIF** (indicando se é dispensado ou não exigido).\n  * **CNPJ/CPF** e **Insc. Municipal:** Deixe esses campos em branco para tomadores domiciliados no exterior.\n* **Módulo Financeiro (NFS-e Nacional):**\n  * **Cliente:** Selecione novamente o cadastro do cliente atualizado para carregar os novos dados de endereço na nota.\n  * **País de prestação do serviço (Ext):** Caso o serviço também tenha sido prestado fora do Brasil, confirme se o país de prestação está selecionado corretamente no padrão internacional de **2 letras**.\n\n**Opção alternativa:**\n\n* Caso o cadastro do cliente já esteja com o país no padrão de 2 letras e o código postal com até 11 caracteres, mas o sistema bloqueie o salvamento por exigir formato de CEP brasileiro ou não permita limpar o campo de documento nacional, entre em contato com o suporte técnico informando o **Nome / Razão Social** do cliente e o número da **DPS** para que a equipe ajuste o vínculo do endereço internacional na geração do documento.\n\n**Reenvio:**\n\n* Uma nota fiscal rejeitada não é validada nem armazenada pelo ambiente nacional, portanto **não deve ser cancelada** e sua numeração continua livre. Após salvar o cadastro do cliente e atualizar os dados na nota no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão da NFS-e Nacional.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após ajustar o endereço no exterior surgir alguma crítica relacionada à exportação de serviços ou ao **Código de Tributação Nacional** na **NFS-e Nacional**, me informe o código exibido que te ajudo a configurar no **Cavok**.",
+      "doc_type": "nfse",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfse_nacional/EmissaoDPSXml.html",
+          "url": null
+        },
+        {
+          "titulo": "nt-003-1-2-se-cgnfse-novo-layout-rtc.pdf",
+          "url": null
+        },
+        {
+          "titulo": "Campos Da NFSe: Quais São E Como Preencher - Qive",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como corrigir a rejeição E0964 na NFS-e Nacional quando o grupo de tributação regular do IBS e da CBS foi preenchido indevidamente?",
+      "resposta": "Esta rejeição acontece porque foram preenchidas informações no grupo de **Tributação Regular do IBS e da CBS**, que só deve ser utilizado em operações específicas com condição suspensiva ou resolutória (para demonstrar qual seria o imposto caso o benefício ou suspensão não fosse cumprido). Para a operação informada na nota, o enquadramento tributário selecionado não permite o envio desses dados.\n\n**Como corrigir:**\n\n* Para corrigir a nota fiscal rejeitada no **Cavok**, acesse **Financeiro > Notas fiscais** e abra o módulo da **NFS-e Nacional**.\n* Para evitar que o erro se repita nas próximas emissões, ajuste também o cadastro do serviço em **Suprimentos > Cadastros > Serviços**.\n\n**Localização do grupo:**\n\n* Na **NFS-e Nacional**, abra o documento rejeitado e acesse a seção de **Tributação do IBS / CBS** (junto aos dados do serviço prestado).\n* No cadastro de **Serviços**, localize a seção de **Tributação / Reforma Tributária (IBS e CBS)**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (NFS-e Nacional):**\n  * **IBS CBS situação tributária regular** e **IBS CBS classificação tributária regular:** Deixe ambos os campos **em branco** (limpos), caso a operação não possua condição suspensiva ou resolutória que exija essa informação.\n  * **IBS CBS situação tributária** e **IBS CBS classificação tributária:** Confirme se o enquadramento principal da operação está selecionado corretamente conforme a natureza do serviço prestado.\n  * **Importar parâmetros do serviço:** Caso tenha corrigido primeiro o cadastro do serviço, utilize esta opção na nota para atualizar os parâmetros tributários automaticamente.\n* **Módulo Suprimentos (Serviços):**\n  * **IBS CBS situação tributária regular** e **IBS CBS classificação tributária regular:** Remova os valores preenchidos, deixando os campos vazios para serviços que não utilizam tributação regular.\n  * **IBS CBS situação tributária** e **IBS CBS classificação tributária:** Revise se os códigos principais configurados no serviço estão corretos.\n\n**Opção alternativa:**\n\n* Caso os campos de tributação regular não estejam visíveis ou editáveis na tela da nota fiscal, ou voltem a ser preenchidos automaticamente após salvar, entre em contato com o suporte técnico informando o **Número** da DPS e o nome do **Serviço** para que a equipe limpe a parametrização na geração do documento.\n\n**Reenvio:**\n\n* Uma nota fiscal rejeitada não chega a ser validada nem armazenada pelo ambiente nacional, portanto **não deve ser cancelada** e sua numeração permanece livre. Após salvar os ajustes no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão da **NFS-e Nacional** normalmente.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após limpar a tributação regular surgir outra crítica relacionada ao código de situação ou classificação tributária do IBS/CBS na **NFS-e Nacional**, me informe o código exibido para ajustarmos juntos.",
+      "doc_type": "nfse",
+      "codigos": [
+        "E0964"
+      ],
+      "fontes": [
+        {
+          "titulo": "nt-003-1-2-se-cgnfse-novo-layout-rtc.pdf",
+          "url": null
+        },
+        {
+          "titulo": "https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria",
+          "url": null
+        },
+        {
+          "titulo": "nota-tecnica-009-se-cgnfs-e-v-1-01",
+          "url": null
+        },
+        {
+          "titulo": "CTe_Nota_Tecnica_2026_002 v1.01.pdf",
+          "url": null
+        },
+        {
+          "titulo": "Créditos de IBS e CBS: regras, o que gera e não gera créditos",
+          "url": null
+        },
+        {
+          "titulo": "dicion_rio_de_dados_mapeado_por_rotas_atualizado.txt",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Quais campos revisar no emissor quando ocorre rejeição por conflito entre a opção pelo Simples Nacional, o Regime Especial de Tributação ou a alíquota do ISSQN na NFS-e Nacional?",
+      "resposta": "Esta rejeição acontece porque os dados de enquadramento da empresa (**Simples Nacional** e **Regime Especial de Tributação**) estão em conflito entre si ou incompatíveis com a **alíquota do ISSQN** informada na nota. Isso ocorre, por exemplo, quando uma empresa optante pelo Simples Nacional está com um regime especial incompatível marcado, quando a alíquota do ISSQN é enviada para um município que já parametriza o percentual automaticamente, ou quando há divergência no cálculo para MEI ou empresa que ultrapassou o sublimite.\n\n**Como corrigir:**\n\n* No **Cavok**, revise primeiro o cadastro do serviço em **Suprimentos > Cadastros > Serviços**.\n* Em seguida, acesse a nota fiscal rejeitada em **Financeiro > Notas fiscais**, abrindo o módulo da **NFS-e Nacional**.\n\n**Localização do grupo:**\n\n* No cadastro de **Serviços**, acesse a seção de **Tributação / Dados Fiscais do Serviço**.\n* Na **NFS-e Nacional**, abra o documento rejeitado e verifique as seções de **Identificação / Sede** e **Serviço Prestado / Tributação do ISSQN**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Suprimentos (Serviços):**\n  * **Tributação do ISSQN sobre o serviço prestado:** Confirme se a tributação selecionada (exigível, não incidência, isenção, etc.) condiz com o regime da empresa e a operação.\n  * **Alíquota ISS(%):** Verifique se o percentual informado está correto para a tabela do Simples Nacional (quando aplicável e houver retenção) ou para a legislação do município de incidência. Caso o município conveniado ao padrão nacional calcule a alíquota automaticamente ou a empresa seja MEI, remova a alíquota se não houver exigência de preenchimento.\n  * **Tipo de retencao do ISSQN** (ou **Tipo de Retenção de ISS**): Confirme se a retenção está configurada corretamente (lembrando que empresas enquadradas como MEI não sofrem retenção de ISSQN).\n  * **Valor percentual aproximado do total do Simples Nacional (%):** Confira se o percentual aproximado está adequado quando aplicável.\n* **Módulo Financeiro (NFS-e Nacional):**\n  * **Sede:** Confirme se a unidade emissora selecionada na nota é a correta.\n  * **Importar parâmetros do serviço:** Após ajustar o cadastro do serviço, utilize esta opção na nota para atualizar os parâmetros tributários automaticamente.\n  * **Valor da alíquota (%) relativo ao município sujeito ativo do ISSQN..:** Revise se a alíquota informada na nota está coerente com o regime da empresa e com a regra do município de incidência.\n* **Cadastro da Sede (edição via suporte):**\n  * **Situação perante Simples Nacional**, **Regime de Apuração Tributária pelo Simples Nacional**, **Tipos de Regimes Especiais de Tributação Municipal**, **Regime Especial (ISSQN)**, **Regime Tributário** e **SIMPLES Nacional:** Confirme com sua contabilidade qual é a combinação exata vigente no CNPJ da empresa (se Não Optante, MEI ou ME/EPP, se o ISSQN é recolhido pelo Simples ou por fora, e qual regime especial municipal se aplica).\n\n**Opção alternativa:**\n\n* Como os campos de **Simples Nacional** e **Regime Especial de Tributação** ficam no cadastro da **Sede** (que possui edição restrita ao suporte), se você já revisou a alíquota e a tributação no cadastro do serviço e o conflito persistir, entre em contato com o suporte técnico informando o **Número** da DPS, a **Sede** e o enquadramento correto confirmado pela sua contabilidade (opção pelo Simples Nacional, forma de apuração do ISSQN e regime especial municipal) para que a equipe atualize os parâmetros da empresa.\n\n**Reenvio:**\n\n* Uma nota fiscal rejeitada não chega a ser validada nem armazenada pelo ambiente nacional, portanto **não deve ser cancelada** e sua numeração permanece livre. Após salvar os ajustes no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão da **NFS-e Nacional** normalmente.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se quiser confirmar exatamente como preencher esses campos para um caso específico — como **MEI**, **ME/EPP com retenção de ISSQN** ou **empresa que ultrapassou o sublimite** —, me diga o enquadramento da empresa que detalho a configuração ideal.",
+      "doc_type": "nfse",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfse_nacional/EmissaoDPSXml.html",
+          "url": null
+        },
+        {
+          "titulo": "Erros_e_Alertas.csv",
+          "url": null
+        },
+        {
+          "titulo": "Tabela CNAE x Código de Serviço: relação LC 116 e consulta",
+          "url": null
+        },
+        {
+          "titulo": "Sistema Nacional Nota Fiscal de Serviço Eletrônica - Portal Gov.br",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como resolver a rejeição por preenchimento indevido dos grupos de IBS e CBS na NFS-e Nacional quando o CST informado indica isenção (400) ou imunidade e não incidência (410)?",
+      "resposta": "Esta rejeição acontece porque o serviço foi enquadrado com **CST 400 (Isenção)** ou **CST 410 (Imunidade e não incidência)**, situações em que **não é permitido preencher os grupos detalhados de valores, alíquotas ou tributação do IBS e da CBS**. Quando esses campos adicionais são informados ou deixados preenchidos junto a esses códigos, o ambiente nacional recusa a emissão.\n\n**Como corrigir:**\n\n* Para corrigir definitivamente para as próximas emissões, acesse no **Cavok** o menu **Suprimentos > Cadastros > Serviços**.\n* Para corrigir a nota fiscal rejeitada, acesse **Financeiro > Notas fiscais** e abra o módulo da **NFS-e Nacional**.\n\n**Localização do grupo:**\n\n* No cadastro de **Serviços**, localize a seção de **Tributação / Reforma Tributária (IBS e CBS)**.\n* Na **NFS-e Nacional**, abra o documento rejeitado e acesse a seção de **Serviço Prestado / Tributação do IBS e CBS**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Suprimentos (Serviços):**\n  * **IBS CBS situação tributária** e **IBS CBS classificação tributária:** Confirme se o código **400 (Isenção)** ou **410 (Imunidade e não incidência)** e a respectiva classificação tributária estão corretos para o serviço prestado.\n  * **Campos detalhados de IBS e CBS (limpar/deixar em branco):** Remova os valores dos campos **Código de Classificação do Crédito Presumido.**, **IBS CBS situação tributária regular**, **IBS CBS classificação tributária regular**, **Alíquota da UF para IBS da localidade de incidência**, **Alíquota do Município para IBS da localidade de incidência**, **Alíquota da União para CBS**, **Percentual de redução de alíquota em compra governamental**, **Valor total IBS do diferimento UF**, **Alíquota Efetiva do IBS da UF**, **Valor total IBS do diferimento município**, **Alíquota efetiva do IBS do município**, **Total IBS do diferimento do município** e **Valor CBS diferimento**.\n* **Módulo Financeiro (NFS-e Nacional):**\n  * **Importar parâmetros do serviço:** Após ajustar e salvar o cadastro do serviço, utilize esta opção na nota para atualizar os parâmetros tributários automaticamente.\n  * **IBS CBS situação tributária** e **IBS CBS classificação tributária:** Confirme se o código **400** ou **410** e a classificação tributária foram carregados corretamente.\n  * **Campos detalhados de IBS e CBS (limpar/deixar em branco):** Certifique-se de que os campos **Código de Classificação do Crédito Presumido.**, **IBS CBS situação tributária regular**, **IBS CBS classificação tributária regular**, **Percentual de diferimento para o IBS estadual.**, **Percentual de diferimento para o IBS municipal.** e **Percentual de diferimento para a CBS.** estejam vazios.\n\n**Opção alternativa:**\n\n* Caso todos os campos detalhados de IBS e CBS já estejam limpos no cadastro do serviço e na nota fiscal, mas a rejeição continue ocorrendo no envio, entre em contato com o suporte técnico informando o **Número da DPS**, a **Sede** e o **Serviço** para que a equipe revise a supressão automática desses grupos na geração do documento quando o CST for 400 ou 410.\n\n**Reenvio:**\n\n* Uma nota fiscal rejeitada não chega a ser validada nem gravada no banco de dados do governo, portanto **não deve ser cancelada** e sua numeração permanece livre. Após salvar os ajustes no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão da **NFS-e Nacional** normalmente.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se após limpar os grupos detalhados a **NFS-e Nacional** retornar alguma crítica sobre a compatibilidade entre a classificação tributária informada e o código do serviço, me informe o novo código de erro para ajustarmos juntos no **Cavok**.",
+      "doc_type": "nfse",
+      "codigos": [
+        "400"
+      ],
+      "fontes": [
+        {
+          "titulo": "nota-tecnica-009-se-cgnfs-e-v-1-01",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como compor a base de cálculo do ICMS interestadual somando frete, seguro e despesas acessórias e subtraindo os descontos?",
+      "resposta": "Para compor a **base de cálculo do ICMS interestadual**, a regra aplicada é:\n\n> **Base de Cálculo do ICMS = `(Valor dos Produtos + Valor do Frete + Valor do Seguro + Outras Despesas Acessórias) - Descontos`**\n\nNessa composição, o frete (quando cobrado do destinatário ou realizado por conta do remetente em separado), o seguro e as despesas acessórias são somados ao valor dos produtos, subtraindo-se os descontos incondicionais concedidos na operação. Vale lembrar que o ICMS já é calculado \"por dentro\" (embutido no valor da operação) e que, em vendas para não contribuintes ou para uso e consumo, o IPI também passa a integrar a base de cálculo.\n\n**Como corrigir:**\n\n* No **Cavok**, acesse o menu **Financeiro > Notas fiscais > NF-e** e abra a nota fiscal correspondente à operação interestadual.\n\n**Localização do grupo:**\n\n* Na tela da NF-e, acesse as seções de **Totais da Nota Fiscal / Valores** e **Cálculo do Imposto (ICMS)**, além das configurações de **Composição do Valor Total**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (NF-e):**\n  * **Tipo de Operação:** Confirme se está selecionado como operação interestadual.\n  * **Valor Produtos:** Verifique o valor total das mercadorias da nota.\n  * **Valor Frete**, **Valor Seguro** e **Outras Despesas:** Informe os valores cobrados do destinatário que devem ser somados à base de cálculo do ICMS.\n  * **Valor Desconto:** Informe o valor do desconto incondicional a ser subtraído da base.\n  * **ICMS/BC:** Confira se o resultado exibido corresponde à soma dos produtos, frete, seguro e despesas acessórias menos os descontos (ou acrescido do IPI, caso seja venda para uso/consumo ou não contribuinte).\n  * **Incluir Valor Produtos no valor total**, **Incluir Valor Frete no valor total**, **Incluir Valor Seguro no valor total**, **Incluir Valor Outras no valor total** e **Incluir Valor Desconto no valor total:** Confirme se as opções aplicáveis à sua operação estão marcadas corretamente para refletir os valores na nota.\n  * **Zerar BC nos itens:** Certifique-se de que esta opção esteja **desmarcada** para que a base de cálculo do ICMS seja apurada normalmente.\n\n**Opção alternativa:**\n\n* Caso os valores unitários dos itens ou os parâmetros de cálculo automático não estejam somando corretamente o frete, seguro ou despesas acessórias na **ICMS/BC** (ou em situações com redução de base de cálculo ou substituição tributária), revise também a parametrização fiscal do produto/operação ou acione o suporte técnico informando o **Número** e a **Série** da NF-e para conferência da regra de cálculo aplicada.\n\n**Reenvio:**\n\n* Se a nota fiscal ainda estiver em edição ou tiver sido rejeitada pela SEFAZ (situação em que não há registro autorizado e não se deve cancelar o documento), após salvar os valores ajustados no **Cavok**, clique em **Recalcular tributos** (ou utilize **Importar Parametrização (TODOS)**, se aplicável) e execute a transmissão utilizando o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📊 Se quiser validar o passo a passo seguinte — como aplicar a alíquota interestadual sobre essa base para calcular o **DIFAL** ou a **Substituição Tributária (ICMS-ST)** —, me informe os dados da operação que montamos o exemplo completo.",
+      "doc_type": null,
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "Substituição Tributária (ST): o que é, como funciona e cálculos",
+          "url": null
+        },
+        {
+          "titulo": "ICMS SP: Alíquotas, Regras e Como Funciona - Tributo Devido",
+          "url": null
+        },
+        {
+          "titulo": "RICMS/PR",
+          "url": null
+        },
+        {
+          "titulo": "Tabela ICMS 2026: Alíquotas Atualizadas dos 27 Estados - Tributo Devido",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Quando aplicar as alíquotas interestaduais de 4%, 7% ou 12% e como considerar o adicional de FCP na alíquota interna do estado de destino?",
+      "resposta": "A escolha da alíquota interestadual correta e a inclusão do **FCP (Fundo de Combate à Pobreza)** na alíquota interna de destino seguem regras nacionais e estaduais:\n\n**Quando aplicar cada alíquota interestadual:**\n* **4%:** Para **produtos importados** ou mercadorias com **conteúdo de importação superior a 40%**, para qualquer estado de destino.\n* **7%:** Quando a venda sai de um estado do **Sul ou Sudeste (exceto Espírito Santo)** com destino a estados do **Norte, Nordeste, Centro-Oeste ou Espírito Santo**.\n* **12%:** Para todas as **demais operações interestaduais** (como vendas dentro do próprio eixo Sul/Sudeste exceto ES, ou saídas de Norte, Nordeste, Centro-Oeste e ES para qualquer outro estado).\n\n**Como considerar o FCP na alíquota interna de destino:**\n* O **FCP** é um adicional de **1% a 2%** (ou até 4% em produtos selecionados de certos estados) cobrado pela UF de destino em vendas para consumidor final.\n* Estados como **Rio de Janeiro (2%)**, **Alagoas (1%)** e **Sergipe (1%)** aplicam o FCP de forma geral, enquanto outros estados cobram o adicional apenas sobre **produtos específicos** (como bebidas, fumo, perfumaria/cosméticos, entre outros).\n* Para compor a alíquota de destino no cálculo do DIFAL, **some o percentual do FCP à alíquota interna do produto no estado de destino** (por exemplo: 18% de ICMS interno + 2% de FCP = **20%**; ou 20% + 2% = **22%**).\n\n**Como corrigir:**\n\n* No **Cavok**, acesse **Financeiro > Notas fiscais > Configurações > Parametrizações NFe** para configurar a regra fiscal da operação.\n* Em seguida, abra a nota fiscal correspondente em **Financeiro > Notas fiscais > NF-e** para atualizar e conferir os valores calculados.\n\n**Localização do grupo:**\n\n* Em **Parametrizações NFe**, localize as abas/seções de **ICMS** (tributação de origem) e **ICMS Interestadual** (regras de DIFAL e alíquota do destino).\n* Na tela da **NF-e**, confira a seção de **Cálculo do Imposto / Totais da Nota Fiscal**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (Parametrizações NFe — seção ICMS):**\n  * **Situação Tributária**, **ICMS Origem** e **UF Destino:** Confirme a tributação e a origem da mercadoria (especialmente para produtos importados sujeitos à alíquota de 4%).\n  * **Alíquota (%)** e **Redução BC (%):** Caso haja benefício de redução de base de cálculo exclusivo no estado de destino, mantenha o campo **Redução BC (%)** da origem em branco ou zerado (`0,00`) para que o ICMS de origem incida sobre a base cheia.\n* **Módulo Financeiro (Parametrizações NFe — seção ICMS Interestadual):**\n  * **UF/Origem** e **UF/Destino:** Selecione os estados envolvidos na operação.\n  * **Alíquota Interestadual (%):** Informe **4,00**, **7,00** ou **12,00**, conforme a regra da operação.\n  * **Alíquota Interna da UF de Destino (%):** Informe a alíquota interna do estado de destino **já somada ao percentual do FCP**, quando o estado ou o produto estiver sujeito ao adicional (ex.: `20,00` para 18% + 2% de FCP).\n  * **Redução BC (%):** Preencha apenas se houver benefício de redução de base de cálculo vigente no destino.\n  * **Tipo cálculo DIFAL:** Selecione o método aplicável (como **Base dupla**, quando exigido pela legislação do estado de destino).\n* **Módulo Financeiro (NF-e):**\n  * **Tipo de Operação**, **Consumidor Final** e **CFOP:** Confirme se a nota está marcada como operação interestadual para consumidor final, quando aplicável.\n  * **Importar Parametrização (TODOS):** Utilize esta opção na nota para puxar as alíquotas recém-configuradas.\n  * **ICMS/Total FCP**, **ICMS/Total UF Destino** e **ICMS/Total UF Remetente:** Confira se os totais apurados refletem corretamente a alíquota interestadual e o FCP do destino.\n\n**Opção alternativa:**\n\n* Caso um estado exija o destaque do FCP em regra diferenciada por NCM ou caso o cálculo em **Base dupla** apresente divergência específica nos totais da NF-e mesmo após atualizar a parametrização, entre em contato com o suporte técnico informando o **Número** da NF-e, o **CFOP**, o **NCM** e as UFs de origem e destino para validação da regra aplicada.\n\n**Reenvio:**\n\n* Se a nota fiscal ainda estiver em rascunho ou tiver sido rejeitada pela SEFAZ (caso em que não deve ser cancelada), após salvar os ajustes no **Cavok**, clique em **Recalcular tributos** e realize a transmissão utilizando o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se quiser simular o cálculo completo do DIFAL (inclusive com **Base dupla** ou redução de base de cálculo) para um estado de destino específico, me informe a UF de origem, a UF de destino e se o produto é nacional ou importado.",
+      "doc_type": null,
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "Alíquota Interestadual ICMS 2026 (4%, 7% e 12%), Interna e FCP por Estado | Brasil NFe",
+          "url": null
+        },
+        {
+          "titulo": "ICMS interestadual: alíquotas, cálculo e regras para 2026 - Serasa",
+          "url": null
+        },
+        {
+          "titulo": "Tabela DIFAL 2026: alíquotas atualizadas - Blog da Fiscal.io",
+          "url": null
+        },
+        {
+          "titulo": "Tabela ICMS 2026: Alíquotas Atualizadas dos 27 Estados - Tributo Devido",
+          "url": null
+        },
+        {
+          "titulo": "Análise Técnica - DIFAL MG e Parametrização no CAVOK ERP.pdf",
+          "url": null
+        },
+        {
+          "titulo": "dicion_rio_de_dados_mapeado_por_rotas_atualizado.txt",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como configurar a base dupla no cálculo do DIFAL para consumidor final não contribuinte em Minas Gerais quando há redução de base de cálculo no destino?",
+      "resposta": "Para operações interestaduais destinadas a consumidor final não contribuinte em **Minas Gerais** com benefício de redução de base de cálculo no destino, a regra estadual determina que o imposto da **origem** seja calculado sobre a **Base Dupla Cheia** (sem redução) e o imposto de **destino** seja calculado sobre a **Base Dupla Reduzida**.\n\n**Como corrigir:**\n\n* No **Cavok**, acesse **Financeiro > Notas fiscais > Configurações > Parametrizações NFe** e abra a parametrização correspondente à operação (CFOP, NCM e Sede).\n* Após salvar a regra, abra a nota fiscal em **Financeiro > Notas fiscais > NF-e** para atualizar os cálculos.\n\n**Localização do grupo:**\n\n* Em **Parametrizações NFe**, utilize dois blocos distintos: primeiro a seção de **ICMS** (regra de origem) e, em seguida, a seção de **ICMS Interestadual** (regra do DIFAL).\n* Na tela da **NF-e**, confira a seção de **Cálculo do Imposto / Totais da Nota Fiscal**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (Parametrizações NFe — seção ICMS):**\n  * **Redução BC (%):** Mantenha o campo **em branco** ou preenchido com **0,00**. Dessa forma, o ICMS da UF de origem (4% ou 12%, por exemplo) incidirá sobre a **Base Dupla Cheia**, sem aplicar o benefício do destino.\n* **Módulo Financeiro (Parametrizações NFe — seção ICMS Interestadual):**\n  * **UF/Origem:** Selecione o estado da empresa emitente.\n  * **UF/Destino:** Selecione **MG**.\n  * **Redução BC (%):** Informe o percentual de redução da base de cálculo válido no estado de destino (por exemplo, `20,00` ou `77,78`, conforme o benefício fiscal aplicável).\n  * **Alíquota Interestadual (%):** Informe a alíquota interestadual da operação (como `4,00` para importados ou `12,00` para nacionais).\n  * **Alíquota Interna da UF de Destino (%):** Informe a alíquota interna de Minas Gerais (como `18,00`, ou `20,00` quando somada a 2% de FCP).\n  * **Tipo cálculo DIFAL:** Selecione a opção **Base dupla**.\n* **Módulo Financeiro (NF-e):**\n  * **Consumidor Final** e **Tipo de Operação:** Confirme se a nota está configurada como operação interestadual para consumidor final.\n  * **Importar Parametrização (TODOS):** Utilize esta opção na nota para aplicar a nova regra configurada.\n  * **ICMS/Total FCP**, **ICMS/Total UF Destino** e **ICMS/Total UF Remetente:** Confira os totais apurados após a atualização.\n\n**Opção alternativa:**\n\n* Quando o percentual de redução no destino fizer com que a carga tributária efetiva de destino fique igual ou inferior à da origem (como ocorre em reduções elevadas sobre produtos importados a 4%), o resultado do DIFAL será zerado ou dispensado.\n* Caso a nota continue apresentando valores divergentes após configurar a **Base dupla** e reimportar os parâmetros, entre em contato com o suporte técnico informando o **Número** e a **Série** da NF-e, o **CFOP** e o **NCM** para conferência da regra aplicada.\n\n**Reenvio:**\n\n* Se a nota fiscal ainda estiver em edição ou tiver sido rejeitada pela SEFAZ (caso em que não deve ser cancelada), após salvar os ajustes no **Cavok**, clique em **Recalcular tributos** e realize a transmissão utilizando o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n🧮 Se quiser conferir os valores de um exemplo prático com esses parâmetros (como a diferença entre uma redução de 20% ou de 77,78% na base de destino em MG), me informe o valor da operação e a alíquota interestadual que simulamos passo a passo.",
+      "doc_type": null,
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "Análise Técnica - DIFAL MG e Parametrização no CAVOK ERP.pdf",
+          "url": null
+        },
+        {
+          "titulo": "dicion_rio_de_dados_mapeado_por_rotas_atualizado.txt",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como calcular o DIFAL nas vendas interestaduais para não contribuinte e identificar quando a diferença entre a carga tributária de destino e a de origem zera o imposto a recolher?",
+      "resposta": "O cálculo do **DIFAL** em vendas interestaduais para consumidor final não contribuinte apura a diferença entre o imposto calculado pela alíquota interna do estado de destino (incluindo o adicional de FCP, quando houver) e o imposto da alíquota interestadual da operação (`4%` para importados, `7%` ou `12%` conforme origem e destino).\n\n**Passo a passo do cálculo (no modelo de Base Dupla):**\n1. **Base Dupla Cheia (Origem):** Divida o valor da operação (sem ICMS por dentro) por `(1 − Alíquota Interna do Destino)`.\n2. **ICMS Origem:** Multiplique a Base Dupla Cheia pela alíquota interestadual (`4%`, `7%` ou `12%`).\n3. **Base e ICMS Destino:**\n   * *Sem benefício fiscal no destino:* Multiplique a mesma Base Dupla Cheia pela alíquota interna de destino (já somada ao FCP, quando aplicável).\n   * *Com redução de base de cálculo no destino:* Aplique primeiro o percentual de redução sobre a base para obter a **Base Dupla Reduzida** e multiplique pela alíquota interna de destino.\n4. **DIFAL Total a Recolher:** Subtraia o **ICMS Origem** do **ICMS Destino**.\n\n**Quando o imposto a recolher zera:**\n* O DIFAL é **zerado/dispensado** sempre que o benefício de redução de base de cálculo no destino faz com que a carga tributária efetiva do estado destinatário fique **igual ou menor** do que a alíquota interestadual da origem.\n* *Exemplo:* Em uma venda de `R$ 1.000,00` de produto importado (`4%`) para um estado com alíquota interna de `18%` e redução de `77,78%` na base de destino, a Base Dupla Cheia é `R$ 1.219,51` (gerando **R\\$ 48,78** de ICMS Origem) e a Base Dupla Reduzida é `R$ 270,97` (gerando **R\\$ 48,77** de ICMS Destino). Como `R$ 48,77 − R$ 48,78 = -R$ 0,01`, a carga de destino se iguala à da origem e não há DIFAL a recolher.\n\n**Como corrigir:**\n\n* No **Cavok**, configure a regra em **Financeiro > Notas fiscais > Configurações > Parametrizações NFe**.\n* Em seguida, abra a nota fiscal em **Financeiro > Notas fiscais > NF-e** para aplicar e conferir os valores.\n\n**Localização do grupo:**\n\n* Em **Parametrizações NFe**, utilize a seção **ICMS** (regra do estado de origem) e a seção **ICMS Interestadual** (regra do DIFAL).\n* Na tela da **NF-e**, confira a seção de **Cálculo do Imposto / Totais da Nota Fiscal**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (Parametrizações NFe — seção ICMS):**\n  * **Redução BC (%):** Deixe em branco ou preenchido com **0,00**, para que o ICMS da origem seja calculado sempre sobre a base cheia (sem aplicar o benefício do destino).\n* **Módulo Financeiro (Parametrizações NFe — seção ICMS Interestadual):**\n  * **UF/Origem** e **UF/Destino:** Selecione os estados da operação.\n  * **Redução BC (%):** Informe o percentual de redução aplicável no estado de destino (ou deixe zerado/em branco se não houver benefício).\n  * **Alíquota Interestadual (%):** Informe **4,00**, **7,00** ou **12,00**, conforme a operação.\n  * **Alíquota Interna da UF de Destino (%):** Informe a alíquota interna do destino já somada ao percentual de FCP, quando aplicável (por exemplo, `20,00` para 18% + 2% de FCP).\n  * **Tipo cálculo DIFAL:** Selecione **Base dupla** (quando exigido pela legislação do estado de destino).\n* **Módulo Financeiro (NF-e):**\n  * **Consumidor Final** e **Tipo de Operação:** Confirme se a nota está configurada como operação interestadual para consumidor final.\n  * **Importar Parametrização (TODOS):** Utilize esta opção na nota para atualizar os cálculos com a regra configurada.\n  * **ICMS/Total FCP**, **ICMS/Total UF Destino** e **ICMS/Total UF Remetente:** Confira os totais apurados (quando a carga de destino igualar ou ficar abaixo da de origem, o valor de DIFAL será zerado).\n\n**Opção alternativa:**\n\n* Caso a legislação do estado de destino utilize o cálculo em base única (sem embutir a alíquota interna por dentro na base) ou caso o valor apurado na nota apresente divergência após reimportar a parametrização, entre em contato com o suporte técnico informando o **Número** e a **Série** da NF-e, o **CFOP**, o **NCM** e as UFs envolvidas para conferência da regra aplicada.\n\n**Reenvio:**\n\n* Se a nota fiscal ainda estiver em edição ou tiver sido rejeitada pela SEFAZ (situação em que não deve ser cancelada), após salvar os ajustes no **Cavok**, clique em **Recalcular tributos** e transmita novamente utilizando o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n📊 Se quiser simular o cálculo completo do DIFAL (com ou sem redução de base e FCP) para um valor específico de nota fiscal, me informe o valor dos produtos, a UF de origem e a UF de destino que montamos os números passo a passo.",
+      "doc_type": null,
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "Alíquota Interestadual ICMS 2026 (4%, 7% e 12%), Interna e FCP por Estado | Brasil NFe",
+          "url": null
+        },
+        {
+          "titulo": "Tabela DIFAL 2026: alíquotas atualizadas - Blog da Fiscal.io",
+          "url": null
+        },
+        {
+          "titulo": "RICMS/PR",
+          "url": null
+        },
+        {
+          "titulo": "Tabela ICMS 2026: Alíquotas Atualizadas dos 27 Estados - Tributo Devido",
+          "url": null
+        },
+        {
+          "titulo": "Análise Técnica - DIFAL MG e Parametrização no CAVOK ERP.pdf",
+          "url": null
+        },
+        {
+          "titulo": "dicion_rio_de_dados_mapeado_por_rotas_atualizado.txt",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como funciona a estimativa e apropriação de crédito de ICMS pelas entradas e a transferência de crédito entre estabelecimentos na apuração do imposto?",
+      "resposta": "Na apuração do ICMS, o aproveitamento e a transferência de créditos funcionam em três frentes principais:\n\n1. **Apropriação pelas entradas:** Você aproveita o ICMS pago nas compras vinculadas à atividade da empresa (como mercadorias para revenda, matérias-primas, embalagens e ativo imobilizado em 48 parcelas mensais) para abater do imposto devido nas vendas.\n2. **Estimativa de crédito (quando aplicável em regime especial):** Para calcular o imposto a recolher em cada operação ou prestação sem prejudicar a apuração mensal, utiliza-se como referência o percentual obtido pela proporção entre o **imposto creditado pelas entradas** e a **base de cálculo das saídas dos últimos 12 meses**. Esse percentual é aplicado sobre a base de cálculo de cada operação (mantendo o destaque integral do imposto na nota). No fechamento do mês, se sobrar saldo devedor, faz-se o recolhimento; se sobrar **saldo credor**, ele é levado para o mês seguinte.\n3. **Transferência entre estabelecimentos:**\n   * **Remessas interestaduais da mesma empresa:** A transferência do crédito é feita **em cada remessa**, destacando o valor do ICMS no campo próprio da NF-e de transferência. O valor é limitado ao imposto das operações anteriores ou ao teto calculado pela alíquota interestadual sobre o custo/valor médio em estoque da mercadoria. Quem envia registra como débito e quem recebe registra como crédito na entrada.\n   * **Transferência de saldo credor ou crédito acumulado:** Para transferir saldo credor a outro estabelecimento da mesma empresa visando compensar saldo devedor, utiliza-se CFOP específico de transferência de saldo credor (como o **5.602**), enquanto créditos acumulados (por exportação ou diferimento, por exemplo) exigem habilitação prévia junto ao estado antes da transferência.\n\n**Como corrigir (ou configurar no Cavok):**\n\n* Para configurar a regra fiscal da operação de transferência ou remessa, acesse **Financeiro > Notas fiscais > Configurações > Parametrizações NFe**.\n* Para emitir ou revisar a NF-e com o destaque do crédito transferido, acesse **Financeiro > Notas fiscais > NF-e**.\n\n**Localização do grupo:**\n\n* Em **Parametrizações NFe**, localize a seção principal de **Identificação / CFOP** e a aba de **ICMS**.\n* Na tela da **NF-e**, acesse as seções de **Identificação**, **Cálculo do Imposto (ICMS)** e **Informações Adicionais**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (Parametrizações NFe):**\n  * **CFOP** e **Natureza:** Configure o código fiscal adequado à operação (por exemplo, transferência de mercadoria entre estabelecimentos ou transferência de saldo credor/crédito acumulado, conforme orientação contábil).\n  * **Situação Tributária** e **Alíquota (%):** Informe a tributação e a alíquota aplicável para o destaque do crédito na remessa entre estabelecimentos de mesma titularidade.\n* **Módulo Financeiro (NF-e):**\n  * **CFOP** e **Natureza:** Confirme se o código e a natureza da operação correspondem à transferência realizada.\n  * **Tipo de Operação:** Selecione se a transferência é interna ou interestadual.\n  * **ICMS/BC** e **ICMS/Total:** Confira se o valor do crédito a ser transferido está corretamente destacado na nota fiscal, respeitando os limites legais do valor médio de entrada ou custo da mercadoria.\n  * **Informações adicionais (Contribuinte):** Utilize este campo caso a legislação estadual exija observações sobre a transferência de crédito ou número de habilitação/regime especial.\n\n**Opção alternativa:**\n\n* Como a apuração mensal consolidada (incluindo cálculo da proporção dos últimos 12 meses para estimativa de crédito, controle de parcelas de ativo imobilizado e escrituração dos ajustes na EFD/SPED) ocorre na escrita fiscal, alinhe com seu contador os valores exatos a destacar em cada NF-e. Caso precise de apoio para criar uma regra específica em **Parametrizações NFe** no **Cavok**, informe ao suporte o **CFOP**, as UFs envolvidas e o comportamento esperado do cálculo.\n\n**Reenvio:**\n\n* Se alguma NF-e de transferência tiver sido rejeitada pela SEFAZ (caso em que não é gravada e não deve ser cancelada), após salvar os ajustes no **Cavok**, clique em **Recalcular tributos** e transmita novamente utilizando o mesmo **Número** e **Série**.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n📋 Se quiser detalhar a configuração no **Cavok** para algum cenário específico — como a emissão de NF-e de **transferência interestadual entre filiais** ou o destaque com **CFOP 5.602** —, me informe os detalhes da operação que te passo o passo a passo exato.",
+      "doc_type": null,
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "ICMS SP: Alíquotas, Regras e Como Funciona - Tributo Devido",
+          "url": null
+        },
+        {
+          "titulo": "RICMS/PR",
+          "url": null
+        }
+      ]
+    }
+  ]
+}

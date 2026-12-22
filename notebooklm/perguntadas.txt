@@ -55,3 +55,48 @@ rej:cte:1002	Rejeição 1002 do CT-e (Protocolo do evento a ser cancelado não e
 semfonte:cte:1003	Rejeição 1003 do CT-e (Meio de pagamento inválido [nPag: XXX]): o que causa e como corrigir no emissor?
 semfonte:cte:1004	Rejeição 1004 do CT-e (Chave de acesso referenciada não deve ser informada para tipo de operação de Fornecimento em compras governamentais): o que causa e como corrigir no emissor?
 semfonte:cte:1005	Rejeição 1005 do CT-e (Deverá ser informada uma chave de acesso de DFe referenciado para tipo de operação de Recebimento do pagamento com fornecimento realizado em compras governamentais): o que causa
+semfonte:cte:1001	Rejeição 1001 do CT-e (CNPJ do recebedor do pagamento inválido [nPag: XXX]): o que causa e como corrigir no emissor?
+semfonte:cte:1003	Rejeição 1003 do CT-e (Meio de pagamento inválido [nPag: XXX]): o que causa e como corrigir no emissor?
+semfonte:cte:1004	Rejeição 1004 do CT-e (Chave de acesso referenciada não deve ser informada para tipo de operação de Fornecimento em compras governamentais): o que causa e como corrigir no emissor?
+semfonte:cte:1005	Rejeição 1005 do CT-e (Deverá ser informada uma chave de acesso de DFe referenciado para tipo de operação de Recebimento do pagamento com fornecimento realizado em compras governamentais): o que causa
+semfonte:cte:1006	Rejeição 1006 do CT-e (Pelo menos uma Chave de acesso de DFe referenciado deve ser informada para tipo de operação fornecimento com pagamento já realizado em compras governamentais): o que causa e com
+semfonte:cte:1007	Rejeição 1007 do CT-e (Chave de acesso referenciada não deve ser informada para tipo de operação recebimento do pagamento com fornecimento posterior em compras governamentais): o que causa e como corr
+semfonte:cte:1008	Rejeição 1008 do CT-e (Chave de acesso referenciada em compras governamentais inválida): o que causa e como corrigir no emissor?
+semfonte:cte:1009	Rejeição 1009 do CT-e (DFe referenciado em compras governamentais inexistente): o que causa e como corrigir no emissor?
+semfonte:cte:1010	Rejeição 1010 do CT-e (DFe referenciado em compras governamentais com diferença de Chave de Acesso): o que causa e como corrigir no emissor?
+semfonte:cte:1011	Rejeição 1011 do CT-e (DFe referenciado em compras governamentais em situação inválida): o que causa e como corrigir no emissor?
+semfonte:cte:1012	Rejeição 1012 do CT-e (DFe referenciado em compras governamentais deve possuir mesmo CNPJ base do emitente do documento): o que causa e como corrigir no emissor?
+semfonte:cte:1013	Rejeição 1013 do CT-e (DFe referenciado em compras governamentais deve ser de Fornecimento com pagamento posterior): o que causa e como corrigir no emissor?
+semfonte:cte:1014	Rejeição 1014 do CT-e (DFe referenciado em compras governamentais deve ser de operação de Recebimento do pagamento com fornecimento posterior): o que causa e como corrigir no emissor?
+rej:cte:1015	Rejeição 1015 do CT-e (Município do Emitente não pertence à área incentivada - CBS): o que causa e como corrigir no emissor?
+rej:cte:1016	Rejeição 1016 do CT-e (Inscrição do emitente na Suframa com dígito verificador inválido): o que causa e como corrigir no emissor?
+semfonte:cte:1017	Rejeição 1017 do CT-e (Grupo de devolução não permitido para este modelo de DFe): o que causa e como corrigir no emissor?
+rej:cte:1019	Rejeição 1019 do CT-e (Grupo de devolução não permitido para este modelo de DFe): o que causa e como corrigir no emissor?
+rej:cte:1020	Rejeição 1020 do CT-e (CNPJ Base do DFe de antecipação deve ser igual ao CNPJ Base do DFe de fornecimento): o que causa e como corrigir no emissor?
+rej:cte:1021	Rejeição 1021 do CT-e (Inscrição do emitente na Suframa não informado): o que causa e como corrigir no emissor?
+rej:cte:1022	Rejeição 1022 do CT-e (Grupo de operações em áreas incentivadas (ALC/ZFM) - CBS (alíquota zero) não permitido): o que causa e como corrigir no emissor?
+rej:cte:1026	Rejeição 1026 do CT-e (Grupo de pagamento antecipado não deve ser informado): o que causa e como corrigir no emissor?
+rej:cte:1030	Rejeição 1030 do CT-e (Chave de acesso do CTe de pagamento antecipado inválida): o que causa e como corrigir no emissor?
+rej:cte:1031	Rejeição 1031 do CT-e (CTe de pagamento antecipado inexistente): o que causa e como corrigir no emissor?
+rej:cte:1032	Rejeição 1032 do CT-e (CTe de pagamento antecipado com diferença de Chave de Acesso [chCTe: 99999999999999999999999999999999999999999999]): o que causa e como corrigir no emissor?
+rej:cte:1033	Rejeição 1033 do CT-e (CTe de pagamento antecipado é diferente de Normal ou Substituição 007): o que causa e como corrigir no emissor?
+rej:cte:1034	Rejeição 1034 do CT-e (CTe de pagamento antecipado deve estar com a situação autorizada (não pode estar cancelado)): o que causa e como corrigir no emissor?
+rej:cte:1035	Rejeição 1035 do CT-e (CTe de pagamento antecipado não pode ter sido substituído 009): o que causa e como corrigir no emissor?
+rej:cte:1039	Rejeição 1039 do CT-e (CTe referenciado deve ser do tipo de pagamento igual a Pagamento Antecipado): o que causa e como corrigir no emissor?
+rej:cte:1046	Rejeição 1046 do CT-e (Chave de acesso de DFe de antecipação repetida no grupo de informações do Pagamento antecipado): o que causa e como corrigir no emissor?
+a2a3c697b9b99df1	Como encerrar um MDF-e anterior para corrigir a Rejeição 462 quando há um manifesto aberto há mais de 5 dias para a mesma placa e CNPJ [1]?
+9d79ce5f76aca997	O que fazer para resolver a Rejeição 609 quando o MDF-e já consta como encerrado na base de dados da SEFAZ [1]?
+e5b707c693ea6a66	Quais dados do CT-e ou da NF-e vinculados preciso revisar no emissor para corrigir a Rejeição 875 de documento relacionado inválido [2, 3]?
+f33b493d71431f86	Como ajustar o código IBGE do município de carregamento, descarregamento ou do emitente quando o MDF-e é rejeitado por município inexistente ou divergente da UF [4, 5]?
+66d0f2bfd2afc6de	Como corrigir a Rejeição 907 de assinatura digital inválida no MDF-e sem editar o arquivo XML após assinar [6, 7]?
+2fd8b352a62b738a	Como corrigir a rejeição E352 na NFS-e Nacional quando o Código NBS é rejeitado por não ter nove dígitos numéricos?
+64b55f663cc80b8a	O que ajustar no emissor para resolver o erro de validação de endereço no exterior (cEndPost/cPais) ao emitir uma NFS-e Nacional para tomador estrangeiro?
+4f58a2948127acca	Como corrigir a rejeição E0964 na NFS-e Nacional quando o grupo de tributação regular do IBS e da CBS foi preenchido indevidamente?
+51dea5f067592a05	Quais campos revisar no emissor quando ocorre rejeição por conflito entre a opção pelo Simples Nacional, o Regime Especial de Tributação ou a alíquota do ISSQN na NFS-e Nacional?
+a888dcd5b9dc83cd	Como resolver a rejeição por preenchimento indevido dos grupos de IBS e CBS na NFS-e Nacional quando o CST informado indica isenção (400) ou imunidade e não incidência (410)?
+2280f82cdb1d9b90	Como compor a base de cálculo do ICMS interestadual somando frete, seguro e despesas acessórias e subtraindo os descontos?
+2d282f3da33be6d5	Quando aplicar as alíquotas interestaduais de 4%, 7% ou 12% e como considerar o adicional de FCP na alíquota interna do estado de destino?
+a8f7f59a1230af70	Como configurar a base dupla no cálculo do DIFAL para consumidor final não contribuinte em Minas Gerais quando há redução de base de cálculo no destino?
+801888324d0be612	Como calcular o DIFAL nas vendas interestaduais para não contribuinte e identificar quando a diferença entre a carga tributária de destino e a de origem zera o imposto a recolher?
+20bab8563c59038e	Como funciona a estimativa e apropriação de crédito de ICMS pelas entradas e a transferência de crédito entre estabelecimentos na apuração do imposto?
+ec859180ee4bbcac	Qual a diferença entre os CSOSN 101, 102 e 103 do Simples Nacional e quando devo utilizar os códigos 201, 202 ou 203 com cobrança de ICMS por substituição tributária na NF-e?
