@@ -12,6 +12,22 @@ class T(unittest.TestCase):
         self.assertEqual(cods, ['225', '778'])
         self.assertEqual(agente.classificar('CT-e OS com erro', '')[0], 'cteos')
 
+    def test_codigos_de_3_e_4_digitos_e_da_nfse(self):
+        cods = lambda t: agente.classificar(t, '')[1]
+        self.assertEqual(cods('Rejeição 1001 do CT-e e rejeição 539'), ['1001', '539'])
+        self.assertEqual(cods('Rejeição E0014 da NFS-e'), ['E0014'])
+        self.assertEqual(cods('Código NCM 84713012; código do ano 2026'), [])
+
+    def test_catalogo_inteiro_reconhecido(self):
+        arq = Path(agente.AQUI) / 'rejeicoes.tsv'
+        linhas = [l.split('\t') for l in arq.read_text(encoding='utf-8').splitlines() if l and not l.startswith('#')]
+        ps = agente.perguntas_de_rejeicao(arq, set(), len(linhas))
+        self.assertEqual(len(ps), len(linhas))
+        for (doc, cod, *_), p in zip(linhas, ps):
+            m = agente.PERGUNTA_REJ.match(p)
+            self.assertEqual((m.group(1), m.group(2)), (cod, agente.NOME_DOC[doc]))
+            self.assertIn(cod, agente.classificar(p, '')[1])
+
     def test_rejeicoes_pula_feitas(self):
         import tempfile
         from pathlib import Path
