@@ -32,7 +32,7 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 # 3 ou 4 dígitos, ou E + 4 na NFS-e Nacional. Anos (19xx e 20xx) e números maiores (NCM, CNPJ) não são código.
 CODIGO_REJ = re.compile(r'(?:rejei[cç][aã]o|c[oó]digo|cStat)\D{0,12}?(?<!\d)(E\d{4}|(?!(?:19|20)\d\d(?!\d))\d{3,4})(?!\d)', re.I)
-PERGUNTA_REJ = re.compile(r'Rejeição (E?\d+) d[ao] ([\w-]+) ')
+PERGUNTA_REJ = re.compile(r'Rejeição (E?\d+) d[ao] ([\w-]+) \(')
 DOCS = {'nfe': r'\bnf-?e\b', 'nfce': r'\bnfc-?e\b', 'cte': r'\bct-?e\b(?!\s*os)', 'cteos': r'\bct-?e\s*os\b',
         'mdfe': r'\bmdf-?e\b', 'nfse': r'\bnfs-?e\b', 'bpe': r'\bbp-?e\b', 'gtve': r'\bgtv-?e\b'}
 
@@ -175,7 +175,10 @@ def publicar(arquivos: list[Path], n: int) -> None:
 
 def classificar(pergunta: str, resposta: str) -> tuple[str | None, list[str]]:
     texto = f'{pergunta} {resposta}'
+    m = PERGUNTA_REJ.match(pergunta)
     doc = next((d for d, rx in DOCS.items() if re.search(rx, pergunta, re.I)), None)
+    if m:  # Pergunta do catálogo: os outros códigos citados na resposta são só referência.
+        return doc, [m.group(1)]
     return doc, sorted({c.upper() for c in CODIGO_REJ.findall(texto)})
 
 

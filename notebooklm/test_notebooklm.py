@@ -66,6 +66,14 @@ class T(unittest.TestCase):
         self.assertTrue(agente.sem_regra(r, cat))
         self.assertFalse(agente.sem_regra(r, 'Como evitar as rejeições 931 e 1003?'))
 
+    def test_catalogo_grava_so_o_proprio_codigo(self):
+        cat = 'Rejeição 1039 do CT-e (Tipo de pagamento): o que causa e como corrigir no emissor?'
+        self.assertEqual(agente.classificar(cat, 'Veja também a rejeição 1020 e a rejeição 1046.'), ('cte', ['1039']))
+        item = {'pergunta': cat, 'resposta': 'x' * 30, 'codigos': ['1020', '1039', '1046'], 'fontes': [{'titulo': 'NT'}]}
+        self.assertEqual(importar.payload(item, False)['p_codigos'], ['1039'])
+        tema = {**item, 'pergunta': 'Como evitar as rejeições 931 e 946?', 'codigos': ['931', '946']}
+        self.assertEqual(importar.payload(tema, False)['p_codigos'], ['931', '946'])
+
     def test_parte_cliente(self):
         r = ('### **1. Análise para o Agente de Suporte**\n\nInterno.\n\n---\n\n### **2. Resposta para o Cliente**\n\n'
              'Corrija a chave.\n\n* Reenvie.\n\n---\n\n🔍 Deseja que eu pesquise na web?')

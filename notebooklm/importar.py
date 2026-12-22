@@ -14,7 +14,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-from agente import parte_cliente, sem_regra
+from agente import PERGUNTA_REJ, parte_cliente, sem_regra
 
 DOCS = {'nfe', 'nfce', 'cte', 'cteos', 'mdfe', 'nfse', 'bpe', 'gtve'}
 
@@ -37,9 +37,11 @@ def validar(item: dict) -> str | None:
 def payload(item: dict, aprovar: bool) -> dict:
     fontes = [{'titulo': f'NotebookLM: {str(f.get("titulo", ""))[:200]}', 'url': f.get('url')}
               for f in item['fontes'][:8]]
+    m = PERGUNTA_REJ.match(item['pergunta'].strip())
+    codigos = [m.group(1)] if m else [str(c) for c in item.get('codigos', [])][:10]
     return {'p_user_id': None, 'p_revisor': aprovar, 'p_pergunta': item['pergunta'].strip(),
             'p_conversa': [], 'p_resposta': parte_cliente(item['resposta']), 'p_passos': [],
-            'p_doc_type': item.get('doc_type'), 'p_codigos': [str(c) for c in item.get('codigos', [])][:10],
+            'p_doc_type': item.get('doc_type'), 'p_codigos': codigos,
             'p_source_ids': [], 'p_fontes': fontes}
 
 
