@@ -26,10 +26,13 @@ import hashlib
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
-CODIGO_REJ = re.compile(r'(?:rejei[cç][aã]o|c[oó]digo|cStat)\D{0,12}(\d{3})', re.I)
+# 3 ou 4 dígitos, ou E + 4 na NFS-e Nacional. Anos (19xx e 20xx) e números maiores (NCM, CNPJ) não são código.
+CODIGO_REJ = re.compile(r'(?:rejei[cç][aã]o|c[oó]digo|cStat)\D{0,12}?(?<!\d)(E\d{4}|(?!(?:19|20)\d\d(?!\d))\d{3,4})(?!\d)', re.I)
+PERGUNTA_REJ = re.compile(r'Rejeição (E?\d+) d[ao] ([\w-]+) ')
 DOCS = {'nfe': r'\bnf-?e\b', 'nfce': r'\bnfc-?e\b', 'cte': r'\bct-?e\b(?!\s*os)', 'cteos': r'\bct-?e\s*os\b',
         'mdfe': r'\bmdf-?e\b', 'nfse': r'\bnfs-?e\b', 'bpe': r'\bbp-?e\b', 'gtve': r'\bgtv-?e\b'}
 
@@ -48,8 +51,27 @@ def cli(*args: str) -> dict:
     return dados
 
 
+REDE = re.compile(r'network|timed? ?out|connect', re.I)
+ESPERAS = (10, 30, 60)
+
+
+def listar(*args: str) -> dict:
+    """cli() para listagens: tenta de novo em falha de rede. Não use em `ask`, que gasta a cota diária."""
+    for espera in (*ESPERAS, None):
+        try:
+            return cli(*args)
+        except (RuntimeError, subprocess.TimeoutExpired) as e:
+            if not REDE.search(str(e)):
+                raise
+            if espera is None:
+                sys.exit(f'O NotebookLM não respondeu depois de {len(ESPERAS) + 1} tentativas ({e}). '
+                         'Nenhuma pergunta foi feita. Confira a internet e rode "notebooklm list".')
+            print(f'  Sem resposta do NotebookLM; tento de novo em {espera}s.', flush=True)
+            time.sleep(espera)
+
+
 def achar_notebook(nome: str) -> tuple[str, str]:
-    dados = cli('list')
+    dados = listar('list')
     lista = dados.get('notebooks', dados if isinstance(dados, list) else [])
     for nb in lista:
         if nome in (nb.get('id'), nb.get('title')):
@@ -62,7 +84,7 @@ def achar_notebook(nome: str) -> tuple[str, str]:
 
 
 def titulos_das_fontes(nb: str) -> dict[str, str]:
-    dados = cli('source', 'list', '-n', nb)
+    dados = listar('source', 'list', '-n', nb)
     lista = dados.get('sources', dados if isinstance(dados, list) else [])
     return {s.get('id'): s.get('title') or s.get('url') or 'Fonte do notebook' for s in lista}
 
@@ -134,7 +156,7 @@ def publicar(arquivos: list[Path], n: int) -> None:
 def classificar(pergunta: str, resposta: str) -> tuple[str | None, list[str]]:
     texto = f'{pergunta} {resposta}'
     doc = next((d for d, rx in DOCS.items() if re.search(rx, pergunta, re.I)), None)
-    return doc, sorted(set(CODIGO_REJ.findall(texto)))
+    return doc, sorted({c.upper() for c in CODIGO_REJ.findall(texto)})
 
 
 def limpar_resposta(texto: str) -> str:
@@ -200,7 +222,7 @@ def main() -> None:
                 print('  Limite de consultas do NotebookLM: paro aqui e guardo o que já veio.')
                 break
             continue
-        m = re.match(r'Rejeição (\d+) d[ao] ([\w-]+) ', p)
+        m = PERGUNTA_REJ.match(p)
         doc_rej = next((d for d, n in NOME_DOC.items() if m and n == m.group(2)), None)
         registro.append((f'rej:{doc_rej}:{m.group(1)}' if doc_rej else chave(p)) + '\t' + p[:200])
         resposta = limpar_resposta(str(r.get('answer', '')))
