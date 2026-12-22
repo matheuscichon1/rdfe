@@ -35,7 +35,7 @@ dele e gravar as respostas como resoluções do chat.
    o clone estiver no `main`. Sem a opção, faça commit e push à mão.
 
    **Segunda a sexta:** `bash notebooklm/agendar.sh "Nome do notebook"` põe o
-   agente no crontab do seu usuário (sem sudo), às 10h07 e às 15h, com
+   agente no crontab do seu usuário (sem sudo), às 10h07 e às 15h20, com
    log em `~/.cache/rdfe-notebooklm.log`. Só roda com o computador ligado.
    Para tirar: `bash notebooklm/agendar.sh --remover`.
 
