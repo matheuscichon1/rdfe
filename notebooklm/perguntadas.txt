@@ -45,11 +45,11 @@ afc90a7a7e84d2e6	Como resolver a rejeição por falta de carga tributária aprox
 ff9c156488200144	Como alinhar os campos IBS CBS situação tributária, IBS CBS classificação tributária e Código NBS no cadastro do serviço para evitar rejeições nos grupos do IBS e da CBS na NFS-e Nacional?
 0fce74803a9a3e01	Como configurar no emissor os campos Valor PIS, Valor COFINS, Valor CSLL e Tipo de retencao do Pis/Cofins para separar a apuração própria das retenções federais e evitar rejeições na NFS-e?
 e14495587f4f194e	Como compor o campo ICMS/BC somando Valor Produtos, Valor Frete, Outras Despesas e Valor IPI e subtraindo o Valor Desconto, e quando marcar a opção Incluir ICMS no valor total?
-rej:cte:1046	Rejeição 1046 do CT-e (Chave de acesso de DFe de antecipação repetida no grupo de informações do Pagamento antecipado): o que causa e como corrigir no emissor?
-rej:cte:1051	Rejeição 1051 do CT-e (Grupo do ICMS Previsto no Pagamento): o que causa e como corrigir no emissor?
-rej:cte:1052	Rejeição 1052 do CT-e (Grupo do ICMS Previsto no Pagamento): o que causa e como corrigir no emissor?
-rej:cte:1053	Rejeição 1053 do CT-e (Grupo do ICMS Previsto no Pagamento): o que causa e como corrigir no emissor?
-rej:cte:1054	Rejeição 1054 do CT-e (Total Líquido da prestação sem tributos difere do somatório dos itens): o que causa e como corrigir no emissor?
+semfonte:cte:1046	Rejeição 1046 do CT-e (Chave de acesso de DFe de antecipação repetida no grupo de informações do Pagamento antecipado): o que causa e como corrigir no emissor?
+semfonte:cte:1051	Rejeição 1051 do CT-e (Grupo do ICMS Previsto no Pagamento): o que causa e como corrigir no emissor?
+semfonte:cte:1052	Rejeição 1052 do CT-e (Grupo do ICMS Previsto no Pagamento): o que causa e como corrigir no emissor?
+semfonte:cte:1053	Rejeição 1053 do CT-e (Grupo do ICMS Previsto no Pagamento): o que causa e como corrigir no emissor?
+semfonte:cte:1054	Rejeição 1054 do CT-e (Total Líquido da prestação sem tributos difere do somatório dos itens): o que causa e como corrigir no emissor?
 semfonte:cte:1001	Rejeição 1001 do CT-e (CNPJ do recebedor do pagamento inválido [nPag: XXX]): o que causa e como corrigir no emissor?
 rej:cte:1002	Rejeição 1002 do CT-e (Protocolo do evento a ser cancelado não existe, não está associado ao DFe ou já está cancelado): o que causa e como corrigir no emissor?
 rej:cte:1003	Rejeição 1003 do CT-e (Meio de pagamento inválido [nPag: XXX]): o que causa e como corrigir no emissor?
