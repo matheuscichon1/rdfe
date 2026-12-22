@@ -1,0 +1,1102 @@
+{
+  "notebook": "Soluções",
+  "gerado_em": "2026-12-22T14:51:11",
+  "itens": [
+    {
+      "pergunta": "Rejeição 1001 do CT-e (CNPJ do recebedor do pagamento inválido [nPag: XXX]): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1001 do CT-e** (*\"CNPJ do recebedor do pagamento inválido [nPag: XXX]\"*). \n\nNas fontes disponíveis:\n* O código **1001** aparece apenas para a **NF-e**, tratando de documento com **Finalidade** de Nota de Crédito ou Nota de Débito enviado com impostos tradicionais.\n* A referência a um numerador único de pagamento e ao **CNPJ completo do recebedor do pagamento** (14 caracteres) aparece apenas na Nota Técnica da **NFS-e**, e na NF-e há o campo **CNPJ do beneficiário do pagamento**. Não há, porém, detalhamento dessa validação específico para o **CT-e** neste notebook.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1001 do CT-e** nas fontes, o procedimento padrão indicado para tratar qualquer rejeição na Sefaz no emissor é:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para identificar qual ocorrência de pagamento gerou o bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar o CNPJ informado no grupo de pagamento apontado na mensagem.\n3. **Revise o cadastro na origem:** Erros cadastrais, como CNPJ inválido ou dígito trocado, estão entre as causas mais comuns de recusa na Sefaz. Corrija o CNPJ na origem ou no rascunho antes de tentar novamente.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica, **não tente cancelá-lo** — após salvar o ajuste, gere um novo envio e acompanhe o **Status** até a confirmação da autorização.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1001 (CNPJ do recebedor do pagamento inválido)** e traga as causas e os campos exatos de correção?",
+      "doc_type": "cte",
+      "codigos": [
+        "100"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/articles/13746583-rejeicao-1001-nf-e-com-finalidade-de-debito-ou-credito-somente-para-ibs-cbs",
+          "url": null
+        },
+        {
+          "titulo": "nota-tecnica-009-se-cgnfs-e-v-1-01",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1002 do CT-e (Protocolo do evento a ser cancelado não existe, não está associado ao DFe ou já está cancelado): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1002 do CT-e** (*\"Protocolo do evento a ser cancelado não existe, não está associado ao DFe ou já está cancelado\"*).\n\nNas fontes disponíveis:\n* O código **1002** aparece documentado apenas para a **NF-e**, referindo-se à ausência de informação de ICMS ou ISSQN em emissões normais.\n* A documentação de integração registra apenas as operações disponíveis para CT-e e CT-e OS — como emissão, consulta, cancelamento e carta de correção —, sem detalhar as regras de validação de protocolo no cancelamento de eventos.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nEmbora a regra específica dessa rejeição do CT-e não conste nas fontes, o fluxo padrão para diagnosticar e tratar rejeições da Sefaz no emissor segue estas etapas:\n\n1. **Consulte o retorno completo e o protocolo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ**, o protocolo e a **Mensagem SEFAZ** completa para confirmar qual evento está sendo cancelado.\n2. **Confira os arquivos transmitidos:** Analise o arquivo **URL/XML** do documento (e o **URL/XML/Cancelamento**, quando disponível) para comparar os dados enviados e validar a **Chave** associada.\n3. **Verifique a situação atual do documento e do evento:** Confirme no histórico se o evento ou documento já foi processado, cancelado anteriormente ou se ainda está em processamento, lembrando que documentos não autorizados não podem ser cancelados.\n4. **Ajuste a origem e reenvie:** Identificada a divergência nos dados do evento ou na **Chave** vinculada, corrija a informação na origem, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1002 (Protocolo do evento a ser cancelado não existe, não está associado ao DFe ou já está cancelado)** para detalhar exatamente quais eventos geram esse bloqueio e como corrigir o protocolo no emissor?",
+      "doc_type": "cte",
+      "codigos": [
+        "100"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/articles/13746583-rejeicao-1001-nf-e-com-finalidade-de-debito-ou-credito-somente-para-ibs-cbs",
+          "url": null
+        },
+        {
+          "titulo": "Retenção de PIS e COFINS",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 na Nota Fiscal",
+          "url": null
+        },
+        {
+          "titulo": "https://doc.focusnfe.com.br/reference/introducao?_gl=1*16oktdw*_gcl_aw*R0NMLjE3OTI2MDI2MjcuQ2p3S0NBand4ZUhXQmhCUEVpd0FpcXRRLVR6Q1lONUM5MFhBZjl2MHJiN09IQkEwbGRyaEltR2pfdHNOUF9FbU52LUxaWF9uZ2VvSXFob0N3SXNRQXZEX0J3RQ..*_gcl_au*MTQ1NDQ3Mjg5Ny4xNzg2MzkxMTA2*_ga*MTI3NDU4MDQ5OC4xNzc4MDc4MjY5*_ga_NJ6G95G1Q7*czE3OTI2MDI2MjckbzYzJGcxJHQxNzkyNjAyNjI3JGo2MCRsMCRoNjIzMTgxMTA.",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1003 do CT-e (Meio de pagamento inválido [nPag: XXX]): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1003 do CT-e** (*\"Meio de pagamento inválido\"*).\n\nNas fontes disponíveis, constam apenas referências relacionadas em outros documentos e no fluxo geral de rejeições:\n* **No CT-e OS:** a estrutura mapeada no emissor contempla o campo **Forma de Pagamento**.\n* **Na NF-e/NFC-e e na NFS-e:** os manuais detalham os códigos aceitos para **Forma de pagamento** (como dinheiro, cheque, cartão de crédito/débito, boleto bancário, PIX, transferência bancária, sem pagamento, pagamento posterior e outros — exigindo o preenchimento de **Descrição do Meio de Pagamento** quando selecionada a opção \"Outros\"), além de tabelas específicas de código do meio de pagamento na vinculação de transações financeiras da NFS-e (como boleto, TED, TEF e modalidades de PIX).\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1003 do CT-e** nas fontes, o procedimento indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para identificar qual ocorrência de pagamento gerou o bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar o código de meio de pagamento enviado na ocorrência apontada pela mensagem.\n3. **Ajuste a forma de pagamento na origem:** Revise o campo **Forma de Pagamento** no documento ou na parametrização do emissor/ERP, garantindo que o código selecionado corresponda a um meio de pagamento válido para a operação antes de gerar um novo envio.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve o ajuste, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1003 (Meio de pagamento inválido)** para trazer a tabela exata de códigos aceitos e as causas específicas desse bloqueio?",
+      "doc_type": "cte",
+      "codigos": [
+        "100"
+      ],
+      "fontes": [
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        },
+        {
+          "titulo": "nota-tecnica-009-se-cgnfs-e-v-1-01",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1004 do CT-e (Chave de acesso referenciada não deve ser informada para tipo de operação de Fornecimento em compras governamentais): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1004 do CT-e** (*\"Chave de acesso referenciada não deve ser informada para tipo de operação de Fornecimento em compras governamentais\"*).\n\nNa documentação disponível para o CT-e no contexto da Reforma Tributária, constam apenas as definições estruturais dos campos envolvidos:\n* **Compras governamentais:** o layout prevê os campos **Tipo compra governamental**, **Percentual de redução de alíquota em compra governamental** e **Tipo de Operação com Entes Governamentais** — que diferencia as operações entre *Fornecimento com pagamento posterior*, *Recebimento do pagamento com fornecimento já realizado*, *Fornecimento com pagamento já realizado* e *Recebimento do pagamento com fornecimento posterior*.\n* **Documento anterior:** há também o grupo destinado a informar a **Chave de acesso do documento fiscal anterior**.\n\nEntretanto, as fontes não detalham a regra de cruzamento que proíbe o envio dessa chave referenciada especificamente nas operações de fornecimento.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1004 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar qual opção foi enviada em **Tipo de Operação com Entes Governamentais** e se há alguma **Chave de acesso do documento fiscal anterior** preenchida.\n3. **Ajuste a parametrização na origem:** Revise a operação no emissor ou ERP para garantir que o **Tipo de Operação com Entes Governamentais** reflita corretamente o cenário (fornecimento ou recebimento de pagamento) e remova a chave de acesso do documento fiscal anterior quando a operação não comportar essa referência.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1004** para confirmar exatamente em quais tipos de operação governamental a chave de acesso referenciada é exigida ou proibida?",
+      "doc_type": "cte",
+      "codigos": [
+        "100"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1005 do CT-e (Deverá ser informada uma chave de acesso de DFe referenciado para tipo de operação de Recebimento do pagamento com fornecimento realizado em compras governamentais): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1005 do CT-e** (*\"Deverá ser informada uma chave de acesso de DFe referenciado para tipo de operação de Recebimento do pagamento com fornecimento realizado em compras governamentais\"*).\n\nNa documentação disponível para o CT-e no contexto da Reforma Tributária, constam apenas as definições estruturais dos campos envolvidos:\n* **Compras governamentais:** o layout prevê os campos **Tipo compra governamental** (União, Estados, Distrito Federal, Municípios, Consórcio Público e Comitê Gestor do IBS), **Percentual de redução de alíquota em compra governamental** e **Tipo de operação com ente governamental** — que diferencia as operações entre *Fornecimento com pagamento posterior*, *Recebimento do pagamento com fornecimento já realizado*, *Fornecimento com pagamento já realizado* e *Recebimento do pagamento com fornecimento posterior*.\n* **Documento anterior:** há também o grupo destinado a informar a **Chave de acesso do documento fiscal anterior**.\n\nEntretanto, as fontes não detalham a regra de cruzamento que exige a informação dessa chave referenciada especificamente quando a operação envolve o recebimento do pagamento com fornecimento já realizado.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1005 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar qual opção foi enviada em **Tipo de operação com ente governamental** e se o campo **Chave de acesso do documento fiscal anterior** está vazio ou preenchido incorretamente.\n3. **Ajuste a parametrização na origem:** Revise a operação no emissor ou ERP para garantir que o **Tipo de operação com ente governamental** reflita corretamente o cenário da operação e informe a **Chave de acesso do documento fiscal anterior** correspondente quando se tratar de *Recebimento do pagamento com fornecimento já realizado*.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1005** para confirmar exatamente quais documentos devem ser referenciados e as regras completas para compras governamentais?",
+      "doc_type": "cte",
+      "codigos": [
+        "100"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1006 do CT-e (Pelo menos uma Chave de acesso de DFe referenciado deve ser informada para tipo de operação fornecimento com pagamento já realizado em compras governamentais): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1006 do CT-e** (*\"Pelo menos uma Chave de acesso de DFe referenciado deve ser informada para tipo de operação fornecimento com pagamento já realizado em compras governamentais\"*).\n\nNa documentação disponível para o CT-e no contexto da Reforma Tributária, constam apenas as definições estruturais dos campos envolvidos:\n* **Compras governamentais:** o layout prevê os campos **Tipo compra governamental** (União, Estados, Distrito Federal, Municípios, Consórcio Público e Comitê Gestor do IBS), **Percentual de redução de alíquota em compra governamental** e **Tipo de Operação com Entes Governanementais** — que diferencia as operações entre *Fornecimento com pagamento posterior*, *Recebimento do pagamento com fornecimento já realizado*, *Fornecimento com pagamento já realizado* e *Recebimento do pagamento com fornecimento posterior*.\n* **Documento anterior:** há também o grupo destinado a informar a **Chave de acesso do documento fiscal anterior**.\n\nEntretanto, as fontes não detalham a regra de cruzamento que exige a informação dessa chave referenciada especificamente quando a operação trata de fornecimento com pagamento já realizado.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1006 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar qual opção foi enviada em **Tipo de Operação com Entes Governanementais** e se o campo **Chave de acesso do documento fiscal anterior** está vazio ou preenchido incorretamente.\n3. **Ajuste a parametrização na origem:** Revise a operação no emissor ou ERP para garantir que o **Tipo de Operação com Entes Governanementais** reflita corretamente o cenário da operação e informe pelo menos uma **Chave de acesso do documento fiscal anterior** correspondente quando se tratar de *Fornecimento com pagamento já realizado*.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1006** para confirmar exatamente quais documentos anteriores devem ser referenciados no fornecimento com pagamento já realizado em compras governamentais?",
+      "doc_type": "cte",
+      "codigos": [
+        "100"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1007 do CT-e (Chave de acesso referenciada não deve ser informada para tipo de operação recebimento do pagamento com fornecimento posterior em compras governamentais): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1007 do CT-e** (*\"Chave de acesso referenciada não deve ser informada para tipo de operação recebimento do pagamento com fornecimento posterior em compras governamentais\"*).\n\nNa documentação disponível para o CT-e no contexto da Reforma Tributária, constam apenas as definições estruturais dos campos envolvidos:\n* **Compras governamentais:** o layout prevê os campos **Tipo compra governamental** (União, Estados, Distrito Federal, Municípios, Consórcio Público e Comitê Gestor do IBS), **Percentual de redução de alíquota em compra governamental** e **Tipo de Operação com Entes Governanementais** — que diferencia as operações entre *Fornecimento com pagamento posterior*, *Recebimento do pagamento com fornecimento já realizado*, *Fornecimento com pagamento já realizado* e *Recebimento do pagamento com fornecimento posterior*. Além disso, quando **Tipo compra governamental** estiver preenchido, o sistema habilita e valida o **Percentual de redução de alíquota em compra governamental**.\n* **Documento anterior:** há também o grupo destinado a informar a **Chave de acesso do documento fiscal anterior**.\n\nEntretanto, as fontes não detalham a regra de cruzamento que proíbe o envio dessa chave referenciada especificamente quando a operação trata de recebimento do pagamento com fornecimento posterior.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1007 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar qual opção foi enviada em **Tipo de Operação com Entes Governanementais** e se há alguma **Chave de acesso do documento fiscal anterior** preenchida.\n3. **Ajuste a parametrização na origem:** Revise a operação no emissor ou ERP para garantir que o **Tipo de Operação com Entes Governanementais** reflita corretamente o cenário (fornecimento ou recebimento de pagamento) e remova a **Chave de acesso do documento fiscal anterior** quando a operação de recebimento do pagamento com fornecimento posterior não comportar essa referência.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1007** para confirmar exatamente as regras de preenchimento e bloqueio da chave de acesso referenciada nas operações de recebimento do pagamento com fornecimento posterior?",
+      "doc_type": "cte",
+      "codigos": [
+        "100"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1008 do CT-e (Chave de acesso referenciada em compras governamentais inválida): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1008 do CT-e** (*\"Chave de acesso referenciada em compras governamentais inválida\"*).\n\nNa documentação disponível para o CT-e no contexto da Reforma Tributária, constam apenas as definições estruturais dos campos envolvidos:\n* **Compras governamentais:** o layout prevê os campos **Tipo compra governamental** (União, Estados, Distrito Federal, Municípios, Consórcio Público e Comitê Gestor do IBS), **Percentual de redução de alíquota em compra governamental** e **Tipo de operação com ente governamental** — que diferencia as operações entre *Fornecimento com pagamento posterior*, *Recebimento do pagamento com fornecimento já realizado*, *Fornecimento com pagamento já realizado* e *Recebimento do pagamento com fornecimento posterior*.\n* **Documento anterior:** há também o grupo destinado a informar a **Chave de acesso do documento fiscal anterior**, com capacidade para chaves de 44 caracteres.\n\nEntretanto, as fontes não detalham os critérios de validação da Sefaz que tornam inválida a chave de acesso referenciada nessa operação (como dígito verificador, modelo do documento, existência na base ou compatibilidade com o participante).\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1008 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar a **Chave de acesso do documento fiscal anterior** informada e os dados preenchidos em **Tipo compra governamental** e **Tipo de operação com ente governamental**.\n3. **Ajuste a chave ou a parametrização na origem:** Revise a chave referenciada de 44 caracteres na origem ou no emissor/ERP, corrigindo eventuais erros de digitação, divergências de documento ou incompatibilidades com a operação governamental declarada.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1008** para confirmar quais critérios tornam a chave de acesso referenciada inválida em compras governamentais?",
+      "doc_type": "cte",
+      "codigos": [
+        "100"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1009 do CT-e (DFe referenciado em compras governamentais inexistente): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1009 do CT-e** (*\"DFe referenciado em compras governamentais inexistente\"*).\n\nNa documentação disponível para o CT-e no contexto da Reforma Tributária, constam apenas as definições estruturais dos campos envolvidos:\n* **Compras governamentais:** o layout prevê os campos **Tipo compra governamental** (União, Estados, Distrito Federal, Municípios, Consórcio Público e Comitê Gestor do IBS), **Percentual de redução de alíquota em compra governamental** e **Tipo de operação com ente governamental** — que diferencia as operações entre *Fornecimento com pagamento posterior*, *Recebimento do pagamento com fornecimento já realizado*, *Fornecimento com pagamento já realizado* e *Recebimento do pagamento com fornecimento posterior*.\n* **Documento anterior:** há também o grupo destinado a informar a **Chave de acesso do documento fiscal anterior**, com capacidade para chaves de 44 caracteres.\n\nEntretanto, as fontes não detalham os critérios de validação da Sefaz para verificar a existência do documento fiscal referenciado na base de dados nessa operação.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1009 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar a **Chave de acesso do documento fiscal anterior** informada e os dados preenchidos em **Tipo compra governamental** e **Tipo de operação com ente governamental**.\n3. **Ajuste a chave ou a parametrização na origem:** Revise a chave referenciada de 44 caracteres na origem ou no emissor/ERP, corrigindo eventuais erros de digitação, divergências de documento ou incompatibilidades com a operação governamental declarada.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1009** para confirmar exatamente em quais bases e condições a Sefaz verifica a existência do DF-e referenciado em compras governamentais?",
+      "doc_type": "cte",
+      "codigos": [
+        "100"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1010 do CT-e (DFe referenciado em compras governamentais com diferença de Chave de Acesso): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1010 do CT-e** (*\"DFe referenciado em compras governamentais com diferença de Chave de Acesso\"*).\n\nNa documentação disponível para o CT-e no contexto da Reforma Tributária, constam apenas as definições estruturais dos campos envolvidos:\n* **Compras governamentais:** o layout prevê os campos **Tipo compra governamental** (União, Estados, Distrito Federal, Municípios, Consórcio Público e Comitê Gestor do IBS), **Percentual de redução de alíquota em compra governamental** e **Tipo de operação com ente governamental** — que diferencia as operações entre *Fornecimento com pagamento posterior*, *Recebimento do pagamento com fornecimento já realizado*, *Fornecimento com pagamento já realizado* e *Recebimento do pagamento com fornecimento posterior*.\n* **Documento anterior:** há também o grupo destinado a informar a **Chave de acesso do documento fiscal anterior**, com capacidade para chaves de 44 caracteres.\n\nEntretanto, as fontes não detalham qual divergência de chave de acesso (como diferença entre a chave informada e a registrada na base da Sefaz ou incompatibilidade com o documento original) dispara especificamente a Rejeição 1010 nessa operação.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1010 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar a **Chave de acesso do documento fiscal anterior** informada e os dados preenchidos em **Tipo compra governamental** e **Tipo de operação com ente governamental**.\n3. **Ajuste a chave ou a parametrização na origem:** Revise a chave referenciada de 44 caracteres na origem ou no emissor/ERP, conferindo se ela corresponde exatamente ao documento fiscal autorizado na operação governamental declarada e corrigindo eventuais divergências.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1010** para confirmar exatamente qual diferença de chave de acesso gera esse bloqueio em compras governamentais?",
+      "doc_type": "cte",
+      "codigos": [
+        "101"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1011 do CT-e (DFe referenciado em compras governamentais em situação inválida): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1011 do CT-e** (*\"DFe referenciado em compras governamentais em situação inválida\"*).\n\nNa documentação disponível para o CT-e no contexto da Reforma Tributária, constam apenas as definições estruturais dos campos envolvidos:\n* **Compras governamentais:** o layout prevê os campos **Tipo compra governamental** (União, Estados, Distrito Federal, Municípios, Consórcio Público e Comitê Gestor do IBS), **Percentual de redução de alíquota em compra governamental** e **Tipo de operação com ente governamental** — que diferencia as operações entre *Fornecimento com pagamento posterior*, *Recebimento do pagamento com fornecimento já realizado*, *Fornecimento com pagamento já realizado* e *Recebimento do pagamento com fornecimento posterior*.\n* **Documento anterior:** há também o grupo destinado a informar a **Chave de acesso do documento fiscal anterior**, com capacidade para chaves de 44 caracteres.\n\nEntretanto, as fontes não detalham quais situações do documento fiscal referenciado (como cancelamento, denegação ou outra condição específica) caracterizam a situação inválida na validação da Sefaz para compras governamentais.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1011 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar a **Chave de acesso do documento fiscal anterior** informada e os dados preenchidos em **Tipo compra governamental** e **Tipo de operação com ente governamental**.\n3. **Valide a situação do documento referenciado e ajuste a origem:** Confira se o documento vinculado na **Chave de acesso do documento fiscal anterior** encontra-se devidamente autorizado e em situação regular (não cancelado ou denegado), corrigindo a chave ou a parametrização da operação governamental no emissor/ERP.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1011** para confirmar exatamente quais situações do DF-e referenciado geram esse bloqueio em compras governamentais?",
+      "doc_type": "cte",
+      "codigos": [
+        "101"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1012 do CT-e (DFe referenciado em compras governamentais deve possuir mesmo CNPJ base do emitente do documento): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1012 do CT-e** (*\"DFe referenciado em compras governamentais deve possuir mesmo CNPJ base do emitente do documento\"*).\n\nNa documentação disponível para o CT-e no contexto da Reforma Tributária, constam apenas as definições estruturais dos campos envolvidos:\n* **Compras governamentais:** o layout prevê os campos **Tipo compra governamental** (União, Estados, Distrito Federal, Municípios, Consórcio Público e Comitê Gestor do IBS), **Percentual de redução de alíquota em compra governamental** e **Tipo de operação com ente governamental** — que diferencia as operações entre *Fornecimento com pagamento posterior*, *Recebimento do pagamento com fornecimento já realizado*, *Fornecimento com pagamento já realizado* e *Recebimento do pagamento com fornecimento posterior*.\n* **Documento anterior:** há também o grupo destinado a informar a **Chave de acesso do documento fiscal anterior**, com capacidade para chaves de 44 caracteres.\n\nEntretanto, as fontes não detalham a regra de cruzamento que exige a correspondência entre o CNPJ base do **Emitente** do CT-e atual e o CNPJ base contido na **Chave de acesso do documento fiscal anterior** nas operações de compras governamentais.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1012 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido para verificar a **Chave de acesso do documento fiscal anterior** informada, os dados do **Emitente** e o preenchimento de **Tipo compra governamental** e **Tipo de operação com ente governamental**.\n3. **Valide a compatibilidade entre emitente e documento referenciado:** Confira na origem ou no emissor/ERP se a **Chave de acesso do documento fiscal anterior** pertence a um documento emitido com o mesmo CNPJ base do **Emitente** da operação atual e corrija eventual chave informada indevidamente ou divergência cadastral.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1012** para confirmar exatamente em quais cenários de compras governamentais o CNPJ base do documento referenciado precisa coincidir com o do emitente?",
+      "doc_type": "cte",
+      "codigos": [
+        "101"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1013 do CT-e (DFe referenciado em compras governamentais deve ser de Fornecimento com pagamento posterior): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1013 do CT-e** (*\"DFe referenciado em compras governamentais deve ser de Fornecimento com pagamento posterior\"*).\n\nNa documentação disponível para o CT-e no contexto da Reforma Tributária, constam apenas as definições estruturais dos campos envolvidos:\n* **Compras governamentais:** o layout prevê os campos **Tipo compra governamental** (União, Estados, Distrito Federal, Municípios, Consórcio Público e Comitê Gestor do IBS), **Percentual de redução de alíquota em compra governamental** e **Tipo de operação com ente governamental** — que diferencia as operações entre *Fornecimento com pagamento posterior*, *Recebimento do pagamento com fornecimento já realizado*, *Fornecimento com pagamento já realizado* e *Recebimento do pagamento com fornecimento posterior*. Além disso, quando **Tipo compra governamental** estiver preenchido, o sistema habilita e valida o **Percentual de redução de alíquota em compra governamental**.\n* **Documento anterior:** há também o grupo destinado a informar a **Chave de acesso do documento fiscal anterior**, com capacidade para chaves de 44 caracteres.\n\nEntretanto, as fontes não detalham a regra de cruzamento que exige que o documento referenciado em compras governamentais tenha sido emitido especificamente na modalidade *Fornecimento com pagamento posterior*.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1013 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar a **Chave de acesso do documento fiscal anterior** informada e os dados preenchidos em **Tipo compra governamental** e **Tipo de operação com ente governamental**.\n3. **Valide o documento referenciado e ajuste a origem:** Confira na origem ou no emissor/ERP se o documento vinculado em **Chave de acesso do documento fiscal anterior** foi emitido com o **Tipo de operação com ente governamental** configurado como *Fornecimento com pagamento posterior*, corrigindo a chave referenciada ou a parametrização da operação governamental antes de gerar um novo arquivo.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1013** para confirmar exatamente em quais operações governamentais o documento referenciado precisa ser do tipo *Fornecimento com pagamento posterior*?",
+      "doc_type": "cte",
+      "codigos": [
+        "101"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1014 do CT-e (DFe referenciado em compras governamentais deve ser de operação de Recebimento do pagamento com fornecimento posterior): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1014 do CT-e** (*\"DFe referenciado em compras governamentais deve ser de operação de Recebimento do pagamento com fornecimento posterior\"*).\n\nNa documentação disponível para o CT-e no contexto da Reforma Tributária, constam apenas as definições estruturais dos campos envolvidos:\n* **Compras governamentais:** o layout prevê os campos **Tipo compra governamental** (União, Estados, Distrito Federal, Municípios, Consórcio Público e Comitê Gestor do IBS), **Percentual de redução de alíquota em compra governamental** e **Tipo de operação com ente governamental** — que diferencia as operações entre *Fornecimento com pagamento posterior*, *Recebimento do pagamento com fornecimento já realizado*, *Fornecimento com pagamento já realizado* e *Recebimento do pagamento com fornecimento posterior*. Além disso, quando **Tipo compra governamental** estiver preenchido, o sistema habilita e valida o **Percentual de redução de alíquota em compra governamental**.\n* **Documento anterior:** há também o grupo destinado a informar a **Chave de acesso do documento fiscal anterior**, com capacidade para chaves de 44 caracteres.\n\nEntretanto, as fontes não detalham a regra de cruzamento que exige que o documento referenciado em compras governamentais tenha sido emitido especificamente na modalidade *Recebimento do pagamento com fornecimento posterior*.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1014 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar a **Chave de acesso do documento fiscal anterior** informada e os dados preenchidos em **Tipo compra governamental** e **Tipo de operação com ente governamental**.\n3. **Valide o documento referenciado e ajuste a origem:** Confira na origem ou no emissor/ERP se o documento vinculado em **Chave de acesso do documento fiscal anterior** foi emitido com o **Tipo de operação com ente governamental** configurado como *Recebimento do pagamento com fornecimento posterior*, corrigindo a chave referenciada ou a parametrização da operação governamental antes de gerar um novo arquivo.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1014** para confirmar exatamente em quais operações governamentais o documento referenciado precisa ser do tipo *Recebimento do pagamento com fornecimento posterior*?",
+      "doc_type": "cte",
+      "codigos": [
+        "101"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1015 do CT-e (Município do Emitente não pertence à área incentivada - CBS): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1015 do CT-e** (*\"Município do Emitente não pertence à área incentivada - CBS\"*).\n\nNa documentação disponível, constam apenas elementos relacionados à estrutura dos campos envolvidos:\n* **Dados do emitente no CT-e:** o layout contempla a identificação do **Emitente** e os respectivos dados de município e unidade da federação do endereço da empresa emitente.\n* **Bloco da CBS e áreas incentivadas:** a estrutura do documento prevê os campos **IBS CBS situação tributária**, **IBS CBS classificação tributária**, **Alíquota da CBS**, **Valor da CBS**, além de **Código de Classificação do Crédito Presumido.** e **Total CBS do crédito presumido**. Na tabela de classificação tributária da Reforma Tributária, constam códigos específicos vinculados a operações na Zona Franca de Manaus e em Áreas de Livre Comércio.\n\nEntretanto, as fontes não detalham a regra de cruzamento da Sefaz que valida se o município do **Emitente** pertence a uma área incentivada para fins de CBS no CT-e.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1015 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar o município informado para o **Emitente** e o preenchimento de **IBS CBS situação tributária**, **IBS CBS classificação tributária**, **Alíquota da CBS** e **Valor da CBS**.\n3. **Revise o cadastro e a parametrização na origem:** Como inconsistências cadastrais de município, UF ou código do município estão entre as causas frequentes de recusa, confira o endereço cadastrado para o **Emitente** e valide se a **IBS CBS situação tributária** e a **IBS CBS classificação tributária** escolhidas são compatíveis com a localidade e com a operação realizada.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve o ajuste, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1015** para confirmar exatamente quais classificações tributárias da CBS disparam essa validação e quais municípios pertencem às áreas incentivadas?",
+      "doc_type": "cte",
+      "codigos": [
+        "101"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1016 do CT-e (Inscrição do emitente na Suframa com dígito verificador inválido): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1016 do CT-e** (*\"Inscrição do emitente na Suframa com dígito verificador inválido\"*).\n\nNa documentação disponível, constam apenas referências relacionadas aos dados cadastrais e à Suframa em outros contextos:\n* **Inscrição Suframa:** o mapeamento da NF-e contempla o campo **Inscrição Suframa do destinatário** (com formato numérico de 8 a 9 dígitos).\n* **Dados cadastrais do emitente:** os layouts detalham os campos cadastrais do **Emitente** (como município, UF, CEP, telefone e inscrição estadual), mas não apresentam a regra de cálculo ou validação de dígito verificador de inscrição na Suframa para o emitente no CT-e.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1016 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar os dados cadastrais enviados para o **Emitente**.\n3. **Revise o cadastro na origem:** Como erros cadastrais, dados desatualizados e dígitos trocados em inscrições estão entre as causas mais comuns de recusa na Sefaz, confira o número de inscrição informado no cadastro do **Emitente** no emissor ou ERP e corrija eventuais divergências.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1016** para confirmar em quais situações a inscrição do emitente na Suframa é exigida e como validar o dígito verificador?",
+      "doc_type": "cte",
+      "codigos": [
+        "101"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1017 do CT-e (Grupo de devolução não permitido para este modelo de DFe): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1017 do CT-e** (*\"Grupo de devolução não permitido para este modelo de DFe\"*).\n\nNa documentação disponível para o CT-e e o CT-e OS no contexto da Reforma Tributária, constam apenas os campos estruturais relacionados ao **Modelo** do documento e aos valores de tributo devolvido no bloco de IBS e CBS — **IBS valor do tributo devolvido da UF**, **IBS valor do tributo devolvido do município** e **CBS valor do tributo devolvido** — além da previsão de derivações de devolução na apuração desses tributos. Entretanto, as fontes não detalham em quais modelos de documento fiscal o preenchimento desse grupo de devolução é permitido ou bloqueado pela Sefaz.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1017 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido para verificar o **Modelo** informado no documento e se os campos **IBS valor do tributo devolvido da UF**, **IBS valor do tributo devolvido do município** ou **CBS valor do tributo devolvido** foram preenchidos.\n3. **Ajuste a parametrização na origem:** Revise os parâmetros fiscais e os dados do documento no emissor ou ERP para remover ou zerar o preenchimento dos valores de tributo devolvido quando o **Modelo** do documento não comportar o grupo de devolução.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1017** para confirmar exatamente em quais modelos de DF-e o grupo de devolução é permitido ou bloqueado?",
+      "doc_type": "cte",
+      "codigos": [
+        "101"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1018 do CT-e (Grupo de devolução não permitido para este modelo de DFe): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1018 do CT-e** (*\"Grupo de devolução não permitido para este modelo de DFe\"*).\n\nNa documentação disponível para o CT-e e o CT-e OS no contexto da Reforma Tributária, constam apenas os campos estruturais relacionados ao **Modelo** do documento e aos valores de tributo devolvido no bloco de IBS e CBS — **IBS valor do tributo devolvido da UF**, **IBS valor do tributo devolvido do município** e **CBS valor do tributo devolvido** — além da previsão de derivações de devolução na apuração desses tributos. Entretanto, as fontes não detalham em quais modelos específicos de documento fiscal eletrônico esse grupo de devolução é permitido ou bloqueado pela Sefaz.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1018 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor ou ERP, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar o **Modelo** informado no documento e se os campos **IBS valor do tributo devolvido da UF**, **IBS valor do tributo devolvido do município** ou **CBS valor do tributo devolvido** foram preenchidos.\n3. **Ajuste a parametrização na origem:** Revise os parâmetros fiscais e os dados do documento no emissor ou ERP para remover ou zerar o preenchimento dos valores de tributo devolvido quando o **Modelo** do documento não comportar o grupo de devolução.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1018** para confirmar exatamente em quais modelos de DF-e o grupo de devolução é permitido ou bloqueado?",
+      "doc_type": "cte",
+      "codigos": [
+        "101"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1019 do CT-e (Grupo de devolução não permitido para este modelo de DFe): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1019 do CT-e** (*\"Grupo de devolução não permitido para este modelo de DFe\"*).\n\nNa documentação disponível para o CT-e e o CT-e OS no contexto da Reforma Tributária, constam apenas os campos estruturais relacionados ao **Modelo** do documento e aos valores de tributo devolvido no bloco de IBS e CBS — **IBS valor do tributo devolvido da UF**, **IBS valor do tributo devolvido do município** e **CBS valor do tributo devolvido** — além da previsão de derivações de devolução na apuração desses tributos. Entretanto, as fontes não detalham em quais modelos específicos de documento fiscal eletrônico esse grupo de devolução é permitido ou bloqueado pela Sefaz.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1019 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor ou ERP, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar o **Modelo** informado no documento e se os campos **IBS valor do tributo devolvido da UF**, **IBS valor do tributo devolvido do município** ou **CBS valor do tributo devolvido** foram preenchidos.\n3. **Ajuste a parametrização na origem:** Revise os parâmetros fiscais e os dados do documento no emissor ou ERP para remover ou zerar o preenchimento dos valores de tributo devolvido quando o **Modelo** do documento não comportar o grupo de devolução.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1019** para confirmar exatamente em quais modelos de DF-e o grupo de devolução é permitido ou bloqueado?",
+      "doc_type": "cte",
+      "codigos": [
+        "101"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1020 do CT-e (CNPJ Base do DFe de antecipação deve ser igual ao CNPJ Base do DFe de fornecimento): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1020 do CT-e** (*\"CNPJ Base do DFe de antecipação deve ser igual ao CNPJ Base do DFe de fornecimento\"*). O código **1020** aparece listado apenas para a **NF-e**, referindo-se a CST do IBS/CBS informado inexistente.\n\nNa documentação disponível para o CT-e no contexto da Reforma Tributária, constam apenas as definições estruturais dos campos envolvidos nas operações governamentais e de referência a documentos anteriores:\n* **Compras governamentais:** o layout prevê os campos **Tipo compra governamental** (União, Estados, Distrito Federal, Municípios, Consórcio Público e Comitê Gestor do IBS), **Percentual de redução de alíquota em compra governamental** e **Tipo de operação com ente governamental** — que diferencia as operações entre *Fornecimento com pagamento posterior*, *Recebimento do pagamento com fornecimento já realizado*, *Fornecimento com pagamento já realizado* e *Recebimento do pagamento com fornecimento posterior*.\n* **Documento anterior:** há também o grupo destinado a informar a **Chave de acesso do documento fiscal anterior**, com capacidade para chaves de 44 caracteres.\n\nEntretanto, as fontes não detalham a regra de cruzamento que exige a correspondência entre o CNPJ base do documento de antecipação e o CNPJ base do documento de fornecimento vinculado nessa operação.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1020 do CT-e** nas fontes, o procedimento indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Leia o código de rejeição e a mensagem completa retornada no sistema (**Status SEFAZ** e **Mensagem SEFAZ**) para localizar a causa exata do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido para verificar a **Chave de acesso do documento fiscal anterior** informada, os dados do **Emitente** e o preenchimento de **Tipo compra governamental** e **Tipo de operação com ente governamental**.\n3. **Valide a compatibilidade dos CNPJs na origem:** Revise o cadastro, a parametrização fiscal e a chave referenciada de 44 caracteres no emissor ou ERP para confirmar se o documento de antecipação e o documento de fornecimento vinculados possuem o mesmo CNPJ base, corrigindo eventual chave informada indevidamente ou divergência cadastral.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo arquivo, reenvie e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1020** para confirmar exatamente em quais operações governamentais os CNPJs base de antecipação e fornecimento são validados?",
+      "doc_type": "cte",
+      "codigos": [
+        "102"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1021 do CT-e (Inscrição do emitente na Suframa não informado): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1021 do CT-e** (*\"Inscrição do emitente na Suframa não informado\"*).\n\nNas fontes disponíveis, constam apenas referências correlatas em outros contextos:\n* O código **1021** aparece listado apenas para a **NF-e**, tratando de grupo de IBS/CBS informado indevidamente.\n* Quanto à Suframa e aos dados do **Emitente**, os layouts mapeados trazem apenas o campo **Inscrição Suframa do destinatário** na NF-e e os dados cadastrais básicos da empresa emitente no CT-e (como inscrição estadual, razão social e logradouro), sem detalhar um campo específico ou a regra de obrigatoriedade da inscrição do emitente na Suframa para o CT-e.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1021 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar os dados cadastrais enviados para o **Emitente**.\n3. **Revise o cadastro na origem:** Como cadastros incompletos ou desatualizados do **Emitente** estão entre as causas mais comuns de recusa na Sefaz, confira os dados cadastrais da empresa emitente no emissor ou ERP para verificar e preencher a inscrição na Suframa, caso exigida para a operação.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1021** para confirmar em quais cenários a inscrição do emitente na Suframa é exigida e como regularizá-la no emissor?",
+      "doc_type": "cte",
+      "codigos": [
+        "102"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1022 do CT-e (Grupo de operações em áreas incentivadas (ALC/ZFM) - CBS (alíquota zero) não permitido): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1022 do CT-e** (*\"Grupo de operações em áreas incentivadas (ALC/ZFM) - CBS (alíquota zero) não permitido\"*).\n\nNas fontes disponíveis, constam apenas referências relacionadas em outros contextos e documentos:\n* O código **1022** aparece listado apenas para a **NF-e**, referindo-se à ausência de informação do grupo IBS/CBS no item.\n* Na estrutura mapeada para o CT-e OS, o bloco da Reforma Tributária contempla os campos **IBS CBS situação tributária**, **IBS CBS classificação tributária**, **Alíquota da CBS**, **CBS percentual da redução de alíquota**, **Alíquota Efetiva da CBS que será aplicada a Base de Cálculo** e **Valor da CBS**.\n* A previsão específica de indicador de operação favorecida com alíquota zero de CBS para ZFM/ALC e de crédito presumido em ZFM aparece documentada apenas nos layouts da NFS-e Nacional e da NF-e, além do código de ajuste de IBS na ZFM na tabela de classificação tributária, sem detalhar o bloqueio desse grupo no CT-e.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1022 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar a causa exata do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar como foram preenchidos os campos **IBS CBS situação tributária**, **IBS CBS classificação tributária**, **Alíquota da CBS**, **CBS percentual da redução de alíquota** e **Valor da CBS**, além de eventual informação de crédito presumido ou benefício de área incentivada.\n3. **Ajuste a parametrização na origem:** Revise as configurações fiscais no emissor ou ERP para remover ou adequar o grupo/enquadramento de operação em área incentivada (ALC/ZFM) com alíquota zero de CBS quando a operação ou o documento não comportar essa informação.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1022** para confirmar exatamente em quais situações o grupo de operações em áreas incentivadas (ALC/ZFM) com alíquota zero de CBS é proibido?",
+      "doc_type": "cte",
+      "codigos": [
+        "102"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfse_nacional/EmissaoDPSXml.html",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        },
+        {
+          "titulo": "https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1026 do CT-e (Grupo de pagamento antecipado não deve ser informado): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1026 do CT-e** (*\"Grupo de pagamento antecipado não deve ser informado\"*).\n\nNas fontes disponíveis, constam apenas referências correlatas em outros documentos e contextos:\n* O código **1026** aparece listado apenas para a **NF-e**, referindo-se à exigência de alíquota do IBS da UF igual a 0,1% para documento emitido em 2026.\n* O termo **pagamento antecipado** no contexto da Reforma Tributária aparece documentado nos layouts da NF-e e da NFS-e Nacional (como opção de documento de ajuste de débito), além de constar na escrituração do ICMS antecipado na EFD ICMS/IPI.\n* Para o CT-e e o CT-e OS, as fontes mapeiam os campos da Reforma Tributária — como **Tipo compra governamental**, **Percentual de redução de alíquota em compra governamental** e o bloco de IBS/CBS —, mas não detalham a estrutura nem a regra de bloqueio do grupo de pagamento antecipado no CT-e.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1026 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar a causa exata do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para identificar onde as informações de pagamento antecipado foram incluídas na estrutura do documento.\n3. **Ajuste a parametrização na origem:** Revise a operação, os parâmetros fiscais e o preenchimento de **Forma de Pagamento** ou do **Tipo de Operação com Entes Governanementais** no emissor ou ERP para remover o grupo de pagamento antecipado quando o tipo de documento ou operação não permitir esse envio.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1026** para confirmar exatamente em quais operações ou tipos de documento o grupo de pagamento antecipado é proibido?",
+      "doc_type": "cte",
+      "codigos": [
+        "102"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        },
+        {
+          "titulo": "nota-tecnica-009-se-cgnfs-e-v-1-01",
+          "url": null
+        },
+        {
+          "titulo": "GUIA PRÁTICO DA ESCRITURAÇÃO FISCAL DIGITAL (EFD ICMS/IPI) DE GOIÁS",
+          "url": null
+        },
+        {
+          "titulo": "Tutorial de Escrituração Fiscal da EFD ICMS-IPI para contribuintes do DF",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1030 do CT-e (Chave de acesso do CTe de pagamento antecipado inválida): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1030 do CT-e** (*\"Chave de acesso do CTe de pagamento antecipado inválida\"*).\n\nNa documentação disponível sobre a Reforma Tributária e os documentos fiscais eletrônicos, constam apenas referências correlatas em outros contextos:\n* **Antecipação de pagamento em outros documentos:** o mapeamento da NF-e contempla os campos **Chaves de acesso da NF-e de antecipação de pagamento** e **Chave de acesso da NF-e de antecipação de pagamento** (com formato de 44 caracteres), enquanto a NFS-e Nacional prevê a opção de *Pagamento Antecipado* para nota de ajuste de débito.\n* **Estrutura mapeada para o CT-e OS:** a listagem de campos do módulo de CT-e OS contempla os dados básicos do documento, referências de substituição/anulação e os campos de IBS/CBS da Reforma Tributária, mas não detalha o campo específico nem os critérios da Sefaz para validar a chave de acesso de um CT-e de pagamento antecipado (como formação dos 44 dígitos, dígito verificador ou compatibilidade do modelo).\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1030 do CT-e** nas fontes, o procedimento indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar qual chave de acesso de 44 caracteres foi enviada para o documento de pagamento antecipado.\n3. **Revise a chave e a parametrização na origem:** Confira na origem ou no emissor/ERP se a chave informada possui erros de digitação, dígito verificador incorreto ou se pertence a um documento incompatível com a operação, corrigindo o campo ou a parametrização fiscal antes de gerar um novo arquivo.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1030** para confirmar exatamente quais critérios de validação tornam inválida a chave de acesso do CT-e de pagamento antecipado?",
+      "doc_type": "cte",
+      "codigos": [
+        "103"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        },
+        {
+          "titulo": "nota-tecnica-009-se-cgnfs-e-v-1-01",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1031 do CT-e (CTe de pagamento antecipado inexistente): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1031 do CT-e** (*\"CTe de pagamento antecipado inexistente\"*).\n\nNa documentação disponível, constam apenas referências correlatas sobre a estrutura dos documentos fiscais eletrônicos:\n* **Referência de chaves e Reforma Tributária:** o mapeamento da NF-e prevê o campo **Chave de acesso do DF-e referenciado** (de 44 caracteres), enquanto a estrutura mapeada para o CT-e OS contempla os dados básicos do documento, chaves de substituição/complemento/anulação e os blocos de IBS/CBS e compras governamentais (**Tipo compra governamental** e **Percentual de redução de alíquota em compra governamental**).\n* **Lacuna sobre a validação:** as fontes não detalham o campo específico de pagamento antecipado no CT-e nem os critérios utilizados pela Sefaz para verificar se o CT-e de pagamento antecipado referenciado existe na base de dados autorizadora.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1031 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar qual chave de acesso foi informada para o CT-e de pagamento antecipado.\n3. **Valide o documento referenciado na origem:** Confira no emissor, no ERP ou no ambiente da Sefaz se o CT-e de pagamento antecipado referenciado realmente foi autorizado e consta na base de dados (e não apenas em rascunho ou rejeitado), corrigindo eventuais erros de digitação na chave ou a parametrização fiscal da operação.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1031** para confirmar exatamente em qual ambiente ou base a Sefaz consulta a existência do CT-e de pagamento antecipado e quais condições disparam esse bloqueio?",
+      "doc_type": "cte",
+      "codigos": [
+        "103"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1032 do CT-e (CTe de pagamento antecipado com diferença de Chave de Acesso [chCTe: 99999999999999999999999999999999999999999999]): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1032 do CT-e** (*\"CTe de pagamento antecipado com diferença de Chave de Acesso\"*).\n\nNa documentação disponível, constam apenas referências correlatas sobre a estrutura dos documentos fiscais eletrônicos:\n* **Estrutura mapeada para o CT-e OS:** a listagem de campos do módulo contempla os dados básicos do documento — como **Chave**, **Status**, **Status SEFAZ**, **Mensagem SEFAZ** e **URL/XML** —, além das chaves de substituição, complemento e anulação (**Chave CTe Original**, **Chave CTe Substituído**, **Chave CTe Complementado** e **Chave CTe Anulação**) e dos blocos de IBS/CBS e compras governamentais.\n* **Referência de chaves na Reforma Tributária:** o mapeamento da NF-e prevê os campos **Chaves de acesso da NF-e de antecipação de pagamento**, **Chave de acesso da NF-e de antecipação de pagamento** e **Chave de acesso do documento fiscal anterior** no formato de 44 caracteres.\n* **Lacuna sobre a validação:** as fontes não detalham o campo específico de pagamento antecipado no CT-e nem qual divergência entre a chave informada e a registrada na base da Sefaz dispara exatamente a Rejeição 1032.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1032 do CT-e** nas fontes, o procedimento indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o **Status SEFAZ** e a **Mensagem SEFAZ** completa para confirmar a divergência apontada.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar qual chave de acesso de 44 caracteres foi enviada na referência do CT-e de pagamento antecipado.\n3. **Valide a chave na origem:** Confira no emissor, no ERP ou no ambiente da Sefaz a chave exata do CT-e de pagamento antecipado autorizado (verificando se não houve erro de digitação, troca de número, série ou divergência na composição da chave) e corrija o vínculo na parametrização fiscal antes de gerar um novo arquivo.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1032** para confirmar exatamente qual diferença na chave de acesso do CT-e de pagamento antecipado gera esse bloqueio?",
+      "doc_type": "cte",
+      "codigos": [
+        "103"
+      ],
+      "fontes": [
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1033 do CT-e (CTe de pagamento antecipado é diferente de Normal ou Substituição 007): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1033 do CT-e** (*\"CTe de pagamento antecipado é diferente de Normal ou Substituição 007\"*).\n\nNa documentação disponível para o CT-e e o CT-e OS, constam apenas os elementos estruturais dos campos envolvidos:\n* **Tipo de Documento:** no layout do CT-e, o campo **Tipo de Documento** diferencia a finalidade de emissão entre *CT-e Normal*, *CT-e de Complemento de Valores*, *CT-e de Anulação* e *CT-e Substituto*.\n* **Referências de substituição e chaves:** a estrutura contempla o vínculo com documentos anteriores e de substituição por meio de campos como **Chave CTe Original**, **Chave CTe Substituído**, **Modelo do Documento Substituído**, **Série do Documento Substituído** e **Número do Documento Substituído**.\n\nEntretanto, as fontes não detalham o campo específico de vinculação do CT-e de pagamento antecipado nem a regra da Sefaz que exige que esse documento referenciado seja exclusivamente do tipo *Normal* ou *Substituição*.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1033 do CT-e** nas fontes, o procedimento indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor ou ERP, acesse o histórico de eventos ou o retorno da Sefaz e verifique o código e a descrição completa em **Status SEFAZ** e **Mensagem SEFAZ**.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar qual chave foi informada para o CT-e de pagamento antecipado e como está preenchido o **Tipo de Documento**.\n3. **Valide o documento referenciado na origem:** Confira no emissor ou no ambiente da Sefaz se o CT-e referenciado como pagamento antecipado foi efetivamente emitido como **Tipo de Documento** *Normal* ou *Substituto* (e não como complemento ou anulação), ajustando a chave referenciada ou a parametrização fiscal antes de gerar um novo arquivo.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1033** para confirmar exatamente os critérios de validação do tipo do CT-e de pagamento antecipado e o significado do código `007` na mensagem?",
+      "doc_type": "cte",
+      "codigos": [
+        "007",
+        "103"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1034 do CT-e (CTe de pagamento antecipado deve estar com a situação autorizada (não pode estar cancelado)): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1034 do CT-e** (*\"CTe de pagamento antecipado deve estar com a situação autorizada (não pode estar cancelado)\"*).\n\nNa documentação disponível, constam apenas referências correlatas sobre a estrutura dos documentos fiscais eletrônicos:\n* **Estrutura mapeada para o CT-e OS:** a listagem de campos contempla os dados de acompanhamento e retorno (**Chave**, **Status**, **Status SEFAZ**, **Mensagem SEFAZ** e **URL/XML**), as chaves de vínculo e cancelamento (**Chave CTe Original**, **Chave CTe Substituído**, **Chave CTe Complementado**, **Chave CTe Anulação** e **Chave CTe Cancelado**) e os blocos da Reforma Tributária.\n* **Referência a pagamento antecipado:** o vínculo específico de antecipação aparece detalhado apenas no mapeamento da NF-e, por meio de **Chaves de acesso da NF-e de antecipação de pagamento** e **Chave de acesso da NF-e de antecipação de pagamento** (com 44 caracteres).\n\nEntretanto, as fontes não detalham o campo específico de pagamento antecipado no CT-e nem a regra de validação da Sefaz que verifica se o CT-e referenciado está com situação autorizada e não cancelada.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1034 do CT-e** nas fontes, o procedimento indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o código e a mensagem completa (**Status SEFAZ** e **Mensagem SEFAZ**) para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido para verificar qual chave de acesso foi informada para o CT-e de pagamento antecipado e comparar os dados enviados.\n3. **Valide a situação do documento referenciado na origem:** Confira no sistema emissor ou no ambiente da Sefaz se o CT-e de pagamento antecipado referenciado encontra-se efetivamente autorizado e não cancelado, corrigindo a chave referenciada ou a parametrização fiscal ligada ao documento antes de gerar um novo arquivo.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1034** para confirmar exatamente em quais cenários a Sefaz valida a situação do CT-e de pagamento antecipado e como tratar o vínculo quando o documento original foi cancelado?",
+      "doc_type": "cte",
+      "codigos": [
+        "103"
+      ],
+      "fontes": [
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1035 do CT-e (CTe de pagamento antecipado não pode ter sido substituído 009): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1035 do CT-e** (*\"CTe de pagamento antecipado não pode ter sido substituído 009\"*).\n\nNa documentação disponível, constam apenas elementos estruturais correlatos sobre o CT-e e o vínculo de substituição:\n* **Estrutura mapeada para o CT-e OS:** o módulo contempla os dados de identificação e retorno (**Chave**, **Status**, **Status SEFAZ**, **Mensagem SEFAZ** e **URL/XML**), o **Tipo de Documento** e as chaves de substituição, complemento e anulação (**Chave CTe Original**, **Chave CTe Substituído**, **Chave CTe Complementado**, **Chave CTe Anulação** e **Chave CTe Cancelado**).\n* **Substituição no layout do CT-e:** o mapeamento do documento prevê o campo destinado a informar a chave de acesso do CT-e original a ser substituído.\n\nEntretanto, as fontes não detalham o campo específico de vinculação do CT-e de pagamento antecipado nem a regra de validação da Sefaz que impede o uso de um CT-e de pagamento antecipado que já tenha sido substituído (ou o significado do código `009` na mensagem).\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1035 do CT-e** nas fontes, o procedimento indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor ou ERP e verifique o código de rejeição e a descrição completa em **Status SEFAZ** e **Mensagem SEFAZ** para localizar a causa exata do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar qual chave foi informada para o CT-e de pagamento antecipado e se há vínculos em **Chave CTe Substituído** ou **Chave CTe Original**.\n3. **Valide o documento referenciado na origem:** Confira no emissor ou no ambiente da Sefaz se o CT-e de pagamento antecipado referenciado passou por processo de substituição; caso positivo, ajuste a chave referenciada (apontando para o documento válido correspondente ou corrigindo a parametrização fiscal da operação) antes de gerar um novo arquivo.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1035** para confirmar exatamente o significado do código `009` e como vincular corretamente o CT-e substituto nessas operações de pagamento antecipado?",
+      "doc_type": "cte",
+      "codigos": [
+        "009",
+        "103"
+      ],
+      "fontes": [
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1039 do CT-e (CTe referenciado deve ser do tipo de pagamento igual a Pagamento Antecipado): o que causa e como corrigir no emissor?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente):**\n\nAs fontes deste notebook **não trazem a regra de validação nem a explicação específica da Sefaz para a Rejeição 1039 do CT-e** (*\"CTe referenciado deve ser do tipo de pagamento igual a Pagamento Antecipado\"*).\n\nNa documentação disponível, constam apenas referências correlatas sobre o tratamento de pagamento antecipado e a estrutura dos documentos fiscais eletrônicos:\n* **Pagamento antecipado em outros documentos:** o conceito de *Pagamento Antecipado* aparece documentado na **NF-e** e na **NFS-e Nacional** como uma opção específica de documento de ajuste de débito (vinculada ao **Tipo de Nota de Débito** na NF-e e ao indicador de NFS-e de ajuste de débito na NFS-e Nacional). Na NF-e, também estão mapeados os campos **Chaves de acesso da NF-e de antecipação de pagamento** e **Chave de acesso da NF-e de antecipação de pagamento**, no formato de 44 caracteres.\n* **Estrutura mapeada para o CT-e OS:** o módulo contempla os dados de identificação e retorno (**Chave**, **Status**, **Status SEFAZ**, **Mensagem SEFAZ** e **URL/XML**), o **Tipo de Documento**, a **Forma de Pagamento** e as chaves de vínculo entre documentos (**Chave CTe Original**, **Chave CTe Substituído**, **Chave CTe Complementado**, **Chave CTe Anulação** e **Chave CTe Cancelado**), além dos blocos da Reforma Tributária.\n\nEntretanto, as fontes não detalham o campo específico de vinculação de pagamento antecipado no CT-e nem a regra de validação da Sefaz que exige que o CT-e referenciado tenha o tipo de pagamento igual a *Pagamento Antecipado*.\n\n---\n\n##### **Como investigar e corrigir no emissor (fluxo padrão das fontes):**\n\nMesmo sem a regra específica da **Rejeição 1039 do CT-e** nas fontes, o procedimento padrão indicado para diagnosticar e corrigir rejeições no emissor segue estas etapas:\n\n1. **Consulte o retorno completo:** Abra o documento no sistema emissor ou ERP, acesse o histórico de eventos ou o retorno da Sefaz e verifique o código e a descrição completa em **Status SEFAZ** e **Mensagem SEFAZ** para confirmar o motivo exato do bloqueio.\n2. **Confira o arquivo enviado:** Analise o arquivo **URL/XML** transmitido — sem depender apenas da visualização em PDF — para verificar qual chave de acesso foi referenciada e como estão preenchidos o **Tipo de Documento** e a **Forma de Pagamento**.\n3. **Valide o documento referenciado na origem:** Confira no emissor, no ERP ou no ambiente da Sefaz se o CT-e referenciado foi efetivamente emitido na modalidade de *Pagamento Antecipado*, corrigindo a chave informada ou a parametrização fiscal da operação antes de gerar um novo arquivo.\n4. **Reenvie sem cancelar:** Como o documento rejeitado antes da autorização não possui validade jurídica e **não pode ser cancelado**, salve a correção, gere um novo envio e acompanhe o **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz para o CT-e sobre a **Rejeição 1039** para confirmar exatamente qual campo do documento referenciado precisa estar configurado como *Pagamento Antecipado*?",
+      "doc_type": "cte",
+      "codigos": [
+        "103"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        },
+        {
+          "titulo": "nota-tecnica-009-se-cgnfs-e-v-1-01",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como consultar os campos Status SEFAZ, Mensagem SEFAZ e URL/XML no emissor para identificar a causa de uma rejeição no CT-e ou CT-e OS e reenviar o documento sem risco de duplicidade [1-5]?",
+      "resposta": "Para diagnosticar uma rejeição no CT-e ou CT-e OS e retransmitir o documento com segurança, siga a verificação dos campos no emissor e o fluxo de reenvio abaixo.\n\n##### **1. Como consultar os campos para identificar a causa da rejeição**\n\n* **Status SEFAZ e Mensagem SEFAZ:** Ao abrir o documento no sistema emissor, acesse o histórico de eventos ou o retorno da Sefaz para ler o código em **Status SEFAZ** e a descrição textual completa em **Mensagem SEFAZ**. O código indica a direção do erro, mas a correção segura exige a leitura da mensagem completa em conjunto com o contexto da operação e da regra fiscal envolvida.\n* **Status:** Confira o campo **Status** para validar a situação real do documento — isto é, se ele foi efetivamente rejeitado, autorizado, denegado ou se ainda está em processamento.\n* **URL/XML:** Abra o arquivo XML transmitido por meio do campo **URL/XML** para comparar os dados efetivamente enviados com a regra apontada na **Mensagem SEFAZ**. Não se baseie apenas na visualização em PDF (como a exibida pelo **URL/DANFE**), pois o arquivo XML por trás da tela pode conter falhas de estrutura, formato ou preenchimento.\n\n---\n\n##### **2. Como corrigir e reenviar sem risco de duplicidade**\n\n1. **Confirme se a tentativa anterior não foi autorizada:** Antes de retransmitir, verifique no emissor (e, em caso de dúvida, no ambiente da Sefaz) os campos **Chave**, **Número**, **Série** e **Status** para ter certeza de que o documento não foi aprovado. Isso evita o erro clássico de reenviar após um *timeout* ou instabilidade de conexão quando o primeiro envio já havia sido autorizado, o que gera rejeição por duplicidade.\n2. **Não tente cancelar o documento rejeitado:** Quando há rejeição, o arquivo é barrado antes da autorização, não possui validade jurídica e **não pode ser cancelado**. Diferentemente da denegação — em que a numeração fica inutilizada para aquela tentativa —, a rejeição permite corrigir o erro e realizar um novo envio do documento.\n3. **Corrija a origem dos dados e gere um novo arquivo:** A partir do diagnóstico feito em **Status SEFAZ**, **Mensagem SEFAZ** e **URL/XML**, ajuste o cadastro, o campo ou a parametrização fiscal que causou o bloqueio.\n4. **Retransmita e acompanhe o retorno:** Gere o novo XML com os dados corrigidos (assinando novamente o documento, se necessário), reenvie à Sefaz e monitore o campo **Status** até a confirmação da autorização.\n\n---\n\n🔍 Se você estiver enfrentando algum código específico no **Status SEFAZ** agora, pode me enviar a descrição da **Mensagem SEFAZ** para analisarmos juntos quais campos precisam de ajuste antes do reenvio.",
+      "doc_type": "cte",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como corrigir a Rejeição 1002 no emissor quando um CT-e OS com Tipo de Documento regular é barrado por falta de preenchimento do campo ICMS Valor [6]?",
+      "resposta": "##### **Por que a Rejeição 1002 ocorre no CT-e OS**\n\nDurante o período de transição da Reforma Tributária, as emissões padrão (ou seja, com **Tipo de Documento** regular, diferente de ajuste por crédito ou débito) continuam exigindo a declaração do imposto do regime atual. Quando o campo **ICMS Valor** fica vazio, nulo ou zerado indevidamente — ou quando faltam os dados essenciais de tributação e situação tributária do ICMS —, a Sefaz bloqueia a autorização com a **Rejeição 1002**.\n\n---\n\n##### **Como corrigir no emissor**\n\n1. **Confirme o retorno e o arquivo enviado:** Abra o histórico de eventos ou o retorno da Sefaz para conferir o **Status SEFAZ** e a **Mensagem SEFAZ** completa, e verifique o arquivo **URL/XML** transmitido para confirmar que os dados de ICMS foram omitidos.\n2. **Valide o Tipo de Documento e a parametrização fiscal:**\n   * **Se a operação for realmente regular:** mantenha o **Tipo de Documento** adequado à emissão normal e revise a parametrização fiscal ou o preenchimento do CT-e OS para informar corretamente a **ICMS Situação Tributária**, a **ICMS Base de Cálculo**, a **ICMS Alíquota** e o **ICMS Valor**.\n   * **Se a intenção fosse emitir um documento exclusivo de ajuste de IBS/CBS:** ajuste a finalidade/tipo da operação para crédito ou débito, pois apenas esses documentos dispensam os tributos do regime anterior.\n3. **Não tente cancelar o documento rejeitado:** Como a rejeição impede a autorização, o documento não possui validade jurídica e **não pode ser cancelado**.\n4. **Retransmita com segurança:** Antes de reenviar, certifique-se de que uma tentativa anterior não tenha sido aprovada (para evitar duplicidade); em seguida, salve a correção, gere um novo arquivo, faça o reenvio e acompanhe o **Status** até a confirmação da autorização.\n\n---\n\n🛡️ Para evitar que esse erro se repita nas próximas emissões, quer que eu liste as travas preventivas recomendadas para configurar no emissor entre **Tipo de Documento**, **ICMS Valor** e os campos da Reforma Tributária?",
+      "doc_type": "cteos",
+      "codigos": [
+        "100"
+      ],
+      "fontes": [
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "Retenção de PIS e COFINS",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 na Nota Fiscal",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como ajustar no emissor os campos IBS CBS situação tributária, IBS CBS classificação tributária e os percentuais de diferimento quando o CT-e OS é rejeitado por inconsistência no bloco da Reforma Tributária [6]?",
+      "resposta": "Para corrigir inconsistências no bloco da Reforma Tributária em um CT-e OS rejeitado, a verificação deve cruzar o retorno da Sefaz com a parametrização do **Serviço** e os campos fiscais preenchidos no documento.\n\n---\n\n##### **1. Identifique o ponto exato da inconsistência**\n\n* Consulte o **Status SEFAZ** e a **Mensagem SEFAZ** no retorno do documento para saber se o bloqueio aponta código inexistente, incompatibilidade entre situação e classificação ou erro no grupo de diferimento.\n* Abra o arquivo em **URL/XML** para confirmar o que foi efetivamente transmitido nos campos do bloco de IBS e CBS antes de alterar o documento.\n\n---\n\n##### **2. Verifique a origem da parametrização (Serviço vs. CT-e OS)**\n\n* A parametrização fiscal da Reforma Tributária se divide entre o cadastro base do **Serviço** e os dados dinâmicos da emissão do CT-e OS.\n* Se o CT-e OS estiver configurado com a opção **Importar dados do Serviço**, corrija primeiro o cadastro do **Serviço** vinculado (garantindo que os códigos de **IBS CBS situação tributária** e **IBS CBS classificação tributária** estejam corretos e obrigatórios no cadastro) e reimporte ou atualize os dados no CT-e OS antes de reenviar.\n\n---\n\n##### **3. Ajuste IBS CBS situação tributária e IBS CBS classificação tributária**\n\n* **Preenchimento obrigatório:** Confirme que **IBS CBS situação tributária** e **IBS CBS classificação tributária** estão ambos preenchidos no CT-e OS, pois a ausência de qualquer um deles impede a validação do bloco.\n* **Compatibilidade entre os códigos:** Valide na tabela de classificação tributária da Reforma Tributária se o código escolhido em **IBS CBS classificação tributária** é válido e compatível com o código informado em **IBS CBS situação tributária** — códigos inexistentes ou incompatíveis entre si causam rejeição na Sefaz.\n* **Tributação regular (quando aplicável):** Caso a operação exija a informação de tributação regular, confira se **IBS CBS situação tributária regular** e **IBS CBS classificação tributária regular** também estão preenchidos de forma coerente com o enquadramento principal.\n\n---\n\n##### **4. Ajuste os percentuais e valores de diferimento**\n\n* **Quando NÃO há diferimento:** O grupo de diferimento é opcional e só deve ser enviado quando o serviço possuir incidência de diferimento conforme a **IBS CBS classificação tributária** selecionada. Se a operação não tiver diferimento, remova ou zere os campos **IBS percentual do diferimento da UF**, **IBS valor do diferimento da UF**, **IBS percentual do diferimento do município**, **IBS valor do diferimento do município**, **Percentual do diferimento** (referente à CBS) e **CBS valor do diferimento**.\n* **Quando HÁ diferimento:** Certifique-se de que a **IBS CBS classificação tributária** corresponda a uma hipótese que preveja diferimento (como nos enquadramentos específicos com diferimento da tabela de conformidade), e preencha de forma consistente os percentuais (**IBS percentual do diferimento da UF**, **IBS percentual do diferimento do município** e **Percentual do diferimento** da CBS), conferindo o cálculo dos respectivos valores (**IBS valor do diferimento da UF**, **IBS valor do diferimento do município** e **CBS valor do diferimento**) sobre a **BC do IBS e da CBS**.\n\n---\n\n##### **5. Conferência final e reenvio**\n\n* Confira se as alíquotas aplicadas estão alinhadas às regras vigentes (no período de testes de 2026, por exemplo, as alíquotas de referência são de 0,1% para o IBS e 0,9% para a CBS).\n* Salve as correções, gere um novo arquivo sem tentar cancelar o documento rejeitado e retransmita, acompanhando o campo **Status** até a autorização pela Sefaz.\n\n---\n\n🧩 Se quiser, informe qual é a **Mensagem SEFAZ** exata que apareceu nesse CT-e OS para avaliarmos qual combinação de **IBS CBS situação tributária** e **IBS CBS classificação tributária** está causando o bloqueio.",
+      "doc_type": "cteos",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "Melhorias no Sistema FRAT",
+          "url": null
+        },
+        {
+          "titulo": "https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria",
+          "url": null
+        },
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "Tabela ICMS 2026: Alíquotas Interestaduais, por Estado e Como Calcular - Simplifique",
+          "url": null
+        },
+        {
+          "titulo": "nt-003-1-2-se-cgnfse-novo-layout-rtc",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Reforma Tributária: o que muda para sua empresa em 2026 - Conta Azul",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como separar corretamente os valores nos campos Valor PIS, Valor COFINS e Valor CSLL no emissor para evitar rejeições de layout no CT-e OS envolvendo retenções federais [7, 8]?",
+      "resposta": "Para evitar rejeições de layout e distorções no cálculo líquido envolvendo retenções federais, o emissor exige a **separação estrita entre os tributos de apuração própria e os valores retidos na fonte**.\n\n*(Nota: nas fontes deste notebook, a regra detalhada de unificação das retenções federais está documentada no padrão de adequação da Reforma Tributária para o sistema emissor e para o layout da NFS-e Nacional, aplicando-se à estrutura de campos compartilhada no módulo de CT-e OS.)*\n\n---\n\n##### **1. Regra de separação dos campos no emissor**\n\n* **Apuração Própria (Débito do Prestador):**\n  * Os campos **Valor PIS** e **Valor COFINS** devem receber **exclusivamente** os valores relativos à apuração própria da empresa prestadora.\n  * Esses valores servem como base de referência para os novos tributos da Reforma Tributária (CBS e IBS) e representam uma obrigação da própria empresa perante o fisco — ou seja, **não devem ser usados para lançar retenções na fonte**.\n* **Retenções Federais na Fonte (Unificadas):**\n  * Por exigência de layout e adequação à Reforma Tributária, as retenções federais de PIS, COFINS e CSLL foram unificadas.\n  * O campo **Valor CSLL** deve concentrar a **soma total dos tributos federais retidos na fonte (PIS + COFINS + CSLL)**.\n  * O campo **Tipo de retencao do Pis/Cofins** (configurado no cadastro do **Serviço**) define qual combinação de retenção se aplica à operação — como retenção integral de PIS/COFINS/CSLL, retenção apenas de PIS/COFINS, ausência de retenção ou variações parciais.\n* **Demais retenções no CT-e OS:**\n  * Caso haja retenções específicas de Imposto de Renda ou Previdência, utilize os campos próprios **Valor IR** e **Valor INSS**, mantendo-os separados da soma agrupada em **Valor CSLL**.\n\n---\n\n##### **2. Passo a passo para configurar e corrigir no emissor**\n\n1. **Verifique o retorno e o arquivo enviado:** Confira o **Status SEFAZ**, a **Mensagem SEFAZ** e o arquivo em **URL/XML** para confirmar quais valores foram enviados nos blocos de PIS, COFINS e CSLL.\n2. **Revise o cadastro do Serviço:** Acesse o cadastro do **Serviço** vinculado ao CT-e OS e verifique as alíquotas informadas (**Alíquota PIS(%)**, **Alíquota COFINS(%)** e **Alíquota CSLL(%)**) e a definição de **Tipo de retencao do Pis/Cofins**.\n   * Se a operação tiver **apenas retenção na fonte** e não houver apuração própria a destacar, evite configurar alíquotas de PIS/COFINS de forma que gerem débito próprio somado indevidamente à retenção, pois isso reduz incorretamente o **Valor a Receber**.\n3. **Ajuste os campos no CT-e OS antes do envio:**\n   * Preencha **Valor PIS** e **Valor COFINS** apenas com o débito próprio do prestador (observando também os sinalizadores **Discriminar impostos PIS** e **Discriminar impostos COFINS**, quando aplicáveis).\n   * Informe em **Valor CSLL** o somatório completo de PIS, COFINS e CSLL efetivamente retidos pelo tomador.\n4. **Salve e reenvie sem cancelar:** Como o documento rejeitado não foi autorizado, corrija a origem, gere um novo arquivo e retransmita acompanhando o **Status** até a autorização.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial do CT-e/CT-e OS na Sefaz para confirmar se o layout específico do Conhecimento de Transporte adota exatamente a mesma tag unificada de retenção ou mantém campos separados no XML?",
+      "doc_type": "cteos",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "Melhorias no Sistema FRAT",
+          "url": null
+        },
+        {
+          "titulo": "Retenção de PIS e COFINS",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfse_nacional/EmissaoDPSXml.html",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como corrigir no emissor os campos Município de Envio, Município de Início e Município de Término quando um CT-e ou CT-e OS de operação com o exterior é rejeitado pela SEFAZ [9-11]?",
+      "resposta": "Quando um CT-e ou CT-e OS em operação com o exterior é rejeitado pela Sefaz, a correção no emissor exige conferir o retorno completo da rejeição e ajustar a identificação dos municípios e das respectivas unidades da federação conforme o padrão exigido para o exterior.\n\n---\n\n##### **1. Diagnóstico no emissor antes de editar**\n\n1. **Verifique o retorno e o arquivo transmitido:** Consulte os campos **Status SEFAZ** e **Mensagem SEFAZ** para confirmar qual localidade da operação gerou o bloqueio, e abra o arquivo em **URL/XML** para conferir os dados de município, código IBGE e UF que foram efetivamente enviados.\n2. **Não tente cancelar o documento rejeitado:** Como a Sefaz não autorizou o documento, ele não possui validade jurídica e não pode ser cancelado; basta corrigir os dados apontados e gerar um novo envio.\n\n---\n\n##### **2. Padrão de preenchimento para operação com o exterior**\n\nAjuste no emissor os campos de localidade envolvida no exterior conforme as regras abaixo:\n\n* **Município de Envio:**\n  * **Nome do município:** deve ser preenchido no formato `PAIS/Municipio` para operações com o exterior.\n  * **Sigla da UF de envio:** deve ser informada como `'EX'`.\n  * **Código do município de envio (7 dígitos):** quando informado, deve ser preenchido com `9999999` (se omitido no envio, a integração busca o código automaticamente a partir do nome do município e do estado informados).\n\n* **Município de Início:**\n  * **Nome do município:** deve ser preenchido como `'EXTERIOR'` quando o início da prestação ocorrer fora do país.\n  * **Sigla da UF de início:** deve ser informada como `'EX'`.\n  * **Código do município de início (7 dígitos):** quando informado, deve ser preenchido com `9999999` (se omitido, é buscado a partir do nome e estado informados).\n\n* **Município de Término:**\n  * **Nome do município:** deve ser preenchido como `'EXTERIOR'` quando o término da prestação ocorrer fora do país.\n  * **Sigla da UF de término:** deve ser informada como `'EX'`.\n  * **Código do município de término (7 dígitos):** quando informado, deve ser preenchido com `9999999` (se omitido, é buscado a partir do nome e estado informados).\n\n---\n\n##### **3. Conferência final e reenvio**\n\n* Salve as alterações nos campos **Município de Envio**, **Município de Início** e **Município de Término** (observando que apenas os trechos efetivamente situados no exterior devem receber `'EXTERIOR'`/`'EX'`/`9999999`, mantendo os dados normais do IBGE para os trechos nacionais).\n* Gere um novo arquivo, retransmita o documento e acompanhe o campo **Status** até a confirmação da autorização pela Sefaz.\n\n---\n\n🌍 Se houver outros participantes da operação situados fora do país (como o expedidor), posso detalhar também como preencher os dados de endereço e país correspondentes no emissor.",
+      "doc_type": "cte",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como consultar o código de rejeição, a mensagem completa da Sefaz e o arquivo XML transmitido no emissor para corrigir um MDF-e rejeitado e reenviá-lo sem tentar cancelar um documento não autorizado?",
+      "resposta": "Para diagnosticar a causa de uma rejeição no MDF-e e reenviar o documento corretamente no emissor, siga a consulta dos campos de retorno e o procedimento de reenvio abaixo:\n\n---\n\n##### **1. Como consultar o retorno da Sefaz e o arquivo XML transmitido**\n\n1. **Abra o documento no sistema emissor:** Localize o histórico de eventos ou o retorno da Sefaz referente à tentativa de transmissão.\n2. **Consulte o código e a mensagem completa:** Verifique o número do código de rejeição em **Status SEFAZ** e leia a descrição textual integral em **Mensagem SEFAZ**. Embora o código indique a direção do erro, a correção segura exige a leitura da mensagem completa em conjunto com a regra fiscal da operação.\n3. **Confirme a situação real do documento:** Cheque o campo **Status** para validar se o documento foi efetivamente rejeitado, autorizado, denegado ou se ainda está em processamento.\n4. **Analise o arquivo XML enviado:** Acesse o arquivo estrutural pelo campo **URL/XML** para comparar os dados efetivamente transmitidos com a regra apontada na mensagem de retorno. Não dependa apenas da visualização em PDF, pois o XML gerado por trás da tela pode conter falhas de estrutura, formato ou preenchimento.\n\n---\n\n##### **2. Como corrigir e reenviar sem tentar cancelar o documento**\n\n* **Não tente cancelar o MDF-e rejeitado:** Quando a Sefaz rejeita um documento, o arquivo é barrado antes da autorização, não possui validade jurídica e **não pode ser cancelado**.\n* **Confirme que não houve autorização anterior (prevenção de duplicidade):** Antes de reenviar, confira os campos **Chave**, **Número**, **Série** e **Status** no emissor e, se necessário, no ambiente da Sefaz, para ter certeza de que uma tentativa anterior (em caso de *timeout* ou oscilação de internet) não acabou sendo autorizada.\n* **Corrija a origem do erro:** Revise o cadastro, o campo específico ou a parametrização fiscal apontada em **Mensagem SEFAZ** e ajuste os dados diretamente na origem.\n* **Gere um novo arquivo e retransmita:** Após salvar a correção, gere um novo XML (assinando novamente o documento, se necessário), faça o reenvio à Sefaz e acompanhe o campo **Status** até a confirmação da autorização.\n\n---\n\n🔍 Se você já tiver o código retornado em **Status SEFAZ** e o texto de **Mensagem SEFAZ** desse MDF-e, compartilhe aqui para identificarmos exatamente quais campos precisam de ajuste antes do reenvio.",
+      "doc_type": "mdfe",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como identificar e corrigir no emissor a Rejeição 656 quando a Chave do MDF-e referenciado diverge da existente na base de dados da Sefaz?",
+      "resposta": "##### **O que as fontes informam (e o que está ausente)**\n\nAs fontes deste notebook registram apenas o título da **Rejeição 656** (*\"Chave de Acesso do MDF-e referenciado difere da existente em BD\"*) e, na estrutura do MDF-e, mapeiam o campo **Chave do MDF-e** (de 44 dígitos) vinculado ao grupo de documentos referenciados no modal aquaviário.\n\nEntretanto, **as fontes não trazem o texto detalhado da regra de validação da Sefaz** para esse código — ou seja, não especificam quais componentes da **Chave do MDF-e** (como código numérico, série ou forma de emissão) costumam divergir da base autorizadora nem o passo a passo exclusivo para essa rejeição.\n\n---\n\n##### **Como identificar e corrigir no emissor (fluxo padrão das fontes)**\n\nPara diagnosticar a divergência e retransmitir o documento com segurança, siga as etapas previstas nas fontes para tratamento de rejeições:\n\n1. **Consulte o retorno completo da Sefaz:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da transmissão e verifique o código em **Status SEFAZ**, a descrição textual integral em **Mensagem SEFAZ** e a situação atual em **Status**.\n2. **Confira o arquivo XML transmitido:** Acesse o arquivo pelo campo **URL/XML** para verificar exatamente qual **Chave do MDF-e** foi enviada no documento, sem depender apenas da visualização em tela ou PDF.\n3. **Compare com o documento autorizado na origem:** Verifique no emissor ou diretamente no ambiente da Sefaz qual é a **Chave** oficial do MDF-e referenciado que consta como autorizado na base de dados e ajuste a referência incorreta na origem ou na parametrização fiscal do lançamento.\n4. **Não tente cancelar o documento rejeitado:** Como a rejeição ocorre antes da autorização, o documento não tem validade jurídica e **não pode ser cancelado**.\n5. **Reenvie com prevenção de duplicidade:** Antes de retransmitir, confira os campos **Chave**, **Número**, **Série** e **Status** para ter certeza de que nenhuma tentativa anterior foi aprovada; em seguida, gere o novo arquivo corrigido, reenvie e acompanhe o campo **Status** até a confirmação da autorização.\n\n---\n\n🔍 Quer que eu pesquise na web a Nota Técnica oficial da Sefaz ou a documentação detalhada da **Rejeição 656** para confirmar quais campos exatos da **Chave do MDF-e** costumam gerar essa divergência na base de dados?",
+      "doc_type": "mdfe",
+      "codigos": [
+        "656"
+      ],
+      "fontes": [
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/mdfe/MDFeXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como corrigir no emissor o vínculo de documentos em Informações dos Municípios de Descarregamento quando há divergência entre Tipo de Emitente, Chave da CT-e, Chave da NF-e e Chave do MDF-e?",
+      "resposta": "Quando há divergência no vínculo de documentos dentro de **Informações dos Municípios de Descarregamento**, a correção no emissor exige alinhar o **Tipo de Emitente** e o modal da operação aos respectivos grupos de documentos aceitos no layout do MDF-e.\n\n---\n\n##### **1. Diagnóstico do erro e conferência do arquivo enviado**\n\n1. **Consulte o retorno completo:** Abra o documento no emissor, acesse o histórico de eventos ou o retorno da Sefaz e verifique o código em **Status SEFAZ**, a descrição integral em **Mensagem SEFAZ** e a situação real em **Status**.\n2. **Inspecione o XML transmitido:** Abra o arquivo estrutural pelo campo **URL/XML** — sem se basear apenas na visualização em PDF — para confirmar como o **Tipo de Emitente** e os documentos vinculados em **Informações dos Municípios de Descarregamento** foram efetivamente enviados.\n\n---\n\n##### **2. Alinhamento entre Tipo de Emitente e os documentos vinculados**\n\nEm **Informações dos Municípios de Descarregamento**, garanta que o **Código do Município de descarregamento** e o **Nome do Município de descarregamento** estejam preenchidos e revise qual grupo de chave foi informado conforme as regras do layout:\n\n* **Verifique o Tipo de Emitente:** Confira se o campo **Tipo de Emitente** está corretamente enquadrado na operação:\n  * **1:** Prestador de serviço de transporte;\n  * **2:** Transportador de Carga Própria;\n  * **3:** Prestador de serviço de transporte que emitirá CT-e Globalizado.\n* **Uso da Chave da CT-e:** O grupo de conhecimentos de transporte — onde é informada a **Chave da CT-e** — deve ser utilizado quando o emitente for **prestador de serviço de transporte**. Caso haja divergência entre o enquadramento do emitente e o vínculo da **Chave da CT-e** ou da **Chave da NF-e** no grupo de **Notas Fiscais Eletrônicas**, ajuste o **Tipo de Emitente** ou remova/substitua o documento incompatível na origem da emissão.\n* **Uso da Chave do MDF-e:** O grupo de Manifesto Eletrônico de Documentos Fiscais — onde é preenchida a **Chave do MDF-e** — é permitido **somente para o modal Aquaviário**. Se o transporte for de outro modal (como rodoviário) e a **Chave do MDF-e** tiver sido vinculada indevidamente, remova essa referência de **Informações dos Municípios de Descarregamento**.\n\n*(Nota: as fontes deste notebook não detalham as regras específicas de cruzamento da Sefaz para o preenchimento exclusivo da **Chave da NF-e** em carga própria ou para o **Tipo de Emitente** de CT-e Globalizado.)*\n\n---\n\n##### **3. Correção na origem e reenvio seguro**\n\n1. **Não tente cancelar o MDF-e rejeitado:** Como a Sefaz barrou o documento antes da autorização, ele não possui validade jurídica e **não pode ser cancelado**.\n2. **Previna rejeição por duplicidade:** Antes de retransmitir, confira os campos **Chave**, **Número**, **Série** e **Status** no emissor e no ambiente da Sefaz para ter certeza de que nenhuma tentativa anterior acabou autorizada.\n3. **Corrija e reenvie:** Ajuste o **Tipo de Emitente** e os vínculos de **Chave da CT-e**, **Chave da NF-e** ou **Chave do MDF-e** em **Informações dos Municípios de Descarregamento** diretamente na origem ou parametrização fiscal, gere um novo XML (assinando novamente, se necessário), retransmita à Sefaz e acompanhe o campo **Status** até a confirmação da autorização.\n\n---\n\n🔍 Quer que eu pesquise na web as regras oficiais do Manual de Orientação do Contribuinte (MOC) do MDF-e para confirmar todas as combinações válidas entre **Tipo de Emitente**, **Chave da CT-e**, **Chave da NF-e** e **Chave do MDF-e**?",
+      "doc_type": "nfe",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/mdfe/MDFeXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como ajustar no emissor o grupo Informações de Seguro da Carga no modal rodoviário quando o Responsável pelo seguro é o contratante e falta o Número do CNPJ do responsável pelo seguro ou o Número do CPF do responsável pelo seguro?",
+      "resposta": "No modal rodoviário do MDF-e, o preenchimento do grupo **Informações de Seguro da Carga** e do campo **Responsável pelo seguro** é obrigatório (exigência da Lei 11.442/07), sendo opcional apenas nos demais modais.\n\nQuando o **Responsável pelo seguro** é configurado como o **responsável pela contratação do serviço de transporte (contratante)** (opção 2), a Sefaz exige a identificação documental desse contratante, gerando bloqueio caso tanto o CNPJ quanto o CPF fiquem ausentes.\n\n---\n\n##### **Como ajustar no emissor**\n\n1. **Verifique se o enquadramento do responsável está correto:**\n   * Se o seguro for, na verdade, de responsabilidade da própria transportadora, altere o campo **Responsável pelo seguro** para **Emitente do MDF-e** (opção 1), pois a obrigatoriedade do documento do responsável aplica-se apenas quando o contratante é selecionado.\n   * Se o responsável for de fato o contratante (opção 2), mantenha essa seleção e preencha apenas o campo correspondente à natureza jurídica dele:\n     * **Contratante Pessoa Jurídica:** informe o **Número do CNPJ do responsável pelo seguro** (14 dígitos) e **omita** (deixe em branco) o **Número do CPF do responsável pelo seguro**.\n     * **Contratante Pessoa Física:** informe o **Número do CPF do responsável pelo seguro** (11 dígitos) e **omita** (deixe em branco) o **Número do CNPJ do responsável pelo seguro**.\n\n2. **Confira os demais campos do grupo Informações de Seguro da Carga:**\n   * Aproveite a revisão no emissor para validar se o **Nome da Seguradora**, o **Número do CNPJ da seguradora** e o **Número da Apólice** também estão preenchidos corretamente.\n\n3. **Salve e reenvie o documento:**\n   * Conforme o fluxo padrão de tratamento de rejeições que vimos anteriormente, não tente cancelar o MDF-e barrado, confira o arquivo transmitido se necessário, gere um novo envio com os campos corrigidos e acompanhe o retorno até a autorização.\n\n---\n\n🚛 Caso a rejeição persista mesmo após informar o **Número do CNPJ do responsável pelo seguro** ou o **Número do CPF do responsável pelo seguro**, me avise qual foi a **Mensagem SEFAZ** retornada para verificarmos se há alguma pendência no número da apólice ou de averbação.",
+      "doc_type": null,
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/mdfe/MDFeXML.html",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como corrigir no emissor os campos Sigla da UF de carregamento, Sigla da UF de descarregamento, Sigla das Unidades da Federação do percurso do veículo, Indicador de participação do projeto Canal Verde e Indicador de carregamento posterior para evitar rejeições de trajeto no MDF-e?",
+      "resposta": "Para evitar rejeições de trajeto e de preenchimento de layout no MDF-e, a revisão no emissor deve garantir que cada um dos cinco campos siga exatamente o formato e a regra de obrigatoriedade ou omissão previstos na estrutura do documento.\n\n*(Nota: as fontes deste notebook detalham as regras de preenchimento e obrigatoriedade desses campos no layout do MDF-e, mas não trazem a tabela específica de códigos de rejeição de trajeto da Sefaz nem as regras de cruzamento geográfico entre UFs de origem, percurso e destino.)*\n\n---\n\n##### **1. Diagnóstico antes de alterar o documento**\n\n1. **Consulte o retorno da Sefaz:** Abra o documento no sistema emissor, acesse o histórico de eventos ou o retorno da transmissão e verifique o código e a descrição completa da rejeição (nos campos **Status SEFAZ** e **Mensagem SEFAZ**), além da situação real em **Status**.\n2. **Confira o XML enviado:** Analise o arquivo estrutural pelo campo **URL/XML** — sem depender apenas da visualização em PDF — para verificar o que foi efetivamente transmitido para as UFs e indicadores de trajeto.\n\n---\n\n##### **2. Como corrigir cada campo no emissor**\n\n* **Sigla da UF de carregamento:** Campo obrigatório de 2 caracteres que deve conter a sigla da unidade da federação onde ocorre o carregamento. Caso a operação seja com o exterior, preencha com `'EX'`.\n* **Sigla da UF de descarregamento:** Campo obrigatório de 2 caracteres que deve conter a sigla da unidade da federação de destino/descarregamento. Para operações com o exterior, preencha com `'EX'`.\n* **Sigla das Unidades da Federação do percurso do veículo:** Integra o grupo **Informações dos Percursos do MDF-e** (que aceita de 0 a 25 ocorrências) e, quando o grupo for informado, o preenchimento da sigla de 2 caracteres para cada UF do trajeto é obrigatório. Se não houver UFs intermediárias a declarar, evite enviar o grupo vazio/incompleto.\n* **Indicador de participação do projeto Canal Verde:** Preencha com `1` **somente** quando houver participação no projeto Canal Verde. Caso contrário, **omita o campo** (não envie zero nem valor em branco que gere a tag no XML).\n* **Indicador de carregamento posterior:** Preencha com `1` **somente** quando houver carregamento posterior. Caso contrário, **omita o campo** para não enviar informação indevida no arquivo.\n\n---\n\n##### **3. Reenvio seguro após a correção**\n\n1. **Não tente cancelar o MDF-e rejeitado:** Documentos barrados antes da autorização não possuem validade jurídica e não podem ser cancelados.\n2. **Previna rejeição por duplicidade:** Antes de retransmitir, confirme que uma tentativa anterior com os mesmos dados (**Chave**, **Número** e **Série**) não tenha sido aprovada.\n3. **Gere novo arquivo e retransmita:** Salve os ajustes na origem, gere o novo XML (assinando novamente, se necessário), envie à Sefaz e monitore o **Status** até a confirmação da autorização.\n\n---\n\n🔍 Quer que eu pesquise na web as regras oficiais do Manual de Orientação do Contribuinte (MOC) do MDF-e sobre validação de percurso entre UFs e os códigos específicos de rejeição de trajeto?",
+      "doc_type": "mdfe",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/mdfe/MDFeXML.html",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada na Sefaz: Motivos, Códigos e Soluções - Blog da Vimbo",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como corrigir a Rejeição E160 no emissor ajustando o Código indicador da operação e o município de incidência quando o serviço exige recolhimento no local da prestação?",
+      "resposta": "##### **O que causa a Rejeição E160 nesse cenário**\n\nA Rejeição **E160** ocorre quando há conflito entre o **Código indicador da operação** informado e a regra de incidência do imposto aplicável ao serviço prestado.\n\nQuando o imposto é devido no **local da prestação** — como ocorre em serviços prestados fisicamente sobre bem móvel material, a exemplo da guarda ou hangaragem de aeronaves no **Item Lista Serviço (NFSe)** `110102` —, o preenchimento do **Código indicador da operação** com um código que aponta para o estabelecimento do prestador (como `050101`) provoca o bloqueio no validador. O erro também pode surgir quando o município informado para a incidência diverge do local exigido pelo **Código indicador da operação** selecionado ou pelas regras de endereço do tomador previstas na Nota Técnica 009 (v1.01).\n\n---\n\n##### **Como corrigir no emissor**\n\n1. **Ajuste o Código indicador da operação:**\n   * Na parametrização do serviço ou na edição da nota no emissor, substitua o **Código indicador da operação** referente ao estabelecimento do prestador (por exemplo, `050101`) por um indicador correspondente ao **local da prestação do serviço**.\n   * Para serviços executados fisicamente sobre bem móvel material fora do estabelecimento, um exemplo adequado é o código `050102`.\n\n2. **Confirme o município de incidência (ISSQN e IBS/CBS):**\n   * Garanta que tanto o município de incidência do imposto quanto o município de incidência do IBS/CBS estejam preenchidos com o código IBGE correto do município onde o serviço foi efetivamente prestado.\n   * Caso a operação se enquadre nas hipóteses em que a Nota Técnica 009 (v1.01) vincula o recolhimento ao estabelecimento do tomador, certifique-se de que o município de incidência informado acompanhe o endereço do tomador.\n\n3. **Valide os demais campos do serviço:**\n   * Confira se o **Item Lista Serviço (NFSe)**, o **Código de tributação nacional do ISSQN.**, o **Tipo de retencao do ISSQN** e o **Tipo de Retenção de ISS** estão coerentes com o serviço prestado.\n\n4. **Salve e retransmita:**\n   * Após salvar as alterações no emissor ou ERP, reenvie o documento e acompanhe o retorno até que o processamento seja concluído com o status de **\"Autorizado\"** ou **\"Aceito\"**.\n\n---\n\n🔍 Se o seu serviço tiver outro **Item Lista Serviço (NFSe)** e você quiser confirmar qual **Código indicador da operação** corresponde exatamente ao local da prestação, posso consultar a tabela de operações para você.",
+      "doc_type": null,
+      "codigos": [
+        "050",
+        "160"
+      ],
+      "fontes": [
+        {
+          "titulo": "Correção do Erro E160 na NFS-e",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 na NFS-e",
+          "url": null
+        },
+        {
+          "titulo": "https://dfe-portal.svrs.rs.gov.br/CFF/TabelaIndicadoresDosLocaisDeOperacao",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como resolver a rejeição por falta de carga tributária aproximada na NFS-e Nacional preenchendo os percentuais de tributos ou o Indicador de não destaque do valor aproximado dos tributos?",
+      "resposta": "##### **O que aconteceu**\n\nO sistema emissor ou provedor da NFS-e Nacional rejeitou o documento (como na Rejeição **E160**) porque não foram informados os valores percentuais aproximados dos tributos nem o indicador de opção pelo não destaque da carga tributária, exigência prevista na Lei de Transparência (Decreto 8.264/2014).\n\n---\n\n##### **Como corrigir no emissor e liberar a nota**\n\n1. **Acesse a configuração fiscal:** Abra a tela de edição do rascunho da nota fiscal e acesse a parametrização do **Serviço** ou a aba fiscal.\n2. **Localize a seção de tributos aproximados:** Encontre o bloco referente ao **Total aproximado dos tributos**.\n3. **Escolha uma das duas formas de preenchimento:**\n   * **Opção 1 — Informar os percentuais dos tributos:** Preencha os campos **Valor percentual total aproximado dos tributos federais (%).**, **Valor percentual total aproximado dos tributos estaduais (%).** e **Valor percentual total aproximado dos tributos municipais (%).** (ou informe o valor `0` quando aplicável). Para empresas optantes pelo Simples Nacional, utilize o campo **Valor percentual aproximado do total do Simples Nacional (%).**. Caso o lançamento exija valores em reais, confira também **Valor monetário total aproximado dos tributos federais (R\\$).**, **Valor monetário total aproximado dos tributos estaduais (R\\$).** e **Valor monetário total aproximado dos tributos municipais (R\\$).**.\n   * **Opção 2 — Optar pelo não destaque:** Caso sua empresa não vá destacar a carga tributária e não informe os percentuais (nem zerados), ative o campo **Indicador de não destaque do valor aproximado dos tributos** (identificado no cadastro como **Indicador de informação de valor total de tributos.** ou **Indicador de não preenchimento do valor aproximado dos tributos**), alterando-o da opção padrão para indicar que o emitente opta por não informar valores estimados.\n4. **Salve e reenvie:** Salve as alterações no cadastro do **Serviço** ou no documento e faça o reenvio à NFS-e Nacional.\n\n---\n\n##### **Status final**\n\nA emissão será concluída assim que a nota for processada e retornar com o status **\"Autorizado\"** ou **\"Aceito\"**.\n\n---\n\n📄 Se você estiver emitindo pelo Simples Nacional e quiser conferir como ficam os novos campos de IBS e CBS na NFS-e Nacional, posso detalhar as regras atualizadas para esse regime.",
+      "doc_type": "nfse",
+      "codigos": [
+        "160"
+      ],
+      "fontes": [
+        {
+          "titulo": "Correção do Erro E160 na Nota Fiscal",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfse_nacional/EmissaoDPSXml.html",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como evitar erros de validação de schema na NFS-e ao ajustar o preenchimento do Indicador de Totalização de Tributos na parametrização do serviço?",
+      "resposta": "##### **O que causa o erro de validação de schema**\n\nO erro de validação de schema na NFS-e ocorre quando o sistema da prefeitura ou provedor (como no padrão GISS) rejeita o arquivo porque a informação do **Indicador de Totalização de Tributos** foi enviada em um formato ou posição não aceita pelo padrão de validação do município, indicando que o elemento não é esperado naquela estrutura.\n\n---\n\n##### **Como ajustar na parametrização do serviço para evitar o erro**\n\n1. **Acesse a parametrização do serviço:** Abra a tela de edição do rascunho da nota fiscal ou acesse diretamente a parametrização fiscal do **Serviço** no sistema emissor.\n2. **Desative ou remova o indicador quando o município não o aceitar:** Para emissões destinadas a municípios ou provedores que bloqueiam esse elemento no schema, desative ou remova o preenchimento do campo **Indicador de Totalização de Tributos** (também identificado no cadastro como **Indicador de informação de valor total de tributos.**).\n3. **Verifique a alternativa de transparência fiscal (quando exigida pelo provedor):** Caso o ambiente exija a declaração da carga tributária aproximada em vez da omissão do bloco, mantenha o campo **Indicador de informação de valor total de tributos.** na opção padrão (*Não*) e preencha os campos percentuais ou monetários correspondentes — **Valor percentual total aproximado dos tributos federais (%).**, **Valor percentual total aproximado dos tributos estaduais (%).**, **Valor percentual total aproximado dos tributos municipais (%).** ou, para optantes pelo Simples Nacional, **Valor percentual aproximado do total do Simples Nacional (%).** (além de **Valor monetário total aproximado dos tributos federais (R\\$).**, **Valor monetário total aproximado dos tributos estaduais (R\\$).** e **Valor monetário total aproximado dos tributos municipais (R\\$).**, quando aplicáveis).\n4. **Salve e reenvie:** Salve as alterações na parametrização do **Serviço** ou no rascunho da nota e retransmita o documento.\n\n---\n\n##### **Status final**\n\nApós salvar o ajuste e reenviar o documento, a nota fiscal será processada e atualizada para o status **\"Autorizado\"** ou **\"Aceito\"**.\n\n---\n\n🔍 Se o erro de schema persistir mesmo após remover o **Indicador de Totalização de Tributos**, compartilhe a mensagem completa retornada pelo provedor para verificarmos qual outro elemento da parametrização do **Serviço** está fora do padrão esperado.",
+      "doc_type": "nfse",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "Correção de Erro de Schema GISS",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfse_nacional/EmissaoDPSXml.html",
+          "url": null
+        },
+        {
+          "titulo": "Correção do Erro E160 na Nota Fiscal",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como alinhar os campos IBS CBS situação tributária, IBS CBS classificação tributária e Código NBS no cadastro do serviço para evitar rejeições nos grupos do IBS e da CBS na NFS-e Nacional?",
+      "resposta": "Para evitar rejeições nos grupos do IBS e da CBS na NFS-e Nacional, o alinhamento entre **IBS CBS situação tributária**, **IBS CBS classificação tributária** e **Código NBS** deve ser feito diretamente no cadastro do **Serviço**, garantindo que o enquadramento tributário e a natureza da prestação sejam coerentes antes da geração da nota ``.\n\n---\n\n##### **1. Alinhe IBS CBS situação tributária e IBS CBS classificação tributária**\n\n* **Compatibilidade entre os códigos:** O valor informado em **IBS CBS classificação tributária** deve existir na tabela oficial vigente e ser estritamente compatível com o código selecionado em **IBS CBS situação tributária**, pois combinações incompatíveis ou códigos inexistentes geram rejeições como a 1020 e a 1024 ``.\n* **Regra de envio dos grupos detalhados (Nota Técnica 009 v1.01):** Na NFS-e Nacional, os campos **IBS CBS situação tributária** e **IBS CBS classificação tributária** precedem o grupo detalhado de tributação do IBS e da CBS justamente para definir se esse grupo deve ou não ser enviado ``.\n  * **Quando há tributação a declarar:** Preencha os campos do grupo detalhado (e, quando aplicável, **IBS CBS situação tributária regular** e **IBS CBS classificação tributária regular**) para evitar a Rejeição 1022 por ausência do grupo ``. Na fase de testes de 2026, observe também o alinhamento com as alíquotas de referência de 0,1% em **Alíquota da UF para IBS da localidade de incidência** e de 0,9% em **Alíquota da União para CBS** ``.\n  * **Quando não há exigência de tributação:** Para operações enquadradas em isenção (código 400), imunidade e não incidência (código 410) ou tributação em documento específico (código 820), **não preencha** os grupos detalhados do IBS e da CBS, evitando a Rejeição 1021 por grupo informado indevidamente ``.\n\n---\n\n##### **2. Alinhe o Código NBS à identificação do Serviço**\n\n* **Coerência cadastral:** No cadastro do **Serviço**, mantenha o **Código NBS** alinhado com o **Item Lista Serviço (NFSe)**, o **Código de tributação nacional do ISSQN.**, o **CNAE** e o **Código indicador da operação** correspondentes à atividade efetivamente prestada ``.\n* **Regras específicas vinculadas à NBS:** Em operações específicas tratadas na Nota Técnica 009 (v1.01), como locação, cessão onerosa ou arrendamento de bens imóveis, certos ajustes e deduções da base de cálculo do IBS e da CBS são restritos a códigos NBS determinados, exigindo que o **Código NBS** cadastrado reflita com precisão a operação para não invalidar o cálculo ``.\n* *(Nota: as fontes deste notebook não trazem uma tabela de cruzamento direto listando quais códigos NBS são exigidos para cada combinação de **IBS CBS situação tributária** e **IBS CBS classificação tributária**; essa conferência por código específico depende dos anexos de leiaute e regras de negócio publicados no Portal da NFS-e ``.)*\n\n---\n\n##### **3. Valide a persistência e os campos operacionais na emissão**\n\n1. **Confirme os dados no Serviço:** Após ajustar **IBS CBS situação tributária**, **IBS CBS classificação tributária** e **Código NBS**, salve o cadastro do **Serviço** e verifique se todos os códigos foram gravados corretamente ``.\n2. **Conferência na emissão da NFS-e Nacional:** No momento de emitir a nota, revise os campos operacionais vinculados à transação — **Indicador da finalidade da emissão de NFS-e**, **Indicador de consumidor final** e **Destinatário dos serviços** — e confirme no arquivo gerado se os grupos do IBS e da CBS estão sendo enviados ou omitidos conforme a regra do enquadramento cadastrado ``.\n\n---\n\n🔍 Quer que eu pesquise na web a tabela oficial do Portal da NFS-e / Conformidade Fácil para verificar a combinação exata de **Código NBS**, **IBS CBS situação tributária** e **IBS CBS classificação tributária** para algum serviço específico do seu cadastro?",
+      "doc_type": "nfse",
+      "codigos": [
+        "102",
+        "400",
+        "410",
+        "820"
+      ],
+      "fontes": [
+        {
+          "titulo": "Correção do Erro E160 IBS/CBS",
+          "url": null
+        },
+        {
+          "titulo": "https://ajuda.webmania.com.br/pt-BR/collections/16303406-rejeicoes",
+          "url": null
+        },
+        {
+          "titulo": "nota-tecnica-009-se-cgnfs-e-v-1-01",
+          "url": null
+        },
+        {
+          "titulo": "Próximos Passos com Nomenclaturas",
+          "url": null
+        },
+        {
+          "titulo": "Reforma Tributária: o que muda para sua empresa em 2026 - Conta Azul",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como configurar no emissor os campos Valor PIS, Valor COFINS, Valor CSLL e Tipo de retencao do Pis/Cofins para separar a apuração própria das retenções federais e evitar rejeições na NFS-e?",
+      "resposta": "Para evitar rejeições de layout e distorções no **Valor Líquido** da NFS-e, a configuração no emissor deve separar estritamente os tributos de **apuração própria** das **retenções federais na fonte**, conforme as adequações da Reforma Tributária (Nota Técnica SE/CGNFS-e nº 003 v1.2, EC nº 132/2023 e LC nº 214/2025).\n\n---\n\n##### **1. Apuração Própria (Débito do Prestador): Valor PIS e Valor COFINS**\n\n* **Uso exclusivo para débito próprio:** Os campos **Valor PIS** e **Valor COFINS** devem receber **exclusivamente** os valores relativos à apuração própria da empresa prestadora, e não os valores retidos na fonte.\n* **Base para a Reforma Tributária:** Esses valores representam uma obrigação fiscal do próprio prestador perante a Receita Federal e servem de referência para a apuração dos novos tributos (CBS e IBS).\n* **Preenchimento da base e alíquotas:** No cadastro do **Serviço** ou na emissão, a base de cálculo e as alíquotas (**Alíquota PIS(%)** e **Alíquota COFINS(%)**) alimentam os campos **Valor PIS** e **Valor COFINS** apenas quando houver apuração própria a declarar.\n\n---\n\n##### **2. Retenções na Fonte (Unificadas): Tipo de retencao do Pis/Cofins e Valor CSLL**\n\n* **Definição da regra de retenção:** Configure o campo **Tipo de retencao do Pis/Cofins** no cadastro do **Serviço** (ou na nota) selecionando o código exato aplicável à operação:\n  * **0:** PIS/COFINS/CSLL Não Retidos;\n  * **1:** PIS/COFINS Retidos;\n  * **2:** PIS/COFINS Não Retidos;\n  * **3:** PIS/COFINS/CSLL Retidos;\n  * **4:** PIS/COFINS Retidos, CSLL Não Retido;\n  * **5:** PIS Retido, COFINS/CSLL Não Retido;\n  * **6:** COFINS Retido, PIS/CSLL Não Retido;\n  * **7:** PIS Não Retido, COFINS/CSLL Retidos;\n  * **8:** PIS/COFINS Não Retidos, CSLL Retido;\n  * **9:** COFINS Não Retido, PIS/CSLL Retidos.\n* **Soma unificada em Valor CSLL:** Por exigência do novo layout, as retenções federais de PIS, COFINS e CSLL foram unificadas. O campo **Valor CSLL** deve concentrar a **soma total dos tributos federais retidos na fonte (PIS + COFINS + CSLL)**.\n\n---\n\n##### **3. Cuidados para não reduzir indevidamente o Valor Líquido**\n\n1. **Não misture débito próprio com retenção:** O imposto próprio destacado em **Valor PIS** e **Valor COFINS** não é descontado do pagamento do cliente; o que reduz efetivamente o **Valor Líquido** a receber é apenas o montante retido na fonte e agrupado em **Valor CSLL**.\n2. **Revise as alíquotas no cadastro do Serviço:** Caso a operação possua **apenas retenção na fonte** e não deva destacar débito próprio, verifique se **Alíquota PIS(%)** e **Alíquota COFINS(%)** cadastradas no **Serviço** não estão gerando um cálculo de débito próprio que o sistema acabe somando ao desconto, reduzindo o líquido de forma indevida.\n3. **Conferência final:** Antes de transmitir a NFS-e, valide se o **Código de Situação Tributária do PIS/COFINS (CST)** e as alíquotas (**Alíquota PIS(%)**, **Alíquota COFINS(%)** e **Alíquota CSLL(%)**) estão coerentes com o código selecionado em **Tipo de retencao do Pis/Cofins**.\n\n---\n\n📊 Se você quiser validar um caso prático, pode me informar os percentuais configurados em **Alíquota PIS(%)**, **Alíquota COFINS(%)**, **Alíquota CSLL(%)** e a opção escolhida em **Tipo de retencao do Pis/Cofins** para conferirmos como deve ficar a distribuição entre **Valor PIS**, **Valor COFINS** e **Valor CSLL**.",
+      "doc_type": "nfse",
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfse_nacional/EmissaoDPSXml.html",
+          "url": null
+        },
+        {
+          "titulo": "Melhorias no Sistema FRAT",
+          "url": null
+        },
+        {
+          "titulo": "Retenção de PIS e COFINS",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Como compor o campo ICMS/BC somando Valor Produtos, Valor Frete, Outras Despesas e Valor IPI e subtraindo o Valor Desconto, e quando marcar a opção Incluir ICMS no valor total?",
+      "resposta": "##### **1. Composição do campo ICMS/BC**\n\nPara apurar o campo **ICMS/BC** (ou **ICMS Base de Cálculo**), a fórmula prevista nas fontes soma o valor dos produtos, o frete, as despesas acessórias e o IPI, subtraindo os descontos:\n\n> **ICMS/BC** = **Valor Produtos** + **Valor Frete** + **Outras Despesas** + **Valor IPI** – **Valor Desconto**\n\nAlém desses componentes, as fontes apontam que:\n* **Valor Seguro:** quando destacado na nota ou incluído no preço da operação, também pode integrar a base de cálculo do ICMS conforme a legislação aplicável.\n* **Relação com o Valor Total da nota:** na composição automática do **Valor Total** da NF-e, o cálculo soma **Valor Produtos**, **Valor Frete**, **Valor Seguro**, **Outras Despesas**, **ICMS/Total/ST**, **Valor IPI**, o imposto de importação e o total de serviços, deduzindo **Valor Desconto** e o ICMS desonerado (quando configurado no item para dedução), exceto nas notas de importação (CFOP iniciado por 3).\n\n---\n\n##### **2. Quando marcar a opção Incluir ICMS no valor total**\n\nO mapeamento de campos do emissor contempla a opção **Incluir ICMS no valor total**, ao lado dos demais sinalizadores de composição do total do documento — como **Incluir ICMS ST no valor total**, **Incluir Valor Produtos no valor total**, **Incluir Valor Frete no valor total**, **Incluir Valor Seguro no valor total**, **Incluir Valor II no valor total**, **Incluir Valor Outras no valor total**, **Incluir Valor IPI no valor total** e **Incluir Valor Desconto no valor total**.\n\n**O que está ausente nas fontes:** a documentação disponível neste notebook não detalha a regra de negócio do emissor sobre em quais operações (como importação ou regimes específicos) a opção **Incluir ICMS no valor total** deve ser marcada ou mantida desmarcada.\n\n---\n\n🔍 Quer que eu pesquise na web as regras da NF-e sobre quando o ICMS próprio deve ser somado ao **Valor Total** da nota (como nas operações de importação) para confirmar exatamente quando ativar a opção **Incluir ICMS no valor total**?",
+      "doc_type": null,
+      "codigos": [],
+      "fontes": [
+        {
+          "titulo": "difal – diferencial de alíquota do icms - NIP",
+          "url": null
+        },
+        {
+          "titulo": "verbosenames.txt",
+          "url": null
+        },
+        {
+          "titulo": "GUIA PRÁTICO DA ESCRITURAÇÃO FISCAL DIGITAL (EFD ICMS/IPI) DE GOIÁS",
+          "url": null
+        },
+        {
+          "titulo": "Tabela ICMS 2026: Alíquotas Interestaduais, por Estado e Como Calcular - Simplifique",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/nfe/NotaFiscalXML.html",
+          "url": null
+        }
+      ]
+    }
+  ]
+}
