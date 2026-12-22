@@ -26,6 +26,7 @@ import hashlib
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -48,8 +49,27 @@ def cli(*args: str) -> dict:
     return dados
 
 
+REDE = re.compile(r'network|timed? ?out|connect', re.I)
+ESPERAS = (10, 30, 60)
+
+
+def listar(*args: str) -> dict:
+    """cli() para listagens: tenta de novo em falha de rede. Não use em `ask`, que gasta a cota diária."""
+    for espera in (*ESPERAS, None):
+        try:
+            return cli(*args)
+        except (RuntimeError, subprocess.TimeoutExpired) as e:
+            if not REDE.search(str(e)):
+                raise
+            if espera is None:
+                sys.exit(f'O NotebookLM não respondeu depois de {len(ESPERAS) + 1} tentativas ({e}). '
+                         'Nenhuma pergunta foi feita. Confira a internet e rode "notebooklm list".')
+            print(f'  Sem resposta do NotebookLM; tento de novo em {espera}s.', flush=True)
+            time.sleep(espera)
+
+
 def achar_notebook(nome: str) -> tuple[str, str]:
-    dados = cli('list')
+    dados = listar('list')
     lista = dados.get('notebooks', dados if isinstance(dados, list) else [])
     for nb in lista:
         if nome in (nb.get('id'), nb.get('title')):
@@ -62,7 +82,7 @@ def achar_notebook(nome: str) -> tuple[str, str]:
 
 
 def titulos_das_fontes(nb: str) -> dict[str, str]:
-    dados = cli('source', 'list', '-n', nb)
+    dados = listar('source', 'list', '-n', nb)
     lista = dados.get('sources', dados if isinstance(dados, list) else [])
     return {s.get('id'): s.get('title') or s.get('url') or 'Fonte do notebook' for s in lista}
 
