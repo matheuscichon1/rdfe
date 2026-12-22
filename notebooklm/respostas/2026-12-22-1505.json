@@ -1,0 +1,120 @@
+{
+  "notebook": "Soluções de documentos fiscais",
+  "gerado_em": "2026-12-22T15:05:42",
+  "itens": [
+    {
+      "pergunta": "Rejeição 1046 do CT-e (Chave de acesso de DFe de antecipação repetida no grupo de informações do Pagamento antecipado): o que causa e como corrigir no emissor?",
+      "resposta": "### **1. Análise para o Agente de Suporte**\n\nA **Rejeição 1046** especificamente não consta detalhada na tabela de erros e alertas nem nos manuais do caderno. Contudo, as fontes confirmam que a **Nota Técnica 2026.002** (aplicável ao CT-e, CT-e Simplificado e CT-e OS) criou regras e campos para identificar o **pagamento antecipado** e relacionar o documento emitido no recebimento antecipado ao CT-e de fornecimento posterior.\n\nPela própria descrição da rejeição informada (\"Chave de acesso de DFe de antecipação repetida no grupo de informações do Pagamento antecipado\"), a causa ocorre quando a mesma chave de acesso de 44 dígitos é informada mais de uma vez na coleção de documentos fiscais referenciados dentro do grupo de pagamento antecipado do CT-e (que aceita múltiplas ocorrências).\n\n**Observação sobre o Cavok:** O dicionário de dados do **Cavok** atualmente não mapeia um campo editável específico na interface para o grupo de **Pagamento antecipado** nos módulos de CT-e (**Financeiro > Notas fiscais > CTe**, **Financeiro > Notas fiscais > CTe - OS** e **Financeiro > Notas Fiscais > CTe Aéreo**), listando apenas campos de Reforma Tributária como **Tipo compra governamental**, **IBS CBS situação tributária** e **IBS CBS classificação tributária**. Caso essa lista de chaves esteja sendo montada automaticamente ou via integração, pode ser necessária verificação técnica do suporte/desenvolvimento.\n\n---\n\n### **2. Resposta para o Cliente**\n\nEsta rejeição acontece porque a mesma **chave de acesso** de um documento fiscal anterior (de antecipação de pagamento) foi informada em duplicidade no grupo de **Pagamento antecipado** do CT-e.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** através de um dos menus abaixo, conforme o modelo utilizado:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro do cadastro do documento de transporte, localize a seção referente aos **Documentos Referenciados / Pagamento antecipado** ou **Tributação do IBS / CBS** (onde constam as informações vinculadas à Reforma Tributária e compras governamentais).\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **Chaves de acesso referenciadas (Pagamento antecipado):** Confira a lista de chaves de acesso vinculadas ao documento e remova qualquer chave que esteja informada mais de uma vez, mantendo apenas uma ocorrência para cada documento fiscal anterior.\n  * **Tipo compra governamental**, **IBS CBS situação tributária** e **IBS CBS classificação tributária:** Aproveite para confirmar se o enquadramento tributário da operação está preenchido corretamente.\n\n**Opção alternativa:**\n\n* Como o dicionário de telas do **Cavok** ainda não detalha um campo específico de edição manual para o grupo de pagamento antecipado do CT-e, caso você não localize essa lista de chaves na tela do documento, entre em contato com o suporte técnico informando o número do CT-e para que a equipe verifique os dados enviados no vínculo de antecipação.\n\n**Reenvio:**\n\n* Como um documento rejeitado não chega a ser validado nem gravado na SEFAZ, a numeração continua livre. Após remover a chave duplicada e salvar as alterações no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e retransmita o CT-e utilizando o mesmo número.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n🔍 As fontes atuais do caderno não trazem a regra de validação exata da Rejeição 1046 nem o mapeamento desse campo na tela do **Cavok** — deseja que eu faça uma pesquisa na web sobre a Nota Técnica 2026.002 do CT-e para detalhar a regra oficial da SEFAZ?",
+      "doc_type": "cte",
+      "codigos": [
+        "1046"
+      ],
+      "fontes": [
+        {
+          "titulo": "NOVAS NOTAS TÉCNICAS: NF-e, NFC-e, CT-e, BP-e | REFORMA TRIBUTÁRIA ECONET",
+          "url": null
+        },
+        {
+          "titulo": "MOC CTe 4.00 - Portal dos Documentos Fiscais Eletrônicos - SVRS",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        },
+        {
+          "titulo": "dicion_rio_de_dados_mapeado_por_rotas_atualizado.txt",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1051 do CT-e (Grupo do ICMS Previsto no Pagamento): o que causa e como corrigir no emissor?",
+      "resposta": "### **1. Análise para o Agente de Suporte**\n\nA **Rejeição 1051 (Grupo do ICMS Previsto no Pagamento)** não consta catalogada na base de erros e alertas nem nos manuais técnicos disponíveis no caderno. \n\nO que as fontes confirmam é que a **Nota Técnica 2026.002 – RTC** (aplicável ao CT-e, CT-e Simplificado e CT-e OS) trouxe atualizações de regras de validação e novos campos para tratar a **Antecipação de Pagamento**, incluindo ajustes no grupo de pagamento vinculado (`pgtoVinc`).\n\n**Observação sobre o Cavok:** O dicionário de telas do **Cavok** nos módulos de transporte (**Financeiro > Notas fiscais > CTe**, **Financeiro > Notas fiscais > CTe - OS** e **Financeiro > Notas Fiscais > CTe Aéreo**) atualmente mapeia os campos tradicionais de tributação (**ICMS Situação Tributária**, **ICMS Base de Cálculo**, **ICMS Alíquota**, **ICMS Valor**) e de cobrança (**Forma de Pagamento**, **Valor Total**, **Valor a Receber**), mas não possui um campo editável mapeado especificamente para o \"Grupo do ICMS Previsto no Pagamento\". Caso essa informação esteja sendo exigida ou enviada automaticamente pela estrutura do XML da Nota Técnica 2026.002, é necessário acionar a equipe técnica/desenvolvimento caso o ajuste dos campos padrão não resolva a transmissão.\n\n---\n\n### **2. Resposta para o Cliente**\n\nA mensagem **Rejeição 1051 (Grupo do ICMS Previsto no Pagamento)** está relacionada às novas regras de validação do CT-e para operações que envolvem pagamento ou tributação vinculada. Como o detalhamento específico dessa regra ainda não consta na nossa base de documentação, recomendamos primeiro revisar os dados de ICMS e de pagamento preenchidos no documento.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro do documento, acesse as seções **Tributação do ICMS** e **Totais / Fatura / Pagamento**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **ICMS Situação Tributária**, **ICMS Base de Cálculo**, **ICMS Alíquota** e **ICMS Valor:** Confirme se o enquadramento e os valores do ICMS da prestação estão preenchidos corretamente.\n  * **Forma de Pagamento**, **Valor Total** e **Valor a Receber:** Verifique se a forma de pagamento e os valores financeiros estão coerentes com a operação realizada.\n\n**Opção alternativa:**\n\n* Caso os campos de ICMS e pagamento já estejam preenchidos corretamente e a rejeição persista, entre em contato com o suporte técnico informando o número do CT-e para que a equipe verifique a estrutura gerada para o grupo de pagamento previsto no XML, pois o **Cavok** não exibe um campo manual específico na tela para esse grupo.\n\n**Reenvio:**\n\n* Após revisar e salvar os dados no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão do documento para a SEFAZ utilizando a mesma numeração.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n🔍 As fontes atuais do caderno não trazem a regra de validação exata da **Rejeição 1051** na Nota Técnica 2026.002 do CT-e — deseja que eu faça uma pesquisa na web para localizar o motivo exato e o critério de validação dessa rejeição?",
+      "doc_type": "cte",
+      "codigos": [
+        "1051"
+      ],
+      "fontes": [
+        {
+          "titulo": "NOVAS NOTAS TÉCNICAS: NF-e, NFC-e, CT-e, BP-e | REFORMA TRIBUTÁRIA ECONET",
+          "url": null
+        },
+        {
+          "titulo": "MOC CTe 4.00 - Portal dos Documentos Fiscais Eletrônicos - SVRS",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1052 do CT-e (Grupo do ICMS Previsto no Pagamento): o que causa e como corrigir no emissor?",
+      "resposta": "### **1. Análise para o Agente de Suporte**\n\nA **Rejeição 1052 (Grupo do ICMS Previsto no Pagamento)** não consta catalogada na base de erros e alertas nem nos manuais técnicos disponíveis nas fontes deste caderno.\n\nO que as fontes confirmam é que a **Nota Técnica 2026.002 - RTC** (aplicável ao CT-e, CT-e Simplificado modelo 57 e CT-e Outros Serviços modelo 67) trouxe atualizações nas regras de validação e criou campos específicos para tratar a **Antecipação de Pagamento**, relacionando o documento emitido no recebimento antecipado ao CT-e de fornecimento posterior.\n\n**Observação sobre o Cavok:** Nos módulos de transporte (**Financeiro > Notas fiscais > CTe**, **Financeiro > Notas fiscais > CTe - OS** e **Financeiro > Notas Fiscais > CTe Aéreo**), o dicionário de telas do **Cavok** mapeia os campos tradicionais de tributação (**ICMS Situação Tributária**, **ICMS Base de Cálculo**, **ICMS Alíquota**, **ICMS Valor**) e de cobrança (**Forma de Pagamento**, **Valor Total**, **Valor a Receber**), mas não possui um campo editável mapeado especificamente para o \"Grupo do ICMS Previsto no Pagamento\". Caso essa informação esteja sendo exigida ou preenchida automaticamente na geração do XML conforme a Nota Técnica 2026.002, será necessário acionar a equipe técnica caso a revisão dos campos padrão não resolva a transmissão.\n\n---\n\n### **2. Resposta para o Cliente**\n\nA mensagem **Rejeição 1052 (Grupo do ICMS Previsto no Pagamento)** está ligada às regras de validação do CT-e para operações que envolvem pagamento antecipado e tributação de ICMS vinculada. Como a regra específica desse código ainda não consta detalhada em nossa base de documentação, orientamos revisar primeiro os dados de ICMS e de pagamento preenchidos no documento.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro do documento, acesse as seções **Tributação do ICMS** e **Totais / Fatura / Pagamento**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **ICMS Situação Tributária**, **ICMS Base de Cálculo**, **ICMS Alíquota** e **ICMS Valor:** Confirme se o enquadramento tributário e os valores do ICMS da prestação estão informados corretamente.\n  * **Forma de Pagamento**, **Valor Total** e **Valor a Receber:** Verifique se a forma de pagamento e os valores financeiros da operação estão preenchidos de forma coerente.\n\n**Opção alternativa:**\n\n* Caso os campos de ICMS e de pagamento já estejam corretos e a rejeição continue ocorrendo, entre em contato com o suporte técnico informando o número do CT-e para que a equipe analise a estrutura gerada para o grupo de pagamento no XML, já que o **Cavok** não disponibiliza um campo manual específico na tela para esse grupo.\n\n**Reenvio:**\n\n* Como o documento rejeitado pode ser corrigido e reenviado sem perda da numeração, após salvar os ajustes no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão do documento para a SEFAZ.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n🔍 As fontes atuais do caderno não trazem a regra de validação exata da **Rejeição 1052** na Nota Técnica 2026.002 do CT-e — deseja que eu faça uma pesquisa na web para localizar o motivo exato e o critério de validação dessa rejeição?",
+      "doc_type": "cte",
+      "codigos": [
+        "1052"
+      ],
+      "fontes": [
+        {
+          "titulo": "NOVAS NOTAS TÉCNICAS: NF-e, NFC-e, CT-e, BP-e | REFORMA TRIBUTÁRIA ECONET",
+          "url": null
+        },
+        {
+          "titulo": "MOC CTe 4.00 - Portal dos Documentos Fiscais Eletrônicos - SVRS",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1053 do CT-e (Grupo do ICMS Previsto no Pagamento): o que causa e como corrigir no emissor?",
+      "resposta": "### **1. Análise para o Agente de Suporte**\n\nA **Rejeição 1053 (Grupo do ICMS Previsto no Pagamento)** não consta catalogada na base de erros e alertas nem nos manuais técnicos ativos deste caderno.\n\nO que as fontes disponíveis confirmam é que a **Nota Técnica 2026.002 - RTC** (aplicável ao CT-e, CT-e Simplificado modelo 57 e CT-e Outros Serviços modelo 67) introduziu novos campos e regras de validação para tratar a **Antecipação de Pagamento**, relacionando o documento emitido no recebimento antecipado ao CT-e de fornecimento posterior.\n\n**Observação sobre o Cavok:** Nos módulos de transporte (**Financeiro > Notas fiscais > CTe**, **Financeiro > Notas fiscais > CTe - OS** e **Financeiro > Notas Fiscais > CTe Aéreo**), a interface do **Cavok** disponibiliza os campos padrão de tributação (**ICMS Situação Tributária**, **ICMS Base de Cálculo**, **ICMS Alíquota**, **ICMS Valor**) e de cobrança (**Forma de Pagamento**, **Valor Total**, **Valor a Receber**), mas não apresenta um campo específico mapeado para o \"Grupo do ICMS Previsto no Pagamento\". Caso a revisão dos dados padrão de ICMS e pagamento não resolva a transmissão, é necessário acionar a equipe técnica para verificar a geração desse grupo no documento.\n\n---\n\n### **2. Resposta para o Cliente**\n\nA mensagem **Rejeição 1053 (Grupo do ICMS Previsto no Pagamento)** está associada às regras de validação do CT-e para operações que envolvem pagamento antecipado e tributação de ICMS vinculada. Como o critério específico dessa rejeição ainda não consta detalhado em nossa base de documentação, orientamos revisar inicialmente os dados de ICMS e de pagamento preenchidos no documento.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo utilizado:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro do documento, acesse as seções **Tributação do ICMS** e **Totais / Fatura / Pagamento**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **ICMS Situação Tributária**, **ICMS Base de Cálculo**, **ICMS Alíquota** e **ICMS Valor:** Confirme se o enquadramento tributário e os valores do ICMS da prestação estão informados corretamente.\n  * **Forma de Pagamento**, **Valor Total** e **Valor a Receber:** Verifique se a forma de pagamento e os valores financeiros da operação estão preenchidos de forma coerente.\n\n**Opção alternativa:**\n\n* Caso os campos de ICMS e de pagamento já estejam preenchidos corretamente e a rejeição persista, entre em contato com o suporte técnico informando o número do CT-e para que a equipe analise a estrutura enviada para o grupo de pagamento no documento, pois o **Cavok** não disponibiliza um campo manual específico na tela para esse grupo.\n\n**Reenvio:**\n\n* Um documento rejeitado pode ser corrigido e reenviado sem perda da numeração. Após salvar os ajustes no **Cavok**, clique em **Recalcular tributos** (quando aplicável) e execute a retransmissão do CT-e para a SEFAZ.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n🔍 As fontes ativas do caderno não trazem a regra de validação exata da **Rejeição 1053** na Nota Técnica 2026.002 do CT-e — deseja que eu faça uma pesquisa na web para localizar o motivo exato e o critério de validação dessa rejeição?",
+      "doc_type": "cte",
+      "codigos": [
+        "1053"
+      ],
+      "fontes": [
+        {
+          "titulo": "NOVAS NOTAS TÉCNICAS: NF-e, NFC-e, CT-e, BP-e | REFORMA TRIBUTÁRIA ECONET",
+          "url": null
+        },
+        {
+          "titulo": "MOC CTe 4.00 - Portal dos Documentos Fiscais Eletrônicos - SVRS",
+          "url": null
+        },
+        {
+          "titulo": "Nota Fiscal Rejeitada: o que fazer e como resolver erros comuns? - Focus NFe",
+          "url": null
+        }
+      ]
+    },
+    {
+      "pergunta": "Rejeição 1054 do CT-e (Total Líquido da prestação sem tributos difere do somatório dos itens): o que causa e como corrigir no emissor?",
+      "resposta": "### **1. Análise para o Agente de Suporte**\n\nA **Nota Técnica 2026.004 RTC** (aplicável ao CT-e, CT-e OS e CT-e Simplificado) criou o campo de **valor líquido da prestação sem tributos** (`vTPrestLiq` / `vPrestLiq`), separado do valor da prestação (`vTPrest` / `vPrest`) e do valor total do documento (`vTotDFe`), além de estruturar o detalhamento por viagem (`det`) no CT-e Simplificado.\n\nEmbora o código específico **1054** não conste detalhado com sua fórmula exata nas fontes do caderno, pela descrição da rejeição (*\"Total Líquido da prestação sem tributos difere do somatório dos itens\"*), a causa ocorre quando o valor informado no totalizador líquido sem tributos diverge da soma dos itens ou componentes da prestação (`componentes_valor` / `vComp` ou itens de viagem) no XML enviado à SEFAZ.\n\n**Observação sobre o Cavok:** Nos módulos de transporte (**Financeiro > Notas fiscais > CTe**, **Financeiro > Notas fiscais > CTe - OS** e **Financeiro > Notas Fiscais > CTe Aéreo**), o dicionário de telas do **Cavok** mapeia os campos **Valor Total**, **Valor a Receber**, **Valor da Tarifa** e **Valor Líquido** (na fatura), mas ainda não possui um campo editável específico mapeado para o total líquido da prestação sem tributos (`vTPrestLiq` / `vPrestLiq`). Caso o ajuste dos valores e o recálculo não resolvam, a equipe técnica deve verificar a regra de soma automática aplicada na geração do XML.\n\n---\n\n### **2. Resposta para o Cliente**\n\nEsta rejeição acontece quando há uma diferença entre o **total líquido da prestação sem tributos** informado no documento e a **soma dos valores dos itens ou componentes da prestação** enviados para a SEFAZ.\n\n**Como corrigir:**\n\n* Acesse o documento de transporte rejeitado no **Cavok** pelo menu correspondente ao modelo emitido:\n  * **Financeiro > Notas fiscais > CTe**\n  * **Financeiro > Notas fiscais > CTe - OS**\n  * **Financeiro > Notas Fiscais > CTe Aéreo**\n\n**Localização do grupo:**\n\n* Dentro do documento, acesse as seções **Valores / Totais da Prestação**, **Componentes do Valor da Prestação** (ou **Tarifa** / **Itens**) e **Tributação do IBS / CBS**.\n\n**Preenchimento dos campos:**\n\n* **Módulo Financeiro (CTe / CTe - OS / CTe Aéreo):**\n  * **Valor Total** e **Valor a Receber:** Confira se o valor total da prestação corresponde exatamente à soma dos componentes ou itens lançados no documento.\n  * **Valor da Tarifa** (quando aplicável): Verifique se os valores dos itens ou componentes não possuem diferenças de centavos ou arredondamentos em relação ao total.\n  * **BC do IBS e da CBS**, **Valor do IBS** e **Valor da CBS:** Confirme se os valores dos tributos estão calculados corretamente e sem divergências em relação à base da prestação.\n  * **Valor Líquido** (seção de Fatura): Caso utilize fatura vinculada, valide se o valor líquido está coerente com a prestação.\n\n**Opção alternativa:**\n\n* Como o **Cavok** não exibe um campo manual específico na tela para editar diretamente o totalizador líquido sem tributos exigido pela nova regra da SEFAZ, caso todos os valores dos itens e totais já estejam corretos e a rejeição persista, entre em contato com o suporte técnico informando o número do CT-e para que a equipe verifique o cálculo gerado no arquivo do documento.\n\n**Reenvio:**\n\n* Como um documento rejeitado não é gravado na SEFAZ, a numeração continua disponível. Após revisar os valores e salvar no **Cavok**, clique em **Recalcular tributos** para atualizar os totalizadores e retransmita o documento utilizando o mesmo número.\n\n*Recomenda-se sempre a validação com a contabilidade responsável.*\n\n---\n\n🔍 As fontes atuais do caderno ainda não trazem a regra de validação exata da **Rejeição 1054** na Nota Técnica 2026.004 RTC — deseja que eu faça uma pesquisa na web para localizar a fórmula oficial exigida pela SEFAZ?",
+      "doc_type": "cte",
+      "codigos": [
+        "1054"
+      ],
+      "fontes": [
+        {
+          "titulo": "MOC CTe 4.00 - Portal dos Documentos Fiscais Eletrônicos - SVRS",
+          "url": null
+        },
+        {
+          "titulo": "Fonte do notebook",
+          "url": null
+        },
+        {
+          "titulo": "https://campos.focusnfe.com.br/cte_cteos/ConhecimentoTransporteXML.html",
+          "url": null
+        }
+      ]
+    }
+  ]
+}
