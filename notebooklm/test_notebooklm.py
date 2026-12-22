@@ -1,4 +1,4 @@
-import sys, unittest
+import json, sys, unittest
 from pathlib import Path
 from unittest import mock
 sys.path.insert(0, str(Path(__file__).parent))
@@ -100,6 +100,41 @@ class T(unittest.TestCase):
                         agente.main()
                     self.assertEqual(ask.call_count, total)
             self.assertIn('semfonte:cte:1001\t', feitas.read_text(encoding='utf-8'))
+
+    def rodar(self, d, respostas, publicar=True):
+        d = Path(d)
+        (d / 'nb' / 'respostas').mkdir(parents=True, exist_ok=True)
+        (d / 'r.tsv').write_text(''.join(f'cte\t{c}\tRejeição: X\n' for c in range(3001, 3021)), encoding='utf-8')
+        (d / 't.txt').write_text('', encoding='utf-8')
+        args = ['agente.py', '--notebook', 'N', '--rejeicoes-arq', str(d / 'r.tsv'), '--feitas', str(d / 'f.txt'),
+                '--temas', str(d / 't.txt')] + (['--publicar'] if publicar else [])
+        with mock.patch.object(agente, 'AQUI', d / 'nb'), mock.patch.object(sys, 'argv', args), \
+             mock.patch.object(agente, 'achar_notebook', return_value=('n', 'N')), mock.patch('builtins.print'), \
+             mock.patch.object(agente, 'titulos_das_fontes', return_value={'s': 'F'}), \
+             mock.patch.object(agente, 'publicar') as pub, mock.patch.object(agente, 'perguntar', side_effect=respostas) as ask:
+            erro = None
+            try:
+                agente.main()
+            except MemoryError as e:
+                erro = e
+        salvos = [i for f in (d / 'nb' / 'respostas').glob('*.json') for i in json.loads(f.read_text(encoding='utf-8'))['itens']]
+        feitas = (d / 'f.txt').read_text(encoding='utf-8').count('rej:cte:') if (d / 'f.txt').exists() else 0
+        return len(salvos), feitas, ask.call_count, pub.call_count, erro
+
+    def test_salva_durante_a_rodada(self):
+        import tempfile
+        ok = {'answer': 'Corrija o campo e reenvie o documento. ' * 3, 'references': [{'source_id': 's'}]}
+        with tempfile.TemporaryDirectory() as d:  # Ctrl+C: guarda e publica.
+            self.assertEqual(self.rodar(d, [ok, ok, KeyboardInterrupt()])[:4], (2, 2, 3, 1))
+        with tempfile.TemporaryDirectory() as d:  # Queda: nada do que veio se perde.
+            salvos, feitas, _, pub, erro = self.rodar(d, [ok, ok, MemoryError()])
+            self.assertIsNotNone(erro)
+            self.assertEqual((salvos, feitas, pub), (2, 2, 0))
+        with tempfile.TemporaryDirectory() as d:  # Cinco falhas seguidas param a rodada.
+            self.assertEqual(self.rodar(d, [ok] + [RuntimeError('erro x')] * 19)[:4], (1, 1, 6, 1))
+        with tempfile.TemporaryDirectory() as d:  # Falha isolada não para; timeout não derruba.
+            tempo = agente.subprocess.TimeoutExpired('notebooklm', 300)
+            self.assertEqual(self.rodar(d, [tempo, ok] * 10)[:4], (10, 10, 20, 1))
 
     def test_limpar(self):
         self.assertEqual(agente.limpar_resposta('Use o NCM válido [1, 2]. Veja a tabela [3].'),

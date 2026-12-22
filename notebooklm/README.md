@@ -9,11 +9,12 @@ dele e gravar as respostas como resoluções do chat.
    python3 notebooklm/agente.py --notebook "Nome do notebook" --publicar
    ```
 
-   Cada rodada usa no máximo 50 consultas ao NotebookLM (`--max-consultas`),
-   o limite diário do plano gratuito, contando as que geram perguntas. Com
-   plano pago, aumente `--max-consultas` e a frequência em `agendar.sh`.
+   Cada rodada usa no máximo 100 consultas ao NotebookLM (`--max-consultas`),
+   contando as que geram perguntas. O valor é para o plano Google AI Plus; no
+   gratuito, use `--total 50 --rejeicoes 40 --max-consultas 50`. Para ver
+   quanto resta na conta: `notebooklm usage`.
    As perguntas (`--total`) se dividem assim:
-   - 30 vêm do catálogo de rejeições (`rejeicoes.tsv`: NF-e, CT-e, MDF-e e
+   - 90 vêm do catálogo de rejeições (`rejeicoes.tsv`: NF-e, CT-e, MDF-e e
      NFS-e, os documentos que o CAVOK emite), na ordem, pulando as já feitas
      (`--rejeicoes`);
    - o resto vem dos temas de `temas.txt` (ICMS, ICMS ST, ICMS desonerado,
@@ -26,14 +27,15 @@ dele e gravar as respostas como resoluções do chat.
    puladas; depois de adicionar fontes ao notebook, rode com
    `--repetir-sem-fonte` para perguntar de novo.
    Se a resposta vier em duas partes, só a "Resposta para o Cliente" é
-   gravada; a análise interna do suporte fica de fora. Se o NotebookLM avisar limite de
-   consultas, o agente para e guarda o que já veio.
+   gravada; a análise interna do suporte fica de fora. Cada resposta é salva
+   na hora. O agente para no limite de consultas, com 5 falhas seguidas ou com
+   Ctrl+C, e publica o que já veio.
 
 2. **Publicação:** com `--publicar` o agente faz commit e push sozinho, só se
    o clone estiver no `main`. Sem a opção, faça commit e push à mão.
 
    **Todo dia:** `bash notebooklm/agendar.sh "Nome do notebook"` põe o
-   agente no crontab do seu usuário (sem sudo), às 12h07, com
+   agente no crontab do seu usuário (sem sudo), às 8h07 e às 14h07, com
    log em `~/.cache/rdfe-notebooklm.log`. Só roda com o computador ligado.
    Para tirar: `bash notebooklm/agendar.sh --remover`.
 

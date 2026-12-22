@@ -5,7 +5,7 @@ Roda no computador onde o `notebooklm login` foi feito. Não guarda login nem
 chave nenhuma: usa a sessão do CLI `notebooklm` instalado.
 
 Uso:
-  python3 notebooklm/agente.py --notebook "<nome ou id>" [--total 50] [--rejeicoes 30] [--publicar]
+  python3 notebooklm/agente.py --notebook "<nome ou id>" [--total 100] [--rejeicoes 90] [--publicar]
 
 Cada rodada faz pelo menos --total perguntas: --rejeicoes delas vêm do catálogo
 (rejeicoes.tsv), na ordem, pulando as já feitas; o resto vem dos temas
@@ -158,6 +158,24 @@ def perguntas_de_rejeicao(arq: Path, feitas: set[str], n: int) -> list[str]:
     return saida
 
 
+MAX_FALHAS = 5
+
+
+def registrar(arq: Path, linha: str) -> None:
+    novo = not arq.exists()
+    with arq.open('a', encoding='utf-8') as f:
+        if novo:
+            f.write('# Perguntas já feitas ao notebook (chave e texto). O agente não repete.\n')
+        f.write(linha + '\n')
+
+
+def salvar(saida: Path, dados: dict) -> None:
+    # Troca o arquivo de uma vez: uma queda no meio não deixa JSON cortado.
+    tmp = saida.with_suffix('.tmp')
+    tmp.write_text(json.dumps(dados, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    tmp.replace(saida)
+
+
 def publicar(arquivos: list[Path], n: int) -> None:
     raiz = AQUI.parent
     git = lambda *a: subprocess.run(['git', '-C', str(raiz), *a], check=True, capture_output=True, text=True)
@@ -194,12 +212,12 @@ def main() -> None:
     ap.add_argument('--temas', default=str(AQUI / 'temas.txt'))
     ap.add_argument('--rejeicoes-arq', default=str(AQUI / 'rejeicoes.tsv'))
     ap.add_argument('--feitas', default=str(AQUI / 'perguntadas.txt'))
-    ap.add_argument('--total', type=int, default=50, help='mínimo de perguntas por rodada')
-    ap.add_argument('--rejeicoes', type=int, default=30, help='quantas vêm do catálogo de rejeições')
+    ap.add_argument('--total', type=int, default=100, help='mínimo de perguntas por rodada')
+    ap.add_argument('--rejeicoes', type=int, default=90, help='quantas vêm do catálogo de rejeições')
     ap.add_argument('--por-tema', type=int, default=5, help='perguntas pedidas por tema')
     ap.add_argument('--perguntas', help='arquivo com perguntas prontas (uma por linha); pula a geração')
-    ap.add_argument('--max-consultas', type=int, default=50,
-                    help='teto de consultas ao NotebookLM na rodada (o plano gratuito permite cerca de 50 por dia)')
+    ap.add_argument('--max-consultas', type=int, default=100,
+                    help='teto de consultas ao NotebookLM na rodada (no plano gratuito, use 50)')
     ap.add_argument('--repetir-sem-fonte', action='store_true',
                     help='pergunta de novo as rejeições sem regra nas fontes (use depois de adicionar fontes)')
     ap.add_argument('--publicar', action='store_true', help='commit e push das respostas ao terminar')
@@ -240,50 +258,54 @@ def main() -> None:
             print(f'  {t}: {len(novas)} perguntas novas')
     perguntas = list(dict.fromkeys(perguntas))[:a.total]
 
-    itens, registro = [], []
-    for i, p in enumerate(perguntas, 1):
-        try:
-            r = perguntar(nb, p)
-        except RuntimeError as e:
-            print(f'  [{i}/{len(perguntas)}] falhou: {e}')
-            if LIMITE.search(str(e)):
-                print('  Limite de consultas do NotebookLM: paro aqui e guardo o que já veio.')
-                break
-            continue
-        m = PERGUNTA_REJ.match(p)
-        doc_rej = next((d for d, n in NOME_DOC.items() if m and n == m.group(2)), None)
-        resposta = limpar_resposta(str(r.get('answer', '')))
-        falta = sem_regra(resposta, p)
-        resposta = parte_cliente(resposta)
-        registro.append((f'{"semfonte" if falta else "rej"}:{doc_rej}:{m.group(1)}' if doc_rej else chave(p)) + '\t' + p[:200])
-        if falta:
-            print(f'  [{i}/{len(perguntas)}] as fontes não trazem a regra, ignorada')
-            continue
-        ids = list(dict.fromkeys(ref.get('source_id') for ref in r.get('references', []) if ref.get('source_id')))
-        if len(resposta) < 40 or not ids:
-            print(f'  [{i}/{len(perguntas)}] sem resposta com fonte, ignorada')
-            continue
-        doc, codigos = classificar(p, resposta)
-        itens.append({'pergunta': p, 'resposta': resposta[:5800], 'doc_type': doc_rej or doc, 'codigos': codigos,
-                      'fontes': [{'titulo': fontes.get(s, 'Fonte do notebook'), 'url': None} for s in ids][:8]})
-        print(f'  [{i}/{len(perguntas)}] ok')
+    # Cada resposta é salva na hora: queda ou Ctrl+C no meio não perde o que já veio.
+    agora = dt.datetime.now()
+    pasta = AQUI / 'respostas'
+    saida = pasta / f'{agora:%Y-%m-%d-%H%M}.json'
+    itens, feitas_agora, falhas = [], 0, 0
+    try:
+        for i, p in enumerate(perguntas, 1):
+            try:
+                r = perguntar(nb, p)
+            except (RuntimeError, subprocess.TimeoutExpired) as e:
+                print(f'  [{i}/{len(perguntas)}] falhou: {e}', flush=True)
+                falhas += 1
+                if LIMITE.search(str(e)):
+                    print('  Limite de consultas do NotebookLM: paro aqui.')
+                    break
+                if falhas >= MAX_FALHAS:
+                    print(f'  {MAX_FALHAS} falhas seguidas: paro aqui.')
+                    break
+                continue
+            falhas = 0
+            m = PERGUNTA_REJ.match(p)
+            doc_rej = next((d for d, n in NOME_DOC.items() if m and n == m.group(2)), None)
+            resposta = limpar_resposta(str(r.get('answer', '')))
+            falta = sem_regra(resposta, p)
+            resposta = parte_cliente(resposta)
+            ids = list(dict.fromkeys(ref.get('source_id') for ref in r.get('references', []) if ref.get('source_id')))
+            if falta:
+                aviso = 'as fontes não trazem a regra, ignorada'
+            elif len(resposta) < 40 or not ids:
+                aviso = 'sem resposta com fonte, ignorada'
+            else:
+                aviso = 'ok'
+                doc, codigos = classificar(p, resposta)
+                itens.append({'pergunta': p, 'resposta': resposta[:5800], 'doc_type': doc_rej or doc, 'codigos': codigos,
+                              'fontes': [{'titulo': fontes.get(s, 'Fonte do notebook'), 'url': None} for s in ids][:8]})
+                salvar(saida, {'notebook': titulo, 'gerado_em': agora.isoformat(timespec='seconds'), 'itens': itens})
+            # Só marca como feita depois de salvar a resposta.
+            registrar(arq_feitas, (f'{"semfonte" if falta else "rej"}:{doc_rej}:{m.group(1)}' if doc_rej else chave(p)) + '\t' + p[:200])
+            feitas_agora += 1
+            print(f'  [{i}/{len(perguntas)}] {aviso}', flush=True)
+    except KeyboardInterrupt:
+        print('\n  Interrompido: guardo o que já veio.')
 
-    if registro:
-        novo = not arq_feitas.exists()
-        with arq_feitas.open('a', encoding='utf-8') as f:
-            if novo:
-                f.write('# Perguntas já feitas ao notebook (chave e texto). O agente não repete.\n')
-            f.write('\n'.join(registro) + '\n')
-    arquivos = [arq_feitas]
     if itens:
-        agora = dt.datetime.now()
-        saida = AQUI / 'respostas' / f'{agora:%Y-%m-%d-%H%M}.json'
-        saida.write_text(json.dumps({'notebook': titulo, 'gerado_em': agora.isoformat(timespec='seconds'),
-                                     'itens': itens}, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-        arquivos.append(saida)
         print(f'{len(itens)} respostas em {saida.relative_to(AQUI.parent)}.')
-    if a.publicar and registro:
-        publicar(arquivos, len(itens))
+    if a.publicar and feitas_agora:
+        # A pasta inteira: inclui respostas de uma rodada anterior que caiu antes de publicar.
+        publicar([arq_feitas, pasta], len(itens))
 
 
 if __name__ == '__main__':
