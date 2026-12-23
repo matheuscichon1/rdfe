@@ -102,8 +102,16 @@ npx supabase functions deploy api-v1 --project-ref okgkebsridvnkyhewijk --no-ver
 
 ## Frontend em React + Astryx (`web/`)
 
+O chat e o painel usam o mesmo formato, a **bancada**: barra escura no topo
+(`src/compartilhado/bancada.css`) e colunas abaixo dela. No chat: conversas,
+conversa e laudo sempre aberto (`src/chat/Bancada.tsx`). No painel: seções,
+lista e item aberto (`src/admin/revisao.tsx`); cada seção tem endereço próprio,
+como `admin.html#resolucoes`. Abaixo de 900 px, o chat vira uma coluna só e o
+painel separa a lista do item. A barra existe em dois lugares, que mudam
+juntos: `web/index.html` e `src/compartilhado/Topo.tsx`.
+
 As telas estão migrando para React 19 com o design system Astryx
-(`@astryxdesign/core`, tema `neutral`, textos em pt-BR). O código fica em
+(`@astryxdesign/core`, tema `brisa`, textos em pt-BR). O código fica em
 `web/`; o build grava o HTML em `docs/` e os bundles em `docs/app/`, que o
 GitHub Pages publica como antes.
 

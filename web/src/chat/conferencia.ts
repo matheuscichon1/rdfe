@@ -148,7 +148,7 @@ export function melhorarLaudo(laudo: HTMLElement) {
 
 /** J/K: anda entre as pendências do último laudo. */
 export function moverFoco(delta: number) {
-  const laudos = $$('.laudo', document.getElementById('conversationFeed')!).filter((l) => l.dataset.mesa);
+  const laudos = $$('.laudo', document.getElementById('conversationFeed')!).filter((l) => l.dataset.mesa && getComputedStyle(l).display !== 'none');
   const laudo = laudos[laudos.length - 1];
   if (!laudo) return;
   const itens = pendencias(laudo).filter((a) => getComputedStyle(a).display !== 'none');

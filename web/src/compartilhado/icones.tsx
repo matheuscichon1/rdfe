@@ -26,3 +26,5 @@ export const IcoPainel = base([], () => (
 ));
 export const IcoLua = base(['M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401']);
 export const IcoSol = base(['M12 2v2', 'M12 20v2', 'm4.93 4.93 1.41 1.41', 'm17.66 17.66 1.41 1.41', 'M2 12h2', 'M20 12h2', 'm6.34 17.66-1.41 1.41', 'm19.07 4.93-1.41 1.41'], () => <circle cx="12" cy="12" r="4" />);
+export const IcoBusca = base(['m21 21-4.34-4.34'], () => <circle cx="11" cy="11" r="8" />);
+export const IcoVoltar = base(['m12 19-7-7 7-7', 'M19 12H5']);

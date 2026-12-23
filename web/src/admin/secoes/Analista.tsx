@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { VStack } from '@astryxdesign/core/Stack';
+import { Markdown } from '@astryxdesign/core/Markdown';
 import { Text } from '@astryxdesign/core/Text';
 import { Blockquote } from '@astryxdesign/core/Blockquote';
 import { Link } from '@astryxdesign/core/Link';
@@ -8,8 +8,8 @@ import { comNomesAmigaveis } from '../../compartilhado/nomesAmigaveis';
 import { dataHoraCurta, plural } from '../../compartilhado/formato';
 import { ou, useCarregar } from '../../compartilhado/useCarregar';
 import { usePainel } from '../contexto';
-import { FiltroStatus, ItemRevisao, ListaRevisao } from '../revisao';
-import { Nota, Secao, Subtitulo } from '../ui';
+import { Bancada, FiltroStatus, Parte } from '../revisao';
+import { Nota } from '../ui';
 
 type Status = 'pendente' | 'aprovada' | 'rejeitada';
 type Rodada = { inicio: string; fontes_lidas: number; itens_novos: number; itens_recusados: number; resumo?: string };
@@ -43,16 +43,15 @@ export function Analista() {
   }
 
   return (
-    <Secao
-      titulo="Base de conhecimento do analista tributário"
+    <Bancada
+      titulo="Analista tributário"
       intro="O agente lê soluções de consulta, respostas das SEFAZ, legislação e notas técnicas. Cada item traz o trecho da fonte; só o que vem de fonte oficial e passa no verificador é publicado direto. Publicados alimentam o modo Perguntar."
       carga={carga}
       erro={(m) => `A base do analista não carregou: ${m}. Ela depende da migration 014 em produção.`}
-    >
-      {({ rodadas, n, itens }) => (
-        <VStack gap={4}>
-          <VStack gap={2}>
-            <Subtitulo>Últimas rodadas</Subtitulo>
+      vazio={filtro === 'pendente' ? 'Nada esperando revisão.' : 'Nenhum item aqui.'}
+      total={({ n }) => n[filtro] ?? 0}
+      antes={({ rodadas }) => (
+        <Collapsible defaultIsOpen={false} trigger={<Text type="supporting" color="secondary">Últimas rodadas</Text>}>
             {rodadas.length ? (
               <ul className="admin-lista">
                 {rodadas.map((r) => (
@@ -68,22 +67,29 @@ export function Analista() {
                 ))}
               </ul>
             ) : <Nota>O agente ainda não rodou.</Nota>}
-          </VStack>
-          <FiltroStatus rotulo="Itens do analista" valor={filtro} aoMudar={setFiltro} contagem={n}
-            opcoes={[['pendente', 'Pendentes'], ['aprovada', 'Publicados'], ['rejeitada', 'Rejeitados']]} />
-          <ListaRevisao
-            vazio={filtro === 'pendente' ? 'Nada esperando revisão.' : 'Nenhum item aqui.'}
-            itens={itens.map((d) => (
-              <ItemRevisao
-                key={d.id}
-                titulo={d.pergunta}
-                meta={[d.tema, d.uf, (d.base_legal ?? []).join('; ')].filter(Boolean).join(' · ')}
-                acoes={[
-                  ...(d.status !== 'aprovada' ? [{ rotulo: 'Publicar', variante: 'primary' as const, fazer: () => marcar(d.id, 'aprovada') }] : []),
-                  ...(d.status !== 'rejeitada' ? [{ rotulo: 'Rejeitar', fazer: () => marcar(d.id, 'rejeitada') }] : []),
-                ]}
-              >
-                <Text display="block">{comNomesAmigaveis(d.resposta)}</Text>
+        </Collapsible>
+      )}
+      filtro={({ n }) => (
+        <FiltroStatus rotulo="Itens do analista" valor={filtro} aoMudar={setFiltro} contagem={n}
+          opcoes={[['pendente', 'Pendentes'], ['aprovada', 'Publicados'], ['rejeitada', 'Rejeitados']]} />
+      )}
+      itens={({ itens }) => itens.map((d) => ({
+        id: d.id,
+        titulo: d.pergunta,
+        resumo: [d.tema, d.uf].filter(Boolean).join(' · ') || undefined,
+        etiquetas: [d.tema, d.uf].filter((x): x is string => !!x).map((rotulo) => ({ rotulo, cor: 'blue' as const })),
+        acoes: [
+          ...(d.status !== 'rejeitada' ? [{ rotulo: 'Rejeitar', fazer: () => marcar(d.id, 'rejeitada') }] : []),
+          ...(d.status !== 'aprovada' ? [{ rotulo: 'Publicar e ir para o próximo', variante: 'primary' as const, fazer: () => marcar(d.id, 'aprovada') }] : []),
+        ],
+        corpo: (
+          <>
+            <Parte titulo="Resposta"><Markdown headingLevelStart={4}>{comNomesAmigaveis(d.resposta)}</Markdown></Parte>
+            {(d.base_legal ?? []).length > 0 && (
+              <Parte titulo="Base legal"><ul className="admin-lista">{d.base_legal!.map((b, i) => <li key={i}>{b}</li>)}</ul></Parte>
+            )}
+            {(d.fontes ?? []).length > 0 && (
+              <Parte titulo="Trechos das fontes">
                 {(d.fontes ?? []).map((f, i) => (
                   <Blockquote
                     key={i}
@@ -94,11 +100,11 @@ export function Analista() {
                     “{f.trecho ?? ''}”
                   </Blockquote>
                 ))}
-              </ItemRevisao>
-            ))}
-          />
-        </VStack>
-      )}
-    </Secao>
+              </Parte>
+            )}
+          </>
+        ),
+      }))}
+    />
   );
 }

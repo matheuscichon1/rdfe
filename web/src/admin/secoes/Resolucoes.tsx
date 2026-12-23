@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { VStack } from '@astryxdesign/core/Stack';
+import { Markdown } from '@astryxdesign/core/Markdown';
 import { Text } from '@astryxdesign/core/Text';
 import { Collapsible } from '@astryxdesign/core/Collapsible';
 import { comNomesAmigaveis } from '../../compartilhado/nomesAmigaveis';
 import { docNome } from '../../compartilhado/formato';
 import { ou, useCarregar } from '../../compartilhado/useCarregar';
 import { usePainel } from '../contexto';
-import { FiltroStatus, ItemRevisao, ListaRevisao } from '../revisao';
-import { Secao } from '../ui';
+import { Bancada, FiltroStatus, Parte } from '../revisao';
 
 type Status = 'pendente' | 'aprovada' | 'obsoleta';
 type Resolucao = {
@@ -43,47 +42,58 @@ export function Resolucoes() {
   }
 
   return (
-    <Secao
-      titulo="Resoluções aprendidas no chat"
+    <Bancada
+      titulo="Resoluções"
       intro='Quando alguém marca "Isso ajudou? Sim", a conversa vira uma resolução. O chat reusa as aprovadas e as confirmadas por 2 ou mais pessoas sem nenhum "Não", enquanto as normas citadas continuarem vigentes e por até 1 ano desde a última confirmação.'
       carga={carga}
       erro={(m) => `As resoluções não carregaram: ${m}. Elas dependem da migration 026 em produção.`}
-    >
-      {({ n, itens }) => (
-        <VStack gap={4}>
-          <FiltroStatus rotulo="Resoluções do chat" valor={filtro} aoMudar={setFiltro} contagem={n}
-            opcoes={[['pendente', 'A revisar'], ['aprovada', 'Aprovadas'], ['obsoleta', 'Obsoletas']]} />
-          <ListaRevisao
-            vazio={filtro === 'pendente' ? 'Nada esperando revisão.' : 'Nenhuma resolução aqui.'}
-            itens={itens.map((r) => (
-              <ItemRevisao
-                key={r.id}
-                titulo={r.pergunta}
-                meta={[docNome(r.doc_type), (r.codigos ?? []).join(', '), `${r.votos_sim} Sim, ${r.votos_nao} Não`, `usada ${r.usos}×`, (r.fontes ?? []).map((f) => f.titulo).join('; ')].filter(Boolean).join(' · ')}
-                acoes={[
-                  ...(r.status !== 'aprovada' ? [{ rotulo: 'Aprovar', variante: 'primary' as const, fazer: () => marcar(r.id, 'aprovada') }] : []),
-                  ...(r.status !== 'obsoleta' ? [{ rotulo: 'Marcar obsoleta', fazer: () => marcar(r.id, 'obsoleta') }] : []),
-                ]}
-              >
-                {(r.conversa ?? []).length > 1 && (
-                  <Collapsible defaultIsOpen={false} trigger={<Text>Conversa ({r.conversa!.length} mensagens)</Text>}>
-                    <ul className="admin-lista">
-                      {r.conversa!.map((t, i) => (
-                        <li key={i}>
-                          <Text weight="semibold">Cliente:</Text> {t.pergunta}
-                          {t.resposta && <><br /><Text weight="semibold">Copiloto:</Text> {t.resposta}</>}
-                        </li>
-                      ))}
-                    </ul>
-                  </Collapsible>
-                )}
-                <Text display="block">{comNomesAmigaveis(r.resposta)}</Text>
-                {(r.passos ?? []).length > 0 && <ol className="admin-lista">{r.passos!.map((p, i) => <li key={i}>{p}</li>)}</ol>}
-              </ItemRevisao>
-            ))}
-          />
-        </VStack>
+      vazio={filtro === 'pendente' ? 'Nada esperando revisão.' : 'Nenhuma resolução aqui.'}
+      total={({ n }) => n[filtro] ?? 0}
+      filtro={({ n }) => (
+        <FiltroStatus rotulo="Resoluções do chat" valor={filtro} aoMudar={setFiltro} contagem={n}
+          opcoes={[['pendente', 'A revisar'], ['aprovada', 'Aprovadas'], ['obsoleta', 'Obsoletas']]} />
       )}
-    </Secao>
+      itens={({ itens }) => itens.map((r) => ({
+        id: r.id,
+        titulo: r.pergunta,
+        resumo: [docNome(r.doc_type), `${r.votos_sim} Sim, ${r.votos_nao} Não`, `usada ${r.usos}×`].filter(Boolean).join(' · '),
+        etiquetas: [
+          ...(r.codigos ?? []).map((c) => ({ rotulo: `Rejeição ${c}`, cor: 'red' as const })),
+          ...(r.doc_type ? [{ rotulo: docNome(r.doc_type), cor: 'blue' as const }] : []),
+        ],
+        acoes: [
+          ...(r.status !== 'obsoleta' ? [{ rotulo: 'Marcar obsoleta', fazer: () => marcar(r.id, 'obsoleta') }] : []),
+          ...(r.status !== 'aprovada' ? [{ rotulo: 'Aprovar e ir para a próxima', variante: 'primary' as const, fazer: () => marcar(r.id, 'aprovada') }] : []),
+        ],
+        corpo: (
+          <>
+            <Parte titulo="Resposta">
+              <Markdown headingLevelStart={4}>{comNomesAmigaveis(r.resposta)}</Markdown>
+              {(r.passos ?? []).length > 0 && <ol className="admin-lista">{r.passos!.map((p, i) => <li key={i}>{p}</li>)}</ol>}
+            </Parte>
+            {(r.conversa ?? []).length > 1 && (
+              <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">Conversa ({r.conversa!.length} mensagens)</Text>}>
+                <ul className="admin-lista">
+                  {r.conversa!.map((t, i) => (
+                    <li key={i}>
+                      <Text weight="semibold">Cliente:</Text> {t.pergunta}
+                      {t.resposta && <><br /><Text weight="semibold">Copiloto:</Text> {t.resposta}</>}
+                    </li>
+                  ))}
+                </ul>
+              </Collapsible>
+            )}
+            {(r.fontes ?? []).length > 0 && (
+              <Parte titulo="Fontes citadas">
+                <ul className="admin-lista">{r.fontes!.map((f, i) => <li key={i}>{f.titulo}</li>)}</ul>
+              </Parte>
+            )}
+            <Parte titulo="Uso no chat">
+              <Text display="block">{r.votos_sim} Sim, {r.votos_nao} Não. Usada {r.usos}×.</Text>
+            </Parte>
+          </>
+        ),
+      }))}
+    />
   );
 }

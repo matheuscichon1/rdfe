@@ -42,9 +42,9 @@ body.com-resultados #inicioRapido { display: none; }
 #compositorAcoes { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 #compositorWeb { display: inline-flex; }
 /* Enviar mantém o azul da marca do chat. */
-#composerWrapper button#validateBtn { background: var(--ia, #6b7cf0); color: #fff; border-color: transparent; border-radius: 999px; box-shadow: 0 6px 16px -8px color-mix(in oklab, var(--ia, #6b7cf0) 70%, transparent); transition: translate .25s cubic-bezier(.22, 1.2, .36, 1), box-shadow .25s, background-color .2s; }
+#composerWrapper button#validateBtn { background: #4a59cf; color: #fff; border-color: transparent; border-radius: 999px; box-shadow: 0 6px 16px -8px color-mix(in oklab, var(--ia, #6b7cf0) 70%, transparent); transition: translate .25s cubic-bezier(.22, 1.2, .36, 1), box-shadow .25s, background-color .2s; }
 @media (hover: hover) {
-  #composerWrapper button#validateBtn:not([aria-disabled="true"]):hover { background: var(--caneta-escura, #4f5fd0); translate: 0 -1px; }
+  #composerWrapper button#validateBtn:not([aria-disabled="true"]):hover { background: #3d4bb8; translate: 0 -1px; }
 }
 
 /* Laudo da rejeição em Astryx */

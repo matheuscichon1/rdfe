@@ -1,43 +1,54 @@
-.admin-conteudo { max-inline-size: 1200px; margin-inline: auto; }
 .admin-tabela { overflow-x: auto; }
 .admin-lista { margin: 0; padding-inline-start: 1.25rem; display: grid; gap: 0.25rem; }
-.admin-lista-limpa { list-style: none; margin: 0; padding: 0; }
-.admin-item { list-style: none; }
+ul.admin-lista { list-style: disc; }
+ol.admin-lista { list-style: decimal; }
 .admin-dias { display: flex; align-items: flex-end; gap: 2px; block-size: 64px; }
 .admin-dias > * { flex: 1; min-inline-size: 3px; background: var(--color-accent, currentColor); border-radius: 2px 2px 0 0; }
 .admin-barra { display: inline-block; block-size: 0.5rem; min-inline-size: 2px; border-radius: 999px; background: var(--color-accent, currentColor); }
 
-/* Visual Brisa, igual ao chat: fundo em degradê, lateral translúcida,
-   blocos que entram subindo e cartões que respondem ao ponteiro. */
-.admin-marca { inline-size: 28px; block-size: 28px; border-radius: 8px; }
-body {
-  background:
-    radial-gradient(60rem 40rem at 110% -10%, color-mix(in oklab, #6b7cf0 10%, transparent), transparent 70%),
-    radial-gradient(50rem 36rem at -15% 110%, color-mix(in oklab, #3fae8a 8%, transparent), transparent 70%),
-    var(--color-background-body);
-  background-attachment: fixed;
+
+/* Bancada: seções | lista | item aberto. Cada coluna rola sozinha.
+   Cores e barra do topo vêm de compartilhado/bancada.css. */
+body { background: var(--bancada-papel); }
+.painel { display: flex; flex-direction: column; block-size: 100dvh; }
+.painel-corpo { flex: 1; min-block-size: 0; display: flex; }
+.painel-secoes { flex: none; inline-size: 224px; overflow-y: auto; background: var(--bancada-folha); border-inline-end: 1px solid var(--bancada-linha); }
+.painel-secoes .astryx-side-nav { inline-size: 100%; background: transparent; }
+.painel-secoes-celular { display: none; }
+.painel-principal { flex: 1; min-inline-size: 0; }
+.painel-pagina { overflow-y: auto; padding: 1.75rem clamp(1rem, 3vw, 2.5rem) 3rem; }
+.painel-pagina > * { max-inline-size: 1180px; }
+.painel-periodo { margin-block-end: 1.25rem; }
+
+.painel-bancada { block-size: 100%; display: grid; grid-template-columns: clamp(360px, 30vw, 420px) minmax(0, 1fr); }
+.painel-lista { min-block-size: 0; overflow-y: auto; background: var(--bancada-folha); border-inline-end: 1px solid var(--bancada-linha); }
+.painel-lista-topo { padding: 1.25rem 1rem 0.75rem; }
+.painel-aviso { padding: 0.75rem 1rem; }
+.painel-item-titulo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.painel-item { min-block-size: 0; display: flex; flex-direction: column; background: var(--bancada-papel); }
+.painel-item-corpo { flex: 1; min-block-size: 0; overflow-y: auto; padding: 1.5rem clamp(1rem, 3vw, 2.25rem) 2rem; }
+.painel-item-corpo > * { max-inline-size: 760px; }
+.painel-item-foco:focus { outline: none; }
+.painel-item-foco:focus-visible { outline: 2px solid var(--bancada-acento); outline-offset: 4px; border-radius: 4px; }
+.painel-item-rodape { flex: none; display: grid; gap: 0.75rem; padding: 0.85rem clamp(1rem, 3vw, 2.25rem); background: var(--bancada-folha); border-block-start: 1px solid var(--bancada-linha); }
+.painel-item-corpo .astryx-markdown :is(h4, h5, h6) { font-size: 1rem; line-height: 1.4; }
+.painel-vazio { margin: auto; padding: 2rem; }
+.painel-voltar { display: none; }
+
+/* Sem largura para três colunas, as seções viram um seletor no alto. */
+@media (max-width: 1179px) {
+  .painel-corpo { flex-direction: column; }
+  .painel-secoes { display: none; }
+  .painel-secoes-celular { display: block; flex: none; padding: 0.6rem 1rem; background: var(--bancada-folha); border-block-end: 1px solid var(--bancada-linha); }
+  .painel-secoes-celular > * { max-inline-size: 360px; }
+  .painel-principal { min-block-size: 0; }
 }
-.astryx-app-shell, .astryx-app-shell .astryx-layout-content { background: transparent !important; }
-.astryx-app-shell-sidenav, .astryx-app-shell .astryx-layout-panel:first-child {
-  background: color-mix(in oklab, var(--color-background-body) 72%, transparent) !important;
-  backdrop-filter: blur(10px);
-  border-inline-end: 1px solid color-mix(in oklab, #6b7cf0 12%, transparent);
-}
-.admin-conteudo > * > * { animation: admin-sobe .52s cubic-bezier(.22, 1.2, .36, 1) both; }
-.admin-conteudo > * > :nth-child(2) { animation-delay: .05s; }
-.admin-conteudo > * > :nth-child(3) { animation-delay: .1s; }
-.admin-conteudo > * > :nth-child(n+4) { animation-delay: .15s; }
-.admin-conteudo .astryx-card {
-  transition: translate .3s cubic-bezier(.22, 1.2, .36, 1), box-shadow .3s;
-}
-@media (hover: hover) {
-  .admin-conteudo .astryx-card:hover {
-    translate: 0 -2px;
-    box-shadow: 0 2px 6px rgb(60 70 140 / .08), 0 18px 44px -14px rgb(60 70 140 / .14);
-  }
-}
-@keyframes admin-sobe { from { opacity: 0; translate: 0 10px; } }
-@media (prefers-reduced-motion: reduce) {
-  .admin-conteudo > * > * { animation: none; }
-  .admin-conteudo .astryx-card { transition: none; }
+@media (max-width: 899px) {
+  .painel { padding-block-end: calc(58px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+  .painel-secoes-celular > * { max-inline-size: none; }
+  /* Lista e item são telas separadas. */
+  .painel-bancada { grid-template-columns: minmax(0, 1fr); }
+  .painel-lista { border: 0; }
+  .painel-bancada:not([data-aberto]) .painel-item, .painel-bancada[data-aberto] .painel-lista { display: none; }
+  .painel-voltar { display: block; }
 }

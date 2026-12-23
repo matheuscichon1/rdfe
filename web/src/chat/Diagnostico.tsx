@@ -24,6 +24,8 @@ export type DadosDiagnostico = {
 const html = (h: string) => ({ __html: h });
 
 export function Diagnostico({ d }: { d: DadosDiagnostico }) {
+  // Na bancada o laudo fica sempre aberto; no celular vem recolhido.
+  const aberto = matchMedia('(min-width: 900px)').matches;
   return (
     <>
       {d.buscaDoc != null && (
@@ -45,7 +47,7 @@ export function Diagnostico({ d }: { d: DadosDiagnostico }) {
         )}
       </div>
       <Collapsible
-        defaultIsOpen={false}
+        defaultIsOpen={aberto}
         className="recolhido demonstracao laudo-recolhivel"
         {...{ 'data-cavok-location': d.cavok.certeza }}
         trigger={<span className="laudo-gatilho">Onde corrigir no CAVOK <span dangerouslySetInnerHTML={html(d.cavok.certezaHtml)} /></span>}
@@ -59,7 +61,7 @@ export function Diagnostico({ d }: { d: DadosDiagnostico }) {
       )}
       {d.baseHtml && (
         <Collapsible
-          defaultIsOpen={false}
+          defaultIsOpen={aberto}
           className="recolhido demonstracao base-detalhes laudo-recolhivel"
           {...{ 'data-base-legal': '' }}
           trigger={<span className="laudo-gatilho">Ver base legal</span>}
