@@ -5162,6 +5162,59 @@
         "vBCIBSCBS"
       ],
       "confirmar": true
+    },
+    {
+      "tela": "cte",
+      "campo": "Número",
+      "tags": [
+        "nCT"
+      ],
+      "termos": [
+        "número do cte",
+        "número do ct-e"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "cte",
+      "campo": "Sede",
+      "tags": [
+        "emit/CNPJ",
+        "emit/IE"
+      ],
+      "termos": [
+        "cnpj do emitente",
+        "emitente",
+        "filial emissora"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "cte",
+      "campo": "IBS CBS situação tributária",
+      "tags": [
+        "IBSCBS/CST"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "cte",
+      "campo": "IBS CBS classificação tributária",
+      "tags": [
+        "IBSCBS/cClassTrib"
+      ],
+      "confirmar": true
+    },
+    {
+      "tela": "cteos",
+      "campo": "Chave",
+      "tags": [
+        "infProt/chCTe"
+      ],
+      "termos": [
+        "chave de acesso do cte",
+        "chave do ct-e"
+      ]
     }
   ]
 }
