@@ -9,8 +9,11 @@ import { createRoot, type Root } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import '@astryxdesign/core/astryx.css';
 import './chat.css';
+import '../compartilhado/bancada.css';
+import './bancada-chat.css';
 import { TemaApp, type Modo } from '../compartilhado/tema';
 import { Mesa } from './Mesa';
+import { Bancada } from './Bancada';
 import { Gavetas } from './Historico';
 import { Reforma } from './Reforma';
 import { Compositor } from './Compositor';
@@ -33,6 +36,7 @@ function App() {
       <Gavetas />
       <Reforma />
       <Compositor />
+      <Bancada />
       <Mesa alvoDeteccao={document.getElementById('deteccao')!} alvoInicio={inicio} />
     </TemaApp>
   );

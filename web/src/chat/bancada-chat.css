@@ -1,0 +1,53 @@
+/* Colunas do chat: conversas | conversa | laudo. As cores são as mesmas do
+   Painel (compartilhado/bancada.css). Abaixo de 900px vale o feed único. */
+#conversaLista, #laudoTopo { display: none; }
+body { background: var(--bancada-papel); }
+body:not(.tela-login) { background-image: none; }
+.barra .marca-logo { width: 30px; height: 30px; }
+/* As páginas oficiais ficam escondidas; a moldura vazia delas também. */
+.resposta .bloco-fontes:has(> details.recolhido:only-child) { display: none; }
+#conversationFeed.copiando :is(button, input, select, textarea, label, .ajudou, .conferencia) { display: none !important; }
+
+@media (max-width: 899px) {
+  body.com-trilho { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+}
+
+@media (min-width: 900px) {
+  :root { --conversa: clamp(300px, 31vw, 460px); --trilho: 0px; --lateral: 15.5rem; }
+  html { scrollbar-gutter: auto; }
+  /* As conversas já estão à esquerda. */
+  #inicioRapido .inicio-recentes { display: none; }
+  body, body.com-resultados { height: 100dvh; min-height: 0; overflow: hidden; }
+  body:not(.tela-login) .principal, body.com-resultados .principal {
+    position: relative; flex: 1; min-height: 0; max-width: none; margin: 0; padding: 0; gap: 0;
+    display: grid; grid-template: auto minmax(0, 1fr) auto / var(--conversa) minmax(0, 1fr);
+  }
+  /* Começo: saudação e campo no meio, atalhos no lugar do laudo. */
+  .abertura { grid-area: 1 / 1 / 3 / 2; align-self: end; padding: 1.5rem 1.25rem 1rem; }
+  .abertura h1 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.02em; }
+  #inicioRapido, #conversationFeed, #laudoTopo { background: var(--bancada-folha); border-inline-start: 1px solid var(--bancada-linha); }
+  #inicioRapido { grid-area: 1 / 2 / 4 / 3; margin: 0; padding: 1.75rem clamp(1.25rem, 3vw, 2.25rem); overflow-y: auto; }
+
+  body.com-resultados #conversaLista { display: block; grid-area: 1 / 1 / 3 / 2; min-height: 0; overflow-y: auto; padding: 1rem 0.5rem; scrollbar-width: thin; }
+  .conversa-resumo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+  #composerWrapper, body.com-resultados #composerWrapper { grid-area: 3 / 1; position: static; width: auto; max-width: none; margin: 0; padding: 0.5rem 1rem 1rem; }
+
+  body.com-resultados #laudoTopo { display: block; grid-area: 1 / 2; padding: 0.85rem clamp(1.25rem, 3vw, 2.25rem); border-block-end: 1px solid var(--bancada-linha); }
+  body.com-resultados #conversationFeed {
+    grid-area: 2 / 2 / 4 / 3; gap: 1.25rem; padding: 1.25rem clamp(1.25rem, 3vw, 2.25rem) 2.5rem;
+    -webkit-mask-image: none; mask-image: none;
+  }
+  #conversationFeed > * { width: 100%; max-width: 860px; }
+  #conversationFeed > :is(.consulta, .fora-do-laudo) { display: none; }
+  .feed-fim { left: calc(var(--conversa) + (100% - var(--conversa)) / 2); top: auto; bottom: 1rem; }
+
+  /* O laudo já é a folha: a resposta não precisa de cartão dentro de cartão. */
+  body:not(.tela-login) #conversationFeed > .resposta { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  #conversationFeed .resposta details.base-detalhes { display: block; }
+
+  .gaveta.lateral-historico { background: var(--bancada-folha); border-right: 1px solid var(--bancada-linha); }
+  .lateral-historico .item-historico { border-color: transparent; background: none; box-shadow: none; border-radius: 10px; }
+  .lateral-historico .item-historico.ativo { background: var(--bancada-marcado); }
+}
+/* Entre 900 e 1179px só cabem duas colunas e meia: a lista fica recolhida e abre por cima. */
+@media (min-width: 900px) and (max-width: 1179px) { #historyPinBtn { display: none; } }

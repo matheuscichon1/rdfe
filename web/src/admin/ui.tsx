@@ -42,7 +42,7 @@ export function Secao<T>(props: {
   return (
     <VStack as="section" gap={3} aria-live="polite">
       <HStack hAlign="between" align="center" wrap="wrap" gap={2}>
-        <Heading level={2}>{props.titulo}</Heading>
+        <Heading level={1}>{props.titulo}</Heading>
         {props.acoes}
       </HStack>
       {props.intro && <Text color="secondary" display="block">{props.intro}</Text>}
@@ -62,7 +62,7 @@ export function Secao<T>(props: {
 }
 
 export function Subtitulo({ children }: { children: ReactNode }) {
-  return <Heading level={3}>{children}</Heading>;
+  return <Heading level={2}>{children}</Heading>;
 }
 
 export function Nota({ children }: { children: ReactNode }) {

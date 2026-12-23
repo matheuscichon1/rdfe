@@ -233,6 +233,25 @@ for (const tela of Object.keys(TELAS)) {
       const resposta = await altura(pagina, '#conversationFeed');
       assert.ok(resposta >= MIN_RESPOSTA[tela], `área da resposta com ${resposta}px (mínimo ${MIN_RESPOSTA[tela]}px)`);
 
+      // "Onde mexer" vem aberto na bancada e recolhido no celular
+      assert.equal(await pagina.locator('[data-answer="perguntar"] details.onde-mexer[open]').count(), tela === 'desktop' ? 1 : 0, '"Onde mexer" aberto ou recolhido na tela errada');
+
+      // Bancada: a conversa no meio e só o laudo do turno escolhido à direita
+      if (tela === 'desktop') {
+        const visiveis = () => pagina.evaluate(() => [...document.querySelectorAll('#conversationFeed > [data-answer]')].filter((e) => e.offsetParent).map((e) => e.dataset.answer));
+        assert.deepEqual(await visiveis(), ['perguntar'], 'o laudo deveria mostrar só o último turno');
+        await pagina.locator('#conversaLista').getByRole('button', { name: 'Abrir o laudo' }).first().click();
+        assert.deepEqual(await visiveis(), ['diagnostico'], 'não abriu o laudo do turno escolhido');
+        await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+        await pagina.getByRole('button', { name: 'Copiar laudo' }).click();
+        await pagina.locator('.toast', { hasText: 'Laudo copiado' }).waitFor();
+        const copiado = await pagina.evaluate(() => navigator.clipboard.readText());
+        assert.match(copiado, /UB56-10/, 'o laudo copiado não traz a regra');
+        assert.doesNotMatch(copiado, /Copiar laudo|Trocar o documento/, 'o laudo copiado traz botões');
+      } else {
+        assert.equal(await pagina.locator('#conversaLista').isVisible(), false, 'no celular a conversa é o próprio feed');
+      }
+
       // Aviso (toast) não cobre o botão principal
       await pagina.evaluate(() => window.KMM.toast('Consulta apagada do histórico.', { tipo: 'ok', acao: { rotulo: 'Desfazer', fazer: () => {} } }));
       await pagina.waitForTimeout(400);
@@ -298,12 +317,16 @@ for (const tela of Object.keys(TELAS)) {
       await pagina.waitForTimeout(800);
       await capturar(pagina, `${tela}-20-painel`);
       await semEstouro(pagina, 'painel');
-      await pagina.getByRole('tab', { name: 'Dashboard de uso' }).click();
+      if (tela === 'desktop') await pagina.getByRole('link', { name: 'Dashboard de uso' }).click();
+      else {
+        await pagina.getByRole('combobox', { name: 'Seção do Painel' }).click();
+        await pagina.getByRole('option', { name: 'Dashboard de uso' }).click();
+      }
       await pagina.waitForSelector('.dash-numeros', { timeout: 15000 });
       await capturar(pagina, `${tela}-21-dashboard`);
       await semEstouro(pagina, 'dashboard');
       if (tela === 'celular') {
-        const topo = await altura(pagina, '.astryx-app-shell-header');
+        const topo = await altura(pagina, '.topo');
         assert.ok(topo <= MAX_TOPO_CELULAR, `topo do painel no celular com ${topo}px (máximo ${MAX_TOPO_CELULAR}px)`);
       }
       assert.deepEqual(erros, [], 'erros no navegador');
@@ -412,6 +435,54 @@ for (const tela of Object.keys(TELAS)) {
       await pagina.locator('[data-cenario="json_invalido"]').waitFor({ timeout: 10000 });
       assert.match(await pagina.locator('[data-cenario="json_invalido"]').innerText(), /Erro no JSON[\s\S]*Como continuar/i);
       assert.equal(perguntas.length, antes, 'JSON inválido não deveria consultar a API');
+      assert.deepEqual(erros, [], 'erros no navegador');
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  test(`${tela}: painel, revisar resoluções em sequência`, async () => {
+    const { ctx, pagina, erros } = await novoContexto(navegador, tela);
+    try {
+      const itens = ['1005', '1010', '1011'].map((c) => ({
+        id: `r${c}`, pergunta: `Rejeição ${c} do CT-e`, resposta: `**Causa** da ${c}.`, passos: [], conversa: [], doc_type: 'cte', codigos: [c],
+        fontes: [{ titulo: 'NT CT-e 2026.001' }], status: 'pendente', votos_sim: 0, votos_nao: 0, usos: 0,
+      }));
+      await ctx.route(/rest\/v1\/resolucoes_conversa/, async (rota) => {
+        const req = rota.request(); const q = new URL(req.url()).searchParams;
+        const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+        if (req.method() === 'OPTIONS') return rota.fulfill({ status: 200, headers });
+        if (req.method() === 'PATCH') {
+          Object.assign(itens.find((x) => x.id === q.get('id').slice(3)), JSON.parse(req.postData()));
+          return rota.fulfill({ status: 204, headers });
+        }
+        const st = q.get('status');
+        return rota.fulfill({ status: 200, headers, contentType: 'application/json', body: JSON.stringify(st ? itens.filter((x) => x.status === st.slice(3)) : itens) });
+      });
+      await pagina.goto(`${BASE}admin.html#resolucoes`);
+      const lista = pagina.locator('.painel-lista li');
+      await lista.first().waitFor();
+      const aberto = pagina.locator('.painel-item');
+      const titulo = aberto.getByRole('heading', { level: 2 });
+      if (tela === 'celular') {
+        assert.equal(await aberto.isVisible(), false, 'no celular a lista vem primeiro');
+        await lista.first().getByRole('button').click();
+      }
+      assert.equal(await titulo.innerText(), 'Rejeição 1005 do CT-e');
+      await capturar(pagina, `${tela}-23-resolucoes`);
+      await semEstouro(pagina, 'resoluções');
+      await pagina.getByRole('button', { name: 'Aprovar e ir para a próxima' }).click();
+      await titulo.filter({ hasText: '1010' }).waitFor();
+      assert.deepEqual(itens.map((x) => x.status), ['aprovada', 'pendente', 'pendente'], 'aprovou o item errado');
+      await pagina.waitForFunction(() => document.querySelectorAll('.painel-lista li').length === 2);
+      assert.equal(await titulo.innerText(), 'Rejeição 1010 do CT-e', 'a lista nova trocou o item aberto');
+      await pagina.getByRole('button', { name: 'Marcar obsoleta' }).click();
+      await titulo.filter({ hasText: '1011' }).waitFor();
+      assert.equal(itens[1].status, 'obsoleta');
+      if (tela === 'celular') {
+        await pagina.getByRole('button', { name: 'Voltar à lista' }).click();
+        assert.equal(await lista.first().isVisible(), true, 'não voltou à lista');
+      }
       assert.deepEqual(erros, [], 'erros no navegador');
     } finally {
       await ctx.close();

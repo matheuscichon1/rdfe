@@ -94,7 +94,7 @@
     --lh-meta: 1.4;
     /* IBM Plex: desenhada para documentação técnica, números tabulares de
        largura fixa e a Mono da mesma família para tags, códigos e chaves. */
-    --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --sans: Figtree, 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
 
     /* Raios em três degraus: campo < folha < mesa. Discretos de propósito. */
@@ -850,43 +850,11 @@ body { font-size: var(--t-corpo); }
 .condensado { font-stretch: 75%; font-variation-settings: 'wdth' 75; }
 
 /* ---------- Cabeçalho ---------- */
-.topo { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--papel) 86%, transparent); backdrop-filter: saturate(1.4) blur(10px); }
 .marca-nome { font-stretch: 75%; font-variation-settings: 'wdth' 75; font-weight: 600; letter-spacing: 0.02em; font-size: var(--t-1); }
 
 .historico > *, .achado { scroll-margin-top: calc(var(--altura-topo, 4rem) + 0.75rem); }
 
-/* ---------- Trilho de ferramentas ---------- */
-.trilho {
-  position: fixed; z-index: 30; left: 0; top: 0; bottom: 0; width: var(--trilho);
-  display: flex; flex-direction: column; align-items: stretch; gap: 0.15rem;
-  padding: 4.4rem 0.45rem 0.8rem; border-right: 1px solid var(--linha); background: var(--folha);
-}
-.trilho-sep { flex: 1; }
-.trilho button, .trilho a {
-  display: flex; flex-direction: column; align-items: center; gap: 0.25rem;
-  padding: 0.55rem 0.2rem 0.45rem; border: 0; border-radius: var(--r-campo);
-  background: transparent; color: var(--grafite); font-size: var(--t-meta); font-weight: 500; line-height: 1.25; text-align: center;
-}
-.trilho button svg, .trilho a svg { width: 1.25rem; height: 1.25rem; }
-.trilho button:hover, .trilho a:hover { background: var(--folha-2); color: var(--tinta); }
-.trilho button[aria-current="true"], .trilho a[aria-current="page"] { background: var(--caneta-clara); color: var(--caneta); }
-.trilho kbd { font: 500 var(--t-meta)/var(--lh-meta) var(--mono); color: var(--grafite); }
-@media (min-width: 900px) {
-  body.com-trilho { padding-left: var(--trilho); }
-  body.com-trilho .topo { padding-left: 1.5rem; }
-}
-@media (max-width: 899px) {
-  .trilho {
-    top: auto; right: 0; width: auto; height: auto; flex-direction: row; justify-content: space-around;
-    padding: 0.3rem 0.25rem calc(0.3rem + env(safe-area-inset-bottom)); border-right: 0; border-top: 1px solid var(--linha);
-  }
-  .trilho-sep, .trilho .so-desktop { display: none; }
-  .trilho button, .trilho a { flex: 1; min-width: 0; padding: 0.4rem 0.1rem; }
-  body.com-trilho { padding-bottom: 4.2rem; }
-}
-/* Telas largas: o histórico já é a barra de conversas ao lado */
-@media (min-width: 900px) { .trilho .so-celular { display: none; } }
-
+@media (max-width: 899px) { body.com-trilho { padding-bottom: 4.2rem; } }
 /* ---------- Abertura e compositor ---------- */
 .abertura h1 { font-size: clamp(var(--t-3), 1.2rem + 2.4vw, var(--t-6)); font-weight: 600; letter-spacing: -0.02em; }
 .compositor { border-radius: var(--r-mesa); border-color: var(--linha); background: var(--folha); transition: border-color .15s, box-shadow .15s; }
@@ -1088,7 +1056,6 @@ table.correcao-diff th:nth-child(n+2), table.correcao-diff td:nth-child(n+2) { t
 /* Nome empilhado: KMM em cima, TECNOLOGIA embaixo. */
 .marca-empilhada { display: inline-flex; flex-direction: column; line-height: 1; font-stretch: normal; font-variation-settings: normal; letter-spacing: -0.01em; font-weight: 700; }
 .marca-empilhada .marca-sys { margin-top: 2px; font-size: 0.5625rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--grafite); }
-.trilho a { text-decoration: none; }
 
 }
 
@@ -1392,14 +1359,6 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
   :focus-visible { outline: 2px solid var(--anel); outline-offset: 2px; box-shadow: none; }
   :where(.entrada, .seletor, .area, .historico-busca):focus-visible { outline: none; box-shadow: var(--foco); }
 
-  /* Barra superior: superfície sólida, sem desfoque. */
-  .topo {
-    background: var(--papel);
-    backdrop-filter: none;
-    view-transition-name: topo;
-  }
-  .marca { view-transition-name: marca; }
-  .marca-produto { color: var(--grafite); }
   .base-status {
     border-radius: 999px;
     &:hover { border-color: var(--caneta-borda); }
@@ -1407,23 +1366,6 @@ body.tela-entrar { min-height: 100vh; min-height: 100dvh; }
   .sinal { box-shadow: 0 0 0 3px color-mix(in oklab, var(--aprovado) 18%, transparent); }
   .sinal-sincronizando { box-shadow: 0 0 0 3px color-mix(in oklab, var(--atencao) 20%, transparent); }
   .sinal-offline { box-shadow: 0 0 0 3px color-mix(in oklab, var(--carimbo) 18%, transparent); }
-
-  /* Trilho: o item atual ganha um filete à esquerda em vez de um bloco cheio. */
-  .trilho {
-    view-transition-name: trilho;
-    & :is(button, a) { position: relative; transition: background-color .15s, color .15s; }
-    & :is(button[aria-current="true"], a[aria-current="page"]) {
-      background: var(--folha-2); color: var(--tinta);
-      &::before {
-        content: ''; position: absolute; left: -0.45rem; top: 0.55rem; bottom: 0.55rem;
-        width: 3px; border-radius: 0 3px 3px 0; background: var(--tinta);
-      }
-    }
-    & kbd { border: 0; background: none; padding: 0; }
-  }
-  @media (max-width: 899px) {
-    .trilho :is(button[aria-current="true"], a[aria-current="page"])::before { display: none; }
-  }
 
   /* Botões */
   .btn {
@@ -1965,27 +1907,6 @@ details.demonstracao > table { margin-top: 0.5rem; }
       border-color: #3d51c4;
       box-shadow: 0 8px 20px -10px rgb(74 95 214 / 0.65);
     }
-  }
-
-  .topo {
-    background: color-mix(in oklab, var(--papel) 82%, transparent);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--linha-suave);
-  }
-
-  .trilho {
-    background: color-mix(in oklab, var(--folha) 88%, transparent);
-    backdrop-filter: blur(10px);
-    border-right: 1px solid var(--linha-suave);
-  }
-  .trilho button {
-    border-radius: 10px;
-  }
-  .trilho button[aria-current="true"] {
-    background: color-mix(in oklab, var(--ia) 12%, var(--folha));
-    color: var(--ia);
-    font-weight: 600;
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ia) 24%, transparent);
   }
 
   .abertura h1 {

@@ -1,0 +1,85 @@
+/* Bancada: a barra do topo e as cores das colunas, iguais no chat e no Painel.
+   Fica fora das camadas de propósito: vale por cima do CSS antigo do chat. */
+:root {
+  --bancada-barra: #24263a;
+  --bancada-papel: light-dark(#fbfaf7, #17181f);
+  --bancada-folha: light-dark(#ffffff, #1f212b);
+  --bancada-linha: light-dark(#e6e7ef, #31344a);
+  --bancada-marcado: light-dark(#eef0fe, #2b3050);
+  --bancada-acento: light-dark(#4a59cf, #aab4ff);
+  --bancada-fonte: Figtree, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+:root[data-tema='escuro'] { color-scheme: dark; }
+
+/* A barra é escura nos dois temas: color-scheme faz os tokens acompanharem. */
+.barra {
+  color-scheme: dark;
+  position: relative; z-index: 20; flex: none;
+  display: flex; align-items: center; justify-content: flex-start; gap: 0.5rem;
+  min-height: 60px; padding: 0.5rem 1.25rem; box-sizing: border-box;
+  border: 0; background: var(--bancada-barra); color: #f3f4fb;
+  font-family: var(--bancada-fonte);
+}
+.barra .marca {
+  display: flex; align-items: center; gap: 0.65rem; margin-inline-end: 1rem;
+  color: inherit; text-decoration: none; border-radius: 8px;
+}
+.barra .marca-logo { width: 30px; height: 30px; flex: none; border-radius: 8px; }
+.barra .marca-nome { font-size: 1rem; font-weight: 600; white-space: nowrap; letter-spacing: 0; font-stretch: normal; }
+.barra :is(a, button):focus-visible { outline: 2px solid #aab4ff; outline-offset: 2px; box-shadow: none; }
+
+.barra :is(.trilho, .topo-acoes) { display: flex; align-items: center; gap: 0.25rem; }
+.barra .topo-acoes { margin-inline-start: auto; min-width: 0; flex: 0 1 auto; }
+.barra :is(.trilho > *, .barra-item) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 36px; padding: 0 0.85rem; box-sizing: border-box;
+  border: 0; border-radius: 10px; background: transparent; box-shadow: none;
+  color: #c9ccdf; font: 500 0.9375rem/1.2 var(--bancada-fonte); text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background-color .15s, color .15s;
+}
+.barra .hidden { display: none; }
+.barra svg { width: 1.15rem; height: 1.15rem; flex: none; }
+.barra .trilho svg { display: none; }
+@media (hover: hover) {
+  .barra :is(.trilho > *, .barra-item):hover { background: rgb(255 255 255 / .08); color: #fff; translate: none; }
+}
+.barra .trilho > :is([aria-current='true'], [aria-current='page']) { background: rgb(255 255 255 / .15); color: #fff; font-weight: 600; }
+.barra .usuario {
+  max-width: 13rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding-inline: 0.5rem; font-size: 0.8125rem; color: #a9adc6;
+}
+.barra .base-texto { overflow: hidden; text-overflow: ellipsis; }
+
+@media (min-width: 900px) {
+  .barra .trilho .so-celular { display: none; }
+}
+@media (max-width: 1279px) { .barra .usuario { display: none; } }
+@media (min-width: 900px) and (max-width: 1099px) {
+  .barra .barra-item > .rotulo { display: none; }
+  .barra .trilho > * { padding-inline: 0.65rem; }
+}
+@media (max-width: 899px) {
+  .barra { min-height: 56px; padding: 0.4rem 0.75rem; }
+  .barra .marca { margin-inline-end: 0; }
+  .barra .barra-item { min-width: 44px; min-height: 44px; padding: 0 0.6rem; }
+  .barra .barra-item > .rotulo { display: none; }
+  /* A navegação desce para o alcance do polegar. */
+  .barra .trilho {
+    position: fixed; z-index: 30; inset: auto 0 0 0; gap: 0.15rem;
+    padding: 0.3rem 0.4rem calc(0.3rem + env(safe-area-inset-bottom));
+    background: var(--bancada-barra);
+  }
+  .barra .trilho > * {
+    flex: 1; min-width: 0; min-height: 52px; flex-direction: column; gap: 0.2rem; padding: 0.3rem 0.1rem;
+    font-size: 0.75rem; white-space: normal; text-align: center;
+  }
+  .barra .trilho > .hidden { display: none; }
+  .barra .trilho svg { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { .barra * { transition: none !important; } }
+
+/* Escolhido e ação principal: iguais nas listas e nos botões das duas telas. */
+:is(.astryx-list-item, .astryx-side-nav-item)[data-selected='selected'] { background-color: var(--bancada-marcado); }
+.astryx-side-nav-item[data-selected='selected'] { color: var(--bancada-acento); }
+.astryx-button[data-variant='primary'] { background-color: #4a59cf; color: #fff; }

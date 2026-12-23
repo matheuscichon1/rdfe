@@ -143,7 +143,7 @@ function ComecoRapido({ versao }: { versao: number }) {
   }, []);
   return (
     <Grid columns={{ minWidth: 300, repeat: 'fit' }} gap={6}>
-      <VStack gap={2}>
+      <VStack gap={2} className="inicio-recentes">
         <Heading level={3}>Consultas recentes</Heading>
         {itens.length ? (
           <Card padding={0}>
@@ -216,7 +216,7 @@ export function Mesa({ alvoDeteccao, alvoInicio }: { alvoDeteccao: HTMLElement; 
     const ro = topo ? new ResizeObserver(medirTopo) : null;
     if (topo) ro!.observe(topo);
 
-    const trilho = $('#trilho')!;
+    const barra = $('.barra')!;
     const clique = (ev: MouseEvent) => {
       const b = (ev.target as Element).closest<HTMLElement>('[data-acao]');
       if (!b) return;
@@ -224,13 +224,14 @@ export function Mesa({ alvoDeteccao, alvoInicio }: { alvoDeteccao: HTMLElement; 
       if (a === 'paleta') return setPaleta(true);
       ACOES[a]?.fazer();
     };
-    trilho.addEventListener('click', clique);
+    barra.addEventListener('click', clique);
 
     // Vindo do Painel (admin.html): #ir=<ação> abre a ferramenta pedida.
     const m = /^#ir=(\w+)$/.exec(window.location.hash || '');
     if (m) {
       history.replaceState(null, '', window.location.pathname + window.location.search);
-      if (ACOES[m[1]] && m[1] !== 'painel') setTimeout(() => ACOES[m[1]].fazer(), 0);
+      if (m[1] === 'paleta') setPaleta(true);
+      else if (ACOES[m[1]] && m[1] !== 'painel') setTimeout(() => ACOES[m[1]].fazer(), 0);
     }
 
     const teclas = (ev: KeyboardEvent) => {
@@ -271,7 +272,7 @@ export function Mesa({ alvoDeteccao, alvoInicio }: { alvoDeteccao: HTMLElement; 
     return () => {
       ro?.disconnect();
       mo.disconnect();
-      trilho.removeEventListener('click', clique);
+      barra.removeEventListener('click', clique);
       document.removeEventListener('keydown', teclas);
       document.removeEventListener('click', cliques);
     };
