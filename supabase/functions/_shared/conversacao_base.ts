@@ -1,6 +1,7 @@
 import { comNomesAmigaveis, type CampoAfetado, type Material } from './resumo_base.ts';
 import { consultarGuiaReforma } from './reforma_guia.ts';
 import { consultarBaseSintetizada } from './base_sintetizada.ts';
+import { type FormatoSuporte, lerFormatoSuporte } from './formato_suporte.ts';
 
 export type ModoConversacao =
   | 'respiro_humano'
@@ -14,8 +15,13 @@ export interface RespostaConversacional {
   modo: ModoConversacao;
   resposta: string;
   passos: string[];
-  campos: { tela: string; campo: string; motivo: string }[];
+  /** Os campos vão inteiros (menu, rota e grau): é o que a tela mostra. */
+  campos: (CampoAfetado & { motivo: string })[];
   sugestoes?: string[];
+  /** Só quando a base não responde; o site esconde campos e fontes. */
+  cobertura?: 'sem_base';
+  /** Rejeição identificada: a mesma estrutura que a IA preenche. */
+  suporte?: FormatoSuporte;
 }
 
 const RE_SAUDACAO =
@@ -38,12 +44,33 @@ function limparRuidoSefaz(s: string | null | undefined): string {
     .trim();
 }
 
-function extrairCamposConversa(campos: CampoAfetado[]): { tela: string; campo: string; motivo: string }[] {
+function extrairCamposConversa(campos: CampoAfetado[]): (CampoAfetado & { motivo: string })[] {
   return (campos || []).slice(0, 5).map((c) => ({
-    tela: c.tela,
-    campo: c.campo,
+    ...c,
     motivo: c.tags?.length ? `Tags relacionadas: ${c.tags.join(', ')}` : 'Campo mapeado para este cenário no CAVOK.',
   }));
+}
+
+/** Base sintetizada da rejeição: casa pelo código, não pelas palavras da mensagem. */
+function passosDoCodigo(codigo: string | null | undefined): string[] {
+  return (codigo && consultarBaseSintetizada(codigo)?.passos) || [];
+}
+
+const caminhoDoCampo = (c: CampoAfetado) => `${c.menu || c.tela} > ${c.campo}`;
+
+/** O formato do Copiloto para uma rejeição, só com o que a base traz. */
+function suporteDaRejeicao(causa: string, passos: string[], campos: CampoAfetado[], atencao: string): FormatoSuporte {
+  const certos = campos.filter((c) => c.grau === 'afetado');
+  const citar = (certos.length ? certos : campos).slice(0, 3).map(caminhoDoCampo).join('; ');
+  return lerFormatoSuporte({
+    cenario: 'solucao',
+    causa_raiz: causa,
+    onde_ajustar: citar
+      ? `${certos.length ? '' : 'Possíveis campos, para conferir: '}${citar}.`
+      : 'A base ainda não tem a tela do CAVOK mapeada para esta rejeição.',
+    como_resolver: passos,
+    ponto_atencao: atencao,
+  });
 }
 
 /**
@@ -59,6 +86,8 @@ export function montarConversacaoBase(params: {
   avisosVigencia?: string[];
   divergencias?: { tipo?: string; descricao?: string }[];
   telasOpcoes?: string[];
+  /** A pergunta não é do assunto do chat: o que a busca achou é coincidência. */
+  foraDoTema?: boolean;
 }): RespostaConversacional {
   const { material, campos, resumo, docType, avisosVigencia = [], divergencias = [], telasOpcoes = [] } = params;
   const pergunta = limparTexto(material.pergunta);
@@ -77,6 +106,16 @@ export function montarConversacaoBase(params: {
     return {
       modo: 'respiro_humano',
       resposta: 'Boa, problema a menos! Se pintar o próximo erro ou dúvida fiscal, só chamar.',
+      passos: [],
+      campos: [],
+    };
+  }
+
+  if (params.foraDoTema) {
+    return {
+      modo: 'fora_da_base',
+      cobertura: 'sem_base',
+      resposta: 'Aqui eu só respondo sobre documentos fiscais, tributos e o CAVOK. Se a dúvida for sobre isso, mande o código da rejeição, o nome do campo ou a mensagem de erro.',
       passos: [],
       campos: [],
     };
@@ -168,8 +207,8 @@ export function montarConversacaoBase(params: {
     if (limparTexto(material.calculo)) {
       passos.push(`Exemplo de cálculo: ${limparTexto(material.calculo)}`);
     }
-    for (const c of camposOut) {
-      passos.push(`Conferir no CAVOK (${c.tela} → ${c.campo})`);
+    for (const c of camposOut.filter((x) => x.grau === 'afetado')) {
+      passos.push(`Conferir no CAVOK (${caminhoDoCampo(c)})`);
     }
 
     return {
@@ -206,6 +245,7 @@ export function montarConversacaoBase(params: {
       }
     }
 
+    const causa = partes.join(' ');
     if (divergencias.length > 0 && divergencias[0].descricao) {
       partes.push(`Atenção à divergência na base: ${limparTexto(divergencias[0].descricao)}`);
     }
@@ -213,11 +253,18 @@ export function montarConversacaoBase(params: {
       partes.push(`Vigência: ${avisosVigencia[0]}`);
     }
 
+    if (!passos.length) passos.push(...passosDoCodigo(r.codigo_rejeicao));
+    const atencao = [
+      divergencias[0]?.descricao ? limparTexto(divergencias[0].descricao) : '',
+      avisosVigencia[0] || '',
+    ].filter(Boolean).join(' ');
+
     return {
       modo: 'destrave_rapido',
       resposta: partes.join(' '),
       passos,
       campos: camposOut,
+      suporte: suporteDaRejeicao(causa, passos, camposOut, atencao),
     };
   }
 
@@ -308,6 +355,7 @@ export function montarConversacaoBase(params: {
   // 4. Fora da base: honestidade construtiva sem inventar.
   return {
     modo: 'fora_da_base',
+    cobertura: 'sem_base',
     resposta: 'Não encontrei esse cenário ou código documentado na base ainda — prefiro não chutar. Se puder colar a mensagem completa do erro ou detalhar a operação, eu verifico para você.',
     passos: [],
     campos: [],

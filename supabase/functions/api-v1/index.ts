@@ -55,6 +55,7 @@ import { consultar, FORMATO_CONSULTOR } from '../_shared/consultor.ts';
 import { textoDoFormato } from '../_shared/formato_suporte.ts';
 import { entendimentoParaMaterial } from '../_shared/curador.ts';
 import { lerResolucao, RANK_MINIMO, resolucaoParaMaterial, type ResolucaoAchada } from '../_shared/resolucoes.ts';
+import { ehAssuntoFiscal } from '../_shared/tema_fiscal.ts';
 import { camposDaTela, linhasDeTela, telaInformada, telasDoDocumento } from '../_shared/telas_cavok.ts';
 import { buscarNoTavily } from '../_shared/consultor_ferramentas.ts';
 // deno-lint-ignore no-explicit-any
@@ -190,6 +191,7 @@ function lerOpcoesAvaliacao(v: any, servico: boolean): OpcoesAvaliacao | null {
 // Se a tabela ainda não existe, segue sem registrar.
 // deno-lint-ignore no-explicit-any
 async function registrarSeSemBase(adminClient: SupabaseClient, r: any): Promise<void> {
+  if (r?.fora_do_tema || r?.ia?.modo === 'respiro_humano') return; // não é lacuna da base
   const semBase = r?.ia ? r.ia.cobertura === 'sem_base' : !(r?.resumo || []).length;
   if (!semBase) return;
   const codigo = (r.codigos || [])[0]?.codigo || null;
@@ -389,8 +391,11 @@ async function responderPergunta(
     if (d) divergencias.push(d);
   }
 
-  const resumo = montarResumo(material);
-  let campos = camposAfetados(material);
+  // Sem código, sem conversa anterior e sem nenhum sinal fiscal, o que a busca
+  // achou é coincidência de palavra ("capital", "França").
+  const foraDoTema = !codigos.length && !(o.perguntasAnteriores || []).length && !(o.conversa || []).length && !ehAssuntoFiscal(pergunta);
+  const resumo = foraDoTema ? [] : montarResumo(material);
+  let campos = foraDoTema ? [] : camposAfetados(material);
   // Campo sem tela no catálogo: a IA pergunta em qual tela do CAVOK o erro
   // aparece. Quando o cliente responde, os campos dessa tela que combinam com
   // o erro entram primeiro na lista.
@@ -433,6 +438,7 @@ async function responderPergunta(
     avisosVigencia: avisosTexto,
     divergencias: divergenciasTexto,
     telasOpcoes: perguntaTela ? telasDoDocumento(docBusca).map((t) => t.nome) : [],
+    foraDoTema,
   });
   const consenso = executarConsensoAgentes({
     material,
@@ -450,6 +456,8 @@ async function responderPergunta(
           campos: conversacao.campos,
           modo: conversacao.modo,
           origem: 'base',
+          ...(conversacao.cobertura ? { cobertura: conversacao.cobertura } : {}),
+          ...(conversacao.suporte ? { suporte: conversacao.suporte } : {}),
           ...(conversacao.sugestoes?.length ? { sugestoes: conversacao.sugestoes } : {}),
           consenso: {
             houve_divergencia: consenso.houveDivergencia,
@@ -498,6 +506,7 @@ async function responderPergunta(
     trechos,
     calculo,
     divergencias,
+    ...(foraDoTema ? { fora_do_tema: true } : {}),
     ...(avisosVigencia.length ? { avisos_vigencia: avisosVigencia } : {}),
     ...(reforma ? { reforma: true } : {}),
     resolucoes: resolucoes.map((r) => ({
@@ -1784,8 +1793,8 @@ Deno.serve(async (req) => {
         valores,
         xml_erro: xmlErro,
         regra_oficial: regra ? { mensagem: regra.mensagem_oficial, regra: regra.descricao_regra } : null,
-        origem: b.ia ? 'ia' : ((b.resumo || []).length ? 'base' : 'sem_base'),
-        ia_motivo: b.ia ? undefined : b.ia_motivo,
+        origem: b.ia && b.ia.origem !== 'base' ? 'ia' : ((b.resumo || []).length ? 'base' : 'sem_base'),
+        ia_motivo: b.ia_motivo,
       });
     }
 

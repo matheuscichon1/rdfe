@@ -489,6 +489,49 @@ for (const tela of Object.keys(TELAS)) {
     }
   });
 
+  test(`${tela}: resposta montada sem IA`, async () => {
+    const { ctx, pagina, erros } = await novoContexto(navegador, tela);
+    try {
+      const campo = { tela: 'nfe', menu: 'Financeiro > Notas fiscais > NF-e', rota: '/cvk/contabil/nfe/', campo: 'NCM', grau: 'possivel', tags: ['NCM'], itens: [{ tag: 'NCM', rotulo: 'NCM' }], confirmar: false };
+      const base = { doc_type: 'nfe', resumo: [], trechos: [], codigos: [], divergencias: [], resolucoes: [], calculo: null };
+      const suporte = { cenario: 'solucao', erro: '', pergunta_triagem: '', causa_raiz: 'Rejeição 778: Informado NCM (NCM) inexistente.', onde_ajustar: 'Possíveis campos, para conferir: Financeiro > Notas fiscais > NF-e > NCM.', por_que_corrigir: '', como_resolver: ['Confira o NCM do item.'], preenchimento: [], resumo_tecnico: '', ponto_atencao: '', proximo_passo: '' };
+      await ctx.route(/api-v1\/v1\/ask$/, async (rota) => {
+        if (rota.request().method() === 'OPTIONS') return rota.fallback();
+        const { pergunta } = JSON.parse(rota.request().postData());
+        const corpo = /Fran/.test(pergunta)
+          ? { ...base, pergunta, campos: [], fora_do_tema: true, cobertura: 'nada', ia: { origem: 'base', modo: 'fora_da_base', cobertura: 'sem_base', resposta: 'Aqui eu só respondo sobre documentos fiscais, tributos e o CAVOK.', passos: [], campos: [] } }
+          : { ...base, pergunta, campos: [campo], cobertura: 'oficial', ia: { origem: 'base', modo: 'destrave_rapido', resposta: suporte.causa_raiz, passos: suporte.como_resolver, campos: [campo], suporte } };
+        return rota.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(corpo) });
+      });
+      await pagina.goto(`${BASE}index.html`);
+      await pagina.waitForSelector('#authUserLabel:not(.hidden)', { state: 'attached' });
+      const perguntar = async (texto) => {
+        const n = await pagina.locator('[data-answer="perguntar"]').count();
+        await pagina.fill('#jsonPayloadInput', texto);
+        await pagina.click('#validateBtn');
+        const card = pagina.locator('[data-answer="perguntar"]').nth(n);
+        await card.locator('.resposta-padrao').waitFor();
+        return card;
+      };
+      const rej = await perguntar('O que fazer com o NCM inexistente na NF-e?');
+      const texto = await rej.innerText();
+      assert.match(texto, /sem IA/, 'não avisa que a resposta veio sem IA');
+      assert.doesNotMatch(texto, /IA tributária/, 'atribui à IA uma resposta que ela não escreveu');
+      assert.match(texto, /Confira o NCM do item/, 'faltou o passo');
+      assert.equal(await rej.locator('[data-campos-afetados]').getAttribute('data-campos-afetados'), '0', 'campo possível virou afetado');
+      await capturar(pagina, `${tela}-24-sem-ia`);
+      const fora = await perguntar('Qual a capital da França, na NF-e?');
+      assert.match(await fora.innerText(), /só respondo sobre documentos fiscais/);
+      assert.equal(await fora.locator('.onde-mexer').count(), 0, 'listou campos fora do tema');
+      assert.doesNotMatch(await fora.innerText(), /Provável|Buscar na web/, 'selo ou busca na web fora do tema');
+      await capturar(pagina, `${tela}-25-fora-do-tema`);
+      await semEstouro(pagina, 'resposta sem IA');
+      assert.deepEqual(erros, [], 'erros no navegador');
+    } finally {
+      await ctx.close();
+    }
+  });
+
   test(`${tela}: leitor não entra no painel`, async () => {
     const { ctx, pagina, erros } = await novoContexto(navegador, tela, { papel: null });
     try {

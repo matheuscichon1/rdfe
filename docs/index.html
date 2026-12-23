@@ -5752,6 +5752,7 @@
       if (!res) return null;
       const sup = res.ia && res.ia.suporte;
       if (sup && sup.cenario === 'triagem') return null;
+      if (res.ia && res.ia.cobertura === 'sem_base') return null; // recusa não é solução
       const texto = (res.ia && res.ia.resposta) || (res.resumo || []).map((l) => (typeof l === 'string' ? l : (l && l.texto) || '')).join(' ');
       if (!texto || texto.length < 20) return null;
       const fontes = [];
@@ -5803,16 +5804,19 @@
 
       const { lista, cross } = camposDaPergunta(pergunta, res, docType);
       const ia = res && res.ia && res.ia.resposta ? res.ia : null;
+      // Sem IA, o servidor monta a resposta só com a base e avisa em "origem".
+      const daBase = !!ia && ia.origem === 'base';
       // Os campos que a IA mandou conferir vêm primeiro, como afetados.
       const campos = ia && (ia.campos || []).length
-        ? [...camposDoDocumento(ia.campos, docType).map((c) => ({ ...c, grau: 'afetado' })), ...lista.filter((c) => !ia.campos.some((x) => x.tela === c.tela && x.campo === c.campo))]
+        ? [...camposDoDocumento(ia.campos, docType).map((c) => ({ ...c, grau: daBase ? c.grau || 'possivel' : 'afetado' })), ...lista.filter((c) => !ia.campos.some((x) => x.tela === c.tela && x.campo === c.campo))]
         : lista;
       const blocos = [];
       const fontes = fontesDaBaseHtml(res);
       if (ia) {
         blocos.push(respostaPadraoHtml({
-          origem: 'ia', dataResumo: 'ia', cobertura: ia.cobertura || '', certeza: 'provavel',
-          origemTexto: 'Resposta da IA tributária, escrita só com o que está na base',
+          origem: daBase ? 'base' : 'ia', dataResumo: daBase ? 'base' : 'ia', cobertura: ia.cobertura || '', certeza: daBase && ia.cobertura === 'sem_base' ? '' : 'provavel',
+          origemTexto: !daBase ? 'Resposta da IA tributária, escrita só com o que está na base'
+            : ia.cobertura === 'sem_base' || ia.modo === 'respiro_humano' ? '' : 'Resposta montada com a base normativa, sem IA',
           // Fora do tema ou sem base: campos e fontes da busca seriam ruído.
           lead: ia.resposta, passos: ia.passos,
           suporte: ia.cobertura === 'sem_base' ? null : ia.suporte,
@@ -5822,7 +5826,7 @@
           campos: ia.cobertura === 'sem_base' ? [] : campos,
           fontesHtml: ia.cobertura === 'sem_base' ? '' : fontes,
           extraHtml: res && res.calculo ? calcBlockHtml(res.calculo) : '',
-          limites: [ia.cobertura === 'sem_base'
+          limites: [res.fora_do_tema ? '' : ia.cobertura === 'sem_base'
             ? 'A base ainda não cobre esta pergunta. Use "Buscar na web" ou ensine a norma ao analista.'
             : ia.cobertura === 'parcial' ? 'A base cobre só parte da pergunta; confira o restante antes de aplicar.' : ''],
         }));
@@ -5853,7 +5857,7 @@
       card.innerHTML = (prefixoHtml || '') + '<div data-perguntar></div>';
       window.cavokRespostas.perguntar(card.querySelector('[data-perguntar]'), { ...askCardDados(pergunta, docType, res, err), pendente });
       const slotWeb = card.querySelector('[data-web-slot]');
-      if (slotWeb) conviteWeb(slotWeb);
+      if (slotWeb && !(res && res.fora_do_tema)) conviteWeb(slotWeb);
     }
 
     // Botões de tela da triagem e troca do documento em "O que já sei".
