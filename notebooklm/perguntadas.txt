@@ -237,3 +237,99 @@ f3ade9bc2a0330fb	Como funciona o cronograma de transição para empresas do Simp
 1f1dfbca3e9a96fd	Quais valores e tributos, além do valor da mercadoria e do Imposto de Importação, devem compor a base de cálculo do ICMS na entrada por importação e qual taxa de câmbio utilizar na conversão?
 f2e51aa44af2e96c	Como preencher na NF-e de importação os campos específicos do Imposto de Importação, como base de cálculo, despesas aduaneiras, valor do II, IOF e a inclusão do II no valor total da nota?
 5fc552eb854387ed	Quais informações da Declaração de Importação e de suas adições, como dados do desembaraço aduaneiro, via de transporte, AFRMM, forma de intermédio e número de drawback, precisam ser vinculadas à emis
+ficha:87b01156f897fb07	Rejeição 1001 do CT-e (CNPJ do recebedor do pagamento inválido [nPag: XXX]): o que causa e como corrigir no emissor?
+ficha:36a59363c9a3a23b	(longa demais) Rejeição 1002 do CT-e (Protocolo do evento a ser cancelado não existe, não está associado ao DFe ou já está cancelado): o que causa e como corrigir no emissor?
+ficha:872ddd69deec7103	Rejeição 1003 do CT-e (Meio de pagamento inválido [nPag: XXX]): o que causa e como corrigir no emissor?
+ficha:4f2972247abb3fc8	Rejeição 1004 do CT-e (Chave de acesso referenciada não deve ser informada para tipo de operação de Fornecimento em compras governamentais): o que causa e como corrigir no emissor?
+ficha:c8473208b157b47a	Rejeição 1005 do CT-e (Deverá ser informada uma chave de acesso de DFe referenciado para tipo de operação de Recebimento do pagamento com fornecimento realizado em compras governamentais): o que causa
+ficha:1480b268e2024660	Rejeição 1006 do CT-e (Pelo menos uma Chave de acesso de DFe referenciado deve ser informada para tipo de operação fornecimento com pagamento já realizado em compras governamentais): o que causa e com
+ficha:981a863c6d6880a6	Rejeição 1007 do CT-e (Chave de acesso referenciada não deve ser informada para tipo de operação recebimento do pagamento com fornecimento posterior em compras governamentais): o que causa e como corr
+ficha:261565932f2990fe	Rejeição 1008 do CT-e (Chave de acesso referenciada em compras governamentais inválida): o que causa e como corrigir no emissor?
+ficha:f8dda76313b4cfc2	Rejeição 1009 do CT-e (DFe referenciado em compras governamentais inexistente): o que causa e como corrigir no emissor?
+ficha:bb5edf2125bdc48f	Rejeição 1010 do CT-e (DFe referenciado em compras governamentais com diferença de Chave de Acesso): o que causa e como corrigir no emissor?
+ficha:0c5b19f0f1ad838a	Rejeição 1011 do CT-e (DFe referenciado em compras governamentais em situação inválida): o que causa e como corrigir no emissor?
+ficha:56bc800b9729db0c	Rejeição 1012 do CT-e (DFe referenciado em compras governamentais deve possuir mesmo CNPJ base do emitente do documento): o que causa e como corrigir no emissor?
+ficha:6ee7683465f0d5a5	(longa demais) Rejeição 1013 do CT-e (DFe referenciado em compras governamentais deve ser de Fornecimento com pagamento posterior): o que causa e como corrigir no emissor?
+ficha:6508506337588bfc	(longa demais) Rejeição 1014 do CT-e (DFe referenciado em compras governamentais deve ser de operação de Recebimento do pagamento com fornecimento posterior): o que causa e como corrigir no emiss
+ficha:b1d22dc90989a345	Rejeição 1015 do CT-e (Município do Emitente não pertence à área incentivada - CBS): o que causa e como corrigir no emissor?
+ficha:33f41c4b96e58c74	Rejeição 1016 do CT-e (Inscrição do emitente na Suframa com dígito verificador inválido): o que causa e como corrigir no emissor?
+ficha:744123bb8e3ef285	Rejeição 1017 do CT-e (Grupo de devolução não permitido para este modelo de DFe): o que causa e como corrigir no emissor?
+ficha:db472bcd6101a1f4	Rejeição 1018 do CT-e (Grupo de devolução não permitido para este modelo de DFe): o que causa e como corrigir no emissor?
+ficha:f3f9929f4111a3e4	Rejeição 1019 do CT-e (Grupo de devolução não permitido para este modelo de DFe): o que causa e como corrigir no emissor?
+ficha:532c3895cb2ed88d	Rejeição 1020 do CT-e (CNPJ Base do DFe de antecipação deve ser igual ao CNPJ Base do DFe de fornecimento): o que causa e como corrigir no emissor?
+ficha:fad0bb9180209973	Rejeição 1021 do CT-e (Inscrição do emitente na Suframa não informado): o que causa e como corrigir no emissor?
+ficha:dc29fd10e159b46e	(longa demais) Rejeição 1022 do CT-e (Grupo de operações em áreas incentivadas (ALC/ZFM) - CBS (alíquota zero) não permitido): o que causa e como corrigir no emissor?
+ficha:c95037caf1945d2e	Rejeição 1026 do CT-e (Grupo de pagamento antecipado não deve ser informado): o que causa e como corrigir no emissor?
+ficha:3ba89a2de741dd73	Rejeição 1030 do CT-e (Chave de acesso do CTe de pagamento antecipado inválida): o que causa e como corrigir no emissor?
+ficha:80d3590fa9a3bb50	Rejeição 1031 do CT-e (CTe de pagamento antecipado inexistente): o que causa e como corrigir no emissor?
+ficha:53bad92c285f6703	Rejeição 1032 do CT-e (CTe de pagamento antecipado com diferença de Chave de Acesso [chCTe: 99999999999999999999999999999999999999999999]): o que causa e como corrigir no emissor?
+ficha:b7dfc60ecb89362d	Rejeição 1033 do CT-e (CTe de pagamento antecipado é diferente de Normal ou Substituição 007): o que causa e como corrigir no emissor?
+ficha:b8cbcc17803b103f	Rejeição 1034 do CT-e (CTe de pagamento antecipado deve estar com a situação autorizada (não pode estar cancelado)): o que causa e como corrigir no emissor?
+ficha:3f4cdc30dad0cd9d	Rejeição 1035 do CT-e (CTe de pagamento antecipado não pode ter sido substituído 009): o que causa e como corrigir no emissor?
+ficha:26c874b4b72e98fc	Rejeição 1039 do CT-e (CTe referenciado deve ser do tipo de pagamento igual a Pagamento Antecipado): o que causa e como corrigir no emissor?
+ficha:14c4845d6a6a72ec	Rejeição 1046 do CT-e (Chave de acesso de DFe de antecipação repetida no grupo de informações do Pagamento antecipado): o que causa e como corrigir no emissor?
+ficha:77166ba9cc2c62b3	Rejeição 1051 do CT-e (Grupo do ICMS Previsto no Pagamento): o que causa e como corrigir no emissor?
+ficha:477787e58cd74a2c	(longa demais) Rejeição 1052 do CT-e (Grupo do ICMS Previsto no Pagamento): o que causa e como corrigir no emissor?
+ficha:f5ebceb1aea54600	(longa demais) Rejeição 1053 do CT-e (Grupo do ICMS Previsto no Pagamento): o que causa e como corrigir no emissor?
+ficha:4e20bba05d80a261	Rejeição 1054 do CT-e (Total Líquido da prestação sem tributos difere do somatório dos itens): o que causa e como corrigir no emissor?
+ficha:41ca1ced29e86aea	Rejeição 1055 do CT-e (Doação com CNPJ/CPF do emitente igual do tomador do serviço Se o cClassTrib informado possuir indicador que VEDA uso de doação, o campo indDoacao não pode ser informado.): o que
+ficha:1f111d00fe3c1af8	Rejeição 1056 do CT-e (O cClassTrib é incompatível com o campo de indicador de doação preenchido): o que causa e como corrigir no emissor?
+ficha:a759969d0277dbce	Rejeição 1060 do CT-e (Apropriação de crédito presumido permitida apenas para CTe emitido por TAC ou MEI.): o que causa e como corrigir no emissor?
+ficha:17529f5fbbf70982	Rejeição 1061 do CT-e (Código de Crédito Presumido (cCredPres) inexistente): o que causa e como corrigir no emissor?
+ficha:afe37a140514ecfb	Rejeição 1062 do CT-e (Código de Crédito Presumido (cCredPres) não aceita apropriação por evento): o que causa e como corrigir no emissor?
+ficha:a8151d3fffdf4d72	Rejeição 1064 do CT-e (Crédito Presumido para o IBS informado indevidamente): o que causa e como corrigir no emissor?
+ficha:da9d384fcf0b71b5	Rejeição 1067 do CT-e (Crédito Presumido para a CBS informado indevidamente): o que causa e como corrigir no emissor?
+ficha:58d7b0e6a95c942e	Rejeição 1068 do CT-e (Crédito Presumido para a CBS não informado): o que causa e como corrigir no emissor?
+ficha:338cdeff3ac09b66	Rejeição 1070 do CT-e (Declaração de Pagamento ao Fornecedor não informada): o que causa e como corrigir no emissor?
+ficha:53d6836fc5b53b9c	Rejeição 1071 do CT-e (Declaração de Pagamento ao Fornecedor informada indevidamente): o que causa e como corrigir no emissor?
+ficha:4d7fc0d9f71f4bb1	Rejeição 1057 do CT-e (O cClassTrib informado necessita que o indicador de doação seja preenchido): o que causa e como corrigir no emissor?
+ficha:2f9cc01a49bb708a	Rejeição 1072 do CT-e (CTe de multa e juros não pode ser tributado pelo ICMS): o que causa e como corrigir no emissor?
+ficha:9fbf6dd9e03cdbaa	Rejeição 1073 do CT-e (Chave de acesso do CTe referenciado em Multa e Juros inválida): o que causa e como corrigir no emissor?
+ficha:034062a64804531d	Rejeição 1074 do CT-e (CTe referenciado em Multa e Juros inexistente na base de dados da SEFAZ [chCTe: 999999999999999999999999999999999999999999 99]): o que causa e como corrigir no emissor?
+ficha:da052a7ee6daea07	Rejeição 1075 do CT-e (CTe referenciado em Multa e Juros existe com diferença de chave de acesso [chCTe: 999999999999999999999999999999999999999999 99]): o que causa e como corrigir no emissor?
+ficha:cd4c9b3afdfd5939	Rejeição 1076 do CT-e (CTe referenciado em Multa e juros não pode estar cancelado): o que causa e como corrigir no emissor?
+ficha:cc669a8a5650699d	Rejeição 1077 do CT-e (CTe referenciado em Multa e juros não pode estar substituído): o que causa e como corrigir no emissor?
+ficha:144c45e848eba986	Rejeição 1078 do CT-e (O emitente do CTe referenciado deve ser o mesmo do CTe de Multa e Juros): o que causa e como corrigir no emissor?
+ficha:5b764cef22d5136b	Rejeição 1079 do CT-e (O tomador do CTe referenciado deve ser o mesmo do CTe de Multa e Juros): o que causa e como corrigir no emissor?
+ficha:d32fa5be7c99b906	Rejeição 1080 do CT-e (Início e fim de prestação do CTe referenciado em Multa e Juros deve ser o mesmo do CTe de Multa e Juros): o que causa e como corrigir no emissor?
+ficha:33b6263b3ccd1c2c	Rejeição 1081 do CT-e (Classificação tributária do CTe referenciado deve ser a mesma do CTe de Multa e Juros): o que causa e como corrigir no emissor?
+ficha:c56e24a199d9cb58	Rejeição 1082 do CT-e (Tipo de CTe do CTe referenciado deve ser o mesmo do CTe de Multa e Juros): o que causa e como corrigir no emissor?
+ficha:c3d43fb67e9732cb	Rejeição 1083 do CT-e (Tipo de Serviço do CTe referenciado deve ser o mesmo do CTe de Multa e Juros): o que causa e como corrigir no emissor?
+ficha:5704d00dd8eb752f	Rejeição 1085 do CT-e (CTe Globalizado não pode ser utilizado): o que causa e como corrigir no emissor?
+ficha:8c16bb8039cc2868	Rejeição 1086 do CT-e (A chave de acesso do idEvento deve ser igual a chave de acesso do CTe): o que causa e como corrigir no emissor?
+ficha:b1684b1809ae4461	Rejeição 1087 do CT-e (Tipo de evento não permitido para ser referenciado no evento de estorno de apropriação de crédito presumido): o que causa e como corrigir no emissor?
+ficha:b34f8143cf6d45bb	Rejeição 1088 do CT-e (Evento informado em idEvento não existe): o que causa e como corrigir no emissor?
+ficha:ea4ab4dcd46fd02d	Rejeição 1089 do CT-e (Estorno da Apropriação de crédito presumido permitida apenas para CTe emitido por TAC ou MEI.): o que causa e como corrigir no emissor?
+ficha:1e48fd122a0eb8a5	Rejeição 203 do CT-e (Emissor não habilitado para emissão do CTe): o que causa e como corrigir no emissor?
+ficha:9c8cc6ebd45b57f8	(longa demais) Rejeição 204 do CT-e (Duplicidade de CTe [nProt:999999999999999][dhAut: AAAA-MM- DDTHH:MM:SS TZD]): o que causa e como corrigir no emissor?
+ficha:75aeec231adb5249	Rejeição 205 do CT-e (CTe está denegado na base de dados da SEFAZ): o que causa e como corrigir no emissor?
+ficha:afc74520e3a9a286	Rejeição 207 do CT-e (CNPJ do emitente inválido): o que causa e como corrigir no emissor?
+ficha:6a605ee1b0d76a14	Rejeição 209 do CT-e (IE do emitente inválida): o que causa e como corrigir no emissor?
+ficha:d2a4f0ec629c1573	Rejeição 212 do CT-e (Rejeição Data de emissão CTe posterior a data de recebimento): o que causa e como corrigir no emissor?
+ficha:56966f5465755a57	(longa demais) Rejeição 215 do CT-e (Falha no schema XML): o que causa e como corrigir no emissor?
+ficha:02139c146341503d	Rejeição 218 do CT-e (CTe já está cancelado na base de dados da SEFAZ [nProt:999999999999999][dhCanc: AAAA- MM-DDTHH:MM:SS TZD].): o que causa e como corrigir no emissor?
+ficha:6b1112b7ca368ef4	(longa demais) Rejeição 222 do CT-e (Protocolo de Autorização de Uso difere do cadastrado): o que causa e como corrigir no emissor?
+ficha:80d9296f4a006591	Rejeição 227 do CT-e (Erro na composição do Campo ID): o que causa e como corrigir no emissor?
+ficha:959cc8a630a86ab6	Rejeição 228 do CT-e (Data de Emissão muito atrasada): o que causa e como corrigir no emissor?
+ficha:f9c25a9b6676f944	Rejeição 229 do CT-e (IE do emitente não informada): o que causa e como corrigir no emissor?
+ficha:a58724785385805a	Rejeição 230 do CT-e (IE do emitente não cadastrada): o que causa e como corrigir no emissor?
+ficha:2894be681a935fd4	Rejeição 231 do CT-e (IE do emitente não vinculada ao CNPJ): o que causa e como corrigir no emissor?
+ficha:12124734cb03c7ba	Rejeição 235 do CT-e (Inscrição SUFRAMA inválida): o que causa e como corrigir no emissor?
+ficha:dcc8de1493b75fd5	Rejeição 239 do CT-e (Versão informada para o CTe não suportada): o que causa e como corrigir no emissor?
+ficha:fa3ab0462ae3554e	(longa demais) Rejeição 243 do CT-e (XML Mal-formado): o que causa e como corrigir no emissor?
+ficha:e76236564cf8ba99	Rejeição 244 do CT-e (Falha na descompactação da área de dados): o que causa e como corrigir no emissor?
+ficha:30fc5032037d0e0c	Rejeição 247 do CT-e (Sigla da UF do Emitente diverge da UF autorizadora): o que causa e como corrigir no emissor?
+ficha:c5924c104a183eb6	(longa demais) Rejeição 251 do CT-e (UF/Município destinatário não pertence a SUFRAMA): o que causa e como corrigir no emissor?
+ficha:ee10d0cd8a731633	Rejeição 252 do CT-e (Ambiente informado diverge do Ambiente de recebimento): o que causa e como corrigir no emissor?
+ficha:8858b097f84ab9ed	Rejeição 253 do CT-e (Dígito Verificador da chave de acesso composta inválido): o que causa e como corrigir no emissor?
+ficha:7001f3e3f116efc0	Rejeição 280 do CT-e (Certificado Transmissor inválido): o que causa e como corrigir no emissor?
+ficha:62e52f10bc18978d	Rejeição 281 do CT-e (Certificado Transmissor Data Validade): o que causa e como corrigir no emissor?
+ficha:89407c93b46b30a1	(longa demais) Rejeição 283 do CT-e (Certificado Transmissor - erro Cadeia de Certificação A04 LCR do Certificado de Transmissor): o que causa e como corrigir no emissor?
+ficha:3e4e3ce587d3a783	Rejeição 285 do CT-e (Certificado Transmissor difere ICP-): o que causa e como corrigir no emissor?
+ficha:f6321719955ee38c	Rejeição 286 do CT-e (Certificado Transmissor erro no acesso a LCR): o que causa e como corrigir no emissor?
+ficha:c350d88c892e2c69	(longa demais) Rejeição 290 do CT-e (Certificado Assinatura inválido): o que causa e como corrigir no emissor?
+ficha:ce05c33b82055f83	Rejeição 291 do CT-e (Certificado Assinatura Data): o que causa e como corrigir no emissor?
+ficha:86dd03bb838aff49	(longa demais) Rejeição 293 do CT-e (Certificado Assinatura - erro Cadeia de Certificação D05 LCR do Certificado de Assinatura): o que causa e como corrigir no emissor?
+ficha:8b5cadaa83bf167a	Rejeição 294 do CT-e (Certificado Assinatura revogado): o que causa e como corrigir no emissor?
+ficha:616542d8eb5ad0d8	(longa demais) Rejeição 296 do CT-e (Certificado Assinatura erro no acesso a LCR): o que causa e como corrigir no emissor?
+ficha:c17ee4dea94b5df9	Rejeição 297 do CT-e (Assinatura difere do calculado): o que causa e como corrigir no emissor?
