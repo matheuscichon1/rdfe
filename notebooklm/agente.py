@@ -29,10 +29,13 @@ import sys
 import time
 from pathlib import Path
 
+import ficha as fichas
+
 AQUI = Path(__file__).resolve().parent
 # 3 ou 4 dígitos, ou E + 4 na NFS-e Nacional. Anos (19xx e 20xx) e números maiores (NCM, CNPJ) não são código.
 CODIGO_REJ = re.compile(r'(?:rejei[cç][aã]o|c[oó]digo|cStat)\D{0,12}?(?<!\d)(E\d{4}|(?!(?:19|20)\d\d(?!\d))\d{3,4})(?!\d)', re.I)
 PERGUNTA_REJ = re.compile(r'Rejeição (E?\d+) d[ao] ([\w-]+) \(')
+MENSAGEM_REJ = re.compile(r'\((.*)\): o que causa')
 DOCS = {'nfe': r'\bnf-?e\b', 'nfce': r'\bnfc-?e\b', 'cte': r'\bct-?e\b(?!\s*os)', 'cteos': r'\bct-?e\s*os\b',
         'mdfe': r'\bmdf-?e\b', 'nfse': r'\bnfs-?e\b', 'bpe': r'\bbp-?e\b', 'gtve': r'\bgtv-?e\b'}
 
@@ -226,6 +229,7 @@ def main() -> None:
     # As consultas que geram perguntas de tema (uma a cada --por-tema) saem do mesmo teto.
     a.total = min(a.total, a.max_consultas - -(-max(a.total - a.rejeicoes, 0) // max(a.por_tema, 1)))
 
+    catalogo = fichas.carregar_catalogo()
     nb, titulo = achar_notebook(a.notebook)
     fontes = titulos_das_fontes(nb)
     print(f'Notebook: {titulo} ({len(fontes)} fontes)')
@@ -265,8 +269,11 @@ def main() -> None:
     itens, feitas_agora, falhas = [], 0, 0
     try:
         for i, p in enumerate(perguntas, 1):
+            m = PERGUNTA_REJ.match(p)
+            doc_rej = next((d for d, n in NOME_DOC.items() if m and n == m.group(2)), None)
             try:
-                r = perguntar(nb, p)
+                # Pergunta de rejeição: pede também a ficha da solução, num bloco à parte.
+                r = perguntar(nb, p + (fichas.pedido(doc_rej, catalogo) if doc_rej else ''))
             except (RuntimeError, subprocess.TimeoutExpired) as e:
                 print(f'  [{i}/{len(perguntas)}] falhou: {e}', flush=True)
                 falhas += 1
@@ -278,9 +285,7 @@ def main() -> None:
                     break
                 continue
             falhas = 0
-            m = PERGUNTA_REJ.match(p)
-            doc_rej = next((d for d, n in NOME_DOC.items() if m and n == m.group(2)), None)
-            resposta = limpar_resposta(str(r.get('answer', '')))
+            resposta, bruta = fichas.separar(limpar_resposta(str(r.get('answer', ''))))
             falta = sem_regra(resposta, p)
             resposta = parte_cliente(resposta)
             ids = list(dict.fromkeys(ref.get('source_id') for ref in r.get('references', []) if ref.get('source_id')))
@@ -291,8 +296,20 @@ def main() -> None:
             else:
                 aviso = 'ok'
                 doc, codigos = classificar(p, resposta)
-                itens.append({'pergunta': p, 'resposta': resposta[:5800], 'doc_type': doc_rej or doc, 'codigos': codigos,
-                              'fontes': [{'titulo': fontes.get(s, 'Fonte do notebook'), 'url': None} for s in ids][:8]})
+                item = {'pergunta': p, 'resposta': resposta[:5800], 'doc_type': doc_rej or doc, 'codigos': codigos,
+                        'fontes': [{'titulo': fontes.get(s, 'Fonte do notebook'), 'url': None} for s in ids][:8]}
+                if m and doc_rej:
+                    msg = MENSAGEM_REJ.search(p)
+                    f, erros, avisos = fichas.montar(bruta or {}, codigo=m.group(1), documento=doc_rej,
+                                                     mensagem=msg.group(1) if msg else '', fontes=item['fontes'], cat=catalogo)
+                    if f:
+                        item['ficha'] = f
+                        aviso = 'ok, com ficha' + (f' ({len(avisos)} avisos)' if avisos else '')
+                    else:
+                        aviso = 'ok, sem ficha (' + ('não veio' if not bruta else '; '.join(erros[:2])) + ')'
+                    if avisos:
+                        item['ficha_avisos'] = avisos
+                itens.append(item)
                 salvar(saida, {'notebook': titulo, 'gerado_em': agora.isoformat(timespec='seconds'), 'itens': itens})
             # Só marca como feita depois de salvar a resposta.
             registrar(arq_feitas, (f'{"semfonte" if falta else "rej"}:{doc_rej}:{m.group(1)}' if doc_rej else chave(p)) + '\t' + p[:200])

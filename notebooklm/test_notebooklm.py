@@ -151,5 +151,84 @@ class T(unittest.TestCase):
         self.assertEqual(p['p_fontes'][0]['titulo'], 'NotebookLM: NT')
 
 
+
+class Ficha(unittest.TestCase):
+    import ficha as F
+    CAT = F.carregar_catalogo()
+    BRUTA = {'causa': 'Já existe um CT-e autorizado com o mesmo número.',
+             'pergunta_antes': 'O autorizado é o mesmo documento?',
+             'telas': [{'menu': 'Financeiro > Notas fiscais > CTe',
+                        'campos': [{'campo': 'Número', 'conferir': 'Se já pertence a outro CT-e.'},
+                                   {'campo': 'Série', 'conferir': 'Compare com os autorizados.'}]}],
+             'passos': ['Abra o CT-e rejeitado.', 'Consulte a chave na SEFAZ.'],
+             'se_nao_resolver': [{'se': 'É o mesmo documento', 'fazer': 'Peça ao suporte para sincronizar.'}],
+             'reenvio': 'nao_reenviar'}
+
+    def montar(self, bruta, **kw):
+        args = dict(codigo='204', documento='cte', mensagem='Duplicidade de CT-e',
+                    fontes=[{'titulo': 'MOC CT-e 4.00'}], cat=self.CAT)
+        args.update(kw)
+        return self.F.montar(bruta, **args)
+
+    def test_separa_o_bloco_do_texto(self):
+        texto, bruta = self.F.separar('**Como corrigir**\n* Confira.\n\n```json\n{"causa": "x", "reenvio": "mesmo_numero"}\n```\n')
+        self.assertEqual(texto, '**Como corrigir**\n* Confira.')
+        self.assertEqual(bruta, {'causa': 'x', 'reenvio': 'mesmo_numero'})
+        self.assertEqual(self.F.separar('Sem bloco.'), ('Sem bloco.', None))
+        texto, bruta = self.F.separar('Texto.\n```json\n{quebrado\n```')
+        self.assertEqual((texto, bruta), ('Texto.', None))
+
+    def test_ficha_boa_vira_tela_do_catalogo(self):
+        ficha, erros, avisos = self.montar(self.BRUTA)
+        self.assertEqual((erros, avisos), ([], []))
+        self.assertEqual(ficha['telas'][0]['tela'], 'cte')
+        self.assertEqual(ficha['codigo'], '204')
+        self.assertEqual(ficha['fontes'], [{'titulo': 'MOC CT-e 4.00'}])
+
+    def test_menu_sem_acento_e_campo_fora_do_catalogo(self):
+        b = json.loads(json.dumps(self.BRUTA))
+        b['telas'][0]['menu'] = 'financeiro > notas fiscais > cte'
+        b['telas'][0]['campos'].append({'campo': 'Campo Inventado', 'conferir': 'x'})
+        ficha, erros, avisos = self.montar(b)
+        self.assertEqual(erros, [])
+        self.assertEqual(avisos, ['campo "Campo Inventado" não está catalogado na tela cte'])
+
+    def test_ficha_ruim_e_descartada(self):
+        b = json.loads(json.dumps(self.BRUTA))
+        b['telas'] = [{'menu': 'Estoque > Produtos', 'campos': [{'campo': 'NCM'}]}]
+        b['reenvio'] = 'talvez'
+        b['causa'] = '**Duplicidade**'
+        ficha, erros, _ = self.montar(b, fontes=[])
+        self.assertIsNone(ficha)
+        self.assertTrue(any('não é uma tela' in e for e in erros))
+        self.assertTrue(any('reenvio' in e for e in erros))
+        self.assertIn('sem fonte', erros)
+        self.assertIn('Markdown dentro da ficha', erros)
+
+    def test_menu_anotado_ou_so_o_fim(self):
+        self.assertEqual(self.F._tela('Sede (edição suporte)', self.CAT), 'sede')
+        self.assertEqual(self.F._tela('CTe - OS', self.CAT), 'cteos')
+        self.assertIsNone(self.F._tela('Configurações', self.CAT))
+
+    def test_campos_demais_ficam_4(self):
+        b = json.loads(json.dumps(self.BRUTA))
+        b['telas'][0]['campos'] = [{'campo': 'Série', 'conferir': str(i)} for i in range(6)]
+        ficha, erros, avisos = self.montar(b)
+        self.assertEqual(len(ficha['telas'][0]['campos']), 4)
+        self.assertIn('6 campos na tela cte; ficam os 4 primeiros', avisos)
+
+    def test_tela_de_outro_documento(self):
+        b = json.loads(json.dumps(self.BRUTA))
+        b['telas'][0]['menu'] = 'nfe'
+        self.assertTrue(any('não vale para cte' in e for e in self.montar(b)[1]))
+
+    def test_pedido_vai_so_nas_perguntas_de_rejeicao(self):
+        ped = self.F.pedido('cte', self.CAT)
+        self.assertIn('```json', ped)
+        self.assertIn('"Financeiro > Notas fiscais > CTe"', ped)
+        self.assertNotIn('NF-e"', ped)
+        p = 'Rejeição 204 do CT-e (Duplicidade de CT-e): o que causa e como corrigir no emissor?'
+        self.assertEqual(agente.MENSAGEM_REJ.search(p).group(1), 'Duplicidade de CT-e')
+
 if __name__ == '__main__':
     unittest.main()

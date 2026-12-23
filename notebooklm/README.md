@@ -31,6 +31,17 @@ dele e gravar as respostas como resoluções do chat.
    na hora. O agente para no limite de consultas, com 5 falhas seguidas ou com
    Ctrl+C, e publica o que já veio.
 
+   **Ficha de solução:** nas perguntas de rejeição, o agente pede também a
+   resposta em campos fixos, num bloco JSON no fim (`ficha.py`). O bloco sai
+   do texto, e a ficha é conferida contra o catálogo do CAVOK
+   (`supabase/functions/_shared/cavok_campos.json`): o menu precisa ser de uma
+   tela que vale para o documento, e há causa, passos, reenvio
+   (`mesmo_numero`, `novo_numero` ou `nao_reenviar`) e fonte. A ficha boa vai
+   no item, em `ficha`; a ruim é descartada, e o texto continua valendo.
+   Campo que o catálogo não liga à tela não descarta a ficha: fica em
+   `ficha_avisos`, como lista do que falta no catálogo. O chat ainda não lê a
+   ficha.
+
 2. **Publicação:** com `--publicar` o agente faz commit e push sozinho, só se
    o clone estiver no `main`. Sem a opção, faça commit e push à mão.
 
