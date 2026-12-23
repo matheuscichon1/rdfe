@@ -45,6 +45,14 @@ dele e gravar as respostas como resoluções do chat.
    passos, campos a conferir em cada tela, "se não resolver", reenvio e a
    resposta completa recolhida.
 
+   **Converter as respostas que já existem:** `--converter` não faz perguntas
+   novas. Ele manda ao NotebookLM o texto aprovado de cada resposta de
+   rejeição sem ficha e pede a ficha só com o que está nele. A importação
+   anexa a ficha à resolução (`anexar_ficha`), sem mexer no texto nem no
+   status. Texto que não cabe no limite da pergunta do NotebookLM (uns 4.000
+   caracteres) fica só como texto. As convertidas ficam em `perguntadas.txt`
+   como `ficha:` e não são refeitas.
+
 2. **Publicação:** com `--publicar` o agente faz commit e push sozinho, só se
    o clone estiver no `main`. Sem a opção, faça commit e push à mão.
 

@@ -233,5 +233,44 @@ class Ficha(unittest.TestCase):
         p = 'Rejeição 204 do CT-e (Duplicidade de CT-e): o que causa e como corrigir no emissor?'
         self.assertEqual(agente.MENSAGEM_REJ.search(p).group(1), 'Duplicidade de CT-e')
 
+
+class Converter(unittest.TestCase):
+    P = 'Rejeição 204 do CT-e (Duplicidade de CT-e): o que causa e como corrigir no emissor?'
+
+    def test_pega_a_ultima_sem_ficha_e_pula_feitas(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            pasta = Path(d)
+            item = lambda r, **k: {'pergunta': self.P, 'resposta': r, 'doc_type': 'cte', 'codigos': ['204'], 'fontes': [{'titulo': 'MOC'}], **k}
+            (pasta / '2026-12-01-1000.json').write_text(json.dumps({'itens': [item('velha'), {'pergunta': 'Tema livre?', 'resposta': 'x'}]}))
+            (pasta / '2026-12-02-1000.json').write_text(json.dumps({'itens': [item('nova')]}))
+            lista = agente.para_converter(pasta, set())
+            self.assertEqual([i['resposta'] for i in lista], ['nova'])
+            self.assertEqual(agente.para_converter(pasta, {f'ficha:{agente.chave(self.P)}'}), [])
+            (pasta / '2026-12-03-1000-fichas.json').write_text(json.dumps({'itens': [item('nova', ficha={'codigo': '204'}, so_ficha=True)]}))
+            self.assertEqual(len(agente.para_converter(pasta, set())), 1)  # a ficha não conta como resposta nova
+            (pasta / '2026-12-04-1000.json').write_text(json.dumps({'itens': [item('com', ficha={'codigo': '204'})]}))
+            self.assertEqual(agente.para_converter(pasta, set()), [])
+
+    def test_pedido_leva_o_texto_aprovado(self):
+        import ficha
+        ped = agente.pedido_conversao({'pergunta': self.P, 'resposta': 'Texto aprovado.'}, 'cte', ficha.carregar_catalogo())
+        self.assertIn('Texto aprovado.', ped)
+        self.assertIn('só com o que está nela', ped)
+        self.assertIn('"Financeiro > Notas fiscais > CTe"', ped)
+        cat = ficha.carregar_catalogo()
+        so_os = agente.pedido_conversao({'pergunta': self.P, 'resposta': 'Acesse **Financeiro > Notas fiscais > CTe - OS**.'}, 'cte', cat)
+        self.assertIn('"Financeiro > Notas fiscais > CTe - OS"', so_os)
+        self.assertNotIn('Configurações > Sede', so_os)
+        self.assertNotIn('**', so_os)
+        self.assertIsNone(agente.pedido_conversao({'pergunta': self.P, 'resposta': 'x' * 5000}, 'cte', cat))
+
+    def test_importar_so_ficha_usa_a_mesma_chave(self):
+        item = {'pergunta': f'  {self.P} ', 'resposta': 'x' * 30, 'doc_type': 'cte', 'fontes': [{'titulo': 'MOC'}],
+                'ficha': {'codigo': '204'}, 'so_ficha': True}
+        pf, pr = importar.payload_ficha(item), importar.payload(item, False)
+        self.assertEqual((pf['p_pergunta'], pf['p_doc_type']), (pr['p_pergunta'], pr['p_doc_type']))
+        self.assertEqual(pf['p_ficha'], {'codigo': '204'})
+
 if __name__ == '__main__':
     unittest.main()

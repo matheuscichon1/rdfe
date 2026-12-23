@@ -35,9 +35,21 @@ MAX_CAUSA = 600
 MAX_CAMPOS = 4
 
 
-def pedido(documento: str | None, cat: dict) -> str:
-    """O que vai junto de cada pergunta de rejeição: a ficha, com os menus que valem para o documento."""
-    menus = '; '.join(f'"{cat["telas"][t]["menu"]}"' for t in TELAS_POR_DOC.get(documento or '', []) if t in cat['telas'])
+def compacto(texto: str) -> str:
+    """Texto em Markdown sem negrito, crase nem espaço sobrando: cabe mais no limite da pergunta."""
+    t = re.sub(r'\*\*|`', '', texto)
+    t = re.sub(r'^\s*[*+-]\s+', '- ', t, flags=re.M)
+    t = re.sub(r'[ \t]+', ' ', t)
+    return re.sub(r'\n{2,}', '\n', t).strip()
+
+
+def pedido(documento: str | None, cat: dict, texto: str = '') -> str:
+    """O que vai junto de cada pergunta de rejeição: a ficha, com os menus que valem para o documento.
+
+    Com texto, só os menus que ele cita (se citar algum): o pedido fica curto."""
+    telas = [t for t in TELAS_POR_DOC.get(documento or '', []) if t in cat['telas']]
+    citadas = [t for t in telas if _sem_acento(cat['telas'][t]['menu'].split(' > ')[-1]) in _sem_acento(texto)]
+    menus = '; '.join(f'"{cat["telas"][t]["menu"]}"' for t in (citadas or telas))
     return (
         '\n\nDepois da resposta, acrescente um bloco ```json com a ficha da solução, só com o que está acima, '
         'nestas chaves: "causa" (até 3 frases), "pergunta_antes" (opcional: uma pergunta que decide o caminho), '

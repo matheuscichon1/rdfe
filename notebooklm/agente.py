@@ -209,6 +209,83 @@ def limpar_resposta(texto: str) -> str:
     return re.sub(r'\s*\[\d+(?:\s*[,-]\s*\d+)*\]', '', texto).strip()
 
 
+def para_converter(pasta: Path, feitas: set[str]) -> list[dict]:
+    """Respostas de rejeição já gravadas, sem ficha: a última de cada pergunta."""
+    ultima: dict[str, dict] = {}
+    for arq in sorted(pasta.glob('*.json')):
+        for it in json.loads(arq.read_text(encoding='utf-8')).get('itens', []):
+            if PERGUNTA_REJ.match(str(it.get('pergunta', ''))) and not it.get('so_ficha'):
+                ultima[it['pergunta']] = it
+    return [it for p, it in ultima.items() if not it.get('ficha') and f'ficha:{chave(p)}' not in feitas]
+
+
+# O NotebookLM recusa pergunta com mais de uns 4.000 caracteres ("status 3").
+MAX_PERGUNTA = 3950
+
+
+def pedido_conversao(item: dict, doc: str, catalogo: dict) -> str | None:
+    """Pedido da ficha a partir do texto aprovado; None se não couber inteiro (cortar perderia passos)."""
+    texto = fichas.compacto(item['resposta'])
+    ped = ('Converta esta resposta aprovada na ficha da solução, só com o que está nela. Responda só com o bloco.\n\n'
+           f'{item["pergunta"]}\n{texto}' + fichas.pedido(doc, catalogo, texto))
+    return ped if len(ped) <= MAX_PERGUNTA else None
+
+
+def converter(nb: str, pasta: Path, arq_feitas: Path, catalogo: dict, publicar_: bool) -> None:
+    """Passo 3 da ficha: gera a ficha das respostas aprovadas, a partir do texto delas."""
+    itens_conv = para_converter(pasta, ler_feitas(arq_feitas))
+    print(f'  respostas de rejeição sem ficha: {len(itens_conv)}')
+    agora = dt.datetime.now()
+    saida = pasta / f'{agora:%Y-%m-%d-%H%M}-fichas.json'
+    itens, feitas_agora, falhas = [], 0, 0
+    try:
+        for i, it in enumerate(itens_conv, 1):
+            if CONSULTAS['feitas'] >= CONSULTAS['max']:
+                print('  Limite de consultas da rodada: paro aqui.')
+                break
+            m = PERGUNTA_REJ.match(it['pergunta'])
+            doc = next((d for d, n in NOME_DOC.items() if n == m.group(2)), None)
+            if not doc:
+                continue
+            ped = pedido_conversao(it, doc, catalogo)
+            if not ped:
+                # Não gasta consulta; fica marcada para não tentar de novo a cada rodada.
+                registrar(arq_feitas, f'ficha:{chave(it["pergunta"])}\t(longa demais) ' + it['pergunta'][:180])
+                print(f'  [{i}/{len(itens_conv)}] longa demais para converter, fica só o texto', flush=True)
+                continue
+            try:
+                r = perguntar(nb, ped)
+            except (RuntimeError, subprocess.TimeoutExpired) as e:
+                print(f'  [{i}/{len(itens_conv)}] falhou: {e}', flush=True)
+                falhas += 1
+                if LIMITE.search(str(e)) or falhas >= MAX_FALHAS:
+                    break
+                continue
+            falhas = 0
+            _, bruta = fichas.separar(limpar_resposta(str(r.get('answer', ''))))
+            msg = MENSAGEM_REJ.search(it['pergunta'])
+            f, erros, avisos = fichas.montar(bruta or {}, codigo=m.group(1), documento=doc,
+                                             mensagem=msg.group(1) if msg else '', fontes=it.get('fontes') or [], cat=catalogo)
+            if f:
+                novo = {**it, 'ficha': f, 'so_ficha': True}
+                if avisos:
+                    novo['ficha_avisos'] = avisos
+                itens.append(novo)
+                salvar(saida, {'notebook': '', 'gerado_em': agora.isoformat(timespec='seconds'), 'itens': itens})
+                aviso = 'ficha ok' + (f' ({len(avisos)} avisos)' if avisos else '')
+            else:
+                aviso = 'sem ficha (' + ('não veio' if not bruta else '; '.join(erros[:2])) + ')'
+            registrar(arq_feitas, f'ficha:{chave(it["pergunta"])}\t' + it['pergunta'][:200])
+            feitas_agora += 1
+            print(f'  [{i}/{len(itens_conv)}] {aviso}', flush=True)
+    except KeyboardInterrupt:
+        print('\n  Interrompido: guardo o que já veio.')
+    if itens:
+        print(f'{len(itens)} fichas em {saida.relative_to(AQUI.parent)}.')
+    if publicar_ and feitas_agora:
+        publicar([arq_feitas, pasta], len(itens))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--notebook', required=True, help='nome ou id do notebook')
@@ -224,6 +301,8 @@ def main() -> None:
     ap.add_argument('--repetir-sem-fonte', action='store_true',
                     help='pergunta de novo as rejeições sem regra nas fontes (use depois de adicionar fontes)')
     ap.add_argument('--publicar', action='store_true', help='commit e push das respostas ao terminar')
+    ap.add_argument('--converter', action='store_true',
+                    help='em vez de perguntar, gera a ficha das respostas de rejeição já gravadas, a partir do texto delas')
     a = ap.parse_args()
     CONSULTAS['max'] = a.max_consultas
     # As consultas que geram perguntas de tema (uma a cada --por-tema) saem do mesmo teto.
@@ -234,6 +313,9 @@ def main() -> None:
     fontes = titulos_das_fontes(nb)
     print(f'Notebook: {titulo} ({len(fontes)} fontes)')
     arq_feitas = Path(a.feitas)
+    if a.converter:
+        converter(nb, AQUI / 'respostas', arq_feitas, catalogo, a.publicar)
+        return
     feitas = ler_feitas(arq_feitas)
     if a.repetir_sem_fonte:
         feitas = {f for f in feitas if not f.startswith('semfonte:')}

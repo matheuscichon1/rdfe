@@ -47,6 +47,11 @@ def payload(item: dict, aprovar: bool) -> dict:
             'p_ficha': item['ficha'] if isinstance(item.get('ficha'), dict) else None}
 
 
+def payload_ficha(item: dict) -> dict:
+    # A mesma pergunta e o mesmo documento de payload(): é a chave da resolução.
+    return {'p_pergunta': item['pergunta'].strip(), 'p_doc_type': item.get('doc_type'), 'p_ficha': item['ficha']}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('arquivos', nargs='+')
@@ -66,16 +71,22 @@ def main() -> None:
                 ruins += 1
                 print(f'ignorada ({erro}): {str(item.get("pergunta", ""))[:80]}')
                 continue
+            # Ficha de uma resposta já gravada: só anexa, sem mexer no texto nem no status.
+            so_ficha = bool(item.get('so_ficha')) and isinstance(item.get('ficha'), dict)
             if not a.simular:
                 req = urllib.request.Request(
-                    f'{url}/rest/v1/rpc/registrar_resolucao', method='POST',
-                    data=json.dumps(payload(item, a.aprovar)).encode(),
+                    f'{url}/rest/v1/rpc/{"anexar_ficha" if so_ficha else "registrar_resolucao"}', method='POST',
+                    data=json.dumps(payload_ficha(item) if so_ficha else payload(item, a.aprovar)).encode(),
                     headers={'apikey': chave, 'Authorization': f'Bearer {chave}', 'Content-Type': 'application/json'})
                 try:
-                    urllib.request.urlopen(req, timeout=30).read()
+                    achou = urllib.request.urlopen(req, timeout=30).read().strip()
                 except urllib.error.HTTPError as e:
                     ruins += 1
                     print(f'erro {e.code} ao gravar: {item["pergunta"][:80]}')
+                    continue
+                if so_ficha and achou == b'false':
+                    ruins += 1
+                    print(f'ficha sem resolução no banco: {item["pergunta"][:80]}')
                     continue
             ok += 1
     print(f'{ok} gravadas, {ruins} ignoradas{" (simulação)" if a.simular else ""}.')
