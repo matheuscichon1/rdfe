@@ -7,13 +7,15 @@ body:not(.tela-login) { background-image: none; }
 /* As páginas oficiais ficam escondidas; a moldura vazia delas também. */
 .resposta .bloco-fontes:has(> details.recolhido:only-child) { display: none; }
 #conversationFeed.copiando :is(button, input, select, textarea, label, .ajudou, .conferencia) { display: none !important; }
+/* Na cópia, o conteúdo das seções recolhidas do Astryx entra também. */
+#conversationFeed.copiando .laudo-recolhivel > div { display: block !important; }
 
 @media (max-width: 899px) {
   body.com-trilho { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
 }
 
 @media (min-width: 900px) {
-  :root { --conversa: clamp(300px, 31vw, 460px); --trilho: 0px; --lateral: 15.5rem; }
+  :root { --conversa: clamp(340px, 33vw, 500px); --trilho: 0px; --lateral: 15.5rem; }
   html { scrollbar-gutter: auto; }
   /* As conversas já estão à esquerda. */
   #inicioRapido .inicio-recentes { display: none; }
@@ -43,7 +45,16 @@ body:not(.tela-login) { background-image: none; }
 
   /* O laudo já é a folha: a resposta não precisa de cartão dentro de cartão. */
   body:not(.tela-login) #conversationFeed > .resposta { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-  #conversationFeed .resposta details.base-detalhes { display: block; }
+
+  /* Começo, antes da primeira consulta: uma coluna só, no centro. */
+  body:not(.com-resultados) .principal {
+    display: flex; flex-direction: column; align-items: center; gap: 1.25rem;
+    overflow-y: auto; padding: clamp(2rem, 9vh, 6rem) 1.5rem 2rem;
+  }
+  body:not(.com-resultados) :is(.abertura, #composerWrapper, #inicioRapido) { width: 100%; max-width: 760px; }
+  body:not(.com-resultados) .abertura { align-self: center; padding: 0; text-align: start; }
+  body:not(.com-resultados) #composerWrapper { padding: 0; }
+  body:not(.com-resultados) #inicioRapido { padding: 0; border: 0; background: none; overflow: visible; }
 
   .gaveta.lateral-historico { background: var(--bancada-folha); border-right: 1px solid var(--bancada-linha); }
   .lateral-historico .item-historico { border-color: transparent; background: none; box-shadow: none; border-radius: 10px; }
@@ -51,3 +62,57 @@ body:not(.tela-login) { background-image: none; }
 }
 /* Entre 900 e 1179px só cabem duas colunas e meia: a lista fica recolhida e abre por cima. */
 @media (min-width: 900px) and (max-width: 1179px) { #historyPinBtn { display: none; } }
+
+/* Resposta no formato das respostas do NotebookLM: parágrafos, títulos em
+   negrito e listas. Base legal e consultas de apoio ficam recolhidas, mas à vista. */
+.resposta details.recolhido { display: block; }
+.texto-formatado, .texto-formatado :is(p, li) { font-size: 0.9375rem; }
+.texto-formatado { display: flex; flex-direction: column; gap: 0.6rem; max-width: 72ch; color: var(--tinta); line-height: 1.6; }
+.texto-formatado > * { margin: 0; }
+.texto-formatado > p:has(> strong:only-child) { margin-top: 0.4rem; }
+.texto-formatado .texto-lista { margin: 0; padding-inline-start: 1.25rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.texto-formatado .texto-lista .texto-lista { margin-top: 0.3rem; }
+.texto-formatado code { font-family: var(--mono); font-size: 0.9em; padding: 0.05em 0.3em; border-radius: 4px; background: var(--folha-2); }
+.texto-formatado hr { width: 100%; border: 0; border-top: 1px solid var(--bancada-linha); }
+.resolucoes-lista .resolucao-problema { font-weight: 600; }
+
+/* Caixa de digitar: uma peça só, sem a faixa cinza dos botões. */
+body:not(.tela-login) .compositor {
+  padding: 0.5rem 0.5rem 0.5rem 0.25rem; border-radius: 14px;
+  border: 1px solid var(--bancada-linha); background: var(--bancada-folha);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .04);
+}
+body:not(.tela-login) .compositor:focus-within {
+  border-color: var(--bancada-acento); translate: none;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--bancada-acento) 18%, transparent);
+}
+.compositor textarea { min-height: 4.5rem; }
+body.com-resultados .compositor textarea { min-height: 2.75rem; }
+.compositor .compositor-rodape { padding: 0.25rem 0 0 0.5rem; background: none; border: 0; border-radius: 0; }
+#composerWrapper button#validateBtn { border-radius: 10px; box-shadow: none; background: var(--bancada-acento); color: #fff; }
+@media (hover: hover) { #composerWrapper button#validateBtn:not([aria-disabled="true"]):hover { translate: none; filter: brightness(0.92); } }
+.dica-teclado { color: var(--tinta-2); }
+
+/* Contraste: textos de apoio mais escuros. */
+:is(.resumo-origem, .solucao-meta, .resolucao-meta, .solucoes-nota, .consulta) { color: var(--tinta-2); }
+
+/* Celular: o cartão da resposta sem filete nem sombra pesada. */
+@media (max-width: 899px) {
+  body:not(.tela-login) .resposta { border: 1px solid var(--bancada-linha); border-radius: 14px; box-shadow: none; }
+}
+
+#composerWrapper .compositor { border-width: 1px; }
+#composerWrapper .compositor:focus-within {
+  border-color: var(--bancada-acento);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--bancada-acento) 18%, transparent);
+}
+
+/* Dentro da resposta, os blocos são seções da folha, não cartões. */
+#conversationFeed .resposta :is(.bloco, .bloco-web) { border: 0; border-radius: 0; background: none; box-shadow: none; animation: none; }
+#conversationFeed .resposta .bloco-web { margin: 0; padding: 0.75rem 0; border-block: 1px solid var(--bancada-linha); }
+@media (min-width: 900px) { #conversationFeed .resposta .bloco { padding-inline: 0; } }
+@media (max-width: 899px) {
+  /* No celular não há a coluna da conversa: o título e o resumo ficam no cartão. */
+  .resposta [data-diagnostico] .resposta-topo { display: flex; background: none; }
+}
+@media (min-width: 900px) { #conversationFeed .resposta .ajudou { padding-inline: 0; } }
