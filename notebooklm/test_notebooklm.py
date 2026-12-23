@@ -149,6 +149,9 @@ class T(unittest.TestCase):
         self.assertFalse(p['p_revisor'])
         self.assertIsNone(p['p_user_id'])
         self.assertEqual(p['p_fontes'][0]['titulo'], 'NotebookLM: NT')
+        self.assertIsNone(p['p_ficha'])
+        self.assertEqual(importar.payload({**bom, 'ficha': {'codigo': '778'}}, False)['p_ficha'], {'codigo': '778'})
+        self.assertIsNone(importar.payload({**bom, 'ficha': 'texto'}, False)['p_ficha'])
 
 
 

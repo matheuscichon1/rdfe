@@ -54,14 +54,14 @@
   <link rel="stylesheet" href="estilo.css"  />
   <script src="avisos.js" ></script>
   <script src="cookies.js" ></script>
-  <script type="module" crossorigin src="./app/index-TBY37347.js"></script>
+  <script type="module" crossorigin src="./app/index-DAxgbvRJ.js"></script>
   <link rel="modulepreload" crossorigin href="./app/rolldown-runtime-BLXQ4ufn.js">
   <link rel="modulepreload" crossorigin href="./app/tema-C_7qVRFJ.js">
   <link rel="modulepreload" crossorigin href="./app/Collapsible-CKUp8cFI.js">
   <link rel="modulepreload" crossorigin href="./app/Switch-B5r80bZs.js">
   <link rel="stylesheet" crossorigin href="./app/tema-BZ3Cl3tI.css">
   <link rel="stylesheet" crossorigin href="./app/Collapsible-g78Anm_o.css">
-  <link rel="stylesheet" crossorigin href="./app/index-CcXE0MkN.css">
+  <link rel="stylesheet" crossorigin href="./app/index-BfYUu_YM.css">
 </head>
 <body>
 
@@ -470,7 +470,7 @@
     // por documento, porque a mesma chave muda de sentido (forma_pagamento vai
     // no JSON da NF-e e não vai no da NFS-e Nacional):
     //   data/cavok-nfe-json.json, data/cavok-nfse-json.json e data/cavok-cteos-json.json.
-    const CAVOK_DIC = { rotulos: {}, re: null, porDoc: {}, doc: '' };
+    const CAVOK_DIC = { rotulos: {}, re: null, porDoc: {}, doc: '', telas: {}, campos: [] };
     // CT-e usa o mapeamento do CT-e OS (cadastro CTEOS), o único recebido até agora.
     const DIC_JSON_DOC = { nfe: 'data/cavok-nfe-json.json', nfse: 'data/cavok-nfse-json.json', cte: 'data/cavok-cteos-json.json' };
     function montarDicionario(rotulos, doJson = {}) {
@@ -486,6 +486,8 @@
       .then(([d, ...porDoc]) => {
         if (!d || !d.rotulos) return;
         Object.assign(CAVOK_DIC, montarDicionario(d.rotulos));
+        CAVOK_DIC.telas = d.telas || {};
+        CAVOK_DIC.campos = [...(d.campos || []), ...(d.campos_dicionario || [])];
         Object.keys(DIC_JSON_DOC).forEach((doc, i) => {
           const m = porDoc[i];
           if (!m || !m.rotulos_json) return;
@@ -5566,7 +5568,8 @@
       return `
         <details class="recolhido demonstracao onde-mexer" data-campos-afetados="${afetados}" data-campos-possiveis="${possiveis}">
           <summary>Onde mexer no CAVOK
-            <small>${afetados ? `${afetados} ${afetados === 1 ? 'campo afetado' : 'campos afetados'}` : 'nenhum campo afetado com certeza'}${possiveis ? `, ${possiveis} para conferir` : ''}</small></summary>
+            <small>${lista.every((c) => c.grau === 'conferir') ? `${lista.length} ${lista.length === 1 ? 'campo para conferir' : 'campos para conferir'}`
+              : `${afetados ? `${afetados} ${afetados === 1 ? 'campo afetado' : 'campos afetados'}` : 'nenhum campo afetado com certeza'}${possiveis ? `, ${possiveis} para conferir` : ''}`}</small></summary>
           <div class="telas">
             ${grupos.map((g) => `
               <div class="tela-grupo">
@@ -5577,7 +5580,8 @@
                     <li class="campo-item grau-${escapeHtml(c.grau)}" data-campo="${escapeHtml(c.campo)}">
                       <span class="campo-nome"${c.confirmar ? ' title="Nome do grupo no XML; confira o rótulo exato na tela"' : ''}>${escapeHtml(c.campo)}</span>
                       ${itensDoCampo(c).length ? `<span class="campo-tags">${itensDoCampo(c).map((i) => `<span class="campo-tag">${escapeHtml(i.rotulo.replace(/\s*\(%\)$/, ''))} <code>(${escapeHtml(i.tag)})</code></span>`).join('')}</span>` : ''}
-                      <span class="grau">${c.grau === 'afetado' ? 'Afetado' : 'Pode ser afetado'}</span>
+                      <span class="grau">${c.grau === 'afetado' ? 'Afetado' : c.grau === 'conferir' ? 'Conferir' : 'Pode ser afetado'}</span>
+                      ${c.conferir ? `<span class="campo-conferir">${escapeHtml(c.conferir)}</span>` : ''}
                     </li>`).join('')}
                 </ul>
               </div>`).join('')}
@@ -5704,6 +5708,42 @@
       }
       setTimeout(() => { b.textContent = 'Copiar resposta'; }, 2000);
     });
+
+    // Ficha de solução (notebooklm/ficha.py): a resposta de uma rejeição em
+    // campos fixos, conferida contra o catálogo do CAVOK.
+    function fichaValida(f) {
+      return !!(f && typeof f === 'object' && String(f.causa || '').trim() && Array.isArray(f.passos) && f.passos.length);
+    }
+    function camposDaFicha(f) {
+      const lista = [];
+      (f.telas || []).forEach((t) => {
+        const meta = CAVOK_DIC.telas[t.tela] || {};
+        (t.campos || []).forEach((c) => {
+          const cat = CAVOK_DIC.campos.find((x) => x.tela === t.tela && x.campo === c.campo);
+          lista.push({ tela: t.tela, menu: meta.menu || t.tela, rota: meta.rota || '', campo: c.campo,
+            tags: cat ? cat.tags : [], confirmar: !!(cat && cat.confirmar), grau: 'conferir', conferir: c.conferir || '' });
+        });
+      });
+      return lista;
+    }
+    const REENVIO_TEXTO = {
+      mesmo_numero: 'Depois de corrigir, reenvie com o mesmo número e a mesma série.',
+      novo_numero: 'Depois de corrigir, emita com um número novo.',
+      nao_reenviar: 'Não reenvie este documento.',
+    };
+    function fichaExtrasHtml(f, textoCompleto) {
+      const snr = (f.se_nao_resolver || []).filter((x) => x && x.se && x.fazer);
+      return `
+        ${snr.length ? `<section class="bloco rp-se-nao-resolver">
+          <h4 class="bloco-titulo"><span>Se não resolver</span></h4>
+          <ul class="resumo-pontos">${snr.map((x) => `<li><b>${escapeHtml(x.se)}:</b> ${escapeHtml(comNomesAmigaveis(x.fazer))}</li>`).join('')}</ul>
+        </section>` : ''}
+        ${REENVIO_TEXTO[f.reenvio] ? `<p class="ficha-reenvio" data-reenvio="${escapeHtml(f.reenvio)}">${escapeHtml(REENVIO_TEXTO[f.reenvio])}</p>` : ''}
+        ${textoCompleto ? `<details class="recolhido demonstracao resposta-completa">
+          <summary>Resposta completa</summary>
+          <div class="texto-formatado">${textoFormatadoHtml(textoCompleto)}</div>
+        </details>` : ''}`;
+    }
 
     function respostaPadraoHtml(r) {
       const passos = (r.passos || []).filter(Boolean);
@@ -5868,7 +5908,18 @@
       const aprovada = res && !res.fora_do_tema && (!ia || daBase)
         ? (res.resolucoes || []).find((r) => r.status === 'aprovada' && String(r.resposta || '').length >= 20) : null;
       if (res) res.__resolucaoMostrada = !!aprovada;
-      if (aprovada) {
+      if (aprovada && fichaValida(aprovada.ficha)) {
+        const f = aprovada.ficha;
+        const camposFicha = camposDaFicha(f);
+        blocos.push(respostaPadraoHtml({
+          origem: 'base', dataResumo: 'resolucao', certeza: 'provavel', fiel: true,
+          origemTexto: 'Resposta aprovada pela equipe',
+          lead: f.causa, passos: f.passos,
+          dicaHtml: f.pergunta_antes ? `<p class="ficha-pergunta"><b>Antes de corrigir:</b> ${escapeHtml(f.pergunta_antes)}</p>` : '',
+          campos: camposFicha.length ? camposFicha : campos, fontesHtml: fontes,
+          extraHtml: fichaExtrasHtml(f, aprovada.resposta) + (res.calculo ? calcBlockHtml(res.calculo) : ''),
+        }));
+      } else if (aprovada) {
         blocos.push(respostaPadraoHtml({
           origem: 'base', dataResumo: 'resolucao', certeza: 'provavel', fiel: true,
           origemTexto: 'Resposta aprovada pela equipe',

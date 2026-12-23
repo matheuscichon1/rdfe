@@ -39,8 +39,11 @@ dele e gravar as respostas como resoluções do chat.
    (`mesmo_numero`, `novo_numero` ou `nao_reenviar`) e fonte. A ficha boa vai
    no item, em `ficha`; a ruim é descartada, e o texto continua valendo.
    Campo que o catálogo não liga à tela não descarta a ficha: fica em
-   `ficha_avisos`, como lista do que falta no catálogo. O chat ainda não lê a
-   ficha.
+   `ficha_avisos`, como lista do que falta no catálogo. A importação grava a
+   ficha na resolução (coluna `ficha`), e o chat, quando a resolução aprovada
+   tem ficha, monta o laudo por ela: causa, pergunta antes de corrigir,
+   passos, campos a conferir em cada tela, "se não resolver", reenvio e a
+   resposta completa recolhida.
 
 2. **Publicação:** com `--publicar` o agente faz commit e push sozinho, só se
    o clone estiver no `main`. Sem a opção, faça commit e push à mão.

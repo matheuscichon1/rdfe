@@ -116,3 +116,11 @@ body.com-resultados .compositor textarea { min-height: 2.75rem; }
   .resposta [data-diagnostico] .resposta-topo { display: flex; background: none; }
 }
 @media (min-width: 900px) { #conversationFeed .resposta .ajudou { padding-inline: 0; } }
+
+/* Ficha de solução: o que conferir em cada campo, a pergunta antes de
+   corrigir e a regra de reenvio. */
+.campo-item:has(.campo-conferir) { grid-template-areas: 'nome grau' 'conferir conferir' 'tags tags'; }
+.campo-conferir { grid-area: conferir; font-size: var(--t-sec); color: var(--tinta-2); }
+.grau-conferir .grau { background: var(--caneta-clara); color: var(--caneta-escura); }
+.ficha-pergunta { margin-top: 0.6rem; font-size: var(--t-corpo); }
+.ficha-reenvio { margin: 0.75rem 0; font-weight: 600; }

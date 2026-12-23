@@ -512,6 +512,7 @@ async function responderPergunta(
     resolucoes: resolucoes.map((r) => ({
       id: r.id, pergunta: r.pergunta, resposta: r.resposta, passos: r.passos || [], status: r.status,
       votos_sim: r.votos_sim, confirmado_em: r.confirmado_em,
+      ...(r.ficha ? { ficha: r.ficha } : {}),
     })),
     cobertura: coverageLevel(codigos.filter((c) => c.regras.length > 0).length, trechos.length + regrasPorTermo.length),
   } };
