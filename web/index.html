@@ -558,6 +558,55 @@
         .replace(/'/g, '&#39;');
     }
 
+    // Texto no formato das respostas do NotebookLM (Markdown simples):
+    // parágrafos, **negrito**, *itálico*, `código`, listas com * ou - (com
+    // recuo para subitens) e listas numeradas. Escapa tudo antes de formatar.
+    function textoFormatadoHtml(texto, { amigavel = false } = {}) {
+      const inline = (s) => escapeHtml(amigavel ? comNomesAmigaveis(s) : s)
+        .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*\w])\*([^*\s][^*\n]*?)\*(?![*\w])/g, '$1<em>$2</em>');
+      const linhas = String(texto ?? '').replace(/\r\n?/g, '\n').split('\n');
+      let html = '';
+      let paragrafo = [];
+      const pilha = []; // listas abertas: { tag, recuo }
+      const fecharParagrafo = () => {
+        if (paragrafo.length) html += `<p>${paragrafo.map(inline).join(' ')}</p>`;
+        paragrafo = [];
+      };
+      const fecharListas = (ate = -1) => {
+        while (pilha.length && pilha[pilha.length - 1].recuo > ate) html += `</li></${pilha.pop().tag}>`;
+      };
+      for (const bruta of linhas) {
+        if (/^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(bruta)) { fecharParagrafo(); fecharListas(); html += '<hr>'; continue; }
+        const item = /^(\s*)(?:([*+-])|(\d{1,2})[.)])\s+(.*)$/.exec(bruta);
+        if (item) {
+          fecharParagrafo();
+          const recuo = item[1].replace(/\t/g, '  ').length;
+          const tag = item[2] ? 'ul' : 'ol';
+          fecharListas(recuo);
+          const topo = pilha[pilha.length - 1];
+          if (topo && topo.recuo === recuo && topo.tag === tag) html += '</li><li>';
+          else {
+            if (topo && topo.recuo === recuo) { html += `</li></${pilha.pop().tag}>`; }
+            html += `<${tag} class="texto-lista"><li>`;
+            pilha.push({ tag, recuo });
+          }
+          html += inline(item[4]);
+        } else if (!bruta.trim()) {
+          fecharParagrafo();
+        } else if (pilha.length && /^\s+/.test(bruta)) {
+          html += ` ${inline(bruta.trim())}`; // continuação do item
+        } else {
+          fecharListas();
+          paragrafo.push(bruta.trim());
+        }
+      }
+      fecharParagrafo();
+      fecharListas();
+      return html;
+    }
+
     function digitsOnly(value) {
       return String(value ?? '').replace(/\D/g, '');
     }
@@ -5570,8 +5619,7 @@
 
       // Conversa livre: o consultor responde em parágrafos, sem rótulos.
       if (sup.cenario === 'conversa') {
-        const paragrafos = String(sup.mensagem || '').split(/\n\s*\n/).filter(Boolean)
-          .map((p) => `<p>${escapeHtml(comNomesAmigaveis(p))}</p>`).join('');
+        const paragrafos = textoFormatadoHtml(sup.mensagem || '', { amigavel: true });
         return `<section class="bloco resumo sup-conversa" ${dados} data-cenario="conversa" data-sup-cliente>
           <h4 class="bloco-titulo"><span>${prefixo}Resposta</span>${cert}
             <button type="button" class="btn btn-pequeno" data-copiar-cliente>Copiar resposta</button></h4>
@@ -5667,7 +5715,7 @@
         <section class="bloco resumo rp-resposta" data-resumo="${escapeHtml(r.dataResumo || r.origem || '')}"${r.cobertura ? ` data-ia-cobertura="${escapeHtml(r.cobertura)}"` : ''}>
           <h4 class="bloco-titulo"><span>${escapeHtml(r.titulo || 'Resposta')}</span>${r.certeza ? certezaHtml(r.certeza) : ''}</h4>
           ${r.origemTexto ? `<p class="resumo-origem">${escapeHtml(r.origemTexto)}</p>` : ''}
-          <p class="resumo-lead">${r.leadHtml || escapeHtml(comNomesAmigaveis(r.lead || ''))}</p>
+          ${r.leadHtml ? `<p class="resumo-lead">${r.leadHtml}</p>` : `<div class="resumo-lead texto-formatado">${textoFormatadoHtml(r.lead || '', { amigavel: !r.fiel })}</div>`}
           ${pontos.length ? `<ul class="resumo-pontos">${pontos.map((l) => `<li>${escapeHtml(comNomesAmigaveis(l))}</li>`).join('')}</ul>` : ''}
           ${r.dicaHtml || ''}
         </section>
@@ -5723,12 +5771,13 @@
       const lista = (res && res.resolucoes) || [];
       if (!lista.length) return '';
       const data = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('pt-BR'); };
+      // Inteiras e no formato em que foram escritas (NotebookLM: Markdown).
       return `<details class="recolhido demonstracao bloco-resolucoes">
           <summary>Já resolvido antes <small>${lista.length} ${lista.length === 1 ? 'resolução' : 'resoluções'}</small></summary>
           <ul class="resolucoes-lista">${lista.map((r) => `
             <li>
               <p class="resolucao-problema">${escapeHtml(r.pergunta)}</p>
-              <p>${escapeHtml(r.resposta.length > 600 ? `${r.resposta.slice(0, 600)}…` : r.resposta)}</p>
+              <div class="texto-formatado">${textoFormatadoHtml(r.resposta)}</div>
               ${r.passos && r.passos.length ? `<ol>${r.passos.slice(0, 6).map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ol>` : ''}
               <p class="resolucao-meta">${r.status === 'aprovada' ? 'Aprovada por um revisor' : `Confirmada por ${Number(r.votos_sim) || 0} pessoas`} · última vez em ${escapeHtml(data(r.confirmado_em))}</p>
             </li>`).join('')}
@@ -5745,6 +5794,7 @@
       const sup = res.ia && res.ia.suporte;
       if (sup && sup.cenario === 'triagem') return null;
       if (res.ia && res.ia.cobertura === 'sem_base') return null; // recusa não é solução
+      if (res.__resolucaoMostrada) return null; // a resposta já era uma resolução aprovada
       const texto = (res.ia && res.ia.resposta) || (res.resumo || []).map((l) => (typeof l === 'string' ? l : (l && l.texto) || '')).join(' ');
       if (!texto || texto.length < 20) return null;
       const fontes = [];
@@ -5804,7 +5854,20 @@
         : lista;
       const blocos = [];
       const fontes = fontesDaBaseHtml(res);
-      if (ia) {
+      // Resolução aprovada (é assim que entram as respostas do NotebookLM):
+      // vira a resposta, no formato em que foi escrita. Só não passa na frente
+      // de uma resposta da IA.
+      const aprovada = res && !res.fora_do_tema && (!ia || daBase)
+        ? (res.resolucoes || []).find((r) => r.status === 'aprovada' && String(r.resposta || '').length >= 20) : null;
+      if (res) res.__resolucaoMostrada = !!aprovada;
+      if (aprovada) {
+        blocos.push(respostaPadraoHtml({
+          origem: 'base', dataResumo: 'resolucao', certeza: 'provavel', fiel: true,
+          origemTexto: 'Resposta aprovada pela equipe',
+          lead: aprovada.resposta, campos, fontesHtml: fontes,
+          extraHtml: res.calculo ? calcBlockHtml(res.calculo) : '',
+        }));
+      } else if (ia) {
         blocos.push(respostaPadraoHtml({
           origem: daBase ? 'base' : 'ia', dataResumo: daBase ? 'base' : 'ia', cobertura: ia.cobertura || '', certeza: daBase && ia.cobertura === 'sem_base' ? '' : 'provavel',
           origemTexto: !daBase ? 'Resposta da IA tributária, escrita só com o que está na base'
@@ -5840,7 +5903,8 @@
       const telaHtml = res && res.tela && res.tela.menu
         ? `<p class="tela-informada">Conferindo na tela <strong>${escapeHtml(res.tela.nome || '')}</strong> <small>${escapeHtml(res.tela.menu)}</small></p>`
         : '';
-      const corpoHtml = oQueJaSeiHtml(res, docType) + telaHtml + divergenciaHtml(res) + vigenciaHtml(res) + (String(blocos[0] || '').includes('<!--telas-opcoes-->') ? String(blocos[0]).replace('<!--telas-opcoes-->', telasOpcoesHtml(res)) : (blocos[0] || '') + telasOpcoesHtml(res)) + resolucoesHtml(res) + blocos.slice(1).join('');
+      const outras = aprovada ? { resolucoes: res.resolucoes.filter((r) => r !== aprovada) } : res;
+      const corpoHtml = oQueJaSeiHtml(res, docType) + telaHtml + divergenciaHtml(res) + vigenciaHtml(res) + (String(blocos[0] || '').includes('<!--telas-opcoes-->') ? String(blocos[0]).replace('<!--telas-opcoes-->', telasOpcoesHtml(res)) : (blocos[0] || '') + telasOpcoesHtml(res)) + resolucoesHtml(outras) + blocos.slice(1).join('');
       return { ...topo, corpoHtml, ajudou: !!res, revisor: isReviewer() };
     }
 
@@ -6453,7 +6517,8 @@
       const box = document.createElement('section');
       box.className = 'referencias';
       box.setAttribute('data-referencias', codigo || '');
-      box.innerHTML = `<h4>O que as bases de referência dizem${codigo ? ` sobre a rejeição ${escapeHtml(codigo)}` : ''}</h4>${html}`;
+      // Consulta de apoio: fica recolhida, como a base legal.
+      box.innerHTML = `<details class="recolhido demonstracao"><summary>O que as bases de referência dizem${codigo ? ` sobre a rejeição ${escapeHtml(codigo)}` : ''}</summary>${html}</details>`;
       const solucoes = card.querySelector('[data-solucoes]');
       if (solucoes) card.insertBefore(box, solucoes);
       else card.appendChild(box);
@@ -6493,7 +6558,7 @@
         <h4>O que a equipe fez para resolver a rejeição ${escapeHtml(codigo)}</h4>
         ${lista.length ? `<ul class="solucoes-lista">${lista.map((s) => `
           <li data-solucao="${escapeHtml(s.id)}" class="${s.confirmacoes > s.negativas ? 'confirmada' : ''}">
-            <p>${escapeHtml(s.texto)}</p>
+            <div class="texto-formatado">${textoFormatadoHtml(s.texto)}</div>
             <p class="solucao-meta">${s.confirmacoes ? `Resolveu para ${plural(s.confirmacoes, 'analista', 'analistas')}` : 'Ninguém confirmou ainda'}${s.negativas ? `; não resolveu para ${s.negativas}` : ''}${s.minha ? '. Você registrou esta solução' : ''}.</p>
             <div class="solucao-acoes"><span>Resolveu para você?</span>
               <button type="button" class="btn btn-pequeno" data-voto-solucao="sim" aria-pressed="${s.meu_voto === true}">Resolveu</button>

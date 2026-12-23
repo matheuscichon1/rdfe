@@ -24,7 +24,7 @@ export type DadosDiagnostico = {
 const html = (h: string) => ({ __html: h });
 
 export function Diagnostico({ d }: { d: DadosDiagnostico }) {
-  // Na bancada o laudo fica sempre aberto; no celular vem recolhido.
+  // Na bancada "Onde corrigir" vem aberto; a base legal fica sempre recolhida.
   const aberto = matchMedia('(min-width: 900px)').matches;
   return (
     <>
@@ -61,7 +61,7 @@ export function Diagnostico({ d }: { d: DadosDiagnostico }) {
       )}
       {d.baseHtml && (
         <Collapsible
-          defaultIsOpen={aberto}
+          defaultIsOpen={false}
           className="recolhido demonstracao base-detalhes laudo-recolhivel"
           {...{ 'data-base-legal': '' }}
           trigger={<span className="laudo-gatilho">Ver base legal</span>}

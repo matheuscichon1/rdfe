@@ -67,24 +67,29 @@ export function lerTurnos(feed: HTMLElement): Turno[] {
   });
 }
 
-/** Na tela larga só o turno escolhido fica no laudo, com as demonstrações abertas. */
+/** Na tela larga só o turno escolhido fica no laudo, com "Onde mexer" aberto.
+ *  Base legal, fontes e consultas de apoio seguem recolhidas. */
 export function mostrarTurno(turnos: Turno[], ativo: string | null) {
   for (const t of turnos) for (const el of t.els) el.classList.toggle('fora-do-laudo', t.id !== ativo);
 }
 
 const abertos = new WeakSet<Element>();
 export function abrirDemonstracoes(feed: HTMLElement) {
-  $$<HTMLDetailsElement>('details:is(.onde-mexer, .laudo-detalhes, .base-detalhes)', feed).forEach((d) => {
+  $$<HTMLDetailsElement>('details:is(.onde-mexer, .laudo-detalhes)', feed).forEach((d) => {
     if (abertos.has(d)) return;
     abertos.add(d);
     d.open = true;
   });
 }
 
-/** Texto do laudo como está na tela, sem botões nem campos. */
+/** Texto do laudo, com as partes recolhidas abertas, sem botões nem campos. */
 export function textoDoLaudo(feed: HTMLElement, turno: Turno) {
+  // O laudo copiado leva também o que está recolhido (base legal, consultas).
+  const fechados = turno.els.flatMap((el) => $$<HTMLDetailsElement>('details:not([open])', el));
+  fechados.forEach((d) => { d.open = true; });
   feed.classList.add('copiando');
   const partes = turno.els.map((el) => el.innerText.trim()).filter(Boolean);
   feed.classList.remove('copiando');
+  fechados.forEach((d) => { d.open = false; });
   return partes.join('\n\n').replace(/\n{3,}/g, '\n\n');
 }
