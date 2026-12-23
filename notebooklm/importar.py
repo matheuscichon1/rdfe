@@ -42,7 +42,9 @@ def payload(item: dict, aprovar: bool) -> dict:
     return {'p_user_id': None, 'p_revisor': aprovar, 'p_pergunta': item['pergunta'].strip(),
             'p_conversa': [], 'p_resposta': parte_cliente(item['resposta']), 'p_passos': [],
             'p_doc_type': item.get('doc_type'), 'p_codigos': codigos,
-            'p_source_ids': [], 'p_fontes': fontes}
+            'p_source_ids': [], 'p_fontes': fontes,
+            # Ficha de solução (ficha.py): só a que o agente já conferiu.
+            'p_ficha': item['ficha'] if isinstance(item.get('ficha'), dict) else None}
 
 
 def main() -> None:

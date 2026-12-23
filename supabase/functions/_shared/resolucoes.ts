@@ -72,6 +72,8 @@ export interface ResolucaoAchada {
   votos_sim: number;
   confirmado_em: string;
   rank: number;
+  /** Ficha de solução (notebooklm/ficha.py): a resposta em campos fixos. */
+  ficha?: Record<string, unknown> | null;
 }
 
 /** Abaixo disso, o casamento é só uma palavra comum; não vale como resolução. */
